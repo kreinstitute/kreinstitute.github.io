@@ -80,6 +80,38 @@ class MolitRentFetchTests(unittest.TestCase):
                 collector.fetch_page("key", "11110", "202611", 1, 1000)
         self.assertEqual(request.call_count, 1)
 
+    def test_service_access_fails_fast_for_unregistered_key(self):
+        with patch.object(
+            collector, "fetch_page",
+            return_value=(
+                b'<response><header><resultCode>30</resultCode>'
+                b'<resultMsg>SERVICE_KEY_IS_NOT_REGISTERED_ERROR</resultMsg></header>'
+                b'<body><totalCount>0</totalCount></body></response>'
+            ),
+        ):
+            with self.assertRaisesRegex(RuntimeError, "API result 30"):
+                collector.check_service_access("key", "11110", "202611")
+
+    def test_manifest_main_does_not_submit_district_requests_after_auth_failure(self):
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            codes = root / "codes.csv"
+            codes.write_text(
+                "lawd_cd,region_name\\n11110,서울특별시 종로구\\n",
+                encoding="utf-8",
+            )
+            argv = [
+                "fetch_molit_apt_rent.py", "--month", "202611",
+                "--codes", str(codes), "--output-dir", str(root / "raw"),
+            ]
+            with patch.dict("os.environ", {"MOLIT_SERVICE_KEY": "test-key"}), \\
+                 patch.object(sys, "argv", argv), \\
+                 patch.object(collector, "check_service_access", side_effect=RuntimeError("HTTP 403: SERVICE_KEY_IS_NOT_REGISTERED_ERROR")), \\
+                 patch.object(collector, "fetch_district") as fetch:
+                with self.assertRaisesRegex(SystemExit, "API 15126474"):
+                    collector.main()
+                fetch.assert_not_called()
+
     def test_manifest_is_valid_json(self):
         with tempfile.TemporaryDirectory() as directory:
             root = Path(directory)
@@ -104,7 +136,7 @@ class MolitRentFetchTests(unittest.TestCase):
             }
             with patch.dict("os.environ", {"MOLIT_SERVICE_KEY": "test-key"}), \
                  patch.object(sys, "argv", argv), \
-                 patch.object(collector, "fetch_district", return_value=result_row):
+                 patch.object(collector, "check_service_access", return_value=True), \\\n                 patch.object(collector, "fetch_district", return_value=result_row):
                 collector.main()
             manifest = json.loads((output / "202611" / "manifest.json").read_text(encoding="utf-8"))
             self.assertEqual(manifest["month"], "202611")

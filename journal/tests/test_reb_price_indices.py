@@ -65,5 +65,17 @@ class REBPriceIndexTests(unittest.TestCase):
         with self.assertRaises(ValueError):
             P.parse_period({"WRTTIME_IDTFR_ID":"not-a-date","WRTTIME_DESC":""})
 
+
+    def test_extract_xml_response(self):
+        payload = """<?xml version="1.0" encoding="UTF-8"?>
+        <SttsApiTblData>
+          <head><list_total_count>1</list_total_count><RESULT><CODE>INFO-000</CODE><MESSAGE>success</MESSAGE></RESULT></head>
+          <row><WRTTIME_IDTFR_ID>202610</WRTTIME_IDTFR_ID><WRTTIME_DESC>2026년 10월</WRTTIME_DESC><CLS_ID>500001</CLS_ID><CLS_NM>전국</CLS_NM><ITM_ID>100001</ITM_ID><ITM_NM>지수</ITM_NM><DTA_VAL>123.4</DTA_VAL><UI_NM>지수</UI_NM></row>
+        </SttsApiTblData>""".encode("utf-8")
+        rows, total = P.extract_result(payload)
+        self.assertEqual(total, 1)
+        self.assertEqual(rows[0]["CLS_NM"], "전국")
+        self.assertEqual(rows[0]["DTA_VAL"], "123.4")
+
 if __name__ == "__main__":
     unittest.main()

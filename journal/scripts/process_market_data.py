@@ -43,7 +43,7 @@ def previous_month(period, months):
 def percent_change(current, previous):
     if previous == 0:
         return ""
-    return str(((current / previous) - Decimal("1")) * Decimal("100"))
+    return format((((current / previous) - Decimal("1")) * Decimal("100")).normalize(), "f")
 
 
 def main():

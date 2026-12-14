@@ -6,6 +6,12 @@ on:
       - "journal/scripts/**"
       - "journal/tests/**"
       - ".github/workflows/test-journal-data-pipeline.yml"
+  push:
+    branches: [main]
+    paths:
+      - "journal/scripts/**"
+      - "journal/tests/**"
+      - ".github/workflows/test-journal-data-pipeline.yml"
   workflow_dispatch:
 
 permissions:

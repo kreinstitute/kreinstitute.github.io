@@ -49,6 +49,16 @@ def fetch_page(service_key, lawd_cd, deal_ymd, page_no, num_rows, attempts=MAX_A
             time.sleep(delay)
     raise RuntimeError(f"connection failed after {attempts} attempts: {last_error}") from last_error
 
+def check_service_access(service_key, lawd_cd, month):
+    """Check API authentication once before launching nationwide requests."""
+    payload = fetch_page(service_key, lawd_cd, month, 1, 1)
+    root = ET.fromstring(payload)
+    result = (root.findtext(".//header/resultCode") or "").strip()
+    message = (root.findtext(".//header/resultMsg") or "").strip()
+    if result not in ("00", "000"):
+        raise RuntimeError(f"API result {result}: {message}")
+    return True
+
 def fetch_district(service_key, code, name, month, output_dir, num_rows):
     page, total, saved, page_records = 1, None, 0, []
     while total is None or saved < total:
@@ -84,6 +94,14 @@ def main():
     if not key: raise SystemExit("ERROR: set MOLIT_SERVICE_KEY as a GitHub Actions secret")
     try: districts = read_codes(args.codes)
     except (OSError, ValueError) as exc: raise SystemExit(f"ERROR: {exc}") from exc
+    try:
+        check_service_access(key, districts[0][0], args.month)
+    except Exception as exc:
+        raise SystemExit(
+            "ERROR: MOLIT apartment rent API access check failed. "
+            "Confirm that API 15126474 is approved for this service key in data.go.kr. "
+            f"Details: {exc}"
+        ) from exc
     output = args.output_dir / args.month; output.mkdir(parents=True, exist_ok=True); results = []
     with ThreadPoolExecutor(max_workers=args.workers) as pool:
         futures = {pool.submit(fetch_district,key,code,name,args.month,output,args.num_rows):(code,name) for code,name in districts}

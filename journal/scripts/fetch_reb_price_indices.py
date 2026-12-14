@@ -10,6 +10,7 @@ import time
 import urllib.error
 import urllib.parse
 import urllib.request
+import xml.etree.ElementTree as ET
 from collections import defaultdict
 from datetime import date, datetime
 from decimal import Decimal, InvalidOperation
@@ -45,72 +46,81 @@ def parse_period(row):
 
 
 def extract_result(payload):
-    """Handle both normal R-ONE JSON and its top-level RESULT error shape."""
-    result = payload.get("RESULT") or payload.get("result")
-    if result:
-        code = str(result.get("CODE") or result.get("code") or "")
-        message = str(result.get("MESSAGE") or result.get("message") or "unknown R-ONE API response")
+    """Parse JSON or XML R-ONE response, including its two error-root shapes."""
+    if isinstance(payload, dict):
+        result = payload.get("RESULT") or payload.get("result")
+        if result:
+            code = str(result.get("CODE") or result.get("code") or "")
+            message = str(result.get("MESSAGE") or result.get("message") or "unknown R-ONE API response")
+            if code and code not in ("INFO-000", "000"):
+                raise RuntimeError(f"R-ONE API {code}: {message}")
+        container = payload.get("SttsApiTblData")
+        if isinstance(container, list):
+            head_obj = next((item.get("head") for item in container if isinstance(item, dict) and "head" in item), [])
+            row_obj = next((item.get("row") for item in container if isinstance(item, dict) and "row" in item), [])
+        elif isinstance(container, dict):
+            head_obj, row_obj = container.get("head", []), container.get("row", [])
+        else:
+            raise RuntimeError(f"unexpected R-ONE response keys: {sorted(payload.keys())}")
+        head, rows = head_obj or [], row_obj or []
+        if not isinstance(rows, list):
+            raise RuntimeError("R-ONE row payload is not a list")
+        total = None
+        if head and isinstance(head[0], dict):
+            raw_total = head[0].get("list_total_count")
+            if raw_total not in (None, ""):
+                total = int(raw_total)
+        if total is None:
+            raise RuntimeError("R-ONE response does not include list_total_count; refusing partial collection")
+        return rows, total
+
+    try:
+        root = ET.fromstring(payload)
+    except ET.ParseError as exc:
+        raise RuntimeError(f"invalid R-ONE XML response: {exc}") from exc
+    result_nodes = root.findall(".//RESULT")
+    for result in result_nodes:
+        code = (result.findtext("CODE") or "").strip()
+        message = (result.findtext("MESSAGE") or "").strip()
         if code and code not in ("INFO-000", "000"):
-            raise RuntimeError(f"R-ONE API {code}: {message}")
-        if code in ("INFO-000", "000"):
-            return [], 0
-    block = payload.get("SttsApiTblData")
-    if block is None:
-        raise RuntimeError(f"unexpected R-ONE response keys: {sorted(payload.keys())}")
-    if isinstance(block, list):
-        head_obj = next((item.get("head") for item in block if isinstance(item, dict) and "head" in item), [])
-        row_obj = next((item.get("row") for item in block if isinstance(item, dict) and "row" in item), [])
-    elif isinstance(block, dict):
-        head_obj, row_obj = block.get("head", []), block.get("row", [])
-    else:
-        raise RuntimeError("unexpected SttsApiTblData response structure")
-    head = head_obj or []
-    rows = row_obj or []
-    if not isinstance(rows, list):
-        raise RuntimeError("R-ONE row payload is not a list")
-    total = None
-    if head and isinstance(head[0], dict):
-        raw_total = head[0].get("list_total_count")
-        if raw_total not in (None, ""):
-            total = int(raw_total)
-    if total is None:
-        raise RuntimeError("R-ONE response does not include list_total_count; refusing partial collection")
+            raise RuntimeError(f"R-ONE API {code}: {message or 'unknown API error'}")
+    # Some error responses place RESULT directly at the document root.
+    if root.tag == "RESULT":
+        code = (root.findtext("CODE") or "").strip()
+        message = (root.findtext("MESSAGE") or "").strip()
+        raise RuntimeError(f"R-ONE API {code or 'unknown'}: {message or 'no data returned'}")
+    raw_total = root.findtext(".//head/list_total_count") or root.findtext(".//list_total_count")
+    if raw_total is None or not raw_total.strip():
+        raise RuntimeError("R-ONE XML response does not include list_total_count; refusing partial collection")
+    total = int(raw_total.strip())
+    rows = []
+    for element in root.findall(".//row"):
+        rows.append({child.tag: (child.text or "").strip() for child in element})
     return rows, total
 
 
-def build_url(api_key, series, start_year, end_year, page, page_size):
-    params = {
-        "KEY": api_key,
-        "Type": "json",
-        "pIndex": page,
-        "pSize": page_size,
-        "STATBL_ID": series["statbl_id"],
-        "DTACYCLE_CD": series["frequency"],
-        "ITM_ID": series["item_id"],
-        "START_WRTTIME": str(start_year),
-        "END_WRTTIME": str(end_year),
-    }
-    return API_URL + "?" + urllib.parse.urlencode(params)
-
-
-def fetch_json(url, attempts=MAX_ATTEMPTS):
+def fetch_response(url, attempts=MAX_ATTEMPTS):
     request = urllib.request.Request(url, headers={
         "User-Agent": "Mozilla/5.0 (compatible; KREI-Research/1.0)",
-        "Accept": "application/json",
+        "Accept": "application/xml,text/xml,application/json",
         "Connection": "close",
     })
     last_error = None
     for attempt in range(1, attempts + 1):
         try:
             with urllib.request.urlopen(request, timeout=45) as response:
+                content = response.read()
+                content_type = (response.headers.get("Content-Type") or "").lower()
                 charset = response.headers.get_content_charset() or "utf-8"
-                return json.loads(response.read().decode(charset))
+                if "json" in content_type or content.lstrip().startswith(b"{"):
+                    return json.loads(content.decode(charset))
+                return content
         except urllib.error.HTTPError as exc:
             body = exc.read()
             if exc.code not in (408, 429, 500, 502, 503, 504):
                 raise RuntimeError(f"R-ONE HTTP {exc.code}: {body[:400].decode('utf-8', errors='replace')}") from exc
             last_error = RuntimeError(f"HTTP {exc.code}: {body[:250].decode('utf-8', errors='replace')}")
-        except (urllib.error.URLError, TimeoutError, RemoteDisconnected, ConnectionError, json.JSONDecodeError) as exc:
+        except (urllib.error.URLError, TimeoutError, RemoteDisconnected, ConnectionError, json.JSONDecodeError, UnicodeDecodeError) as exc:
             last_error = exc
         if attempt < attempts:
             delay = min(2 ** (attempt - 1), 16)

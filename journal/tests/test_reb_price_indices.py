@@ -77,5 +77,23 @@ class REBPriceIndexTests(unittest.TestCase):
         self.assertEqual(rows[0]["CLS_NM"], "전국")
         self.assertEqual(rows[0]["DTA_VAL"], "123.4")
 
+
+    def test_url_includes_api_contract_and_page_parameters(self):
+        from urllib.parse import parse_qs, urlparse
+        series = {"statbl_id":"A_2024_00178","frequency":"MM","item_id":"100001"}
+        params = parse_qs(urlparse(P.build_url("secret", series, 2006, 2026, 2, 1000)).query)
+        self.assertEqual(params["KEY"], ["secret"])
+        self.assertEqual(params["STATBL_ID"], ["A_2024_00178"])
+        self.assertEqual(params["START_WRTTIME"], ["2006"])
+        self.assertEqual(params["END_WRTTIME"], ["2026"])
+        self.assertEqual(params["pIndex"], ["2"])
+        self.assertEqual(params["pSize"], ["1000"])
+        self.assertEqual(params["Type"], ["xml"])
+
+    def test_xml_error_root_is_rejected(self):
+        payload = b"<RESULT><CODE>ERROR-300</CODE><MESSAGE>bad key</MESSAGE></RESULT>"
+        with self.assertRaisesRegex(RuntimeError, "ERROR-300"):
+            P.extract_result(payload)
+
 if __name__ == "__main__":
     unittest.main()

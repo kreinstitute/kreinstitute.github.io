@@ -13,7 +13,7 @@ on:
     branches: [main]
     paths:
       - "journal/scripts/fetch_molit_apt_rent.py"
-      - "journal/scripts/parse_molit_apt_rent.py"
+      - "journal/scripts/parse_molit_apt_rent.py"\n      - ".github/workflows/download-molit-apartment-rents.yml"
 permissions:
   contents: write
 jobs:

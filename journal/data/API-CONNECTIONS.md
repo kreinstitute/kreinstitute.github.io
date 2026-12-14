@@ -43,7 +43,7 @@
 - 공식 안내: https://www.data.go.kr/data/15126474/openapi.do
 - 엔드포인트: `https://apis.data.go.kr/1613000/RTMSDataSvcAptRent/getRTMSDataSvcAptRent`
 - 필수 조회조건: `LAWD_CD`(법정동 앞 5자리), `DEAL_YMD`(계약년월 YYYYMM), 서비스키
-- 인증: 매매 수집과 동일한 GitHub Actions Secret `MOLIT_SERVICE_KEY`를 사용합니다.
+- 인증: 매매 수집과 동일한 GitHub Actions Secret `MOLIT_SERVICE_KEY`를 사용합니다. 전월세 API(15126474)의 활용 신청·서비스키 등록이 국토교통부에 완료되어야 하며, 매매 API용 키가 전월세 API에서 자동 허용되는 것은 아닙니다.
 - 수집기: `journal/scripts/fetch_molit_apt_rent.py`; 정규화기: `journal/scripts/parse_molit_apt_rent.py`
 - 전국 시군구별 API 응답을 수집하고, 거래자료가 없는 지역과 요청 실패 지역을 manifest에서 구분합니다.
 - 보증금·월세액은 만원 단위로 정규화하며, 전세·월세 구분은 API의 `rentGbn` 원문을 사용합니다. 원 API 항목 전체는 `raw_fields_json`으로 보존합니다.

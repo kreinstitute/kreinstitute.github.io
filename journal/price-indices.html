@@ -1,0 +1,97 @@
+<!doctype html>
+<html lang="ko"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#14283f">
+<meta name="description" content="한국부동산원 R-ONE의 아파트 매매·전세 실거래가격지수 월별 추이.">
+<title>아파트 실거래가격지수 | KREI</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;600;700;800&family=Playfair+Display:wght@500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../style.css"><link rel="stylesheet" href="journal.css">
+<style>
+.hero{background:#14283f;color:#fff;padding:68px 0 56px}.hero h1{font-size:clamp(30px,5vw,52px);line-height:1.2;margin:18px 0}.hero h1 em{color:#d6b46b;font-style:normal}.lead{color:#cbd4df;max-width:740px;line-height:1.8}
+.wrap{padding:48px 0 80px}.cards{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin:24px 0 34px}.metric{border:1px solid #e5e8ed;padding:20px;background:white}.metric small{display:block;color:#687586;font-size:12px}.metric strong{display:block;font-size:27px;color:#14283f;margin:9px 0 4px}.metric span{font-size:12px;color:#7b8794}
+.panel{border:1px solid #e5e8ed;background:white;padding:22px;margin:22px 0}.panel h2{font-size:19px;color:#14283f;margin:0 0 14px}.sub{font-size:12px;color:#7b8794;margin-bottom:14px}.toolbar{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin:10px 0 22px}.toolbar select{padding:10px 12px;border:1px solid #dfe4ea;background:white;font:inherit;color:#14283f;min-width:190px}.chart{width:100%;height:auto;display:block;min-height:210px}.chart text{font-family:"Noto Sans KR",sans-serif;font-size:11px;fill:#687586}.legend{font-size:12px;color:#647184;margin-top:10px}.grid{display:grid;grid-template-columns:1fr 1fr;gap:18px}.table-wrap{overflow:auto}.data-table{width:100%;border-collapse:collapse;min-width:520px}.data-table th,.data-table td{padding:11px 12px;border-bottom:1px solid #edf0f3;text-align:left;font-size:13px}.data-table th{background:#f6f7f9;color:#475467}.data-table td.num,.data-table th.num{text-align:right;font-variant-numeric:tabular-nums}.note{background:#f6f7f9;padding:17px;color:#5e6876;font-size:13px;line-height:1.8}.error{padding:20px;background:#fff5f2;color:#963b2c;line-height:1.8}.actions{display:flex;gap:12px;flex-wrap:wrap;margin-top:18px}.actions a{color:#9d7b3e;text-decoration:underline;font-size:13px}
+@media(max-width:760px){.cards{grid-template-columns:1fr}.grid{grid-template-columns:1fr}.panel{padding:16px}.toolbar{align-items:flex-start;flex-direction:column}}
+</style></head><body>
+<div class="topline"></div><header class="site-header"><div class="container header-inner">
+<a class="brand" href="../index.html"><span class="brand-mark">K<span>R</span>I</span><span class="brand-copy"><strong>한국부동산투자연구회</strong><small>KOREA REAL ESTATE INVESTMENT RESEARCH INSTITUTE</small></span></a>
+<nav class="main-nav" aria-label="주요 메뉴"><a href="../index.html">연구회 홈</a><a href="index.html">KREI JOURNAL</a><a href="market-data.html">아파트 매매</a><a href="rent-data.html">아파트 전월세</a><a href="price-indices.html">가격지수</a></nav><a class="header-cta" href="../index.html#membership">회원 안내 <span>↗</span></a>
+</div></header>
+<main>
+<section class="hero"><div class="container"><p class="eyebrow light">KREI · REB TRANSACTION PRICE INDEX</p><h1>아파트<br><em>실거래가격지수</em></h1><p class="lead">한국부동산원 R-ONE 통계표에서 아파트 매매·전세 실거래가격지수의 월별 흐름을 별도 계열로 보여줍니다. 지수는 거래가격 흐름을 나타내는 통계이며, 원화 단위의 평균 거래가격이나 개별 아파트 시세가 아닙니다.</p></div></section>
+<section class="wrap"><div class="container">
+<div class="section-heading"><div><p class="eyebrow">MONTHLY INDEX SERIES</p><h2>최근 공표 지수</h2></div><p id="generated">데이터 확인 중</p></div>
+<div id="error" class="error" hidden></div>
+<div id="dashboard" hidden>
+<div class="cards">
+<div class="metric"><small>아파트 매매 실거래가격지수</small><strong id="sale-latest">—</strong><span id="sale-period">기준월 미확인</span></div>
+<div class="metric"><small>아파트 전세 실거래가격지수</small><strong id="jeonse-latest">—</strong><span id="jeonse-period">기준월 미확인</span></div>
+<div class="metric"><small>누적 관측치</small><strong id="records-count">—</strong><span>시계열·지역별 원자료 행</span></div>
+</div>
+<div class="toolbar"><div><p class="eyebrow">REGION FILTER</p><strong>지역 선택</strong></div><select id="region" aria-label="지역 선택"></select></div>
+<div class="grid">
+<section class="panel"><h2>아파트 매매 실거래가격지수</h2><p class="sub" id="sale-sub">기준시점 2026.06=100 · 지수</p><svg id="sale-chart" class="chart" viewBox="0 0 900 290" role="img" aria-label="아파트 매매 실거래가격지수 추이"></svg><p class="legend" id="sale-legend"></p></section>
+<section class="panel"><h2>아파트 전세 실거래가격지수</h2><p class="sub" id="jeonse-sub">기준시점 2026.06=100 · 지수</p><svg id="jeonse-chart" class="chart" viewBox="0 0 900 290" role="img" aria-label="아파트 전세 실거래가격지수 추이"></svg><p class="legend" id="jeonse-legend"></p></section>
+</div>
+<section class="panel"><h2>선택 지역의 최신 자료</h2><div class="table-wrap"><table class="data-table"><thead><tr><th>지표</th><th>기준월</th><th class="num">지수</th><th>단위</th></tr></thead><tbody id="latest-table"></tbody></table></div></section>
+<div class="note">해석 유의사항: 기준시점 2026년 6월을 100으로 환산한 지수입니다. 매매·전세는 서로 다른 통계 계열로 분리해 표시하며, 각 계열의 최신 공표 기준월이 다를 수 있습니다. 한국부동산원이 제공하는 지역별 원 통계의 범위까지만 표시하므로, 월간 시계열을 모든 시군구 단위 자료로 간주하거나 누락 지역을 추정해 채우지 않습니다. 지수 자체를 평균 매매가격, 전세보증금 또는 특정 단지의 시세로 해석해서는 안 됩니다.</div>
+<div class="actions"><a href="data/reb/latest.csv" target="_blank" rel="noopener">정규화 CSV 열기</a><a href="data/reb/latest-summary.json" target="_blank" rel="noopener">수집 요약 JSON</a><a href="https://www.reb.or.kr/r-one/portal/stat/easyStatPage/A_2024_00178.do" target="_blank" rel="noopener">R-ONE 매매 통계표</a><a href="https://www.reb.or.kr/r-one/portal/stat/easyStatPage/A_2024_00182.do" target="_blank" rel="noopener">R-ONE 전세 통계표</a></div>
+</div></div></section>
+</main>
+<footer class="site-footer"><div class="container footer-bottom"><span>© <span id="year"></span> KREI. ALL RIGHTS RESERVED.</span><span><a href="market-data.html">아파트 매매 실거래 자료</a> · <a href="rent-data.html">아파트 전월세 자료</a></span></div></footer>
+<script>
+document.getElementById("year").textContent=new Date().getFullYear();
+const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const fmt=n=>new Intl.NumberFormat("ko-KR",{maximumFractionDigits:2}).format(Number(n));
+const seriesInfo={
+ "apt_sale_transaction_index":{name:"아파트 매매 실거래가격지수",target:"sale"},
+ "apt_jeonse_transaction_index":{name:"아파트 전세 실거래가격지수",target:"jeonse"}
+};
+let rows=[], selectedRegion="전국";
+function byPeriod(series,region){
+ return rows.filter(r=>r.series_id===series&&(r.region_path===region||r.region_name===region)).sort((a,b)=>a.period.localeCompare(b.period));
+}
+function renderChart(series,target){
+ const svg=document.getElementById(target+"-chart"), legend=document.getElementById(target+"-legend");
+ const all=byPeriod(series,selectedRegion).slice(-120);
+ if(!all.length){svg.innerHTML='<text x="30" y="130">선택한 지역의 자료가 없습니다.</text>';legend.textContent="";return}
+ const values=all.map(r=>Number(r.value)).filter(Number.isFinite);
+ let min=Math.min(...values),max=Math.max(...values);
+ if(min===max){min-=1;max+=1}
+ const W=900,H=290,L=66,R=24,T=22,B=44, iw=W-L-R, ih=H-T-B;
+ const points=all.map((r,i)=>{const x=L+(all.length===1?iw/2:i*iw/(all.length-1));const y=T+(max-Number(r.value))*ih/(max-min);return{x,y,r}});
+ const path=points.map((p,i)=>(i?"L":"M")+p.x.toFixed(1)+" "+p.y.toFixed(1)).join(" ");
+ const lines=[0,1,2,3].map(i=>{const y=T+i*ih/3;const v=max-i*(max-min)/3;return '<line x1="'+L+'" y1="'+y+'" x2="'+(W-R)+'" y2="'+y+'" stroke="#e8edf2"/><text x="'+(L-10)+'" y="'+(y+4)+'" text-anchor="end">'+fmt(v)+'</text>'}).join("");
+ const start=all[0].period,end=all[all.length-1].period;
+ const markers='<text x="'+L+'" y="'+(H-12)+'">'+esc(start)+'</text><text x="'+(W-R)+'" y="'+(H-12)+'" text-anchor="end">'+esc(end)+'</text>';
+ const dots=[points[0],points[points.length-1]].map(p=>'<circle cx="'+p.x+'" cy="'+p.y+'" r="4" fill="#b18b4b"/>').join("");
+ svg.innerHTML=lines+'<path d="'+path+'" fill="none" stroke="#b18b4b" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/>'+dots+markers;
+ const latest=all[all.length-1];
+ legend.textContent=selectedRegion+" · "+latest.period+" 기준 "+fmt(latest.value)+" "+latest.unit+" · 최근 "+all.length+"개 월 관측치";
+}
+function render(){
+ renderChart("apt_sale_transaction_index","sale");
+ renderChart("apt_jeonse_transaction_index","jeonse");
+ const tbody=document.getElementById("latest-table");
+ const tableRows=Object.entries(seriesInfo).map(([id,info])=>{
+  const list=byPeriod(id,selectedRegion), latest=list[list.length-1];
+  return latest?'<tr><td>'+info.name+'</td><td>'+latest.period+'</td><td class="num">'+fmt(latest.value)+'</td><td>'+esc(latest.unit)+'</td></tr>':'<tr><td>'+info.name+'</td><td colspan="3">자료 없음</td></tr>';
+ });
+ tbody.innerHTML=tableRows.join("");
+}
+Promise.all([fetch("data/reb/latest-data.json").then(r=>{if(!r.ok)throw new Error("아직 공개된 한국부동산원 인증 수집 결과가 없습니다.");return r.json()}),fetch("data/reb/latest-summary.json").then(r=>{if(!r.ok)throw new Error("수집 요약이 아직 공개되지 않았습니다.");return r.json()})]).then(([data,summary])=>{
+ rows=data.records||[];
+ document.getElementById("generated").textContent="최종 수집일 "+summary.generated_at+" · 기준 연도 "+summary.start_year+"–"+summary.end_year;
+ document.getElementById("records-count").textContent=fmt(summary.record_count);
+ const sale=summary.series.find(x=>x.series_id==="apt_sale_transaction_index");
+ const jeonse=summary.series.find(x=>x.series_id==="apt_jeonse_transaction_index");
+ if(sale){document.getElementById("sale-latest").textContent=sale.latest_national_value==null?"전국 미확인":fmt(sale.latest_national_value);document.getElementById("sale-period").textContent=(sale.latest_period||"")+(sale.latest_national_unit?" · "+sale.latest_national_unit:"");}
+ if(jeonse){document.getElementById("jeonse-latest").textContent=jeonse.latest_national_value==null?"전국 미확인":fmt(jeonse.latest_national_value);document.getElementById("jeonse-period").textContent=(jeonse.latest_period||"")+(jeonse.latest_national_unit?" · "+jeonse.latest_national_unit:"");}
+ const regions=[...new Set(rows.map(r=>r.region_path||r.region_name).filter(Boolean))].sort((a,b)=>a==="전국"?-1:b==="전국"?1:a.localeCompare(b,"ko"));
+ const select=document.getElementById("region");
+ regions.forEach(r=>{const o=document.createElement("option");o.value=r;o.textContent=r;select.appendChild(o)});
+ if(regions.includes("전국"))selectedRegion="전국";else if(regions.length)selectedRegion=regions[0];
+ select.value=selectedRegion;select.addEventListener("change",()=>{selectedRegion=select.value;render()});
+ document.getElementById("dashboard").hidden=false;render();
+}).catch(e=>{const el=document.getElementById("error");el.textContent=e.message+" 인증키는 R-ONE Open API 발급키이며, 국토교통부 실거래 API 키와 별개입니다.";el.hidden=false;});
+</script>
+</body></html>

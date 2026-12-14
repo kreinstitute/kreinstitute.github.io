@@ -1,0 +1,30 @@
+{
+  "provider": "한국부동산원",
+  "api": "https://www.reb.or.kr/r-one/openapi/SttsApiTblData.do",
+  "frequency": "MM",
+  "base_period": "2026-06=100",
+  "series": [
+    {
+      "series_id": "apt_sale_transaction_index",
+      "name_ko": "아파트 매매 실거래가격지수",
+      "statbl_id": "A_2024_00178",
+      "frequency": "MM",
+      "item_id": "100001",
+      "start_year": 2006,
+      "base_period": "2026-06=100",
+      "source_url": "https://www.reb.or.kr/r-one/portal/stat/easyStatPage/A_2024_00178.do",
+      "notes": "월간 매매 실거래가격지수. 작성시작 2006년 1월. 전국 및 광역자치단체 단위(서울은 5개 권역)."
+    },
+    {
+      "series_id": "apt_jeonse_transaction_index",
+      "name_ko": "아파트 전세 실거래가격지수",
+      "statbl_id": "A_2024_00182",
+      "frequency": "MM",
+      "item_id": "100001",
+      "start_year": 2014,
+      "base_period": "2026-06=100",
+      "source_url": "https://www.reb.or.kr/r-one/portal/stat/easyStatPage/A_2024_00182.do",
+      "notes": "월간 전세 실거래가격지수. 작성시작 2014년 1월. 전국 및 광역자치단체 단위(서울은 5개 권역)."
+    }
+  ]
+}

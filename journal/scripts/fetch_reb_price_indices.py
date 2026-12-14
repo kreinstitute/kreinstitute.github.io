@@ -99,6 +99,21 @@ def extract_result(payload):
     return rows, total
 
 
+def build_url(api_key, series, start_year, end_year, page, page_size):
+    params = {
+        "KEY": api_key,
+        "Type": "xml",
+        "pIndex": page,
+        "pSize": page_size,
+        "STATBL_ID": series["statbl_id"],
+        "DTACYCLE_CD": series["frequency"],
+        "ITM_ID": series["item_id"],
+        "START_WRTTIME": str(start_year),
+        "END_WRTTIME": str(end_year),
+    }
+    return API_URL + "?" + urllib.parse.urlencode(params)
+
+
 def fetch_response(url, attempts=MAX_ATTEMPTS):
     request = urllib.request.Request(url, headers={
         "User-Agent": "Mozilla/5.0 (compatible; KREI-Research/1.0)",

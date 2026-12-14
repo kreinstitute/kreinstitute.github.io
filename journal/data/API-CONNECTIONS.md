@@ -38,6 +38,19 @@
 3. Actions에서 월을 지정해 수동 실행 (전국 코드표 자동 갱신 후 실거래가 수집)
 4. Artifact의 manifest와 XML 응답을 확인하고, 누락 지역·오류 여부를 검토
 
+## 국토교통부 아파트 전월세 실거래가 API
+
+- 공식 안내: https://www.data.go.kr/data/15126474/openapi.do
+- 엔드포인트: `https://apis.data.go.kr/1613000/RTMSDataSvcAptRent/getRTMSDataSvcAptRent`
+- 필수 조회조건: `LAWD_CD`(법정동 앞 5자리), `DEAL_YMD`(계약년월 YYYYMM), 서비스키
+- 인증: 매매 수집과 동일한 GitHub Actions Secret `MOLIT_SERVICE_KEY`를 사용합니다.
+- 수집기: `journal/scripts/fetch_molit_apt_rent.py`; 정규화기: `journal/scripts/parse_molit_apt_rent.py`
+- 전국 시군구별 API 응답을 수집하고, 거래자료가 없는 지역과 요청 실패 지역을 manifest에서 구분합니다.
+- 보증금·월세액은 만원 단위로 정규화하며, 전세·월세 구분은 API의 `rentGbn` 원문을 사용합니다. 원 API 항목 전체는 `raw_fields_json`으로 보존합니다.
+- 계약구분·계약기간·종전 보증금·종전 월세 등 부가 필드도 보존합니다. 월세액 0을 별도 계약 유형으로 추정하지 않습니다.
+- 월간 집계는 `journal/data/molit-rent/latest-summary.json`에 게시하며, 원본 XML·manifest·정규화 CSV는 Actions Artifact로 30일 보관합니다.
+- 매월 10일 03:00 KST에 전월 계약 자료를 수집하고, 수동 실행 시 계약년월을 지정할 수 있습니다.
+
 ## 한국부동산원 R-ONE
 - 개발가이드: https://www.reb.or.kr/r-one/portal/openapi/openApiDevPage.do
 - API 주소 기본형: `https://www.reb.or.kr/r-one/openapi/`

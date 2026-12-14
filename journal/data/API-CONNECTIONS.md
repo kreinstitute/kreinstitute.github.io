@@ -1,0 +1,49 @@
+# 공식 통계 API 연결 현황 및 발급 안내
+
+## 기관별 접근 방식
+
+| 기관·자료 | 공식 접근 | 인증 | KREI 활용 |
+|---|---|---|---|
+| 국토교통부 아파트 매매 실거래 | 공공데이터포털 REST API | 서비스키 필요 | 지역코드·계약월별 거래 원자료 |
+| 한국부동산원 R-ONE 통계 | R-ONE Open API | KEY 발급 필요(미인증은 샘플) | 주택가격·전세가격·지가 등 통계표 |
+| 한국은행 ECOS | ECOS Open API | 인증키 신청 필요 | 기준금리·금융·거시경제 |
+| KOSIS | KOSIS Open API | 인증키 필수 | 인구·가구·소득·주택 관련 통계 |
+
+기관별 인증키와 통계표 코드는 운영진이 공식 사이트에서 확인합니다. 인증키는 채팅이나 저장소 파일에 넣지 말고 GitHub 저장소의 Settings → Secrets and variables → Actions → New repository secret에 등록합니다.
+
+## 국토교통부 아파트 매매 실거래가 API
+
+- 공식 안내: https://www.data.go.kr/data/15126469/openapi.do
+- 엔드포인트: `https://apis.data.go.kr/1613000/RTMSDataSvcAptTrade/getRTMSDataSvcAptTrade`
+- 필수 조회조건: `LAWD_CD`(법정동 앞 5자리), `DEAL_YMD`(계약년월 YYYYMM), 서비스키
+- GitHub Secret 이름: `MOLIT_SERVICE_KEY`
+- 코드 파일: `journal/data/lawd_codes.csv` (법정동 5자리 코드 및 지역명 입력)
+- 실행: Actions → Download MOLIT Apartment Sale Data → Run workflow → 계약년월 입력
+- 결과: 원본 XML 페이지와 수집 manifest가 검토용 Artifact로 30일 보관됩니다.
+
+### 최초 1회 운영진 설정
+1. 공공데이터포털에서 위 API의 활용 신청 및 서비스키 발급
+2. GitHub 저장소 Settings → Secrets and variables → Actions에서 `MOLIT_SERVICE_KEY` 생성
+3. `lawd_codes.csv`에 분석 대상 법정동 코드 입력
+4. Actions에서 월을 지정해 수동 실행
+5. Artifact의 manifest와 XML 응답을 확인하고, 누락 지역·오류 여부를 검토
+
+## 한국부동산원 R-ONE
+- 개발가이드: https://www.reb.or.kr/r-one/portal/openapi/openApiDevPage.do
+- API 주소 기본형: `https://www.reb.or.kr/r-one/openapi/`
+- 인증키는 R-ONE 로그인 후 발급합니다.
+- 인증키 없이 호출하면 샘플 데이터만 반환되므로 실제 통계 수집에 사용하면 안 됩니다.
+- 서비스별 URL·통계표 ID·지역분류·항목 ID는 Open API 목록과 명세서에서 확정한 뒤 연결합니다.
+
+## 한국은행 ECOS / KOSIS
+- ECOS: https://ecos.bok.or.kr/api/
+- KOSIS: https://kosis.kr/openapi/
+- 두 서비스 모두 인증키 발급 및 통계표/계열 식별자 확인 후 연결합니다.
+- API 응답을 저장하기 전 통계표 정의, 단위, 기준시점, 수정 이력을 확인합니다.
+
+## 데이터 취급 원칙
+- 원본 응답은 가공 데이터와 분리하고, 수집 시점과 요청조건을 manifest에 남깁니다.
+- API 오류·미수집 지역을 0건으로 간주하지 않습니다.
+- 원자료의 정정·추가 신고로 거래 건수가 변할 수 있으므로 수집일과 계약월을 구분합니다.
+- 원본 XML 수집 성공이 곧 통계 분석 또는 발간 승인이라는 뜻은 아닙니다.
+- 원본 자료의 재배포·인용 조건을 각 기관 약관에서 확인한 뒤 공개합니다.

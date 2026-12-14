@@ -1,0 +1,29 @@
+{
+  "provider": "한국부동산원",
+  "api": "https://www.reb.or.kr/r-one/openapi/SttsApiTblData.do",
+  "frequency": "MM",
+  "series": [
+    {
+      "series_id": "apt_sale_transaction_index",
+      "name_ko": "아파트 매매 실거래가격지수",
+      "statbl_id": "A_2024_00178",
+      "frequency": "MM",
+      "item_id": "100001",
+      "base_period": "2017-11=100",
+      "source_url": "https://www.reb.or.kr/r-one/portal/stat/easyStatPage/A_2024_00178.do",
+      "metadata_url": "https://www.data.go.kr/data/15130326/fileData.do",
+      "notes": "월간 지역별 아파트 매매 실거래가격지수. 계절조정 여부와 세부 공표범위는 원 통계표 메타데이터를 함께 확인한다."
+    },
+    {
+      "series_id": "apt_jeonse_transaction_index",
+      "name_ko": "아파트 전세 실거래가격지수",
+      "statbl_id": "A_2024_00182",
+      "frequency": "MM",
+      "item_id": "100001",
+      "base_period": "2017-11=100",
+      "source_url": "https://www.reb.or.kr/r-one/portal/stat/easyStatPage/A_2024_00182.do",
+      "metadata_url": "https://www.data.go.kr/data/15130327/fileData.do",
+      "notes": "월간 지역별 아파트 전세 실거래가격지수. 아파트 전세 통계는 월별 전국·시도·서울 생활권역 기준으로 공표된다."
+    }
+  ]
+}

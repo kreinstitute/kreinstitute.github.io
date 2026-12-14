@@ -7,6 +7,11 @@ on:
         description: "Contract month (YYYYMM)"
         required: true
         default: "202611"
+  push:
+    branches: [main]
+    paths:
+      - "journal/scripts/fetch_molit_apt_trade.py"
+      - ".github/workflows/download-molit-apartment-trades.yml"
 
 permissions:
   contents: write
@@ -20,14 +25,18 @@ jobs:
         uses: actions/setup-python@v5
         with:
           python-version: "3.12"
-      - name: Validate month
+      - name: Select and validate month
+        id: month
         env:
-          MONTH: ${{ inputs.month }}
+          INPUT_MONTH: ${{ inputs.month }}
         run: |
+          MONTH="$INPUT_MONTH"
+          if [[ -z "$MONTH" ]]; then MONTH="$(date -u -d 'last month' +%Y%m)"; fi
           if [[ ! "$MONTH" =~ ^[0-9]{6}$ ]] || (( 10#${MONTH:4:2} < 1 || 10#${MONTH:4:2} > 12 )); then
             echo "Month must be valid YYYYMM"
             exit 1
           fi
+          echo "value=$MONTH" >> "$GITHUB_OUTPUT"
       - name: Build nationwide LAWD code list from official MOLIT source
         run: |
           python journal/scripts/build_lawd_codes.py \
@@ -47,12 +56,12 @@ jobs:
       - name: Download official raw XML
         env:
           MOLIT_SERVICE_KEY: ${{ secrets.MOLIT_SERVICE_KEY }}
-          MONTH: ${{ inputs.month }}
+          MONTH: ${{ steps.month.outputs.value }}
         run: |
           python journal/scripts/fetch_molit_apt_trade.py --month "$MONTH" --codes journal/data/lawd_codes.csv --output-dir build/molit
       - name: Upload raw data for review
         uses: actions/upload-artifact@v4
         with:
-          name: molit-apartment-trades-${{ inputs.month }}
+          name: molit-apartment-trades-${{ steps.month.outputs.value }}
           path: build/molit/
           retention-days: 30

@@ -219,7 +219,7 @@ def load_series(path):
     series = config.get("series")
     if not isinstance(series, list) or not series:
         raise ValueError("series configuration must contain a non-empty 'series' list")
-    required = {"series_id", "name_ko", "statbl_id", "frequency", "item_id", "base_period", "source_url"}
+    required = {"series_id", "name_ko", "statbl_id", "frequency", "item_id", "start_year", "base_period", "source_url"}
     for item in series:
         missing = required - set(item)
         if missing:
@@ -253,7 +253,10 @@ def main():
     all_rows = []
     series_summary = []
     for series in series_list:
-        rows = collect_series(api_key, series, args.start_year, args.end_year, args.page_size, collected_at)
+        series_start_year = max(args.start_year, int(series["start_year"]))
+        if series_start_year > args.end_year:
+            raise SystemExit("ERROR: end year precedes a configured series start year")
+        rows = collect_series(api_key, series, series_start_year, args.end_year, args.page_size, collected_at)
         all_rows.extend(rows)
         latest_period = max(row["period"] for row in rows)
         latest_rows = [row for row in rows if row["period"] == latest_period]
@@ -264,6 +267,7 @@ def main():
             "statbl_id": series["statbl_id"],
             "record_count": len(rows),
             "region_count": len({row["region_code"] or row["region_name"] for row in rows}),
+            "start_year": series_start_year,
             "first_period": min(row["period"] for row in rows),
             "latest_period": latest_period,
             "latest_national_value": national["value"] if national else None,
@@ -282,7 +286,7 @@ def main():
     data = {
         "provider": config.get("provider", "한국부동산원"),
         "generated_at": collected_at,
-        "start_year": args.start_year,
+        "start_year": min(int(item["start_year"]) for item in series_list),
         "end_year": args.end_year,
         "frequency": "월간",
         "series": series_list,
@@ -294,7 +298,7 @@ def main():
         "provider": config.get("provider", "한국부동산원"),
         "generated_at": collected_at,
         "source_api": API_URL,
-        "start_year": args.start_year,
+        "start_year": min(int(item["start_year"]) for item in series_list),
         "end_year": args.end_year,
         "series_count": len(series_list),
         "record_count": len(all_rows),

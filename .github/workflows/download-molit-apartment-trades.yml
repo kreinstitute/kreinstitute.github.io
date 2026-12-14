@@ -59,7 +59,10 @@ jobs:
           MONTH: ${{ steps.month.outputs.value }}
         run: |
           python journal/scripts/fetch_molit_apt_trade.py --month "$MONTH" --codes journal/data/lawd_codes.csv --output-dir build/molit
-      - name: Upload raw data for review
+      - name: Normalize official XML into nationwide CSV
+        run: |
+          python journal/scripts/parse_molit_apt_trade.py --input-dir "build/molit/$MONTH" --output-dir build/molit/processed
+      - name: Upload raw data and normalized dataset for review
         uses: actions/upload-artifact@v4
         with:
           name: molit-apartment-trades-${{ steps.month.outputs.value }}

@@ -18,4 +18,60 @@ class RentParserTests(unittest.TestCase):
         import xml.etree.ElementTree as ET
         item=ET.fromstring("<item><dealYear>2026</dealYear><dealMonth>11</dealMonth><dealDay>5</dealDay><excluUseAr>84</excluUseAr><deposit>오류</deposit></item>")
         with self.assertRaises(ValueError): P.parse_item(item,"11680","서울특별시 강남구","202611","raw.xml")
+
+    def test_cli_builds_summary_and_preserves_zero_rent_and_district_status(self):
+        import xml.etree.ElementTree as ET
+        with tempfile.TemporaryDirectory() as directory:
+            base = Path(directory)
+            input_dir = base / "raw"
+            output_dir = base / "processed"
+            input_dir.mkdir()
+            xml = (
+                "<response><header><resultCode>000</resultCode><resultMsg>OK</resultMsg></header>"
+                "<body><totalCount>1</totalCount><items><item><dealYear>2026</dealYear>"
+                "<dealMonth>11</dealMonth><dealDay>5</dealDay><umdNm>역삼동</umdNm>"
+                "<aptNm>테스트아파트</aptNm><jibun>1</jibun><excluUseAr>84.5</excluUseAr>"
+                "<buildYear>2010</buildYear><floor>12</floor><rentGbn>전세</rentGbn>"
+                "<deposit>50,000</deposit><monthlyRent>0</monthlyRent><contractType>신규</contractType>"
+                "<contractTerm>26.01~28.01</contractTerm><preDeposit>0</preDeposit>"
+                "<preMonthlyRent>0</preMonthlyRent></item></items></body></response>"
+            )
+            (input_dir / "11680_page_0001.xml").write_text(xml, encoding="utf-8")
+            manifest = {
+                "month": "202611",
+                "district_count": 2,
+                "failures": [],
+                "districts": [
+                    {"lawd_cd": "11680", "region_name": "서울특별시 강남구", "status": "collected"},
+                    {"lawd_cd": "11110", "region_name": "서울특별시 종로구", "status": "no_data"},
+                ],
+                "records": [{
+                    "lawd_cd": "11680",
+                    "region_name": "서울특별시 강남구",
+                    "raw_file": "11680_page_0001.xml",
+                    "item_count": 1,
+                }],
+            }
+            (input_dir / "manifest.json").write_text(json.dumps(manifest), encoding="utf-8")
+            old_argv = sys.argv
+            try:
+                sys.argv = [
+                    "parse_molit_apt_rent.py",
+                    "--input-dir", str(input_dir),
+                    "--output-dir", str(output_dir),
+                ]
+                P.main()
+            finally:
+                sys.argv = old_argv
+            summary = json.loads((output_dir / "summary.json").read_text(encoding="utf-8"))
+            self.assertEqual(summary["transaction_count"], 1)
+            self.assertEqual(summary["districts_without_transaction_records"], 1)
+            self.assertEqual(summary["lease_type_counts"]["전세"], 1)
+            self.assertEqual(len(summary["district_transaction_counts"]), 2)
+            import csv
+            with (output_dir / "molit_apt_rent_202611.csv").open(encoding="utf-8-sig") as handle:
+                row = next(csv.DictReader(handle))
+            self.assertEqual(row["monthly_rent_10k_krw"], "0")
+            self.assertEqual(json.loads(row["raw_fields_json"])["rentGbn"], "전세")
+
 if __name__=="__main__": unittest.main()

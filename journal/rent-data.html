@@ -1,0 +1,42 @@
+<!doctype html>
+<html lang="ko"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#14283f">
+<meta name="description" content="국토교통부 공식 아파트 전월세 실거래 자료의 전국 수집 현황.">
+<title>전국 아파트 전월세 데이터 | KREI</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;600;700;800&family=Playfair+Display:wght@500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../style.css"><link rel="stylesheet" href="journal.css">
+<style>
+.hero{background:#14283f;color:#fff;padding:68px 0 56px}.hero h1{font-size:clamp(30px,5vw,52px);line-height:1.2;margin:18px 0}.hero h1 em{color:#d6b46b;font-style:normal}.lead{color:#cbd4df;max-width:720px;line-height:1.8}
+.wrap{padding:48px 0 80px}.cards{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin:24px 0 36px}.card{border:1px solid #e5e8ed;padding:20px;background:white}.card small{color:#687586}.card strong{display:block;font-size:29px;color:#14283f;margin:9px 0}.panel{border:1px solid #e5e8ed;background:white;padding:22px;margin:22px 0}.panel h2{font-size:19px;color:#14283f;margin:0 0 18px}.grid{display:grid;grid-template-columns:1fr 1fr;gap:20px}.bar{display:grid;grid-template-columns:100px 1fr 58px;gap:10px;align-items:center;margin:11px 0;font-size:13px}.track{height:9px;background:#eef1f4;border-radius:8px;overflow:hidden}.fill{height:100%;background:#c6a15b}.value{text-align:right;font-variant-numeric:tabular-nums}.table-wrap{overflow:auto}.data-table{width:100%;border-collapse:collapse;min-width:480px}.data-table th,.data-table td{padding:11px 12px;border-bottom:1px solid #edf0f3;text-align:left;font-size:13px}.data-table th{background:#f6f7f9}.data-table td:last-child,.data-table th:last-child{text-align:right}.note{background:#f6f7f9;padding:17px;color:#5e6876;font-size:13px;line-height:1.8}.error{padding:20px;background:#fff5f2;color:#963b2c}
+@media(max-width:760px){.cards{grid-template-columns:repeat(2,1fr)}.grid{grid-template-columns:1fr}}
+</style></head><body>
+<div class="topline"></div><header class="site-header"><div class="container header-inner">
+<a class="brand" href="../index.html"><span class="brand-mark">K<span>R</span>I</span><span class="brand-copy"><strong>한국부동산투자연구회</strong><small>KOREA REAL ESTATE INVESTMENT RESEARCH INSTITUTE</small></span></a>
+<nav class="main-nav" aria-label="주요 메뉴"><a href="../index.html">연구회 홈</a><a href="index.html">KREI JOURNAL</a><a href="market-data.html">아파트 매매</a><a href="data-sources.html">데이터 출처</a></nav><a class="header-cta" href="../index.html#membership">회원 안내 <span>↗</span></a>
+</div></header>
+<main><section class="hero"><div class="container"><p class="eyebrow light">KREI · NATIONAL RENTAL DATA</p><h1>전국 아파트<br><em>전월세 실거래 데이터</em></h1><p class="lead">국토교통부 아파트 전월세 실거래가 API를 바탕으로 전국 지역별 자료 수집 범위와 전세·월세 구분을 공개합니다. 임대차 신고자료와 확정일자 자료의 특성을 고려해, 단순 집계가 시장 전체 계약을 완전하게 대표한다고 해석하지 않습니다.</p></div></section>
+<section class="wrap"><div class="container"><div class="section-heading"><div><p class="eyebrow">NATIONAL SNAPSHOT</p><h2>월간 수집 현황</h2></div><p id="period">자료 확인 중</p></div>
+<div id="error" class="error" hidden></div><div id="dashboard" hidden>
+<div class="cards"><div class="card"><small>수집 레코드</small><strong id="total">—</strong></div><div class="card"><small>자료 반환 지역</small><strong id="covered">—</strong></div><div class="card"><small>무자료 응답 지역</small><strong id="empty">—</strong></div><div class="card"><small>수집 실패 지역</small><strong id="failed">—</strong></div></div>
+<div class="grid"><section class="panel"><h2>전세·월세 구분</h2><div id="lease-bars"></div></section><section class="panel"><h2>시도별 수집 건수</h2><div id="province-bars"></div></section></div>
+<section class="panel"><h2>시군구별 수집 현황</h2><div class="table-wrap"><table class="data-table"><thead><tr><th>지역</th><th>법정동 코드</th><th>상태</th><th>자료 건수</th></tr></thead><tbody id="districts"></tbody></table></div></section>
+<div class="note">자료 해석 유의사항: 국토교통부 설명상 본 자료는 부동산 거래신고 자료 및 주택임대차보호법에 따른 확정일자 자료를 포함합니다. 계약 갱신·신규 여부, 계약기간, 보증금·월세 조건을 함께 확인해야 하며, 이 페이지의 수집 건수만으로 임대료 상승률이나 시장 전체의 거래량을 단정하지 않습니다. 금액 단위는 만원, 면적 단위는 ㎡입니다.</div>
+<p class="data-source">출처: <a href="https://www.data.go.kr/data/15126474/openapi.do" target="_blank" rel="noopener">국토교통부 아파트 전월세 실거래가 자료 API</a> · 집계: 한국부동산투자연구회</p>
+</div></div></section></main>
+<footer class="site-footer"><div class="container footer-bottom"><span>© <span id="year"></span> KREI. ALL RIGHTS RESERVED.</span><span><a href="market-data.html">아파트 매매 데이터 보기</a></span></div></footer>
+<script>
+document.getElementById("year").textContent=new Date().getFullYear();
+fetch("data/molit-rent/latest-summary.json").then(r=>{if(!r.ok)throw new Error("아직 첫 번째 전월세 수집 결과가 공개되지 않았습니다. 자동 수집 완료 후 이 화면에 표시됩니다.");return r.json()}).then(d=>{
+const fmt=n=>Number(n||0).toLocaleString("ko-KR");
+document.getElementById("period").textContent=d.contract_month.slice(0,4)+"년 "+d.contract_month.slice(4,6)+"월 계약 기준";
+document.getElementById("total").textContent=fmt(d.transaction_count);
+document.getElementById("covered").textContent=fmt(d.districts_with_transactions)+" / "+fmt(d.expected_district_count);
+document.getElementById("empty").textContent=fmt(d.districts_without_transaction_records);
+document.getElementById("failed").textContent=fmt(d.districts_failed);
+function bars(target,entries){const max=Math.max(...entries.map(x=>Number(x[1])||0),1);document.getElementById(target).innerHTML=entries.sort((a,b)=>b[1]-a[1]).map(([n,v])=>'<div class="bar"><span>'+n+'</span><div class="track"><div class="fill" style="width:'+Math.max(1,v/max*100)+'%"></div></div><span class="value">'+fmt(v)+'</span></div>').join("")}
+bars("lease-bars",Object.entries(d.lease_type_counts||{}));bars("province-bars",Object.entries(d.province_transaction_counts||{}));
+document.getElementById("districts").innerHTML=(d.district_transaction_counts||[]).sort((a,b)=>b.transaction_rows-a.transaction_rows).map(x=>'<tr><td>'+x.region_name+'</td><td>'+x.lawd_cd+'</td><td>'+(x.status==="no_data"?"무자료 응답":x.status==="failed"?"수집 실패":"수집 완료")+'</td><td>'+fmt(x.transaction_rows)+'</td></tr>').join("");
+document.getElementById("dashboard").hidden=false;
+}).catch(e=>{const el=document.getElementById("error");el.textContent=e.message;el.hidden=false});
+</script></body></html>

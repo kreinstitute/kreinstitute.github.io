@@ -35,7 +35,13 @@ def main():
     m=json.loads(mp.read_text(encoding="utf-8")); month=str(m.get("month",""))
     if not re.fullmatch(r"\d{6}",month) or not 1 <= int(month[4:]) <= 12: raise SystemExit("ERROR: manifest month must be valid YYYYMM")
     if m.get("failures"): raise SystemExit(f"ERROR: manifest has {len(m['failures'])} failed districts; refusing to label data complete")
-    records=m.get("records",[]); regions={}
+    records=m.get("records",[]); regions={}; district_meta={}
+    for district in m.get("districts",[]):
+        code=str(district.get("lawd_cd","")); name=str(district.get("region_name","")); status=str(district.get("status",""))
+        if not re.fullmatch(r"\\d{5}",code) or not name or status not in ("collected","no_data","failed"):
+            raise SystemExit(f"ERROR: invalid district status metadata: {district}")
+        district_meta[code]={"lawd_cd":code,"region_name":name,"status":status}
+        regions[code]=name
     for r in records:
         code=str(r.get("lawd_cd","")); name=str(r.get("region_name",""))
         if not re.fullmatch(r"\d{5}",code) or not name: raise SystemExit(f"ERROR: invalid district metadata: {r}")
@@ -62,7 +68,17 @@ def main():
     with out.open("w",encoding="utf-8-sig",newline="") as f:
         w=csv.DictWriter(f,fieldnames=FIELDS); w.writeheader(); w.writerows(rows)
     counts=Counter(x["region_code"] for x in rows); expected=int(m.get("district_count",len(regions)))
-    summary={"provider":"국토교통부","dataset":"아파트 매매 실거래가 자료제공 API","contract_month":month,"expected_district_count":expected,"districts_with_transactions":len(counts),"districts_without_transaction_records":max(0,expected-len(counts)),"xml_page_count":len(files),"transaction_count":len(rows),"rows_with_cancellation_or_status_flag":sum(bool(x["cancellation_type_raw"]) for x in rows),"region_transaction_counts":dict(sorted(counts.items())),"output_csv":str(out),"quality_notes":["Cancellation/status fields are preserved verbatim; no interpretation or deletion is applied.","Manifest failures cause processing to stop; districts with no returned records are counted separately.","Amounts are in 10,000 KRW units; area is square metres."]}
+    if not district_meta:
+        district_meta={code:{"lawd_cd":code,"region_name":name,"status":"collected" if code in counts else "no_data"} for code,name in regions.items()}
+    district_rows=[]
+    for code,meta in sorted(district_meta.items()):
+        district_rows.append({**meta,"transaction_rows":counts.get(code,0)})
+    province_counts=Counter()
+    for code,name in regions.items():
+        if code in counts: province_counts[name.split()[0]] += counts[code]
+    status_counts=Counter(item["status"] for item in district_rows)
+    flagged=sum(x["cancellation_type_raw"]=="O" for x in rows)
+    summary={"provider":"국토교통부","dataset":"아파트 매매 실거래가 자료제공 API","source_url":"https://www.data.go.kr/data/15126469/openapi.do","contract_month":month,"expected_district_count":expected,"districts_with_transactions":len(counts),"districts_without_transaction_records":status_counts.get("no_data",max(0,expected-len(counts))),"districts_failed":status_counts.get("failed",0),"district_status_counts":dict(status_counts),"xml_page_count":len(files),"transaction_count":len(rows),"rows_with_cdealType_O":flagged,"rows_with_blank_cdealType":sum(not x["cancellation_type_raw"] for x in rows),"province_transaction_counts":dict(sorted(province_counts.items())),"district_transaction_counts":district_rows,"region_transaction_counts":dict(sorted(counts.items())),"amount_unit":"10,000 KRW","area_unit":"m²","output_csv":str(out),"quality_notes":["cdealType values are preserved and counted as supplied by the API; rows are not removed from the normalized CSV.","No-data districts are distinguished from collection failures using the per-district manifest.","Amounts are in 10,000 KRW units; area is square metres."]}
     (a.output_dir/"summary.json").write_text(json.dumps(summary,ensure_ascii=False,indent=2)+"\n",encoding="utf-8")
     print(json.dumps({k:summary[k] for k in ("contract_month","expected_district_count","districts_with_transactions","districts_without_transaction_records","xml_page_count","transaction_count","rows_with_cancellation_or_status_flag")},ensure_ascii=False))
 if __name__=="__main__": main()

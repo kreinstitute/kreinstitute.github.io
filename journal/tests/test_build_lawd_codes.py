@@ -54,5 +54,26 @@ class BuildLawdCodesTests(unittest.TestCase):
             make_lawd_rows("법정동코드,시도명,시군구명\n")
 
 
+    def test_http_get_retries_transient_timeout(self):
+        from unittest.mock import MagicMock, patch
+        import urllib.error
+        import build_lawd_codes
+        response = MagicMock()
+        response.__enter__.return_value.read.return_value = b"ok"
+        with patch("build_lawd_codes.urllib.request.urlopen", side_effect=[urllib.error.URLError("timed out"), response]) as mocked, patch("build_lawd_codes.time.sleep"):
+            self.assertEqual(build_lawd_codes.http_get("https://example.test/data"), b"ok")
+        self.assertEqual(mocked.call_count, 2)
+
+    def test_http_get_does_not_retry_permanent_http_error(self):
+        from unittest.mock import patch
+        import urllib.error
+        import build_lawd_codes
+        error = urllib.error.HTTPError("https://example.test/data", 404, "not found", {}, None)
+        with patch("build_lawd_codes.urllib.request.urlopen", side_effect=error) as mocked:
+            with self.assertRaises(urllib.error.HTTPError):
+                build_lawd_codes.http_get("https://example.test/data")
+        self.assertEqual(mocked.call_count, 1)
+
+
 if __name__ == "__main__":
     unittest.main()

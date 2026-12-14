@@ -6,6 +6,8 @@ import io
 import json
 import re
 import sys
+import time
+import urllib.error
 import urllib.parse
 import urllib.request
 import zipfile
@@ -19,7 +21,8 @@ DOWNLOAD_BASE = "https://www.data.go.kr/cmm/cmm/fileDownload.do"
 USER_AGENT = "Mozilla/5.0 (compatible; KREI-LAWD-Code-Builder/1.0)"
 
 
-def http_get(url, referer=DATASET_PAGE):
+def http_get(url, referer=DATASET_PAGE, attempts=4):
+    """Fetch a portal resource with bounded retries for transient network/server errors."""
     request = urllib.request.Request(
         url,
         headers={
@@ -27,10 +30,25 @@ def http_get(url, referer=DATASET_PAGE):
             "Accept": "*/*",
             "Referer": referer,
             "X-Requested-With": "XMLHttpRequest",
+            "Connection": "close",
         },
     )
-    with urllib.request.urlopen(request, timeout=90) as response:
-        return response.read()
+    last_error = None
+    for attempt in range(1, attempts + 1):
+        try:
+            with urllib.request.urlopen(request, timeout=90) as response:
+                return response.read()
+        except urllib.error.HTTPError as exc:
+            if exc.code not in (408, 429, 500, 502, 503, 504):
+                raise
+            last_error = exc
+        except (urllib.error.URLError, TimeoutError, ConnectionError) as exc:
+            last_error = exc
+        if attempt < attempts:
+            delay = min(2 ** attempt, 16)
+            print(f"Temporary portal download failure; retry {attempt}/{attempts-1} in {delay}s: {last_error}", file=sys.stderr, flush=True)
+            time.sleep(delay)
+    raise RuntimeError(f"Official data portal request failed after {attempts} attempts: {last_error}") from last_error
 
 
 def discover_dataset_keys(page_html):

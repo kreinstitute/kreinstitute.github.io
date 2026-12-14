@@ -99,8 +99,8 @@ def main():
     manifest = {"month":args.month,"district_count":len(districts),"workers":args.workers,
         "districts":[{key:value for key,value in row.items() if key != "records"} for row in results],
         "records":records,"failures":failures}
-    (output / "manifest.json").write_text(json.dumps(manifest,ensure_ascii=False,indent=2)+"\\n",encoding="utf-8")
+    (output / "manifest.json").write_text(json.dumps(manifest,ensure_ascii=False,indent=2)+"\n",encoding="utf-8")
     print(f"Saved {len(records)} XML page(s); failures {len(failures)}; output {output}")
-    if failures: print("\\n".join(failures),file=sys.stderr); raise SystemExit(1)
+    if failures: print("\n".join(failures),file=sys.stderr); raise SystemExit(1)
 
 if __name__ == "__main__": main()

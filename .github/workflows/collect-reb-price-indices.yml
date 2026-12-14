@@ -1,0 +1,85 @@
+name: Collect REB Apartment Transaction Price Indices
+
+on:
+  schedule:
+    # 04:00 KST on the 20th of each month.
+    - cron: "0 19 19 * *"
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - "journal/scripts/fetch_reb_price_indices.py"
+      - "journal/data/reb/price-index-series.json"
+      - ".github/workflows/collect-reb-price-indices.yml"
+
+permissions:
+  contents: write
+
+jobs:
+  collect:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Check R-ONE API credential
+        id: credential
+        env:
+          REB_API_KEY: ${{ secrets.REB_API_KEY }}
+        run: |
+          if [[ -z "$REB_API_KEY" ]]; then
+            echo "available=false" >> "$GITHUB_OUTPUT"
+            echo "REB_API_KEY is not configured. Skipping collection; no sample-mode data will be published."
+          else
+            echo "available=true" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: Set up Python
+        if: steps.credential.outputs.available == 'true'
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Collect all configured monthly index tables
+        if: steps.credential.outputs.available == 'true'
+        env:
+          REB_API_KEY: ${{ secrets.REB_API_KEY }}
+        run: |
+          python journal/scripts/fetch_reb_price_indices.py \
+            --config journal/data/reb/price-index-series.json \
+            --output-dir build/reb \
+            --start-year 2006 \
+            --end-year "$(date -u +%Y)" \
+            --page-size 1000
+
+      - name: Publish verified latest data to the website
+        if: steps.credential.outputs.available == 'true'
+        run: |
+          mkdir -p journal/data/reb
+          cp build/reb/summary.json journal/data/reb/latest-summary.json
+          cp build/reb/latest-data.json journal/data/reb/latest-data.json
+          cp build/reb/price-indices.csv journal/data/reb/latest.csv
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add journal/data/reb/latest-summary.json journal/data/reb/latest-data.json journal/data/reb/latest.csv
+          if ! git diff --cached --quiet; then
+            git commit -m "Publish monthly REB apartment transaction price indices"
+            for attempt in 1 2 3; do
+              git pull --rebase origin main
+              if git push; then break; fi
+              if [[ "$attempt" -eq 3 ]]; then
+                echo "Could not publish REB index data after three attempts."
+                exit 1
+              fi
+              sleep 2
+            done
+          else
+            echo "REB index data is already current."
+          fi
+
+      - name: Upload raw normalized data and summary
+        if: always() && steps.credential.outputs.available == 'true'
+        uses: actions/upload-artifact@v4
+        with:
+          name: reb-apartment-price-indices
+          path: build/reb/
+          retention-days: 30

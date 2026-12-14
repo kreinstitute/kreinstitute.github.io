@@ -1,0 +1,69 @@
+import importlib.util
+import unittest
+from pathlib import Path
+SPEC = importlib.util.spec_from_file_location(
+    "reb_price_indices",
+    Path(__file__).parents[1] / "scripts" / "fetch_reb_price_indices.py",
+)
+P = importlib.util.module_from_spec(SPEC)
+SPEC.loader.exec_module(P)
+
+class REBPriceIndexTests(unittest.TestCase):
+    def test_month_period_from_identifier(self):
+        self.assertEqual(P.parse_period({"WRTTIME_IDTFR_ID":"201711","WRTTIME_DESC":"2017년 11월"}), "2017-11")
+
+    def test_month_period_from_label_fallback(self):
+        self.assertEqual(P.parse_period({"WRTTIME_DESC":"2026년 10월"}), "2026-10")
+
+    def test_extract_normal_response_and_total_count(self):
+        payload = {"SttsApiTblData":[
+            {"head":[{"list_total_count":"2"}]},
+            {"row":[{"DTA_VAL":"100.5"},{"DTA_VAL":"101.0"}]}
+        ]}
+        rows, total = P.extract_result(payload)
+        self.assertEqual(total, 2)
+        self.assertEqual(len(rows), 2)
+
+    def test_api_error_is_rejected(self):
+        with self.assertRaises(RuntimeError):
+            P.extract_result({"RESULT":{"CODE":"ERROR-300","MESSAGE":"invalid request"}})
+
+    def test_normalize_row_preserves_region_and_index(self):
+        series = {
+            "series_id":"apt_sale_transaction_index",
+            "name_ko":"아파트 매매 실거래가격지수",
+            "statbl_id":"A_2024_00178",
+            "frequency":"MM",
+            "item_id":"100001",
+            "base_period":"2017-11=100",
+            "source_url":"https://www.reb.or.kr/r-one/portal/stat/easyStatPage/A_2024_00178.do"
+        }
+        raw = {
+            "WRTTIME_IDTFR_ID":"202610",
+            "WRTTIME_DESC":"2026년 10월",
+            "CLS_ID":"500001",
+            "CLS_NM":"전국",
+            "CLS_FULLNM":"전국",
+            "ITM_ID":"100001",
+            "ITM_NM":"지수",
+            "DTA_VAL":"123.456",
+            "UI_NM":"지수"
+        }
+        row = P.normalize_row(raw, series, "2026-12-15")
+        self.assertEqual(row["period"], "2026-10")
+        self.assertEqual(row["region_code"], "500001")
+        self.assertEqual(row["value"], "123.456")
+        self.assertEqual(row["base_period"], "2017-11=100")
+
+    def test_wrong_item_code_is_rejected(self):
+        series = {"series_id":"apt","item_id":"100001"}
+        raw = {"ITM_ID":"100002","DTA_VAL":"100","WRTTIME_IDTFR_ID":"202610","CLS_NM":"전국"}
+        with self.assertRaises(ValueError):
+            P.normalize_row(raw, series, "2026-12-15")
+
+    def test_missing_period_is_rejected(self):
+        with self.assertRaises(ValueError):
+            P.parse_period({"WRTTIME_IDTFR_ID":"not-a-date","WRTTIME_DESC":""})
+
+if __name__ == "__main__":
+    unittest.main()

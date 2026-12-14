@@ -1,0 +1,38 @@
+name: Download MOLIT Apartment Sale Data
+
+on:
+  workflow_dispatch:
+    inputs:
+      month:
+        description: "Contract month (YYYYMM)"
+        required: true
+        default: "202611"
+
+permissions:
+  contents: read
+
+jobs:
+  download:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Validate month
+        env:
+          MONTH: ${{ inputs.month }}
+        run: |
+          if [[ ! "$MONTH" =~ ^[0-9]{6}$ ]] || (( 10#${MONTH:4:2} < 1 || 10#${MONTH:4:2} > 12 )); then
+            echo "Month must be valid YYYYMM"
+            exit 1
+          fi
+      - name: Download official raw XML
+        env:
+          MOLIT_SERVICE_KEY: ${{ secrets.MOLIT_SERVICE_KEY }}
+          MONTH: ${{ inputs.month }}
+        run: |
+          python journal/scripts/fetch_molit_apt_trade.py --month "$MONTH" --codes journal/data/lawd_codes.csv --output-dir build/molit
+      - name: Upload raw data for review
+        uses: actions/upload-artifact@v4
+        with:
+          name: molit-apartment-trades-${{ inputs.month }}
+          path: build/molit/
+          retention-days: 30

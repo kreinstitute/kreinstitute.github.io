@@ -1,0 +1,57 @@
+name: Monthly KREI Journal Checklist
+
+on:
+  workflow_dispatch:
+  schedule:
+    # 매월 1일 한국시간 오전 9시
+    - cron: "0 0 1 * *"
+
+permissions:
+  issues: write
+  contents: read
+
+jobs:
+  create-editorial-checklist:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Create monthly editorial checklist
+        uses: actions/github-script@v7
+        with:
+          script: |
+            const now = new Date();
+            const kst = new Date(now.getTime() + 9 * 60 * 60 * 1000);
+            const month = kst.toISOString().slice(0, 7);
+            const title = `[KREI JOURNAL] ${month}호 발간 준비 및 검수`;
+            const existing = await github.rest.issues.listForRepo({
+              owner: context.repo.owner,
+              repo: context.repo.repo,
+              state: "all",
+              per_page: 100
+            });
+            if (existing.data.some(issue => issue.title === title)) {
+              core.info(`Checklist already exists: ${title}`);
+              return;
+            }
+            const body = [
+              `## ${month}호 편집 체크리스트`,
+              "",
+              "- [ ] 공식 통계 발표 일정 및 기준 시점 확인",
+              "- [ ] 국토교통부·한국부동산원·한국은행·통계청 등 1차 자료 수집",
+              "- [ ] 수치별 출처 URL, 발표일, 단위, 잠정/확정 여부 기록",
+              "- [ ] 시장동향 및 정책 변화 분석",
+              "- [ ] 지역 심층분석 대상과 선정 근거 확정",
+              "- [ ] 원고·표·차트 초안 작성",
+              "- [ ] 통계와 인용 원문 교차 검증",
+              "- [ ] 투자 권유·수익 보장 등 오해 소지 문구 점검",
+              "- [ ] 운영진 최종 검수 및 승인",
+              "- [ ] 승인 후 PDF와 홈페이지 공개",
+              "",
+              "> 자동 생성된 편집 관리용 체크리스트입니다. AI 원고 생성이나 자동 공개는 수행하지 않습니다."
+            ].join("\n");
+            await github.rest.issues.create({
+              owner: context.repo.owner,
+              repo: context.repo.repo,
+              title,
+              body,
+              labels: ["journal", "editorial"]
+            });

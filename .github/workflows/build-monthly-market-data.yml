@@ -1,0 +1,38 @@
+name: Build KREI Monthly Market Data
+
+on:
+  workflow_dispatch:
+    inputs:
+      issue:
+        description: "Issue folder (YYYY-MM)"
+        required: true
+        default: "2027-01"
+
+permissions:
+  contents: read
+
+jobs:
+  process:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Validate issue identifier
+        shell: bash
+        env:
+          ISSUE: ${{ inputs.issue }}
+        run: |
+          if [[ ! "$ISSUE" =~ ^[0-9]{4}-(0[1-9]|1[0-2])$ ]]; then
+            echo "Issue must use YYYY-MM format"
+            exit 1
+          fi
+      - name: Process official CSV observations
+        env:
+          ISSUE: ${{ inputs.issue }}
+        run: |
+          python journal/scripts/process_market_data.py "journal/issues/$ISSUE/data/market_data.csv" --output-dir "build/$ISSUE"
+      - name: Upload review outputs
+        uses: actions/upload-artifact@v4
+        with:
+          name: krei-market-data-${{ inputs.issue }}
+          path: build/${{ inputs.issue }}/
+          retention-days: 30

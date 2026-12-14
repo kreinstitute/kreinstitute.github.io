@@ -16,7 +16,7 @@
 - 공식 안내: https://www.data.go.kr/data/15126469/openapi.do
 - 엔드포인트: `https://apis.data.go.kr/1613000/RTMSDataSvcAptTrade/getRTMSDataSvcAptTrade`
 - 필수 조회조건: `LAWD_CD`(법정동 앞 5자리), `DEAL_YMD`(계약년월 YYYYMM), 서비스키
-- GitHub Secret 이름: `MOLIT_SERVICE_KEY`
+- GitHub Secret 이름: `MOLIT_SERVICE_KEY`\n- 전국 270개 시군구는 기본 6개 동시 요청으로 조회하며, `--workers`는 1~12 범위에서 조정합니다.\n- manifest의 `districts`에는 모든 지역이 `collected`, `no_data`, `failed` 중 하나로 기록됩니다. 거래가 없는 지역과 조회 실패 지역을 구분합니다.\n- 실패가 있어도 원본 XML·manifest artifact 업로드 단계는 항상 실행되며, workflow 자체는 실패로 표시됩니다.
 - 코드 파일: `journal/data/lawd_codes.csv`
 - 실행: Actions → Download MOLIT Apartment Sale Data → Run workflow → 계약년월 입력
 - 결과: 원본 XML 페이지와 수집 manifest가 검토용 Artifact로 30일 보관됩니다.

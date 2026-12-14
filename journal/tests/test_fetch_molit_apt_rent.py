@@ -75,39 +75,45 @@ class MolitRentFetchTests(unittest.TestCase):
         failure = urllib.error.HTTPError(
             "https://example.test", 400, "bad request", {}, None
         )
-        with patch.object(collector.urllib.request, "urlopen", side_effect=failure) as request:
+        with patch.object(
+            collector.urllib.request, "urlopen", side_effect=failure
+        ) as request:
             with self.assertRaises(RuntimeError):
                 collector.fetch_page("key", "11110", "202611", 1, 1000)
         self.assertEqual(request.call_count, 1)
 
     def test_service_access_fails_fast_for_unregistered_key(self):
-        with patch.object(
-            collector, "fetch_page",
-            return_value=(
-                b'<response><header><resultCode>30</resultCode>'
-                b'<resultMsg>SERVICE_KEY_IS_NOT_REGISTERED_ERROR</resultMsg></header>'
-                b'<body><totalCount>0</totalCount></body></response>'
-            ),
-        ):
+        payload = (
+            b'<response><header><resultCode>30</resultCode>'
+            b'<resultMsg>SERVICE_KEY_IS_NOT_REGISTERED_ERROR</resultMsg></header>'
+            b'<body><totalCount>0</totalCount></body></response>'
+        )
+        with patch.object(collector, "fetch_page", return_value=payload):
             with self.assertRaisesRegex(RuntimeError, "API result 30"):
                 collector.check_service_access("key", "11110", "202611")
 
-    def test_manifest_main_does_not_submit_district_requests_after_auth_failure(self):
+    def test_main_stops_before_nationwide_calls_when_key_is_unregistered(self):
         with tempfile.TemporaryDirectory() as directory:
             root = Path(directory)
             codes = root / "codes.csv"
             codes.write_text(
-                "lawd_cd,region_name\\n11110,서울특별시 종로구\\n",
+                "lawd_cd,region_name\n11110,서울특별시 종로구\n",
                 encoding="utf-8",
             )
             argv = [
                 "fetch_molit_apt_rent.py", "--month", "202611",
                 "--codes", str(codes), "--output-dir", str(root / "raw"),
             ]
-            with patch.dict("os.environ", {"MOLIT_SERVICE_KEY": "test-key"}), \\
-                 patch.object(sys, "argv", argv), \\
-                 patch.object(collector, "check_service_access", side_effect=RuntimeError("HTTP 403: SERVICE_KEY_IS_NOT_REGISTERED_ERROR")), \\
-                 patch.object(collector, "fetch_district") as fetch:
+            with (
+                patch.dict("os.environ", {"MOLIT_SERVICE_KEY": "test-key"}),
+                patch.object(sys, "argv", argv),
+                patch.object(
+                    collector,
+                    "check_service_access",
+                    side_effect=RuntimeError("HTTP 403: SERVICE_KEY_IS_NOT_REGISTERED_ERROR"),
+                ),
+                patch.object(collector, "fetch_district") as fetch,
+            ):
                 with self.assertRaisesRegex(SystemExit, "API 15126474"):
                     collector.main()
                 fetch.assert_not_called()
@@ -134,11 +140,16 @@ class MolitRentFetchTests(unittest.TestCase):
                 "page_count": 0,
                 "records": [],
             }
-            with patch.dict("os.environ", {"MOLIT_SERVICE_KEY": "test-key"}), \
-                 patch.object(sys, "argv", argv), \
-                 patch.object(collector, "check_service_access", return_value=True), \\\n                 patch.object(collector, "fetch_district", return_value=result_row):
+            with (
+                patch.dict("os.environ", {"MOLIT_SERVICE_KEY": "test-key"}),
+                patch.object(sys, "argv", argv),
+                patch.object(collector, "check_service_access", return_value=True),
+                patch.object(collector, "fetch_district", return_value=result_row),
+            ):
                 collector.main()
-            manifest = json.loads((output / "202611" / "manifest.json").read_text(encoding="utf-8"))
+            manifest = json.loads(
+                (output / "202611" / "manifest.json").read_text(encoding="utf-8")
+            )
             self.assertEqual(manifest["month"], "202611")
             self.assertEqual(manifest["districts"][0]["status"], "no_data")
 

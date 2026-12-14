@@ -14,7 +14,6 @@ on:
     branches: [main]
     paths:
       - "journal/scripts/fetch_molit_apt_trade.py"
-      - ".github/workflows/download-molit-apartment-trades.yml"
 
 permissions:
   contents: write

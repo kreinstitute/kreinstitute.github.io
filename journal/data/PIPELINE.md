@@ -32,7 +32,7 @@ series_id,period,region,value,unit,source_id,source_url,published_at,collected_a
 - `status`: preliminary 또는 final
 - `notes`: 계절조정, 표본·기준 변경 등 주의사항
 
-## 로컬 실행
+## 국토교통부 아파트 매매 원자료 정규화\n\n수집 workflow는 원본 XML과 manifest를 저장한 뒤 `journal/scripts/parse_molit_apt_trade.py`를 실행해 월별 통합 CSV와 `summary.json`을 생성합니다. CSV는 계약일, 법정동, 단지, 전용면적, 층, 준공연도, 거래금액(만원), 거래유형 및 API의 해제·상태 원문 필드를 포함합니다. 해제 관련 필드는 의미를 추정하지 않고 원문 그대로 보존합니다. 수집 실패 지역이 manifest에 있으면 정규화를 중단하며, 거래가 반환되지 않은 지역은 실패와 별도로 집계합니다.\n\n```bash\npython journal/scripts/parse_molit_apt_trade.py --input-dir build/molit/202611 --output-dir build/molit/processed\n```\n\n## 로컬 실행
 Python 3 표준 라이브러리만 사용합니다.
 
 ```bash

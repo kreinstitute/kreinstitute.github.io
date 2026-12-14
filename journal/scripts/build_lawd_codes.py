@@ -66,6 +66,11 @@ def make_lawd_rows(csv_text):
         lawd_cd = code[:5]
         if lawd_cd == "00000" or not sido:
             continue
+        # The apartment-trade API is queried by 시군구-level LAWD_CD.
+        # Exclude parent 시도 rows (e.g. 11000 for Seoul); Sejong is the
+        # exception because it is a self-governing city without a 시군구.
+        if not sgg and sido != "세종특별자치시":
+            continue
         labels[lawd_cd].add(" ".join(part for part in (sido, sgg) if part))
     rows = []
     for code in sorted(labels):
@@ -109,7 +114,7 @@ def main():
         "source_page": DATASET_PAGE,
         "attachment_id": file_id,
         "retrieved_at_utc": datetime.now(timezone.utc).isoformat(),
-        "method": "Distinct first five digits of current 10-digit legal-dong codes; region label = sido + sgg",
+        "method": "Distinct first five digits for 시군구-level rows; parent 시도 rows excluded; Sejong retained as a self-governing city",
         "lawd_code_count": len(rows),
         "output": str(args.output),
     }

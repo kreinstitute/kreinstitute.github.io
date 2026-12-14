@@ -1,0 +1,24 @@
+name: Test KREI Journal Data Pipeline
+
+on:
+  pull_request:
+    paths:
+      - "journal/scripts/**"
+      - "journal/tests/**"
+      - ".github/workflows/test-journal-data-pipeline.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Check Python syntax
+        run: python -m py_compile journal/scripts/process_market_data.py journal/scripts/validate_sources.py
+      - name: Run pipeline helper tests
+        run: python -m unittest discover -s journal/tests -v
+      - name: Validate source manifest
+        run: python journal/scripts/validate_sources.py journal/issues/2027-01/sources.json

@@ -5,7 +5,7 @@ from concurrent.futures import ThreadPoolExecutor, as_completed
 from http.client import RemoteDisconnected
 from pathlib import Path
 ENDPOINT="https://apis.data.go.kr/1613000/RTMSDataSvcAptTrade/getRTMSDataSvcAptTrade"
-MAX_ATTEMPTS=5
+MAX_ATTEMPTS=3
 
 def read_codes(path):
     codes=[]
@@ -33,10 +33,12 @@ def fetch_page(service_key,lawd_cd,deal_ymd,page_no,num_rows,attempts=MAX_ATTEMP
     last=None
     for attempt in range(1,attempts+1):
         try:
-            with urllib.request.urlopen(req,timeout=60) as response: return response.read()
+            with urllib.request.urlopen(req,timeout=45) as response: return response.read()
         except urllib.error.HTTPError as exc:
             body=exc.read()
-            raise RuntimeError(f"HTTP {exc.code}: {body[:500].decode('utf-8',errors='replace')}") from exc
+            if exc.code not in (408,429,500,502,503,504):
+                raise RuntimeError(f"HTTP {exc.code}: {body[:500].decode('utf-8',errors='replace')}") from exc
+            last=RuntimeError(f"HTTP {exc.code}: {body[:300].decode('utf-8',errors='replace')}")
         except (urllib.error.URLError,TimeoutError,RemoteDisconnected,ConnectionError) as exc:
             last=exc
             if attempt==attempts: break

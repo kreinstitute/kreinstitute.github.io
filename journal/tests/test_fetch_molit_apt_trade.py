@@ -27,4 +27,23 @@ class MolitFetchTests(unittest.TestCase):
    result=fetch_district("key","11110","서울 종로구","202611",Path(d),1000)
    self.assertTrue((Path(d)/"11110_page_0001.xml").exists())
   self.assertEqual(result["status"],"collected"); self.assertEqual(result["item_count"],1)
+
+ def test_retries_transient_http_503(self):
+  from unittest.mock import MagicMock
+  import urllib.error
+  import fetch_molit_apt_trade as module
+  response=MagicMock(); response.__enter__.return_value.read.return_value=b"ok"
+  error=urllib.error.HTTPError("https://example.test",503,"unavailable",{},None)
+  with patch("fetch_molit_apt_trade.urllib.request.urlopen",side_effect=[error,response]) as mocked, patch("fetch_molit_apt_trade.time.sleep"):
+   result=module.fetch_page("key","11110","202611",1,1000,attempts=3)
+  self.assertEqual(result,b"ok"); self.assertEqual(mocked.call_count,2)
+
+ def test_does_not_retry_permanent_http_400(self):
+  import urllib.error
+  import fetch_molit_apt_trade as module
+  error=urllib.error.HTTPError("https://example.test",400,"bad request",{},None)
+  with patch("fetch_molit_apt_trade.urllib.request.urlopen",side_effect=error) as mocked:
+   with self.assertRaises(RuntimeError): module.fetch_page("key","11110","202611",1,1000,attempts=3)
+  self.assertEqual(mocked.call_count,1)
+
 if __name__=="__main__": unittest.main()

@@ -10,18 +10,18 @@ def value(item, key): return (item.findtext(key) or "").strip()
 def amount(raw, field, allow_blank=True):
     raw = raw.replace(",","").replace(" ","")
     if not raw and allow_blank: return ""
-    if not re.fullmatch(r"\\d+",raw): raise ValueError(f"invalid {field}: {raw!r}")
+    if not re.fullmatch(r"\d+",raw): raise ValueError(f"invalid {field}: {raw!r}")
     return int(raw)
 def parse_item(item, code, name, month, source_file):
     year, mm, day = value(item,"dealYear"), value(item,"dealMonth"), value(item,"dealDay")
     if year != month[:4] or mm.zfill(2) != month[4:]: raise ValueError(f"contract period does not match {month}: {year}-{mm}-{day}")
-    if not re.fullmatch(r"\\d{1,2}",day): raise ValueError(f"invalid contract day: {day!r}")
+    if not re.fullmatch(r"\d{1,2}",day): raise ValueError(f"invalid contract day: {day!r}")
     contract_date = date(int(year),int(mm),int(day)).isoformat()
     raw = {child.tag:(child.text or "").strip() for child in item}
     area = value(item,"excluUseAr")
-    if not re.fullmatch(r"\\d+(?:\\.\\d+)?",area): raise ValueError(f"invalid exclusive area: {area!r}")
+    if not re.fullmatch(r"\d+(?:\.\d+)?",area): raise ValueError(f"invalid exclusive area: {area!r}")
     floor_raw = value(item,"floor")
-    if floor_raw and not re.fullmatch(r"-?\\d+",floor_raw): raise ValueError(f"invalid floor: {floor_raw!r}")
+    if floor_raw and not re.fullmatch(r"-?\d+",floor_raw): raise ValueError(f"invalid floor: {floor_raw!r}")
     return {"contract_date":contract_date,"region_code":code,"region_name":name,"legal_dong":value(item,"umdNm"),
         "apartment_name":value(item,"aptNm"),"lot_number":value(item,"jibun"),"exclusive_area_sqm":area,
         "build_year":value(item,"buildYear"),"floor":int(floor_raw) if floor_raw else "",
@@ -36,7 +36,7 @@ def main():
     args=parser.parse_args(); manifest_path=args.input_dir/"manifest.json"
     if not manifest_path.is_file(): raise SystemExit(f"ERROR: manifest not found: {manifest_path}")
     manifest=json.loads(manifest_path.read_text(encoding="utf-8")); month=str(manifest.get("month",""))
-    if not re.fullmatch(r"\\d{6}",month) or not 1<=int(month[4:])<=12: raise SystemExit("ERROR: manifest month must be valid YYYYMM")
+    if not re.fullmatch(r"\d{6}",month) or not 1<=int(month[4:])<=12: raise SystemExit("ERROR: manifest month must be valid YYYYMM")
     if manifest.get("failures"): raise SystemExit(f"ERROR: manifest has {len(manifest['failures'])} failed districts; refusing to label data complete")
     districts={str(row["lawd_cd"]):row for row in manifest.get("districts",[])}
     if len(districts)!=int(manifest.get("district_count",len(districts))): raise SystemExit("ERROR: district manifest count mismatch")
@@ -74,6 +74,6 @@ def main():
         "district_transaction_counts":[{"lawd_cd":code,"region_name":districts[code]["region_name"],"status":districts[code]["status"],"transaction_rows":counts.get(code,0)} for code in sorted(districts)],
         "amount_unit":"10,000 KRW","area_unit":"m²","output_csv":str(output),
         "quality_notes":["보증금·월세 금액은 만원 단위 원문을 숫자로 정규화했습니다.","API가 반환한 전체 항목은 raw_fields_json에 보존해 미확인 필드의 손실을 방지합니다.","전세·월세 구분은 API rentGbn 원문을 사용하며, 빈 값은 미분류로 표시합니다.","무자료 지역과 수집 실패 지역은 manifest 상태로 구분합니다."]}
-    (args.output_dir/"summary.json").write_text(json.dumps(summary,ensure_ascii=False,indent=2)+"\\n",encoding="utf-8")
+    (args.output_dir/"summary.json").write_text(json.dumps(summary,ensure_ascii=False,indent=2)+"\n",encoding="utf-8")
     print(json.dumps({key:summary[key] for key in ("contract_month","expected_district_count","districts_with_transactions","districts_without_transaction_records","xml_page_count","transaction_count","lease_type_counts")},ensure_ascii=False))
 if __name__=="__main__": main()

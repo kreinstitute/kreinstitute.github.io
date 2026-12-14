@@ -48,7 +48,7 @@
 document.getElementById("year").textContent=new Date().getFullYear();
 fetch("data/molit/latest-summary.json").then(r=>{if(!r.ok)throw new Error("아직 공개된 월간 집계 자료가 없습니다.");return r.json()}).then(data=>{
  const fmt=n=>Number(n||0).toLocaleString("ko-KR");
- document.getElementById("period").textContent=data.contract_month.replace("-","년 ")+"월 기준";
+ document.getElementById("period").textContent=data.contract_month.slice(0,4)+"년 "+data.contract_month.slice(4,6)+"월 기준";
  document.getElementById("updated").textContent="국토교통부 API · "+data.contract_month;
  document.getElementById("total").textContent=fmt(data.transaction_count);
  document.getElementById("covered").textContent=fmt(data.districts_with_transactions)+" / "+fmt(data.expected_district_count);

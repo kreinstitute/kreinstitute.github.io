@@ -1,0 +1,29 @@
+name: Validate KREI Journal Sources
+
+on:
+  pull_request:
+    paths:
+      - "journal/issues/**/sources.json"
+      - "journal/scripts/**"
+      - ".github/workflows/validate-journal-sources.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Validate issue source metadata
+        run: |
+          set -e
+          found=0
+          while IFS= read -r file; do
+            found=1
+            python journal/scripts/validate_sources.py "$file"
+          done < <(find journal/issues -name sources.json -type f)
+          if [ "$found" -eq 0 ]; then
+            echo "No issue source manifests found."
+          fi

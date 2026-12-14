@@ -7,9 +7,9 @@ on:
   workflow_dispatch:
     inputs:
       month:
-        description: "Contract month (YYYYMM)"
-        required: true
-        default: "202611"
+        description: "Contract month (YYYYMM); leave blank to use the previous month"
+        required: false
+        default: ""
   push:
     branches: [main]
     paths:

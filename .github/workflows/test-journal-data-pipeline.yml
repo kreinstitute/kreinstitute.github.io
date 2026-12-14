@@ -17,7 +17,7 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - name: Check Python syntax
-        run: python -m py_compile journal/scripts/process_market_data.py journal/scripts/fetch_molit_apt_trade.py journal/scripts/parse_molit_apt_trade.py journal/scripts/build_lawd_codes.py journal/scripts/validate_sources.py
+        run: python -m py_compile journal/scripts/process_market_data.py journal/scripts/fetch_molit_apt_trade.py journal/scripts/parse_molit_apt_trade.py journal/scripts/fetch_molit_apt_rent.py journal/scripts/parse_molit_apt_rent.py journal/scripts/build_lawd_codes.py journal/scripts/validate_sources.py
       - name: Run pipeline helper tests
         run: python -m unittest discover -s journal/tests -v
       - name: Validate source manifest

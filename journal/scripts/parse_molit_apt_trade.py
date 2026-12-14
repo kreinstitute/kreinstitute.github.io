@@ -38,7 +38,7 @@ def main():
     records=m.get("records",[]); regions={}; district_meta={}
     for district in m.get("districts",[]):
         code=str(district.get("lawd_cd","")); name=str(district.get("region_name","")); status=str(district.get("status",""))
-        if not re.fullmatch(r"\\d{5}",code) or not name or status not in ("collected","no_data","failed"):
+        if not re.fullmatch(r"\d{5}",code) or not name or status not in ("collected","no_data","failed"):
             raise SystemExit(f"ERROR: invalid district status metadata: {district}")
         district_meta[code]={"lawd_cd":code,"region_name":name,"status":status}
         regions[code]=name
@@ -77,8 +77,11 @@ def main():
     for code,name in regions.items():
         if code in counts: province_counts[name.split()[0]] += counts[code]
     status_counts=Counter(item["status"] for item in district_rows)
+    if m.get("districts") and len(district_meta) != expected:
+        raise SystemExit(f"ERROR: district manifest has {len(district_meta)} unique districts; expected {expected}")
     flagged=sum(x["cancellation_type_raw"]=="O" for x in rows)
-    summary={"provider":"국토교통부","dataset":"아파트 매매 실거래가 자료제공 API","source_url":"https://www.data.go.kr/data/15126469/openapi.do","contract_month":month,"expected_district_count":expected,"districts_with_transactions":len(counts),"districts_without_transaction_records":status_counts.get("no_data",max(0,expected-len(counts))),"districts_failed":status_counts.get("failed",0),"district_status_counts":dict(status_counts),"xml_page_count":len(files),"transaction_count":len(rows),"rows_with_cdealType_O":flagged,"rows_with_blank_cdealType":sum(not x["cancellation_type_raw"] for x in rows),"province_transaction_counts":dict(sorted(province_counts.items())),"district_transaction_counts":district_rows,"region_transaction_counts":dict(sorted(counts.items())),"amount_unit":"10,000 KRW","area_unit":"m²","output_csv":str(out),"quality_notes":["cdealType values are preserved and counted as supplied by the API; rows are not removed from the normalized CSV.","No-data districts are distinguished from collection failures using the per-district manifest.","Amounts are in 10,000 KRW units; area is square metres."]}
+    no_data_count=status_counts.get("no_data",0) if m.get("districts") else max(0,expected-len(counts))
+    summary={"provider":"국토교통부","dataset":"아파트 매매 실거래가 자료제공 API","source_url":"https://www.data.go.kr/data/15126469/openapi.do","contract_month":month,"expected_district_count":expected,"districts_with_transactions":len(counts),"districts_without_transaction_records":no_data_count,"districts_failed":status_counts.get("failed",0),"district_status_counts":dict(status_counts),"xml_page_count":len(files),"transaction_count":len(rows),"rows_with_cdealType_O":flagged,"rows_with_blank_cdealType":sum(not x["cancellation_type_raw"] for x in rows),"province_transaction_counts":dict(sorted(province_counts.items())),"district_transaction_counts":district_rows,"region_transaction_counts":dict(sorted(counts.items())),"amount_unit":"10,000 KRW","area_unit":"m²","output_csv":str(out),"quality_notes":["cdealType values are preserved and counted as supplied by the API; rows are not removed from the normalized CSV.","No-data districts are distinguished from collection failures using the per-district manifest.","Amounts are in 10,000 KRW units; area is square metres."]}
     (a.output_dir/"summary.json").write_text(json.dumps(summary,ensure_ascii=False,indent=2)+"\n",encoding="utf-8")
     print(json.dumps({k:summary[k] for k in ("contract_month","expected_district_count","districts_with_transactions","districts_without_transaction_records","xml_page_count","transaction_count","rows_with_cancellation_or_status_flag")},ensure_ascii=False))
 if __name__=="__main__": main()

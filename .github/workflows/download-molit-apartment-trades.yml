@@ -41,11 +41,13 @@ jobs:
           fi
           echo "value=$MONTH" >> "$GITHUB_OUTPUT"
       - name: Build nationwide LAWD code list from official MOLIT source
+        if: github.event_name != 'push'
         run: |
           python journal/scripts/build_lawd_codes.py \
             --output journal/data/lawd_codes.csv \
             --manifest journal/data/lawd_codes_manifest.json
       - name: Commit refreshed official code list
+        if: github.event_name != 'push'
         run: |
           if ! git diff --quiet -- journal/data/lawd_codes.csv journal/data/lawd_codes_manifest.json; then
             git config user.name "github-actions[bot]"

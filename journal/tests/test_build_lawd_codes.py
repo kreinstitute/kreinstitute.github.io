@@ -3,14 +3,26 @@ import unittest
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "scripts"))
-from build_lawd_codes import discover_download_url, make_lawd_rows
+from build_lawd_codes import (
+    build_file_download_url,
+    discover_dataset_keys,
+    make_lawd_rows,
+)
 
 
 class BuildLawdCodesTests(unittest.TestCase):
-    def test_discovers_official_attachment(self):
-        url, file_id = discover_download_url(b'<a href="?atchFileId=FILE_000001234567">download</a>')
-        self.assertEqual(file_id, "FILE_000001234567")
-        self.assertIn(file_id, url)
+    def test_discovers_portal_download_button_keys(self):
+        html = b'<a onclick="fileDataDown(\'PUBLIC_PK\', \'uddi:DATASET_KEY\')">download</a>'
+        self.assertEqual(discover_dataset_keys(html), ("PUBLIC_PK", "uddi:DATASET_KEY"))
+
+    def test_builds_encoded_download_url(self):
+        url = build_file_download_url("FILE_123", "1", "전국 법정동.csv")
+        self.assertIn("atchFileId=FILE_123", url)
+        self.assertIn("dataNm=%EC%A0%84%EA%B5%AD", url)
+
+    def test_rejects_missing_download_button_keys(self):
+        with self.assertRaisesRegex(ValueError, "fileDataDown"):
+            discover_dataset_keys(b"<html>no download action</html>")
 
     def test_groups_siggus_and_excludes_parent_sido(self):
         csv_text = (

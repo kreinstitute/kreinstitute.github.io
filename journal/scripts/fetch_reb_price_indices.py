@@ -172,7 +172,7 @@ def collect_series(api_key, series, start_year, end_year, page_size, collected_a
     expected_total = None
     raw_rows = []
     while expected_total is None or len(raw_rows) < expected_total:
-        payload = fetch_json(build_url(api_key, series, start_year, end_year, page, page_size))
+        payload = fetch_response(build_url(api_key, series, start_year, end_year, page, page_size))
         rows, total = extract_result(payload)
         if expected_total is None:
             expected_total = total

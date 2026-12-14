@@ -12,7 +12,7 @@ class BuildLawdCodesTests(unittest.TestCase):
         self.assertEqual(file_id, "FILE_000001234567")
         self.assertIn(file_id, url)
 
-    def test_groups_legal_dong_codes_by_first_five_digits(self):
+    def test_groups_siggus_and_excludes_parent_sido(self):
         csv_text = (
             "법정동코드,시도명,시군구명,읍면동명\n"
             "1100000000,서울특별시,,\n"
@@ -20,11 +20,12 @@ class BuildLawdCodesTests(unittest.TestCase):
             "1111010100,서울특별시,종로구,청운동\n"
             "1111010200,서울특별시,종로구,신교동\n"
             "2611000000,부산광역시,중구,\n"
+            "3611000000,세종특별자치시,,\n"
         )
         self.assertEqual(
             make_lawd_rows(csv_text),
-            [("11000", "서울특별시"), ("11110", "서울특별시 종로구"),
-             ("26110", "부산광역시 중구")],
+            [("11110", "서울특별시 종로구"), ("26110", "부산광역시 중구"),
+             ("36110", "세종특별자치시")],
         )
 
     def test_rejects_conflicting_labels(self):

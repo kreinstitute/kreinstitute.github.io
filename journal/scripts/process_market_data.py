@@ -20,8 +20,8 @@ FIELDS = [
     "series_id", "period", "region", "value", "unit", "source_id",
     "source_url", "published_at", "collected_at", "status", "notes",
 ]
-DATE_RE = re.compile(r"^\\d{4}-\\d{2}-\\d{2}$")
-MONTH_RE = re.compile(r"^\\d{4}-\\d{2}$")
+DATE_RE = re.compile(r"^\d{4}-\d{2}-\d{2}$")
+MONTH_RE = re.compile(r"^\d{4}-\d{2}$")
 
 
 def valid_date(value):
@@ -102,7 +102,7 @@ def main():
             observations.append(row)
 
     if errors:
-        print("\\n".join("ERROR: " + item for item in errors))
+        print("\n".join("ERROR: " + item for item in errors))
         raise SystemExit(1)
     if not observations:
         raise SystemExit("ERROR: no observations found; no metrics were generated")
@@ -154,7 +154,7 @@ def main():
         "quality_note": "Blank comparison fields mean the exact prior period was unavailable or the prior value was zero. No values were imputed.",
     }
     (args.output_dir / "summary.json").write_text(
-        json.dumps(summary, ensure_ascii=False, indent=2) + "\\n", encoding="utf-8"
+        json.dumps(summary, ensure_ascii=False, indent=2) + "\n", encoding="utf-8"
     )
     print(f"OK: {len(observations)} observations; outputs: {args.output_dir}")
 

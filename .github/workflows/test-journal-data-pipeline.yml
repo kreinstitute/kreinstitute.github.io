@@ -1,4 +1,5 @@
 name: Test KREI Journal Data Pipeline
+# Covers official MOLIT sale and rent collectors plus XML parsers.
 
 on:
   pull_request:

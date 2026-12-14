@@ -1,6 +1,9 @@
 name: Download MOLIT Apartment Sale Data
 
 on:
+  schedule:
+    # 03:00 KST on the 10th of each month; collect the previous UTC month.
+    - cron: "0 18 9 * *"
   workflow_dispatch:
     inputs:
       month:

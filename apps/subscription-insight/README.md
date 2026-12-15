@@ -34,3 +34,19 @@ Vercel에서 이 GitHub 저장소를 연결한 뒤 Root Directory를 apps/subscr
 
 ## 개인정보
 현재 버전은 회원가입과 개인정보 입력을 요구하지 않으며 PDF는 브라우저 안에서 처리됩니다. 향후 서버 분석을 추가할 경우 업로드 동의, 보유기간, 삭제 정책 및 외부 AI 처리 고지를 마련합니다.
+
+## 청약홈 API 서버 연동 설정
+
+Vercel 프로젝트의 Settings → Environment Variables에 아래 변수를 등록한다.
+
+- Name: `DATA_GO_KR_SERVICE_KEY`
+- Value: 공공데이터포털에서 발급한 일반 인증키(Decoding 권장)
+- Environments: Production, Preview (필요한 환경만 선택)
+
+인증키는 프런트엔드 코드, GitHub 저장소, 공개 이슈에 넣지 않는다. API 요청은 `/api/notices` 서버리스 함수가 중계한다.
+
+### 로컬/배포 확인
+- 앱은 Vercel 프로젝트의 Root Directory를 `apps/subscription-insight`로 설정해야 한다.
+- 환경변수 등록 후 재배포한다.
+- 배포된 앱에서 공고 탐색의 '공고 불러오기'를 눌러 응답을 확인한다.
+- 이 연결은 APT 공고 메타데이터를 조회한다. PDF 원문 자동 확보, 민영주택 분류 고도화, AI 분석은 별도 작업이다.

@@ -1,4 +1,4 @@
-name: Build KREI Journal Review PDF
+name: Build KREI Journal PDFs
 
 on:
   push:
@@ -6,7 +6,10 @@ on:
     paths:
       - "journal/issues/2026-12/article.md"
       - "journal/issues/2026-12/data/metrics.json"
+      - "journal/issues/2027-01/article.md"
+      - "journal/issues/2027-01/data/metrics.json"
       - "journal/scripts/build_issue_pdf.py"
+      - "journal/scripts/build_regular_issue_pdf.py"
       - ".github/workflows/build-journal-pdf.yml"
   workflow_dispatch:
 
@@ -24,32 +27,44 @@ jobs:
           sudo apt-get install -y fonts-nanum
           python -m pip install --upgrade pip
           pip install reportlab
-      - name: Build December 2026 data special issue PDF
+      - name: Build December 2026 data special pilot PDF
         run: |
           python journal/scripts/build_issue_pdf.py \
             --manuscript journal/issues/2026-12/article.md \
             --metrics journal/issues/2026-12/data/metrics.json \
             --output journal/issues/2026-12/KREI-JOURNAL-2026-12.pdf
-      - name: Commit generated PDF to the repository
+      - name: Build January 2027 Vol.01 PDF
+        run: |
+          python journal/scripts/build_regular_issue_pdf.py \
+            --manuscript journal/issues/2027-01/article.md \
+            --metrics journal/issues/2027-01/data/metrics.json \
+            --output journal/issues/2027-01/KREI-JOURNAL-VOL01-2027-01.pdf
+      - name: Commit generated PDFs to the repository
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add journal/issues/2026-12/KREI-JOURNAL-2026-12.pdf
+          git add journal/issues/2026-12/KREI-JOURNAL-2026-12.pdf journal/issues/2027-01/KREI-JOURNAL-VOL01-2027-01.pdf
           if ! git diff --cached --quiet; then
-            git commit -m "Build KREI JOURNAL December 2026 pilot PDF"
+            git commit -m "Build KREI JOURNAL issue PDFs"
             for attempt in 1 2 3; do
               git pull --rebase origin main
               if git push; then
                 break
               fi
               if [[ "$attempt" -eq 3 ]]; then
-                echo "Could not publish review PDF after three attempts."
+                echo "Could not publish generated PDFs after three attempts."
                 exit 1
               fi
               sleep 2
             done
           fi
-      - name: Upload PDF artifact
+      - name: Upload January 2027 Vol.01 PDF
+        uses: actions/upload-artifact@v4
+        with:
+          name: krei-journal-vol01-2027-01
+          path: journal/issues/2027-01/KREI-JOURNAL-VOL01-2027-01.pdf
+          retention-days: 30
+      - name: Upload December 2026 pilot PDF
         uses: actions/upload-artifact@v4
         with:
           name: krei-journal-december-2026-pilot

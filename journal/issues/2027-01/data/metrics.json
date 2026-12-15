@@ -1,0 +1,163 @@
+{
+  "issue": "2027-01",
+  "title": "2027 대한민국 부동산 시장 전망과 투자 전략",
+  "edition": "VOL.01 · JANUARY 2027",
+  "as_of": "2026-12-15",
+  "macro": {
+    "bok_growth_forecast_2026_pct": 3.9,
+    "bok_growth_forecast_2027_pct": 4.1,
+    "bok_growth_forecast_2028_pct": 3,
+    "bok_cpi_forecast_2026_pct": 2.7,
+    "bok_cpi_forecast_2027_pct": 2.4,
+    "bok_cpi_forecast_2028_pct": 2.1,
+    "bok_base_rate_pct": 3.25,
+    "base_rate_change_bp": 25,
+    "base_rate_decision_date": "2026-11-26",
+    "nov_2026_cpi_yoy_pct": 2.7,
+    "nov_2026_core_cpi_yoy_pct": 2.9
+  },
+  "housing_price_oct_2026": {
+    "source": "한국부동산원 R-ONE",
+    "national_apt_mom_pct": 0.33,
+    "seoul_apt_mom_pct": 0.54,
+    "gyeonggi_apt_mom_pct": 0.87,
+    "incheon_apt_mom_pct": 0.08,
+    "chungnam_apt_mom_pct": -0.17,
+    "jeju_apt_mom_pct": -0.27
+  },
+  "housing_transactions_oct_2026": {
+    "sale_all_housing": 53721,
+    "sale_mom_pct": 9.6,
+    "lease_all_housing": 202921,
+    "lease_mom_pct": 3.4,
+    "basis": "국토교통부 2026년 10월 주택통계, 신고일 기준 전체 주택"
+  },
+  "supply_oct_2026_metro": {
+    "permits": 13276,
+    "permits_yoy_pct": -0.1,
+    "starts": 13964,
+    "starts_yoy_pct": 37.8,
+    "presales": 17997,
+    "presales_yoy_pct": 22.6,
+    "completions": 7814,
+    "completions_yoy_pct": -4.3
+  },
+  "unsold_oct_2026": {
+    "total": 67412,
+    "mom_pct": 2.2,
+    "completed": 27545,
+    "completed_mom_pct": -0.01,
+    "completed_share_pct": 40.86
+  },
+  "household_credit_2026q3": {
+    "total_trillion_krw": 2030.5,
+    "qoq_change_trillion_krw": 9.8,
+    "loans_trillion_krw": 1896.8,
+    "loans_qoq_change_trillion_krw": 4.7,
+    "sales_credit_trillion_krw": 133.7,
+    "sales_credit_qoq_change_trillion_krw": 5
+  },
+  "household_loans_nov_2026": {
+    "total_change_trillion_krw": 5.8,
+    "prev_month_change_trillion_krw": 6.4,
+    "mortgage_change_trillion_krw": 4.1,
+    "prev_mortgage_change_trillion_krw": 3.9,
+    "other_change_trillion_krw": 1.7,
+    "prev_other_change_trillion_krw": 2.4
+  },
+  "stress_dsr_2027h1": {
+    "metro_and_regulated_mortgage_stage": 3,
+    "metro_and_regulated_ratio_pct": 100,
+    "nonmetro_nonregulated_mortgage_stage": 2,
+    "nonmetro_nonregulated_ratio_pct": 50,
+    "stress_rate_announcement": "2026년 12월 말 은행연합회 고시 예정"
+  },
+  "rental_nov_2026": {
+    "records": 73080,
+    "district_codes_queried": 270,
+    "districts_with_data": 241,
+    "no_data_districts": 29,
+    "failed_districts": 0,
+    "xml_pages": 253,
+    "jeonse": 33746,
+    "monthly": 39334,
+    "metro_records": 43402,
+    "metro_share_pct": 59.39,
+    "jeonse_share_pct": 46.18,
+    "monthly_share_pct": 53.82,
+    "jeonse_deposit_median_10k_krw": 32000,
+    "monthly_deposit_median_10k_krw": 4905.5,
+    "monthly_rent_median_10k_krw": 50,
+    "jeonse_area_median_sqm": 84,
+    "monthly_area_median_sqm": 59.8
+  },
+  "supply_policy_aug_2026": {
+    "metro_start_target_2026_2030": 1350000,
+    "additional_metro_supply_plan": 230000,
+    "note": "정부 발표의 추진 목표·계획으로 실제 준공 물량이 아님."
+  },
+  "region_price_oct_2026": [
+    {
+      "region": "경기",
+      "mom_pct": 0.87
+    },
+    {
+      "region": "서울",
+      "mom_pct": 0.54
+    },
+    {
+      "region": "인천",
+      "mom_pct": 0.08
+    },
+    {
+      "region": "전남광주",
+      "mom_pct": 0.09
+    },
+    {
+      "region": "세종",
+      "mom_pct": 0.03
+    },
+    {
+      "region": "대전",
+      "mom_pct": 0.1
+    },
+    {
+      "region": "충남",
+      "mom_pct": -0.17
+    },
+    {
+      "region": "제주",
+      "mom_pct": -0.27
+    }
+  ],
+  "rent_provinces": [
+    {
+      "region": "경기도",
+      "count": 23945
+    },
+    {
+      "region": "서울특별시",
+      "count": 15464
+    },
+    {
+      "region": "전남광주통합특별시",
+      "count": 4516
+    },
+    {
+      "region": "부산광역시",
+      "count": 4099
+    },
+    {
+      "region": "인천광역시",
+      "count": 3993
+    }
+  ],
+  "caveats": [
+    "한국은행 2027년 GDP 성장률 4.1%는 국내경제 전망이며 주택가격 상승률 전망이 아님.",
+    "2026년 10월 아파트 매매가격지수 변동률은 전월 대비 지역 평균이며 개별 단지 수익률과 다름.",
+    "국토교통부 10월 거래량은 신고일 기준 전체 주택, KREI 11월 임대차는 계약월 기준 아파트 자료.",
+    "인허가·착공·분양·준공은 공급 파이프라인의 서로 다른 단계이며 같은 달에 단순 합산할 수 없음.",
+    "무자료 지역은 실제 거래 0건을 의미하지 않음.",
+    "DSR 스트레스 금리 최종 적용치는 2026년 12월 말 고시 예정으로 기준일 현재 확정되지 않음."
+  ]
+}

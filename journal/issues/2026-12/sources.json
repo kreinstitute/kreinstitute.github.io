@@ -1,0 +1,62 @@
+{
+  "issue": "2026-12",
+  "edition": "DATA SPECIAL REPORT · PILOT EDITION",
+  "status": "editorial_review",
+  "contract_month": "202611",
+  "collection_cutoff_kst": "2026-12-15 12:24 KST",
+  "sources": [
+    {
+      "publisher": "국토교통부 / 공공데이터포털",
+      "title": "아파트 전월세 실거래가 자료 API",
+      "url": "https://www.data.go.kr/data/15126474/openapi.do",
+      "purpose": "2026년 11월 계약월 전국 아파트 전월세 신고·확정일자 관련 응답 레코드 수집",
+      "published_at": "",
+      "reference_period": "2026년 11월 계약분",
+      "collected_at": "2026-12-15"
+    },
+    {
+      "publisher": "국토교통부 실거래가 공개시스템",
+      "title": "전월세 거래정보 FAQ",
+      "url": "https://rt.molit.go.kr/pt/bbs/faqList.do?qnaProcessSttusCode=2",
+      "purpose": "일부 임대차 계약이 공개자료에 포함되지 않을 수 있다는 해석상 한계 확인",
+      "published_at": "",
+      "reference_period": "전월세 거래정보 공개·집계 안내(상시)",
+      "collected_at": "2026-12-15"
+    },
+    {
+      "publisher": "행정안전부",
+      "title": "화성시 일반구 신설에 따른 행정기관 및 법정동 관할구역 변경",
+      "url": "https://www.mois.go.kr/frt/bbs/type001/commonSelectBoardArticle.do?bbsId=BBSMSTR_000000000052&nttId=122595",
+      "purpose": "화성시 만세구·효행구·병점구·동탄구 신설에 따른 지역명과 코드 기준 확인",
+      "published_at": "",
+      "reference_period": "2026년 2월 1일 시행 행정구역 기준",
+      "collected_at": "2026-12-15"
+    },
+    {
+      "publisher": "행정안전부",
+      "title": "행정기관(행정동) 및 관할구역(법정동) 변경내역",
+      "url": "https://www.mois.go.kr/frt/bbs/type001/commonSelectBoardArticle.do?bbsId=BBSMSTR_000000000052&nttId=127039",
+      "purpose": "전남광주통합특별시 및 인천광역시 자치구 등 법정동 코드·명칭 변경 확인",
+      "published_at": "",
+      "reference_period": "2026년 7월 1일 시행 행정구역 기준",
+      "collected_at": "2026-12-15"
+    },
+    {
+      "publisher": "인천광역시",
+      "title": "인천형 행정체제 개편",
+      "url": "https://www.incheon.go.kr/IC01070101",
+      "purpose": "제물포구·영종구·서해구·검단구 출범 및 관할구역 개편 내용 확인",
+      "published_at": "",
+      "reference_period": "2026년 7월 1일 시행 행정체제",
+      "collected_at": "2026-12-15"
+    }
+  ],
+  "derived_methods": [
+    "전세·월세 유형은 XML에 rentGbn 항목이 없어 monthlyRent 금액으로 파생 분류: 0=전세, 0 초과=월세, 공란=미분류.",
+    "지역별 계약 건수는 각 법정동 코드의 API 응답 레코드 수이며, 주택 재고·인구·가구 수로 보정하지 않음.",
+    "보증금·월세·전용면적 통계는 계약별 분포의 사분위수 및 중앙값이며, 헤도닉 가격지수나 표준화 시세가 아님.",
+    "API 응답이 없는 지역은 무자료 응답으로 표시하고 실제 거래 0건으로 단정하지 않음."
+  ],
+  "review_note": "본 호는 데이터 수집·분석 파이프라인을 검증하기 위한 파일럿 데이터 특집호이며, 운영진의 최종 편집 승인 전 검토용입니다.",
+  "note": "published_at은 원문 페이지에서 명시적 게시일을 식별하지 못해 공란으로 두었습니다. collected_at은 자료를 확인한 날짜이며, 두 날짜를 혼동하지 않습니다. 본 호는 편집 검토용 파일럿 데이터 특집호입니다."
+}

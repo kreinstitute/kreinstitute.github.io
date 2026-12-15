@@ -2,7 +2,7 @@
   "issue": "2027-01",
   "status": "editorial_review",
   "last_updated": "2026-12-15",
-  "note": "자료 기준일은 2026-12-15. 2027년 1월호 창간호 초안으로 운영진 최종 편집 승인 전이다. 공표되지 않은 2026년 11월 주택가격지수는 사용하지 않았다.",
+  "note": "자료 기준일은 2026-12-15. 2027년 1월호 창간호 초안으로 운영진 최종 편집 승인 전이다. 공표되지 않은 2026년 11월 주택가격지수는 사용하지 않았다. BOK Reports(2026.11월)는 2026.11.26 금통위 회의용 참고자료 목록을 통해 확인했습니다.",
   "sources": [
     {
       "publisher": "한국은행",
@@ -79,7 +79,7 @@
     {
       "publisher": "한국은행 금융안정국",
       "title": "BOK Reports(2026.11월) - 부동산가격 동향",
-      "url": "https://www.bok.or.kr/portal/bbs/P0002359/view.do?menuNo=200443&nttId=11067100",
+      "url": "https://www.bok.or.kr/portal/singl/crncyPolicyDrcMtg/listYear.do?menuNo=200755&mtgSe=A&syear=2026",
       "published_at": "2026-11-26",
       "reference_period": "2026년 9~10월 주택 매매·전세 실거래가지수(10월 잠정치 포함)",
       "collected_at": "2026-12-15"

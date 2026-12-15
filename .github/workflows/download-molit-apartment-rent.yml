@@ -53,7 +53,7 @@ jobs:
           fi
       - name: Download official nationwide apartment rent XML
         env:
-          MOLIT_SERVICE_KEY: ${{ secrets.MOLIT_SERVICE_KEY }}
+          MOLIT_SERVICE_KEY: ${{ secrets.MOLIT_SERVICE_KEY_RENT }}
           MONTH: ${{ steps.month.outputs.value }}
         run: |
           python journal/scripts/fetch_molit_apt_rent.py --month "$MONTH" --codes journal/data/lawd_codes.csv --output-dir build/molit-rent --workers 6

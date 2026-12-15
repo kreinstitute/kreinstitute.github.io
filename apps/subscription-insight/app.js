@@ -20,4 +20,45 @@
  input.addEventListener("change",async()=>{const file=input.files&&input.files[0];if(!file)return;if(file.type!=="application/pdf"&&!file.name.toLowerCase().endsWith(".pdf")){status.textContent="PDF 파일만 업로드할 수 있습니다.";return}if(file.size>20*1024*1024){status.textContent="파일 크기는 20MB 이하로 제한됩니다.";return}fileName.textContent=file.name;result.hidden=true;progress.hidden=false;status.textContent="PDF 페이지를 읽고 있습니다.";try{const data=await parse(file),text=data.pages.join("\n");report={service:"KREI 청약 인사이트",reportType:"local-pdf-text-extraction",fileName:file.name,pageCount:data.total,analyzedAt:new Date().toISOString(),fields:extract(text),text};render();const found=report.fields.filter(x=>x.value!=="원문에서 자동 추출되지 않음").length;status.textContent="텍스트 추출 완료 · "+data.total+"페이지 · 항목 후보 "+found+"/"+report.fields.length+"개. 원문 대조가 필요합니다."}catch(e){status.textContent=e.message||"PDF를 분석하지 못했습니다."}finally{progress.hidden=true}});
  download.addEventListener("click",()=>{if(!report)return;const blob=new Blob([JSON.stringify(report,null,2)],{type:"application/json;charset=utf-8"}),url=URL.createObjectURL(blob),a=document.createElement("a");a.href=url;a.download="krei-subscription-analysis.json";a.click();URL.revokeObjectURL(url)});
  const zone=document.getElementById("drop-zone");["dragenter","dragover"].forEach(t=>zone.addEventListener(t,e=>{e.preventDefault();zone.style.borderColor="#b3925c"}));["dragleave","drop"].forEach(t=>zone.addEventListener(t,e=>{e.preventDefault();zone.style.borderColor=""}));zone.addEventListener("drop",e=>{const f=e.dataTransfer.files[0];if(!f)return;const dt=new DataTransfer();dt.items.add(f);input.files=dt.files;input.dispatchEvent(new Event("change",{bubbles:true}))});
+
+ // Official Korea Real Estate Board Applyhome APT notice API (server-side key proxy)
+ const noticeList=document.getElementById("notice-list"),noticeStatus=document.getElementById("notice-status");
+ const loadNotices=document.getElementById("load-notices"),noticePrev=document.getElementById("notice-prev"),noticeNext=document.getElementById("notice-next");
+ let noticePage=1,noticeTotalPages=1;
+ const safe=(v)=>String(v??"").trim();
+ function formatDate(v){const s=safe(v);if(/^\d{8}$/.test(s))return s.slice(0,4)+"-"+s.slice(4,6)+"-"+s.slice(6,8);return s||"미제공"}
+ function renderNotices(payload){
+   const rows=Array.isArray(payload?.data)?payload.data:(Array.isArray(payload?.response?.body?.items?.item)?payload.response.body.items.item:[]);
+   noticeList.replaceChildren();
+   if(!rows.length){const empty=document.createElement("div");empty.className="notice-empty";empty.textContent="조회된 공고가 없습니다. 조회 기간이나 지역을 바꿔 다시 검색해 주세요.";noticeList.append(empty);noticeTotalPages=1}
+   rows.forEach(item=>{
+     const card=document.createElement("article");card.className="notice-item";
+     const title=document.createElement("h3");title.textContent=safe(item.HOUSE_NM)||"단지명 미제공";
+     const date=document.createElement("div");date.className="notice-date";date.textContent="모집공고일 "+formatDate(item.RCRIT_PBLANC_DE);
+     const address=document.createElement("p");address.textContent="공급위치: "+(safe(item.HSSPLY_ADRES)||"미제공");
+     const amount=document.createElement("p");amount.textContent="총 공급규모: "+(safe(item.TOT_SUPLY_HSHLDCO)||"미제공")+"세대";
+     const schedule=document.createElement("p");schedule.textContent="청약접수: "+formatDate(item.RCEPT_BGNDE||item.SUBSCRPT_RCEPT_BGNDE)+" ~ "+formatDate(item.RCEPT_ENDDE||item.SUBSCRPT_RCEPT_ENDDE);
+     const type=document.createElement("p");type.textContent="주택구분: "+(safe(item.HOUSE_SECD_NM)||"APT");
+     card.append(date,title,address,amount,schedule,type);noticeList.append(card);
+   });
+   const total=Number(payload?.totalCount??payload?.matchCount??0),size=Number(payload?.perPage??20);
+   noticeTotalPages=total?Math.max(1,Math.ceil(total/size)):(rows.length===size?noticePage+1:noticePage);
+   document.getElementById("notice-page").textContent=noticePage+" 페이지"+(total?" · 전체 "+total+"건":"");
+   noticePrev.disabled=noticePage<=1;noticeNext.disabled=noticePage>=noticeTotalPages;
+ }
+ async function fetchNotices(){
+   loadNotices.disabled=true;noticeStatus.textContent="한국부동산원 청약홈에서 공고를 불러오는 중입니다.";
+   const params=new URLSearchParams({page:String(noticePage),perPage:"20"});
+   const start=document.getElementById("notice-start").value,end=document.getElementById("notice-end").value,region=document.getElementById("notice-region").value;
+   if(start)params.set("startDate",start);if(end)params.set("endDate",end);if(region)params.set("region",region);
+   try{const response=await fetch("/api/notices?"+params.toString(),{headers:{Accept:"application/json"}});
+     const data=await response.json();if(!response.ok)throw new Error(data.message||"공고 조회에 실패했습니다.");
+     renderNotices(data);noticeStatus.textContent="공식 API 조회 완료 · 데이터 출처: 한국부동산원 청약홈";
+   }catch(error){noticeList.replaceChildren();const empty=document.createElement("div");empty.className="notice-empty";empty.textContent=error.message;noticeList.append(empty);noticeStatus.textContent="공고를 불러오지 못했습니다."}
+   finally{loadNotices.disabled=false}
+ }
+ loadNotices.addEventListener("click",()=>{noticePage=1;fetchNotices()});
+ noticePrev.addEventListener("click",()=>{if(noticePage>1){noticePage--;fetchNotices()}});
+ noticeNext.addEventListener("click",()=>{if(noticePage<noticeTotalPages){noticePage++;fetchNotices()}});
+
 })();

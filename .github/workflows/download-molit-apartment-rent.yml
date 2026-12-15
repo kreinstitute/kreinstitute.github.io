@@ -56,7 +56,7 @@ jobs:
           MOLIT_SERVICE_KEY: ${{ secrets.MOLIT_SERVICE_KEY_RENT }}
           MONTH: ${{ steps.month.outputs.value }}
         run: |
-          python journal/scripts/fetch_molit_apt_rent.py --month "$MONTH" --codes journal/data/lawd_codes.csv --output-dir build/molit-rent --workers 6
+          python journal/scripts/fetch_molit_apt_rent.py --month "$MONTH" --codes journal/data/lawd_codes.csv --output-dir build/molit-rent --workers 3
       - name: Normalize XML and build district summary
         env:
           MONTH: ${{ steps.month.outputs.value }}

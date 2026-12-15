@@ -1,7 +1,96 @@
 {
   "issue": "2027-01",
-  "status": "planning",
-  "last_updated": null,
-  "sources": [],
-  "note": "창간호 자료를 실제 수집한 뒤 개별 통계표·보도자료 원문 URL, 발표일, 기준일을 기입합니다. 아직 수집·검증된 자료가 없습니다."
+  "status": "editorial_review",
+  "last_updated": "2026-12-15",
+  "note": "자료 기준일은 2026-12-15. 2027년 1월호 창간호 초안으로 운영진 최종 편집 승인 전이다. 공표되지 않은 2026년 11월 주택가격지수는 사용하지 않았다.",
+  "sources": [
+    {
+      "publisher": "한국은행",
+      "title": "경제전망(2026년 11월)",
+      "url": "https://www.bok.or.kr/portal/bbs/B0000502/view.do?depth=201263&depth2=200038&depth3=201263&menuNo=201265&nttId=11067101&oldMenuNo=201263&pageIndex=1&pageUnit=10&programType=newsData&searchCnd=1",
+      "published_at": "2026-11-26",
+      "reference_period": "2026~2028년 국내경제·소비자물가 전망",
+      "collected_at": "2026-12-15"
+    },
+    {
+      "publisher": "한국은행",
+      "title": "통화정책방향(2026.11.26)",
+      "url": "https://www.bok.or.kr/portal/bbs/P0000559/view.do?menuNo=200690&nttId=11067084&programType=newsData",
+      "published_at": "2026-11-26",
+      "reference_period": "2026년 11월 26일 기준금리 결정",
+      "collected_at": "2026-12-15"
+    },
+    {
+      "publisher": "한국부동산원",
+      "title": "2026년 10월 전국주택가격동향",
+      "url": "https://www.reb.or.kr/reb/na/ntt/selectNttInfo.do?mi=9565&nttSn=118245",
+      "published_at": "2026-11-16",
+      "reference_period": "2026년 10월 주택가격지수",
+      "collected_at": "2026-12-15"
+    },
+    {
+      "publisher": "국토교통부",
+      "title": "2026년 10월 주택통계",
+      "url": "https://www.molit.go.kr/USR/NEWS/dtl.jsp?id=95092655&lcmspage=1",
+      "published_at": "2026-11-30",
+      "reference_period": "2026년 10월 주택거래·공급·미분양 통계",
+      "collected_at": "2026-12-15"
+    },
+    {
+      "publisher": "국가데이터처",
+      "title": "2026년 11월 소비자물가동향",
+      "url": "https://www.korea.kr/briefing/pressReleaseView.do?newsId=156791854",
+      "published_at": "2026-12-02",
+      "reference_period": "2026년 11월 소비자물가",
+      "collected_at": "2026-12-15"
+    },
+    {
+      "publisher": "한국은행",
+      "title": "2026년 3/4분기중 가계신용(잠정)",
+      "url": "https://www.bok.or.kr/portal/bbs/B0000501/view.do?depth=201264&menuNo=201264&nttId=11066748&oldMenuNo=201150&programType=newsData&relate=Y",
+      "published_at": "2026-11-18",
+      "reference_period": "2026년 3분기 말 가계신용 잔액",
+      "collected_at": "2026-12-15"
+    },
+    {
+      "publisher": "금융위원회",
+      "title": "2026년 11월 가계대출 동향(잠정) 및 가계부채 점검회의",
+      "url": "https://www.korea.kr/briefing/pressReleaseView.do?newsId=156793168",
+      "published_at": "2026-12-10",
+      "reference_period": "2026년 11월 전 금융권 가계대출 및 2027년 상반기 스트레스 DSR 운영방향",
+      "collected_at": "2026-12-15"
+    },
+    {
+      "publisher": "국토교통부·관계부처 합동",
+      "title": "수도권 23만호+α 추가 공급, 주택 공급 촉진 및 청년 등 실수요자 금융지원 강화",
+      "url": "https://www.molit.go.kr/USR/NEWS/dtl.jsp?id=95092303&kw=000004&src=text",
+      "published_at": "2026-08-13",
+      "reference_period": "2026~2030년 수도권 주택 공급 추진계획",
+      "collected_at": "2026-12-15"
+    },
+    {
+      "publisher": "국토교통부 / 공공데이터포털",
+      "title": "아파트 전월세 실거래가 자료 API",
+      "url": "https://www.data.go.kr/data/15126474/openapi.do",
+      "published_at": "",
+      "reference_period": "2026년 11월 계약월 아파트 전월세 레코드",
+      "collected_at": "2026-12-15"
+    },
+    {
+      "publisher": "한국은행 금융안정국",
+      "title": "BOK Reports(2026.11월) - 부동산가격 동향",
+      "url": "https://www.bok.or.kr/portal/bbs/P0002359/view.do?menuNo=200443&nttId=11067100",
+      "published_at": "2026-11-26",
+      "reference_period": "2026년 9~10월 주택 매매·전세 실거래가지수(10월 잠정치 포함)",
+      "collected_at": "2026-12-15"
+    },
+    {
+      "publisher": "한국부동산원 R-ONE",
+      "title": "지역별 아파트 매매가격지수 변동률(2026년 10월)",
+      "url": "https://www.reb.or.kr/r-one/portal/main/indexPage.do",
+      "published_at": "2026-11-16",
+      "reference_period": "2026년 10월 전국·시도별 아파트 매매가격지수 변동률",
+      "collected_at": "2026-12-15"
+    }
+  ]
 }

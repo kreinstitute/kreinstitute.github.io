@@ -14,7 +14,8 @@
   "xml_page_count": 253,
   "transaction_count": 73080,
   "lease_type_counts": {
-    "미분류": 73080
+    "전세": 33746,
+    "월세": 39334
   },
   "province_transaction_counts": {
     "강원특별자치도": 2092,
@@ -1661,8 +1662,20 @@
   "output_csv": "build/molit-rent/processed/molit_apt_rent_202611.csv",
   "quality_notes": [
     "보증금·월세 금액은 만원 단위 원문을 숫자로 정규화했습니다.",
-    "API가 반환한 전체 항목은 raw_fields_json에 보존해 미확인 필드의 손실을 방지합니다.",
-    "전세·월세 구분은 API rentGbn 원문을 사용하며, 빈 값은 미분류로 표시합니다.",
+    "API 응답 XML에는 rentGbn 항목이 없어 monthlyRent 값으로 전세·월세를 파생 분류했습니다.",
+    "monthlyRent=0은 전세, 0 초과는 월세, 공란은 미분류로 표시합니다.",
+    "전국 원본 XML 253페이지(73,080건)를 독립 재파싱해 전세 33,746건·월세 39,334건으로 검증했습니다.",
     "무자료 지역과 수집 실패 지역은 manifest 상태로 구분합니다."
-  ]
+  ],
+  "lease_type_basis": "KREI 파생 분류: 원본 XML monthlyRent가 0이면 전세, 0보다 크면 월세, 공란이면 미분류. 원본 XML에는 rentGbn 요소가 없음.",
+  "classification_verification": {
+    "method": "기존에 완료된 전국 수집 작업의 보관 원본 XML 253페이지를 독립적으로 다시 파싱",
+    "verified_at_kst": "2026-12-15 12:24 이후",
+    "parsed_rows": 73080,
+    "counts": {
+      "전세": 33746,
+      "월세": 39334,
+      "미분류": 0
+    }
+  }
 }

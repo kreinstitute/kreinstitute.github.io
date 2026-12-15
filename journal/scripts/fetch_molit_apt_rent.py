@@ -6,7 +6,7 @@ from http.client import RemoteDisconnected
 from pathlib import Path
 
 ENDPOINT = "https://apis.data.go.kr/1613000/RTMSDataSvcAptRent/getRTMSDataSvcAptRent"
-MAX_ATTEMPTS = 3
+MAX_ATTEMPTS = 5
 
 def read_codes(path):
     rows = []
@@ -35,7 +35,7 @@ def fetch_page(service_key, lawd_cd, deal_ymd, page_no, num_rows, attempts=MAX_A
     last_error = None
     for attempt in range(1, attempts + 1):
         try:
-            with urllib.request.urlopen(request, timeout=45) as response: return response.read()
+            with urllib.request.urlopen(request, timeout=60) as response: return response.read()
         except urllib.error.HTTPError as exc:
             body = exc.read()
             if exc.code not in (408, 429, 500, 502, 503, 504):
@@ -85,7 +85,7 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--month", required=True); parser.add_argument("--codes", type=Path, required=True)
     parser.add_argument("--output-dir", type=Path, required=True); parser.add_argument("--num-rows", type=int, default=1000)
-    parser.add_argument("--workers", type=int, default=6)
+    parser.add_argument("--workers", type=int, default=3)
     args = parser.parse_args()
     if len(args.month) != 6 or not args.month.isdigit() or not 1 <= int(args.month[4:]) <= 12: raise SystemExit("ERROR: --month must be a valid YYYYMM")
     if not 1 <= args.num_rows <= 1000: raise SystemExit("ERROR: --num-rows must be between 1 and 1000")

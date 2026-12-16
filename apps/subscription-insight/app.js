@@ -719,6 +719,7 @@
      if(notice&&birth&&birth>notice)errors.push("생년월일이 가점 기준일보다 늦습니다.");
      if(notice&&account&&account>notice)errors.push("청약통장 가입일이 가점 기준일보다 늦습니다.");
      if(marriage&&notice&&marriage>notice)errors.push("혼인신고일은 가점 기준일 이후일 수 없습니다.");
+     if(spouseAccount&&notice&&spouseAccount>notice)errors.push("배우자 청약통장 가입일이 가점 기준일보다 늦습니다.");
      if(history==="yes"&&!freeDate)errors.push("과거 주택 보유 이력이 있다면 신청자 또는 배우자가 최근 무주택자가 된 날을 입력하세요.");
      if(freeDate&&notice&&freeDate>notice)errors.push("무주택 전환일이 가점 기준일보다 늦습니다.");
      if(!Number.isInteger(dependents)||dependents<0||dependents>20)errors.push("부양가족 수는 0~20명 사이 정수로 입력하세요.");

@@ -252,7 +252,7 @@
          }
          const blob=await response.blob();
          if((await blob.slice(0,5).text())!=="%PDF-")throw new Error("청약홈에서 받은 파일이 PDF 형식이 아닙니다. 원문 페이지에서 직접 확인해주세요.");
-         const fileName=(safe(d.HOUSE_NM)||"청약공고").replace(/[\\/:*?"<>|]/g,"_").slice(0,70)+"_모집공고문.pdf";
+         const fileName=(safe(d.HOUSE_NM)||"청약공고").replace(/[^\w가-힣.-]/g,"_").slice(0,70)+"_모집공고문.pdf";
          if(acquiredPdfUrl)URL.revokeObjectURL(acquiredPdfUrl);
          acquiredPdfUrl=URL.createObjectURL(blob);
          sourceDownload.href=acquiredPdfUrl;sourceDownload.download=fileName;sourceDownload.hidden=false;

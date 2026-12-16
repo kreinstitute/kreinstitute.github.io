@@ -159,7 +159,8 @@
      const pdfLabel=document.createElement("label");pdfLabel.className="button";pdfLabel.textContent="원문 PDF 첨부";
      const pdfInput=document.createElement("input");pdfInput.type="file";pdfInput.accept="application/pdf,.pdf";
      const pdfStatus=document.createElement("span");pdfStatus.textContent="PDF는 이 기기 안에서 분석되며 서버로 업로드되지 않습니다. 스캔형 PDF는 OCR이 필요할 수 있습니다."
-     const pdfResults=document.createElement("div");pdfResults.className="detail-facts";\n     const pdfKeyRows=document.createElement("div");pdfKeyRows.className="pdf-key-rows";
+     const pdfResults=document.createElement("div");pdfResults.className="detail-facts";
+     const pdfKeyRows=document.createElement("div");pdfKeyRows.className="pdf-key-rows";
      pdfLabel.append(pdfInput);pdfTools.append(pdfLabel,pdfStatus);
      const printButton=document.createElement("button");printButton.type="button";printButton.className="button report-print-button";printButton.textContent="분석 리포트 PDF 저장";printButton.addEventListener("click",()=>window.print());
      detailHost.append(pdfTools,pdfResults,pdfKeyRows,printButton);

@@ -96,7 +96,8 @@
      [value(m,"HOUSE_TY"),area?area.toFixed(2):"미제공",py?py.toFixed(1)+"평":"미제공",value(m,"SUPLY_HSHLDCO"),value(m,"SPSPLY_HSHLDCO"),value(m,"INSTT_RECOMEND_HSHLDCO"),value(m,"MNYCH_HSHLDCO"),value(m,"NWWDS_HSHLDCO"),value(m,"OLD_PARNTS_SUPORT_HSHLDCO"),value(m,"LFE_FRST_HSHLDCO"),value(m,"TRANSR_INSTT_ENFSN_HSHLDCO"),value(m,"ETC_HSHLDCO"),totalText,priceText,perPy].forEach(t=>{const td=document.createElement("td");td.textContent=t;tr.append(td)});
      tbody.append(tr);
    });
-   const sum=key=>models.reduce((acc,m)=>acc+(Number(String(m[key]??"").replace(/,/g,""))||0),0);\n   const sumText=key=>models.some(m=>m[key]!==undefined&&m[key]!==null&&m[key]!=="")?sum(key).toLocaleString("ko-KR"):"미제공";
+   const sum=key=>models.reduce((acc,m)=>acc+(Number(String(m[key]??"").replace(/,/g,""))||0),0);
+   const sumText=key=>models.some(m=>m[key]!==undefined&&m[key]!==null&&m[key]!=="")?sum(key).toLocaleString("ko-KR"):"미제공";
    const totalRow=document.createElement("tr");totalRow.className="model-total-row";
    const hasAnyTotal=models.some(m=>["SUPLY_HSHLDCO","SPSPLY_HSHLDCO"].some(k=>m[k]!==undefined&&m[k]!==null&&m[k]!==""));
    const totalCells=["합계","","",sumText("SUPLY_HSHLDCO"),sumText("SPSPLY_HSHLDCO"),

@@ -48,6 +48,53 @@
    document.getElementById("notice-page").textContent=noticePage+" 페이지"+(total?" · 전체 "+total+"건":"");
    noticePrev.disabled=noticePage<=1;noticeNext.disabled=noticePage>=noticeTotalPages;
  }
+
+ const detailHost=(()=>{let el=document.getElementById("notice-detail");if(!el){el=document.createElement("section");el.id="notice-detail";el.className="notice-detail";el.hidden=true;noticeList.after(el)}return el})();
+ const value=(o,k)=>safe(o&&o[k])||"공고문 원문 확인 필요";
+ const dateRange=(a,b)=>formatDate(a)+" ~ "+formatDate(b);
+ function fact(label,text){const d=document.createElement("div");d.className="detail-fact";const s=document.createElement("small"),b=document.createElement("b");s.textContent=label;b.textContent=text;d.append(s,b);return d}
+ function section(title,body){const s=document.createElement("section");s.className="detail-section";const h=document.createElement("h3");h.textContent=title;s.append(h,body);return s}
+ function modelTable(models){
+   const wrap=document.createElement("div");wrap.className="table-scroll";const table=document.createElement("table");table.className="model-table";
+   const head=document.createElement("tr");["주택형","공급면적(㎡)","일반공급","특별공급","합계","최고 분양가"].forEach(t=>{const th=document.createElement("th");th.textContent=t;head.append(th)});
+   const thead=document.createElement("thead");thead.append(head);table.append(thead);const tbody=document.createElement("tbody");
+   models.forEach(m=>{const tr=document.createElement("tr");const n=(Number(m.SUPLY_HSHLDCO)||0)+(Number(m.SPSPLY_HSHLDCO)||0);const price=m.LTTOT_TOP_AMOUNT?Number(String(m.LTTOT_TOP_AMOUNT).replace(/,/g,"")).toLocaleString("ko-KR")+"만원":"미제공";
+     [value(m,"HOUSE_TY"),value(m,"SUPLY_AR"),value(m,"SUPLY_HSHLDCO"),value(m,"SPSPLY_HSHLDCO"),n?n.toLocaleString("ko-KR"):"미제공",price].forEach(t=>{const td=document.createElement("td");td.textContent=t;tr.append(td)});tbody.append(tr)});
+   table.append(tbody);wrap.append(table);return wrap;
+ }
+ async function openNoticeDetail(item){
+   detailHost.hidden=false;detailHost.replaceChildren();detailHost.scrollIntoView({behavior:"smooth",block:"start"});
+   const loading=document.createElement("p");loading.className="api-status";loading.textContent="청약홈 상세정보와 주택형별 공급 데이터를 조회하고 있습니다.";detailHost.append(loading);
+   try{
+     const q=new URLSearchParams();if(item.HOUSE_MANAGE_NO)q.set("houseManageNo",item.HOUSE_MANAGE_NO);if(item.PBLANC_NO)q.set("pblancNo",item.PBLANC_NO);
+     const response=await fetch("/api/notice-detail?"+q.toString(),{headers:{Accept:"application/json"}});
+     const payload=await response.json();if(!response.ok)throw new Error(payload.message||"상세정보 조회 실패");
+     const d=payload.detail||item,models=Array.isArray(payload.models)?payload.models:[];
+     detailHost.replaceChildren();
+     const top=document.createElement("div");top.className="detail-top";
+     const eyebrow=document.createElement("p");eyebrow.className="eyebrow";eyebrow.textContent="KREI · OFFICIAL NOTICE DETAIL";
+     const title=document.createElement("h2");title.textContent=value(d,"HOUSE_NM");
+     const sub=document.createElement("p");sub.textContent=value(d,"HSSPLY_ADRES")+" · 모집공고일 "+formatDate(d.RCRIT_PBLANC_DE);
+     const close=document.createElement("button");close.className="button secondary";close.textContent="상세 닫기";close.onclick=()=>{detailHost.hidden=true};
+     top.append(eyebrow,title,sub,close);detailHost.append(top);
+     const basics=document.createElement("div");basics.className="detail-facts";
+     [["총 공급세대",value(d,"TOT_SUPLY_HSHLDCO")+"세대"],["입주 예정월",formatDate(d.MVN_PREARNGE_YM)],["당첨자 발표",formatDate(d.PRZWNER_PRESNATN_DE)],["문의처",value(d,"MDHS_TELNO")],["사업주체",value(d,"BSNS_MBY_NM")],["시공사",value(d,"CNSTRCT_ENTRPS_NM")]].forEach(x=>basics.append(fact(x[0],x[1])));
+     detailHost.append(section("01. 단지 기본정보",basics));
+     const dates=document.createElement("div");dates.className="detail-facts";
+     [["특별공급",dateRange(d.SPSPLY_RCEPT_BGNDE,d.SPSPLY_RCEPT_ENDDE)],["일반공급",dateRange(d.GNRL_RCEPT_BGNDE||d.RCEPT_BGNDE,d.GNRL_RCEPT_ENDDE||d.RCEPT_ENDDE)],["계약기간",dateRange(d.CNTRCT_CNCLS_BGNDE,d.CNTRCT_CNCLS_ENDDE)]].forEach(x=>dates.append(fact(x[0],x[1])));
+     detailHost.append(section("02. 청약 및 계약 일정",dates));
+     const rules=document.createElement("div");rules.className="detail-facts";
+     [["주택구분",value(d,"HOUSE_SECD_NM")],["분양구분",value(d,"RENT_SECD_NM")],["투기과열지구 여부",value(d,"SPECLT_RDN_EARTH_AT")],["분양가상한제 여부",value(d,"PARCPRC_ULS_AT")],["지역우선·1순위 세부조건","공고문 원문 확인 필요"],["전매제한·거주의무·재당첨제한","공고문 원문 확인 필요"]].forEach(x=>rules.append(fact(x[0],x[1])));
+     detailHost.append(section("03. 청약 규제 및 자격 확인",rules));
+     const modelBody=models.length?modelTable(models):document.createElement("p");if(!models.length)modelBody.textContent="주택형별 공급정보가 API에서 제공되지 않았습니다. 공고문 원문을 확인해 주세요.";
+     detailHost.append(section("04. 주택형별 공급 및 분양가",modelBody));
+     const note=document.createElement("div");note.className="detail-note";note.textContent="API에서 제공되지 않는 타입별 발코니 확장비, 총 분양금액, 평당가, 계약금·중도금·잔금 비율, 중도금 대출 조건, 예비입주자 선정비율 등은 입주자모집공고 PDF 원문을 대조해 보완해야 합니다. 미제공 항목은 임의로 추정하지 않습니다.";detailHost.append(note);
+     const url=value(d,"PBLANC_URL")!=="공고문 원문 확인 필요"?value(d,"PBLANC_URL"):value(d,"HMPG_ADRES");
+     if(url!=="공고문 원문 확인 필요"){const a=document.createElement("a");a.className="button";a.href=url;a.target="_blank";a.rel="noopener";a.textContent="공식 공고 페이지 열기 ↗";detailHost.append(a)}
+   }catch(e){detailHost.replaceChildren();const msg=document.createElement("p");msg.className="notice-empty";msg.textContent=e.message;detailHost.append(msg)}
+ }
+ noticeList.addEventListener("click",e=>{const b=e.target.closest(".notice-detail-button");if(!b)return;const item=currentNoticeRows[Number(b.dataset.noticeIndex)];if(item)openNoticeDetail(item)});
+
  async function fetchNotices(){
    loadNotices.disabled=true;noticeStatus.textContent="한국부동산원 청약홈에서 공고를 불러오는 중입니다.";
    const params=new URLSearchParams({page:String(noticePage),perPage:"20"});

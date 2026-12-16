@@ -182,7 +182,7 @@
      const sourceCard=document.createElement("div");sourceCard.className="report-action-card";
      const sourceHeading=document.createElement("b");sourceHeading.textContent="① 입주자모집공고 원문";
      const sourceDesc=document.createElement("p");sourceDesc.textContent="청약홈 공고 상세 페이지에서 ‘모집공고문 보기’를 눌러 원본 PDF를 열거나 저장하세요.";
-     const sourceLink=document.createElement("a");sourceLink.className="button";sourceLink.href=officialUrl;sourceLink.target="_blank";sourceLink.rel="noopener noreferrer";sourceLink.textContent="모집공고문 PDF 받기 ↗";
+     const sourceLink=document.createElement("a");sourceLink.className="button";sourceLink.href=officialUrl;sourceLink.target="_blank";sourceLink.rel="noopener noreferrer";sourceLink.textContent="청약홈 원문 보기·PDF 받기 ↗";
      sourceCard.append(sourceHeading,sourceDesc,sourceLink);
 
      const attachCard=document.createElement("div");attachCard.className="report-action-card";

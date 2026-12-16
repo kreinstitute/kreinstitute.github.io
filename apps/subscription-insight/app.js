@@ -36,7 +36,7 @@
    }));
    return found.slice(0,30);
  }
- function extract(source){
+ function extract(source,ocrPages=[]){
    const pages=Array.isArray(source)?source:[String(source??"")];
    return rules.map(([label,patterns])=>{
      let value="원문에서 자동 추출되지 않음",pageNumber=null,evidence="";
@@ -47,12 +47,162 @@
          pageNumber=i+1;break;
        }}
      }
-     return {label,value,pageNumber,pageNumberLabel:pageNumber?String(pageNumber)+"페이지":"미확인",evidence};
+     const sourceType=!pageNumber?"미확인":(ocrPages.includes(pageNumber)?"OCR 추출 · 원문 대조 필요":"PDF 텍스트 추출");
+     return {label,value,pageNumber,pageNumberLabel:pageNumber?String(pageNumber)+"페이지":"미확인",evidence,sourceType};
    });
  }
- async function parse(file){if(!window.pdfjsLib)throw Error("PDF 분석 모듈을 불러오지 못했습니다. 인터넷 연결을 확인해 주세요.");const pdf=await pdfjsLib.getDocument({data:new Uint8Array(await file.arrayBuffer())}).promise;const pages=[];for(let n=1;n<=pdf.numPages;n++){const p=await pdf.getPage(n),c=await p.getTextContent(),lines=new Map();c.items.forEach(it=>{const y=Math.round(it.transform?.[5]||0),row=lines.get(y)||[];row.push({x:it.transform?.[4]||0,text:it.str||""});lines.set(y,row)});pages.push([...lines.entries()].sort((a,b)=>b[0]-a[0]).map(([,row])=>row.sort((a,b)=>a.x-b.x).map(x=>x.text).join(" ")).join("\n"))}return {pages,total:pdf.numPages}}
- function render(){document.getElementById("result-title").textContent=report.fields[0].value==="원문에서 자동 추출되지 않음"?"입주자모집공고 분석 결과":report.fields[0].value;document.getElementById("result-meta").textContent=report.fileName+" · "+report.pageCount+"페이지 · 브라우저 내 텍스트 추출";grid.replaceChildren();report.fields.forEach(f=>{const card=document.createElement("div");card.className="field";const label=document.createElement("small"),value=document.createElement("b"),page=document.createElement("em");label.textContent=f.label;value.textContent=f.value;page.textContent=f.pageNumberLabel+(f.evidence?" · "+f.evidence:"");card.append(label,value,page);grid.append(card)});preview.textContent=report.text.slice(0,6500)||"추출된 텍스트가 없습니다. 스캔형 PDF일 수 있습니다.";result.hidden=false;result.scrollIntoView({behavior:"smooth",block:"start"})}
- input.addEventListener("change",async()=>{const file=input.files&&input.files[0];if(!file)return;if(file.type!=="application/pdf"&&!file.name.toLowerCase().endsWith(".pdf")){status.textContent="PDF 파일만 업로드할 수 있습니다.";return}if(file.size>20*1024*1024){status.textContent="파일 크기는 20MB 이하로 제한됩니다.";return}fileName.textContent=file.name;result.hidden=true;progress.hidden=false;status.textContent="PDF 페이지를 읽고 있습니다.";try{const data=await parse(file),text=data.pages.join("\n");report={service:"KREI 청약 인사이트",reportType:"local-pdf-text-extraction",fileName:file.name,pageCount:data.total,analyzedAt:new Date().toISOString(),fields:extract(data.pages),text};render();const found=report.fields.filter(x=>x.value!=="원문에서 자동 추출되지 않음").length;status.textContent="텍스트 추출 완료 · "+data.total+"페이지 · 항목 후보 "+found+"/"+report.fields.length+"개. 원문 대조가 필요합니다."}catch(e){status.textContent=e.message||"PDF를 분석하지 못했습니다."}finally{progress.hidden=true}});
+
+ function groupCells(items){
+   const sorted=(items||[]).filter(x=>String(x.text||"").trim()).sort((a,b)=>a.x-b.x);
+   const cells=[];let current=null,lastEnd=null;
+   sorted.forEach(item=>{
+     const x=Number(item.x)||0,width=Math.max(0,Number(item.width)||String(item.text||"").length*4);
+     const gap=lastEnd===null?0:x-lastEnd;
+     if(!current||gap>18){current={x,text:String(item.text||"").trim()};cells.push(current)}
+     else current.text+=" "+String(item.text||"").trim();
+     lastEnd=Math.max(lastEnd??x,x+width);
+   });
+   return cells.map(c=>c.text.replace(/\s+/g," ").trim()).filter(Boolean);
+ }
+
+ async function parse(file){
+   if(!window.pdfjsLib)throw Error("PDF 분석 모듈을 불러오지 못했습니다. 인터넷 연결을 확인해 주세요.");
+   const bytes=new Uint8Array(await file.arrayBuffer());
+   const pdf=await pdfjsLib.getDocument({data:bytes}).promise;
+   const pages=[],pageRows=[];
+   for(let n=1;n<=pdf.numPages;n++){
+     const page=await pdf.getPage(n),text=await page.getTextContent(),lines=[];
+     text.items.forEach(item=>{
+       const str=String(item.str||"").trim();if(!str)return;
+       const y=Math.round(item.transform?.[5]||0),x=Number(item.transform?.[4])||0;
+       let line=lines.find(entry=>Math.abs(entry.y-y)<=2);
+       if(!line){line={y,items:[]};lines.push(line)}
+       line.items.push({x,width:Number(item.width)||0,text:str});
+     });
+     lines.sort((a,b)=>b.y-a.y);
+     const rendered=lines.map(line=>{
+       line.items.sort((a,b)=>a.x-b.x);
+       const cells=groupCells(line.items);
+       const textLine=line.items.map(item=>item.text).join(" ").replace(/\s+/g," ").trim();
+       pageRows.push({page:n,y:line.y,text:textLine,cells});
+       return textLine;
+     });
+     pages.push(rendered.join("\n"));
+   }
+   return {pages,total:pdf.numPages,pdf,pageRows,ocrPages:[],ocrSkipped:0};
+ }
+
+ let tesseractScriptPromise=null;
+ async function ensureTesseract(){
+   if(window.Tesseract)return window.Tesseract;
+   if(!tesseractScriptPromise){
+     tesseractScriptPromise=new Promise((resolve,reject)=>{
+       const script=document.createElement("script");
+       script.src="https://cdn.jsdelivr.net/npm/tesseract.js@7.0.0/dist/tesseract.min.js";
+       script.async=true;
+       script.onload=()=>window.Tesseract?resolve(window.Tesseract):reject(new Error("OCR 엔진을 불러오지 못했습니다."));
+       script.onerror=()=>reject(new Error("OCR 엔진 CDN에 연결하지 못했습니다. 인터넷 연결을 확인해 주세요."));
+       document.head.append(script);
+     });
+   }
+   return tesseractScriptPromise;
+ }
+
+ async function ocrSparsePages(parsed,onProgress=()=>{}){
+   const sparse=parsed.pages.map((text,index)=>({text,index})).filter(item=>String(item.text||"").replace(/\s/g,"").length<35);
+   if(!sparse.length)return parsed;
+   const limit=70,targets=sparse.slice(0,limit);
+   parsed.ocrSkipped=Math.max(0,sparse.length-targets.length);
+   if(!parsed.pdf)throw new Error("PDF 페이지 정보를 찾지 못해 OCR을 실행할 수 없습니다.");
+   onProgress("스캔 페이지 "+targets.length+"개에서 OCR을 준비하고 있습니다.");
+   const Tesseract=await ensureTesseract();
+   const worker=await Tesseract.createWorker("kor+eng",1,{logger:message=>{
+     if(message.status==="recognizing text"&&message.progress){
+       onProgress("OCR 인식 중 "+Math.round(message.progress*100)+"%");
+     }
+   }});
+   try{
+     for(let i=0;i<targets.length;i++){
+       const target=targets[i],pageNumber=target.index+1;
+       onProgress("스캔 PDF OCR 처리 중 · "+pageNumber+"/"+parsed.total+"페이지");
+       const page=await parsed.pdf.getPage(pageNumber);
+       const base=page.getViewport({scale:1});
+       const scale=Math.min(2,1500/Math.max(base.width,base.height));
+       const viewport=page.getViewport({scale:Math.max(1.2,scale)});
+       const canvas=document.createElement("canvas");
+       canvas.width=Math.ceil(viewport.width);canvas.height=Math.ceil(viewport.height);
+       const context=canvas.getContext("2d",{willReadFrequently:false});
+       await page.render({canvasContext:context,viewport}).promise;
+       const result=await worker.recognize(canvas);
+       const recognized=String(result?.data?.text||"").trim();
+       if(recognized.replace(/\s/g,"").length>8){
+         parsed.pages[target.index]=recognized;
+         parsed.ocrPages.push(pageNumber);
+       }
+       canvas.width=0;canvas.height=0;
+     }
+   }finally{
+     await worker.terminate();
+   }
+   return parsed;
+ }
+
+ function extractTableCandidates(parsed){
+   const rows=parsed.pageRows||[],heads=/(공급대상|공급금액|주택형별|청약일정|발코니|계약금|중도금|잔금|납부일정|유상옵션|선택품목|분양대금)/;
+   const candidates=[],used=new Set();
+   rows.forEach((row,index)=>{
+     if(!heads.test(row.text)||used.has(index))return;
+     const collected=[];
+     for(let j=index+1;j<Math.min(rows.length,index+14);j++){
+       if(rows[j].page!==row.page)break;
+       const next=rows[j],cells=next.cells?.length?next.cells:[next.text];
+       const looksTabular=cells.length>=2||/(\d{1,3}(?:,\d{3})+|\d+\s*(?:세대|만원|원|%|㎡|개월|년|일))/u.test(next.text);
+       if(looksTabular&&next.text.length<220){
+         collected.push({text:next.text,cells});
+         used.add(j);
+       }else if(collected.length&&collected.length>=3)break;
+     }
+     if(collected.length)candidates.push({page:row.page,title:row.text,rows:collected.slice(0,12)});
+   });
+
+   // OCR-only pages have no PDF text coordinates. Preserve nearby numeric rows as one-cell candidates rather than inventing column boundaries.
+   const ocrPages=new Set(parsed.ocrPages||[]);
+   ocrPages.forEach(pageNo=>{
+     const lines=String(parsed.pages[pageNo-1]||"").split(/\n+/).map(line=>line.replace(/\s+/g," ").trim()).filter(Boolean);
+     for(let i=0;i<lines.length;i++){
+       if(!heads.test(lines[i]))continue;
+       const collected=[];
+       for(let j=i+1;j<Math.min(lines.length,i+10);j++){
+         if(/(\d{1,3}(?:,\d{3})+|\d+\s*(?:세대|만원|원|%|㎡|개월|년|일))/u.test(lines[j])){
+           collected.push({text:lines[j],cells:[lines[j]]});
+         } else if(collected.length>=3)break;
+       }
+       if(collected.length)candidates.push({page:pageNo,title:lines[i]+" · OCR 행 후보",rows:collected.slice(0,8)});
+     }
+   });
+   const unique=new Map();
+   candidates.forEach(item=>unique.set(item.page+"|"+item.title,item));
+   return [...unique.values()].slice(0,12);
+ }
+ function buildReviewChecks(fields,pages){
+   const text=(pages||[]).join("\n");
+   const checks=[
+     {label:"전매제한",pattern:/(전매제한)[^\n]{0,100}/},
+     {label:"거주의무",pattern:/(거주의무|거주 의무)[^\n]{0,100}/},
+     {label:"재당첨 제한",pattern:/(재당첨\s*제한)[^\n]{0,100}/},
+     {label:"계약금·중도금·잔금",pattern:/(계약금|중도금|잔금)[^\n]{0,140}/},
+     {label:"중도금 대출",pattern:/(중도금\s*대출)[^\n]{0,120}/},
+     {label:"발코니 확장비·유상옵션",pattern:/(발코니|확장비|유상옵션|선택품목)[^\n]{0,140}/},
+     {label:"예비입주자",pattern:/(예비입주자)[^\n]{0,100}/},
+     {label:"가점·추첨 비율",pattern:/(가점제|추첨제)[^\n]{0,140}/}
+   ];
+   return checks.map(check=>{
+     const match=text.match(check.pattern);
+     return {label:check.label,status:match?"원문 근거 발견":"원문 추가 확인 필요",evidence:match?match[0].replace(/\s+/g," ").trim().slice(0,180):""};
+   });
+ }
+ function render(){document.getElementById("result-title").textContent=report.fields[0].value==="원문에서 자동 추출되지 않음"?"입주자모집공고 분석 결과":report.fields[0].value;document.getElementById("result-meta").textContent=report.fileName+" · "+report.pageCount+"페이지 · 브라우저 내 텍스트 추출";grid.replaceChildren();report.fields.forEach(f=>{const card=document.createElement("div");card.className="field";const label=document.createElement("small"),value=document.createElement("b"),page=document.createElement("em");label.textContent=f.label;value.textContent=f.value;page.textContent=f.pageNumberLabel+(f.sourceType?" · "+f.sourceType:"")+(f.evidence?" · "+f.evidence:"");card.append(label,value,page);grid.append(card)});preview.textContent=report.text.slice(0,6500)||"추출된 텍스트가 없습니다. 스캔형 PDF일 수 있습니다.";result.hidden=false;result.scrollIntoView({behavior:"smooth",block:"start"})}
+ input.addEventListener("change",async()=>{const file=input.files&&input.files[0];if(!file)return;if(file.type!=="application/pdf"&&!file.name.toLowerCase().endsWith(".pdf")){status.textContent="PDF 파일만 업로드할 수 있습니다.";return}if(file.size>20*1024*1024){status.textContent="파일 크기는 20MB 이하로 제한됩니다.";return}fileName.textContent=file.name;result.hidden=true;progress.hidden=false;status.textContent="PDF 페이지를 읽고 있습니다.";try{const data=await parse(file);if(data.pages.some(page=>String(page||"").replace(/\s/g,"").length<35)){try{await ocrSparsePages(data,message=>{status.textContent=message})}catch(ocrError){status.textContent="일부 페이지 OCR 실패 · 텍스트 기반 추출을 계속합니다."}}const text=data.pages.join("\n");report={service:"KREI 청약 인사이트",reportType:"local-pdf-text-extraction",fileName:file.name,pageCount:data.total,analyzedAt:new Date().toISOString(),fields:extract(data.pages,data.ocrPages),tables:extractTableCandidates(data),reviewChecks:buildReviewChecks([],data.pages),ocrPages:data.ocrPages,text};if(data.pdf?.destroy)data.pdf.destroy();render();const found=report.fields.filter(x=>x.value!=="원문에서 자동 추출되지 않음").length;status.textContent="텍스트/OCR 추출 완료 · "+data.total+"페이지 · OCR "+data.ocrPages.length+"페이지 · 항목 후보 "+found+"/"+report.fields.length+"개. 원문 대조가 필요합니다."}catch(e){status.textContent=e.message||"PDF를 분석하지 못했습니다."}finally{progress.hidden=true}});
  download.addEventListener("click",()=>{if(!report)return;const blob=new Blob([JSON.stringify(report,null,2)],{type:"application/json;charset=utf-8"}),url=URL.createObjectURL(blob),a=document.createElement("a");a.href=url;a.download="krei-subscription-analysis.json";a.click();URL.revokeObjectURL(url)});
  const zone=document.getElementById("drop-zone");["dragenter","dragover"].forEach(t=>zone.addEventListener(t,e=>{e.preventDefault();zone.style.borderColor="#b3925c"}));["dragleave","drop"].forEach(t=>zone.addEventListener(t,e=>{e.preventDefault();zone.style.borderColor=""}));zone.addEventListener("drop",e=>{const f=e.dataTransfer.files[0];if(!f)return;const dt=new DataTransfer();dt.items.add(f);input.files=dt.files;input.dispatchEvent(new Event("change",{bubbles:true}))});
 
@@ -197,11 +347,13 @@
      attachCard.append(attachHeading,attachDesc,pdfLabel);
 
      const reportCard=document.createElement("div");reportCard.className="report-action-card";
-     const reportHeading=document.createElement("b");reportHeading.textContent="③ 분석 결과 다운로드";
-     const reportDesc=document.createElement("p");reportDesc.textContent="현재 화면의 1차 요약과 상세표, PDF 추출 근거를 리포트로 저장합니다.";
+     const reportHeading=document.createElement("b");reportHeading.textContent="③ 분석 결과 다운로드·AI 검토";
+     const reportDesc=document.createElement("p");reportDesc.textContent="현재 화면의 1차 요약과 상세표, PDF 추출 근거를 리포트로 저장하고, AI 검토가 설정된 경우 문맥과 누락 위험을 추가 점검합니다.";
      const printButton=document.createElement("button");printButton.type="button";printButton.className="button";printButton.textContent="KREI 분석 리포트 PDF 저장";
      printButton.addEventListener("click",()=>window.print());
-     reportCard.append(reportHeading,reportDesc,printButton);
+     const aiReviewButton=document.createElement("button");aiReviewButton.type="button";aiReviewButton.className="button secondary";aiReviewButton.textContent="AI 문맥검토 실행";aiReviewButton.hidden=true;aiReviewButton.disabled=true;
+     const aiAvailability=document.createElement("small");aiAvailability.className="ai-availability";aiAvailability.textContent="AI 문맥검토는 별도 서버 설정 후 활성화되며, 실행 시 추출 텍스트가 외부 AI API로 전송됩니다.";
+     reportCard.append(reportHeading,reportDesc,printButton,aiReviewButton,aiAvailability);
      actionGrid.append(sourceCard,attachCard,reportCard);
      const pdfStatus=document.createElement("p");pdfStatus.className="source-pdf-status";pdfStatus.setAttribute("role","status");
      pdfStatus.textContent="청약홈 공개 첨부파일을 자동으로 확인할 수 있습니다. 자동 확보에 실패하면 PDF를 직접 첨부하세요.";
@@ -211,17 +363,151 @@
      const pdfKeyRows=document.createElement("div");pdfKeyRows.className="pdf-key-rows";
      detailHost.append(pdfResults,pdfKeyRows);
 
-     function renderPdfAnalysis(parsed,fileName){
+     const pdfTables=document.createElement("section");pdfTables.className="pdf-tables";
+     const pdfReview=document.createElement("section");pdfReview.className="pdf-review";
+     const aiReviewPanel=document.createElement("section");aiReviewPanel.className="ai-review-panel";
+     detailHost.append(pdfReview,pdfTables,aiReviewPanel);
+     let aiEnabled=false,currentAiPages=[],currentAnalysisData=null,jsonDownloadUrl=null;
+
+     fetch("/api/notice-ai-review?status=1",{headers:{Accept:"application/json"}})
+       .then(response=>response.ok?response.json():null)
+       .then(payload=>{
+         aiEnabled=Boolean(payload?.enabled);
+         aiReviewButton.hidden=!aiEnabled;
+         aiReviewButton.disabled=!aiEnabled;
+         aiAvailability.textContent=aiEnabled
+           ? "AI 모델 "+(payload.model||"설정 모델")+" · 실행 시 추출 텍스트가 외부 AI API로 전송됩니다."
+           : "AI 문맥검토는 서버 API 키와 활성화 설정 후 사용 가능합니다. 기본 OCR·교차확인은 현재도 이용할 수 있습니다.";
+       }).catch(()=>{
+         aiAvailability.textContent="AI 서버 상태를 확인할 수 없습니다. 기본 OCR·교차확인은 계속 이용할 수 있습니다.";
+       });
+
+     function refreshJsonDownload(){
+       if(!currentAnalysisData)return;
+       if(jsonDownloadUrl)URL.revokeObjectURL(jsonDownloadUrl);
+       const blob=new Blob([JSON.stringify(currentAnalysisData,null,2)],{type:"application/json;charset=utf-8"});
+       jsonDownloadUrl=URL.createObjectURL(blob);
+       let button=actions.querySelector(".analysis-json-download");
+       if(!button){
+         button=document.createElement("a");button.className="button secondary analysis-json-download";
+         button.textContent="분석 데이터 JSON 저장 ↓";button.style.marginTop="10px";
+         reportCard.append(button);
+       }
+       button.href=jsonDownloadUrl;
+       button.download="krei-"+String(currentAnalysisData.fileName||"notice").replace(/[^\\w가-힣.-]/g,"_")+".json";
+     }
+
+     function renderAiAudit(data,meta){
+       aiReviewPanel.replaceChildren();
+       const heading=document.createElement("h3");heading.textContent="AI 문맥검토 결과";
+       const sub=document.createElement("p");sub.className="ai-review-meta";
+       sub.textContent=(meta?.model||"AI")+" · "+(meta?.sourceTruncated?"앞부분 일부를 기준으로 검토":"추출된 문서 텍스트 기준 검토");
+       const overview=document.createElement("p");overview.className="ai-overview";overview.textContent=data.overview||"요약을 생성하지 못했습니다.";
+       aiReviewPanel.append(heading,sub,overview);
+       const findings=data.findings||[];
+       if(findings.length){
+         const fh=document.createElement("h4");fh.textContent="핵심 발견사항";aiReviewPanel.append(fh);
+         const list=document.createElement("div");list.className="ai-findings";
+         const categoryNames={supply:"공급",schedule:"일정",eligibility:"자격",price:"분양가",payment:"납부·대출",restrictions:"규제",options:"옵션",other:"기타"};
+         findings.forEach(item=>{
+           const card=document.createElement("article");card.className="ai-finding";
+           const top=document.createElement("div");top.className="ai-finding-top";
+           const title=document.createElement("b");title.textContent=item.title||categoryNames[item.category]||"검토 항목";
+           const priority=document.createElement("span");priority.className="ai-priority "+(item.priority||"medium");priority.textContent=(item.priority==="high"?"중요":item.priority==="low"?"참고":"확인");
+           top.append(title,priority);
+           const body=document.createElement("p");body.textContent=item.finding||"";
+           const evidence=document.createElement("blockquote");evidence.textContent=(item.page>0?"["+item.page+"페이지] ":"")+(item.evidence||"원문 인용 없음");
+           const category=document.createElement("small");category.textContent=categoryNames[item.category]||"기타";
+           card.append(top,category,body,evidence);list.append(card);
+         });
+         aiReviewPanel.append(list);
+       }
+       const checks=data.checks||[];
+       if(checks.length){
+         const ch=document.createElement("h4");ch.textContent="항목별 확인 상태";aiReviewPanel.append(ch);
+         const list=document.createElement("div");list.className="ai-checks";
+         checks.forEach(item=>{
+           const row=document.createElement("div");row.className="ai-check-row";
+           const topic=document.createElement("b");topic.textContent=item.topic||"검토 항목";
+           const state=document.createElement("span");state.textContent=item.status==="identified"?"근거 발견":item.status==="not_found"?"문서에서 미발견":"추가 확인";state.className=item.status||"unclear";
+           const evidence=document.createElement("p");evidence.textContent=(item.page>0?"["+item.page+"페이지] ":"")+(item.evidence||"근거 문구 없음");
+           row.append(topic,state,evidence);list.append(row);
+         });
+         aiReviewPanel.append(list);
+       }
+       if((data.conflicts||[]).length){
+         const ch=document.createElement("h4");ch.textContent="서로 다른 내용 또는 충돌 후보";aiReviewPanel.append(ch);
+         data.conflicts.forEach(item=>{
+           const row=document.createElement("div");row.className="ai-conflict";
+           const title=document.createElement("b");title.textContent=item.topic||"충돌 후보";
+           const issue=document.createElement("p");issue.textContent=item.issue||"";
+           const a=document.createElement("p");a.textContent=(item.pageA>0?"["+item.pageA+"페이지] ":"")+(item.evidenceA||"");
+           const b=document.createElement("p");b.textContent=(item.pageB>0?"["+item.pageB+"페이지] ":"")+(item.evidenceB||"");
+           row.append(title,issue,a,b);aiReviewPanel.append(row);
+         });
+       }
+       const limits=document.createElement("p");limits.className="ai-limit-note";limits.textContent=data.limitations||"AI 검토는 참고용이며 원문 공고와 공급기관 확인이 우선합니다.";
+       aiReviewPanel.append(limits);
+       aiReviewPanel.scrollIntoView({behavior:"smooth",block:"start"});
+     }
+
+     aiReviewButton.addEventListener("click",async()=>{
+       if(!aiEnabled||!currentAiPages.length)return;
+       aiReviewButton.disabled=true;aiReviewButton.textContent="AI가 공고 내용을 검토하고 있습니다…";
+       aiReviewPanel.replaceChildren();
+       const loading=document.createElement("p");loading.className="api-status";loading.textContent="페이지별 원문 텍스트를 바탕으로 일정·자격·금액·제한사항을 교차 검토합니다.";aiReviewPanel.append(loading);
+       try{
+         const response=await fetch("/api/notice-ai-review",{method:"POST",headers:{"Content-Type":"application/json",Accept:"application/json"},body:JSON.stringify({pages:currentAiPages})});
+         const payload=await response.json();
+         if(!response.ok)throw new Error(payload.message||"AI 문맥검토에 실패했습니다.");
+         currentAnalysisData.aiAudit=payload.analysis;
+         currentAnalysisData.aiModel=payload.model;
+         currentAnalysisData.aiReviewedAt=payload.reviewedAt;
+         currentAnalysisData.aiSourceTruncated=payload.sourceTruncated;
+         renderAiAudit(payload.analysis,payload);refreshJsonDownload();
+       }catch(error){
+         aiReviewPanel.replaceChildren();
+         const message=document.createElement("p");message.className="api-status";message.textContent=error.message||"AI 문맥검토에 실패했습니다.";aiReviewPanel.append(message);
+       }finally{
+         aiReviewButton.disabled=false;aiReviewButton.textContent="AI 문맥검토 다시 실행";
+       }
+     });
+
+     async function renderPdfAnalysis(parsed,fileName){
+       const initialText=parsed.pages.join("\n");
+       const sparsePages=parsed.pages.filter(page=>String(page||"").replace(/\s/g,"").length<35).length;
+       if(sparsePages){
+         pdfStatus.textContent="검색 가능한 텍스트가 없는 페이지 "+sparsePages+"개를 찾아 OCR을 진행합니다. 첫 실행은 언어 데이터 다운로드로 시간이 걸릴 수 있습니다.";
+         try{await ocrSparsePages(parsed,message=>{pdfStatus.textContent=message})}
+         catch(error){
+           if(initialText.replace(/\s/g,"").length<80)throw new Error("스캔 PDF OCR을 시작하지 못했습니다. "+(error.message||"")+" 원문 PDF를 확인해주세요.");
+           pdfStatus.textContent="일부 페이지 OCR 실패 · 기존 PDF 텍스트를 기준으로 분석을 계속합니다.";
+         }
+       }
        const text=parsed.pages.join("\n");
-       if(text.replace(/\s/g,"").length<80)throw new Error("PDF에서 검색 가능한 텍스트가 거의 없습니다. 스캔 이미지형 PDF일 수 있어 OCR이 필요합니다.");
-       const fields=extract(parsed.pages),keyRows=extractKeyRows(parsed.pages);
-       pdfResults.replaceChildren();pdfKeyRows.replaceChildren();
+       if(text.replace(/\s/g,"").length<80)throw new Error("PDF에서 분석 가능한 텍스트를 추출하지 못했습니다. OCR 결과가 부족할 수 있어 원문을 확인해주세요.");
+       const fields=extract(parsed.pages,parsed.ocrPages),keyRows=extractKeyRows(parsed.pages);
+       const tables=extractTableCandidates(parsed),checks=buildReviewChecks(fields,parsed.pages);
+       pdfResults.replaceChildren();pdfKeyRows.replaceChildren();pdfReview.replaceChildren();pdfTables.replaceChildren();
        const pdfHeading=document.createElement("h3");pdfHeading.className="pdf-result-heading";pdfHeading.textContent="입주자모집공고 PDF 추가 분석 결과";pdfResults.append(pdfHeading);
        fields.forEach(f=>{
          const card=fact(f.label,f.value);
-         const source=document.createElement("em");source.textContent=f.pageNumberLabel+(f.evidence?" · "+f.evidence:"");
+         const source=document.createElement("em");
+         source.textContent=f.pageNumberLabel+" · "+f.sourceType+(f.evidence?" · "+f.evidence:"");
          card.append(source);pdfResults.append(card);
        });
+
+       const reviewHeading=document.createElement("h3");reviewHeading.textContent="핵심 조건 교차확인";pdfReview.append(reviewHeading);
+       const reviewGrid=document.createElement("div");reviewGrid.className="review-grid";
+       checks.forEach(check=>{
+         const card=document.createElement("div");card.className="review-card";
+         const label=document.createElement("b"),state=document.createElement("span"),evidence=document.createElement("p");
+         label.textContent=check.label;state.textContent=check.status;state.className=check.evidence?"review-found":"review-missing";
+         evidence.textContent=check.evidence||"PDF에서 관련 문장을 찾지 못했습니다. 해당 항목이 없다는 뜻은 아니므로 원문을 직접 확인해야 합니다.";
+         card.append(label,state,evidence);reviewGrid.append(card);
+       });
+       pdfReview.append(reviewGrid);
+
        const keyHeading=document.createElement("h4");keyHeading.textContent="주요 조건 원문 행";pdfKeyRows.append(keyHeading);
        if(keyRows.length){
          keyRows.forEach(row=>{
@@ -235,7 +521,31 @@
          empty.textContent="주요 제한·납부조건 관련 문장을 자동 식별하지 못했습니다. 원문을 직접 확인하세요.";
          pdfKeyRows.append(empty);
        }
-       pdfStatus.textContent=fileName+" · "+parsed.total+"페이지 · "+fields.filter(f=>f.value!=="원문에서 자동 추출되지 않음").length+"/"+fields.length+"개 항목 후보 추출 완료. 페이지와 근거 문장을 원문에서 대조하세요.";
+
+       const tableHeading=document.createElement("h3");tableHeading.textContent="표·금액·일정 구조화 후보";pdfTables.append(tableHeading);
+       if(tables.length){
+         tables.forEach(tableData=>{
+           const wrap=document.createElement("div");wrap.className="table-scroll extracted-table-wrap";
+           const title=document.createElement("h4");title.textContent=tableData.title+" · "+tableData.page+"페이지";wrap.append(title);
+           const table=document.createElement("table");table.className="extracted-table";
+           tableData.rows.forEach(row=>{
+             const tr=document.createElement("tr");
+             (row.cells||[row.text]).forEach(cellText=>{const td=document.createElement("td");td.textContent=cellText;tr.append(td)});
+             table.append(tr);
+           });
+           wrap.append(table);pdfTables.append(wrap);
+         });
+       }else{
+         const empty=document.createElement("p");empty.className="api-status";
+         empty.textContent="표 형태의 행을 충분히 식별하지 못했습니다. 원문 표를 직접 확인해야 합니다.";
+         pdfTables.append(empty);
+       }
+       pdfStatus.textContent=fileName+" · "+parsed.total+"페이지 · 텍스트 추출 "+(parsed.total-parsed.ocrPages.length)+"페이지 · OCR "+parsed.ocrPages.length+"페이지 · 항목 후보 "+fields.filter(f=>f.value!=="원문에서 자동 추출되지 않음").length+"/"+fields.length+"개";
+       if(parsed.ocrSkipped)pdfStatus.textContent+=" · OCR 처리 한도 초과 페이지 "+parsed.ocrSkipped+"개";
+       currentAiPages=parsed.pages.slice(0,120);
+       currentAnalysisData={service:"KREI 청약 인사이트",reportType:"notice-pdf-analysis",fileName,pageCount:parsed.total,analyzedAt:new Date().toISOString(),fields,reviewChecks:checks,keyRows,tables,ocrPages:parsed.ocrPages,ocrSkipped:parsed.ocrSkipped,text};
+       refreshJsonDownload();
+       if(parsed.pdf?.destroy)parsed.pdf.destroy();
      }
 
      let acquiredPdfUrl=null;
@@ -258,7 +568,7 @@
          sourceDownload.href=acquiredPdfUrl;sourceDownload.download=fileName;sourceDownload.hidden=false;
          pdfStatus.textContent="원문 PDF 확보 완료 · 브라우저에서 페이지별 분석을 진행합니다.";
          const parsed=await parse(blob);
-         renderPdfAnalysis(parsed,fileName);
+         await renderPdfAnalysis(parsed,fileName,blob);
          pdfStatus.textContent="청약홈 원문 PDF 자동 확보·분석 완료 · "+parsed.total+"페이지. 추출값은 반드시 원문과 대조하세요.";
        }catch(err){
          pdfStatus.textContent=(err.message||"자동 분석에 실패했습니다.")+" 청약홈 상세 페이지에서 직접 다운로드하거나 PDF를 첨부해주세요.";
@@ -272,7 +582,7 @@
        if(file.size>20*1024*1024){pdfStatus.textContent="PDF는 20MB 이하 파일만 첨부할 수 있습니다.";return}
        if(file.type!=="application/pdf"&&!file.name.toLowerCase().endsWith(".pdf")){pdfStatus.textContent="PDF 파일만 첨부할 수 있습니다.";return}
        pdfStatus.textContent="첨부한 원문 PDF를 읽고 있습니다. 문서 페이지별 텍스트를 추출합니다.";
-       try{renderPdfAnalysis(await parse(file),file.name)}
+       try{await renderPdfAnalysis(await parse(file),file.name,file)}
        catch(err){pdfStatus.textContent=err.message||"PDF 분석에 실패했습니다."}
      });
 

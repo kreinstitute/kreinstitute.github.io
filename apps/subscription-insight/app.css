@@ -53,3 +53,51 @@
 .quick-summary+.report-actions{margin-top:10px}
 @media(max-width:760px){.report-action-grid{grid-template-columns:1fr}.report-actions{padding:14px}.report-action-card{padding:12px}.quick-summary{padding:14px}}
 @media print{.report-actions,.detail-top .button{display:none!important}.quick-summary{background:#fff!important}.notice-detail{break-inside:auto}}
+
+
+/* OCR and evidence-led document analysis */
+.pdf-review,.pdf-tables{margin:20px 0}
+.pdf-review>h3,.pdf-tables>h3{font-size:15px;color:var(--navy);margin:0 0 12px;border-left:3px solid var(--gold);padding-left:10px}
+.review-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.review-card{border:1px solid #e3e7e7;background:#fff;padding:12px;min-width:0}
+.review-card>b{display:block;font-size:11px;color:var(--navy);margin-bottom:7px}
+.review-card>span{display:inline-block;font-size:9px;font-weight:700;padding:4px 7px;border-radius:3px;background:#f5f0e5;color:#8a6c3e}
+.review-card>span.review-found{background:#edf4ef;color:#386b4a}
+.review-card>span.review-missing{background:#f8eeee;color:#965b52}
+.review-card>p{font-size:10px;line-height:1.65;color:#687681;margin:7px 0 0;overflow-wrap:anywhere}
+.extracted-table-wrap{margin:10px 0 16px;padding:12px;background:#fff}
+.extracted-table-wrap h4{font-size:11px;color:var(--navy);margin:0 0 8px;line-height:1.6}
+.extracted-table{border-collapse:collapse;width:100%;font-size:10px}
+.extracted-table td{border:1px solid #e5e8e8;padding:7px 8px;vertical-align:top;line-height:1.5;white-space:normal;min-width:60px}
+.extracted-table tr:nth-child(even){background:#f7f5f0}
+.analysis-json-download{display:inline-flex;text-decoration:none}
+@media(max-width:760px){.review-grid{grid-template-columns:1fr}.extracted-table{min-width:540px}.extracted-table-wrap{padding:8px}}
+@media print{.pdf-review,.pdf-tables{break-inside:auto}.review-card,.extracted-table-wrap{break-inside:avoid}.review-card>p,.extracted-table{font-size:8px!important}.analysis-json-download{display:none!important}}
+
+
+/* Optional AI evidence review */
+.ai-availability{font-size:9px;line-height:1.55;color:#8a7654}
+.ai-review-panel{margin:22px 0;padding:18px;border:1px solid #dcd5c8;background:#fbfaf7}
+.ai-review-panel:empty{display:none}
+.ai-review-panel>h3{font-size:16px;color:var(--navy);margin:0 0 5px;border-left:3px solid var(--gold);padding-left:10px}
+.ai-review-panel>h4{font-size:12px;color:var(--navy);margin:16px 0 9px}
+.ai-review-meta{font-size:9px;color:#8a7654;margin:0 0 10px}
+.ai-overview{font-size:11px;line-height:1.8;padding:12px;background:#fff;border:1px solid var(--line);margin:8px 0}
+.ai-findings{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.ai-finding,.ai-conflict{padding:12px;background:#fff;border:1px solid var(--line);min-width:0}
+.ai-finding-top{display:flex;justify-content:space-between;align-items:flex-start;gap:8px}
+.ai-finding-top b,.ai-conflict>b{font-size:11px;color:var(--navy)}
+.ai-finding>small{font-size:9px;color:#92784b}
+.ai-finding>p,.ai-conflict>p{font-size:10px;line-height:1.7;color:#52616b;overflow-wrap:anywhere}
+.ai-finding blockquote{margin:8px 0 0;padding:8px;border-left:2px solid var(--gold);background:#f8f6f1;font-size:9px;line-height:1.6;white-space:pre-wrap}
+.ai-priority{font-size:9px;font-weight:700;white-space:nowrap}
+.ai-priority.high{color:#a44d43}.ai-priority.medium{color:#8a6b35}.ai-priority.low{color:#607b67}
+.ai-checks{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px}
+.ai-check-row{background:#fff;border:1px solid var(--line);padding:10px}
+.ai-check-row>b{display:block;font-size:10px;margin-bottom:5px}
+.ai-check-row>span{font-size:9px;font-weight:700}
+.ai-check-row>span.identified{color:#3b7850}.ai-check-row>span.not_found{color:#a34e43}.ai-check-row>span.unclear{color:#8b754d}
+.ai-check-row>p{font-size:9px;line-height:1.6;color:#65727c;margin:5px 0 0;overflow-wrap:anywhere}
+.ai-limit-note{margin:12px 0 0;padding:10px;background:#f5f0e5;color:#786748;font-size:9px;line-height:1.7}
+@media(max-width:760px){.ai-findings,.ai-checks{grid-template-columns:1fr}.ai-review-panel{padding:13px}}
+@media print{.ai-review-panel{break-inside:auto;padding:10px}.ai-finding,.ai-conflict,.ai-check-row{break-inside:avoid}.ai-review-panel>h3{font-size:12px}.ai-finding>p,.ai-conflict>p,.ai-check-row>p{font-size:8px}}

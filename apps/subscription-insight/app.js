@@ -695,4 +695,85 @@
    });
  }
 
+
+ // 민영주택 일반공급 가점 계산 및 PDF 원문 문구 대조.
+ const scoreButton=byId("score-calc");
+ if(scoreButton){
+   const scoreDate=byId("s-date");
+   const localToday=()=>{const d=new Date();return [d.getFullYear(),String(d.getMonth()+1).padStart(2,"0"),String(d.getDate()).padStart(2,"0")].join("-")};
+   scoreDate.value=localToday();
+   const dateObj=value=>{if(!value)return null;const parts=value.split("-").map(Number);if(parts.length!==3||parts.some(n=>!n))return null;const d=new Date(parts[0],parts[1]-1,parts[2]);return Number.isNaN(d.getTime())?null:d};
+   const monthSpan=(start,end)=>{if(!start||!end||end<start)return -1;let months=(end.getFullYear()-start.getFullYear())*12+(end.getMonth()-start.getMonth());if(end.getDate()<start.getDate())months--;return Math.max(0,months)};
+   const yearsOld=(birth,at)=>{let age=at.getFullYear()-birth.getFullYear();if(at.getMonth()<birth.getMonth()||(at.getMonth()===birth.getMonth()&&at.getDate()<birth.getDate()))age--;return age};
+   const accountPoints=months=>{if(months<0)return 0;if(months<6)return 1;if(months<12)return 2;if(months>=180)return 17;return Math.min(16,3+Math.floor((months-12)/12))};
+   const noHomePoints=months=>months<0?0:months<12?2:months>=180?32:Math.min(30,(Math.floor(months/12)+1)*2);
+   const dependentPoints=count=>count<=0?5:count===1?10:count===2?15:count===3?20:count===4?25:count===5?30:35;
+   const appendScoreRow=(host,label,value,note)=>{const row=document.createElement("div");row.className="score-row";const title=document.createElement("b"),points=document.createElement("strong"),detail=document.createElement("small");title.textContent=label;points.textContent=value;detail.textContent=note;row.append(title,points,detail);host.append(row)};
+   const makeMatchCard=(host,title,status,detail,evidence)=>{const card=document.createElement("article");card.className="match-card";const h=document.createElement("b"),s=document.createElement("span"),p=document.createElement("p");h.textContent=title;s.textContent=status;p.textContent=detail+(evidence?"\n원문 근거: "+evidence:"");card.append(h,s,p);host.append(card)};
+   scoreButton.addEventListener("click",()=>{
+     const host=byId("score-results"),matchHost=byId("notice-match-results");host.replaceChildren();matchHost.replaceChildren();
+     const notice=dateObj(byId("s-date").value),birth=dateObj(byId("s-birth").value),marriage=dateObj(byId("s-married").value),account=dateObj(byId("s-account-date").value),spouseAccount=dateObj(byId("s-spouse-account-date").value),freeDate=dateObj(byId("s-free-date").value);
+     const history=byId("s-history").value,housefree=byId("s-housefree").value,dependents=Number(byId("s-dependents").value),region=byId("s-region").value,residence=Number(byId("s-residence-years").value||0);
+     const errors=[];
+     if(!notice||!birth||!account)errors.push("가점 기준일, 생년월일, 본인 청약통장 최초 가입일을 입력하세요.");
+     if(notice&&birth&&birth>notice)errors.push("생년월일이 가점 기준일보다 늦습니다.");
+     if(notice&&account&&account>notice)errors.push("청약통장 가입일이 가점 기준일보다 늦습니다.");
+     if(marriage&&notice&&marriage>notice)errors.push("혼인신고일은 가점 기준일 이후일 수 없습니다.");
+     if(history==="yes"&&!freeDate)errors.push("과거 주택 보유 이력이 있다면 신청자 또는 배우자가 최근 무주택자가 된 날을 입력하세요.");
+     if(freeDate&&notice&&freeDate>notice)errors.push("무주택 전환일이 가점 기준일보다 늦습니다.");
+     if(!Number.isInteger(dependents)||dependents<0||dependents>20)errors.push("부양가족 수는 0~20명 사이 정수로 입력하세요.");
+     if(errors.length){const error=document.createElement("p");error.className="finance-error";error.textContent=errors.join(" ");host.append(error);return}
+     const age=yearsOld(birth,notice),marriedBefore30=Boolean(marriage&&marriage<new Date(birth.getFullYear()+30,birth.getMonth(),birth.getDate()));
+     const unmarriedUnder30=age<30&&!marriage;
+     const baseline=marriedBefore30?marriage:new Date(birth.getFullYear()+30,birth.getMonth(),birth.getDate());
+     let noHomeStart=baseline;
+     if(history==="yes"&&freeDate&&freeDate>noHomeStart)noHomeStart=freeDate;
+     let noHomeMonths=monthSpan(noHomeStart,notice);
+     const noHomeScore=unmarriedUnder30?0:noHomePoints(noHomeMonths);
+     const ownMonths=monthSpan(account,notice),ownAccountScore=accountPoints(ownMonths);
+     let spouseMonths=spouseAccount?monthSpan(spouseAccount,notice):-1;
+     const spouseWeightedMonths=spouseMonths>=0?Math.floor(spouseMonths/2):-1;
+     const spouseExtra=spouseMonths>=0?Math.min(3,accountPoints(spouseWeightedMonths)):0;
+     const accountTotal=Math.min(17,ownAccountScore+spouseExtra);
+     const familyScore=dependentPoints(dependents);
+     const canConfirmHomefree=housefree==="yes"&&history!=="unknown"&&(history!=="yes"||Boolean(freeDate));
+     const allScore=canConfirmHomefree?noHomeScore+familyScore+accountTotal:null;
+     const summary=document.createElement("p");summary.className="profile-summary";
+     summary.textContent=allScore===null?"입력한 부양가족·통장 기준의 부분 점수는 계산했지만, 세대원 전원 무주택 여부 또는 과거 주택 보유 이력을 확인할 수 없어 총점 산출을 보류합니다.":"입력 기준 추정 가점은 "+allScore+"점 / 84점입니다. 실제 청약 전 세대원·가족관계·주택소유 이력을 다시 확인하세요.";
+     host.append(summary);
+     appendScoreRow(host,"무주택기간",canConfirmHomefree?noHomeScore+" / 32점":"확인 보류",unmarriedUnder30?"모집공고일 현재 만 30세 미만 미혼으로 입력되어 0점 적용":(noHomeMonths<0?"무주택기간 기산일이 기준일보다 늦거나 확인되지 않음":"기산일 "+noHomeStart.toLocaleDateString("ko-KR")+" · "+Math.floor(noHomeMonths/12)+"년 "+(noHomeMonths%12)+"개월"));
+     appendScoreRow(host,"부양가족 수",familyScore+" / 35점",dependents+"명 입력 · 본인 제외. 배우자는 법령상 부양가족 요건을 충족하는 경우 포함해 입력");
+     appendScoreRow(host,"본인 청약통장",ownAccountScore+"점",Math.floor(ownMonths/12)+"년 "+(ownMonths%12)+"개월 기준");
+     if(spouseMonths>=0)appendScoreRow(host,"배우자 통장 추가점수","+"+spouseExtra+"점","배우자 가입기간의 50%를 기준으로 계산 · 최대 3점, 총 가입기간 점수는 최대 17점");
+     appendScoreRow(host,"청약통장 가입기간 합계",accountTotal+" / 17점","배우자 통장 추가점수 반영 후 17점 상한 적용");
+     if(allScore!==null)appendScoreRow(host,"총 가점",allScore+" / 84점","무주택 32 + 부양가족 35 + 청약통장 17");
+     else appendScoreRow(host,"총 가점","계산 보류","세대원 전원 무주택 여부와 과거 주택 보유 이력을 확인해야 합니다.");
+     const noticeText=String(report?.text||"");
+     if(!noticeText.trim()){
+       const empty=document.createElement("p");empty.className="profile-reminder";empty.textContent="가점은 계산했지만 분석된 모집공고 PDF가 없습니다. 청약공고를 선택해 원문 PDF를 분석한 뒤 다시 실행하면 관련 조항의 원문 문구를 대조합니다.";matchHost.append(empty);
+     }else{
+       const lines=noticeText.split(/\n+/).map(line=>line.replace(/\s+/g," ").trim()).filter(line=>line.length>5);
+       const evidence=pattern=>{const line=lines.find(item=>pattern.test(item));return line?line.slice(0,220):""};
+       const rows=[
+         ["모집공고일·청약 일정","/모집공고일, 접수기간, 당첨자 발표","/(모집공고일|청약접수|접수기간|당첨자 발표|당첨자발표)/"],
+         ["지역우선·거주기간","거주지역 "+(region||"미입력")+" · 거주기간 "+residence+"년","/(지역우선|해당지역|기타지역|거주기간|계속하여.*거주|이상.*거주)/"],
+         ["무주택·세대주 요건","세대원 전원 무주택: "+(housefree==="yes"?"예":housefree==="no"?"아니오":"확인 필요"),"/(무주택|주택소유|주택 소유|세대주|세대원)/"],
+         ["1순위·청약통장 요건","본인 가입기간 "+Math.floor(ownMonths/12)+"년 "+(ownMonths%12)+"개월","/(1순위|청약통장|가입기간|예치금|납입횟수)/"],
+         ["특별공급 유형·가구 조건","부양가족 "+dependents+"명 · 혼인신고일 "+(byId("s-married").value||"미입력"),"/(특별공급|신혼부부|생애최초|다자녀|노부모)/"],
+         ["소득·자산 기준","내 청약 프로필의 소득·자산과 공고 기준을 별도 대조하세요.","/(소득|자산|도시근로자|월평균)/"]
+       ];
+       rows.forEach((row,index)=>{
+         const regex=[/(모집공고일|청약접수|접수기간|당첨자 발표|당첨자발표)/,/(지역우선|해당지역|기타지역|거주기간|계속하여.*거주|이상.*거주)/,/(무주택|주택소유|주택 소유|세대주|세대원)/,/(1순위|청약통장|가입기간|예치금|납입횟수)/,/(특별공급|신혼부부|생애최초|다자녀|노부모)/,/(소득|자산|도시근로자|월평균)/][index];
+         const found=evidence(regex);
+         makeMatchCard(matchHost,row[0],found?"원문 근거 발견":"원문 추가 확인 필요",row[1],found);
+       });
+       const note=document.createElement("p");note.className="profile-reminder";note.textContent="대조 대상: "+(report.fileName||"첨부한 공고 PDF")+" · "+(report.pageCount||"")+"페이지. 키워드가 발견되었다는 뜻일 뿐, 입력 조건의 적격 여부나 예외 적용을 자동 판정한 결과가 아닙니다. 원문 표·각주·정정공고를 확인하세요.";matchHost.append(note);
+     }
+     const legal=document.createElement("p");legal.className="profile-reminder";legal.textContent="산식 참고: 주택공급에 관한 규칙 별표 1. 무주택기간은 청약 신청자와 배우자 기준이며, 만 30세 또는 30세 전 혼인신고일을 기산점으로 하되 신청자·배우자가 주택을 소유한 경우 최근 무주택자가 된 날부터 산정합니다. 부양가족은 세대등재, 직계존속 3년·세대주 요건, 30세 이상 직계비속 1년 등 별도 기준이 있으므로 인원만 입력해 자동으로 인정하지 않습니다.";
+     host.append(legal);
+   });
+   byId("s-history").addEventListener("change",()=>{const field=byId("s-free-date");field.disabled=byId("s-history").value!=="yes";if(field.disabled)field.value=""});
+   byId("s-free-date").disabled=true;
+ }
+
 })();

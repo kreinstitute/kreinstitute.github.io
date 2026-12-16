@@ -86,6 +86,8 @@
 
  const detailHost=(()=>{let el=document.getElementById("notice-detail");if(!el){el=document.createElement("section");el.id="notice-detail";el.className="notice-detail";el.hidden=true;noticeList.after(el)}return el})();
  const value=(o,k)=>safe(o&&o[k])||"공고문 원문 확인 필요";
+ const flagValue=(o,k)=>{const v=safe(o&&o[k]).toUpperCase();if(v==="Y")return "Y · 해당";if(v==="N")return "N · 해당 없음";return v||"공고문/API 미제공"};
+ const areaFlagValue=(o,k)=>{const v=safe(o&&o[k]).toUpperCase();if(v==="Y")return "과열지역(Y)";if(v==="D")return "위축지역(D)";return v||"공고문/API 미제공"};
  const dateRange=(a,b)=>formatDate(a)+" ~ "+formatDate(b);
  function fact(label,text){const d=document.createElement("div");d.className="detail-fact";const s=document.createElement("small"),b=document.createElement("b");s.textContent=label;b.textContent=text;d.append(s,b);return d}
  function section(title,body){const s=document.createElement("section");s.className="detail-section";const h=document.createElement("h3");h.textContent=title;s.append(h,body);return s}
@@ -145,7 +147,7 @@
      [["특별공급",dateRange(d.SPSPLY_RCEPT_BGNDE,d.SPSPLY_RCEPT_ENDDE)],["일반공급",dateRange(d.GNRL_RCEPT_BGNDE||d.RCEPT_BGNDE,d.GNRL_RCEPT_ENDDE||d.RCEPT_ENDDE)],["계약기간",dateRange(d.CNTRCT_CNCLS_BGNDE,d.CNTRCT_CNCLS_ENDDE)]].forEach(x=>dates.append(fact(x[0],x[1])));
      detailHost.append(section("02. 청약 및 계약 일정",dates));
      const rules=document.createElement("div");rules.className="detail-facts";
-     [["주택구분",value(d,"HOUSE_SECD_NM")],["분양구분",value(d,"RENT_SECD_NM")],["공급지역",value(d,"SUBSCRPT_AREA_CODE_NM")],["투기과열지구",value(d,"SPECLT_RDN_EARTH_AT")],["분양가상한제",value(d,"PARCPRC_ULS_AT")],["조정대상지역",value(d,"MDAT_TRGET_AREA_SECD")],["공공주택지구",value(d,"PUBLIC_HOUSE_EARTH_AT")],["대규모 택지개발지구",value(d,"LRSCL_BLDLND_AT")],["수도권 내 민영 공공주택지구",value(d,"NPLN_PRVOPR_PUBLIC_HOUSE_AT")],["정비사업 여부",value(d,"IMPRMN_BSNS_AT")],["전매제한·거주의무·재당첨제한","입주자모집공고 PDF 원문 확인 필요"]].forEach(x=>rules.append(fact(x[0],x[1])));
+     [["주택구분",value(d,"HOUSE_SECD_NM")],["분양구분",value(d,"RENT_SECD_NM")],["공급지역",value(d,"SUBSCRPT_AREA_CODE_NM")],["투기과열지구",flagValue(d,"SPECLT_RDN_EARTH_AT")],["분양가상한제",flagValue(d,"PARCPRC_ULS_AT")],["조정대상지역",areaFlagValue(d,"MDAT_TRGET_AREA_SECD")],["공공주택지구",value(d,"PUBLIC_HOUSE_EARTH_AT")],["대규모 택지개발지구",value(d,"LRSCL_BLDLND_AT")],["수도권 내 민영 공공주택지구",value(d,"NPLN_PRVOPR_PUBLIC_HOUSE_AT")],["정비사업 여부",value(d,"IMPRMN_BSNS_AT")],["전매제한·거주의무·재당첨제한","입주자모집공고 PDF 원문 확인 필요"]].forEach(x=>rules.append(fact(x[0],x[1])));
      detailHost.append(section("03. 청약 규제 및 자격 확인",rules));
      const rankDates=document.createElement("div");rankDates.className="detail-facts";
      [["1순위 해당지역",formatDate(d.GNRL_RNK1_CRSPAREA_RCEPT_PD)],["1순위 기타지역",formatDate(d.GNRL_RNK1_ETC_AREA_RCPTDE_PD)],["1순위 경기지역",formatDate(d.GNRL_RNK1_ETC_GG_RCPTDE_PD)],["2순위 해당지역",formatDate(d.GNRL_RNK2_CRSPAREA_RCEPT_PD)],["2순위 기타지역",formatDate(d.GNRL_RNK2_ETC_AREA_RCPTDE_PD)],["2순위 경기지역",formatDate(d.GNRL_RNK2_ETC_GG_RCPTDE_PD)]].forEach(x=>rankDates.append(fact(x[0],x[1])));

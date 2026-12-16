@@ -56,10 +56,18 @@
  function section(title,body){const s=document.createElement("section");s.className="detail-section";const h=document.createElement("h3");h.textContent=title;s.append(h,body);return s}
  function modelTable(models){
    const wrap=document.createElement("div");wrap.className="table-scroll";const table=document.createElement("table");table.className="model-table";
-   const head=document.createElement("tr");["주택형","공급면적(㎡)","일반공급","특별공급","합계","최고 분양가"].forEach(t=>{const th=document.createElement("th");th.textContent=t;head.append(th)});
-   const thead=document.createElement("thead");thead.append(head);table.append(thead);const tbody=document.createElement("tbody");
-   models.forEach(m=>{const tr=document.createElement("tr");const n=(Number(m.SUPLY_HSHLDCO)||0)+(Number(m.SPSPLY_HSHLDCO)||0);const price=m.LTTOT_TOP_AMOUNT?Number(String(m.LTTOT_TOP_AMOUNT).replace(/,/g,"")).toLocaleString("ko-KR")+"만원":"미제공";
-     [value(m,"HOUSE_TY"),value(m,"SUPLY_AR"),value(m,"SUPLY_HSHLDCO"),value(m,"SPSPLY_HSHLDCO"),n?n.toLocaleString("ko-KR"):"미제공",price].forEach(t=>{const td=document.createElement("td");td.textContent=t;tr.append(td)});tbody.append(tr)});
+   const headers=["주택형","공급면적(㎡)","공급평형","일반","특별","다자녀","신혼부부","생애최초","총 공급","최고 분양가","공급평형당 가격"];
+   const thead=document.createElement("thead"),head=document.createElement("tr");headers.forEach(t=>{const th=document.createElement("th");th.textContent=t;head.append(th)});thead.append(head);table.append(thead);
+   const tbody=document.createElement("tbody");
+   models.forEach(m=>{
+     const area=Number(m.SUPLY_AR)||0,py=area?area/3.3058:0,price=Number(String(m.LTTOT_TOP_AMOUNT||"").replace(/,/g,""))||0;
+     const total=(Number(m.SUPLY_HSHLDCO)||0)+(Number(m.SPSPLY_HSHLDCO)||0);
+     const perPy=price&&py?Math.round(price/py).toLocaleString("ko-KR")+"만원":"미제공";
+     const priceText=price?price.toLocaleString("ko-KR")+"만원":"미제공";
+     const tr=document.createElement("tr");
+     [value(m,"HOUSE_TY"),area?area.toFixed(2):"미제공",py?py.toFixed(1)+"평":"미제공",value(m,"SUPLY_HSHLDCO"),value(m,"SPSPLY_HSHLDCO"),value(m,"MNYCH_HSHLDCO"),value(m,"NWWDS_HSHLDCO"),value(m,"LFE_FRST_HSHLDCO"),total?total.toLocaleString("ko-KR"):"미제공",priceText,perPy].forEach(t=>{const td=document.createElement("td");td.textContent=t;tr.append(td)});
+     tbody.append(tr);
+   });
    table.append(tbody);wrap.append(table);return wrap;
  }
  async function openNoticeDetail(item){

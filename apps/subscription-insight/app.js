@@ -96,13 +96,14 @@
      [value(m,"HOUSE_TY"),area?area.toFixed(2):"미제공",py?py.toFixed(1)+"평":"미제공",value(m,"SUPLY_HSHLDCO"),value(m,"SPSPLY_HSHLDCO"),value(m,"INSTT_RECOMEND_HSHLDCO"),value(m,"MNYCH_HSHLDCO"),value(m,"NWWDS_HSHLDCO"),value(m,"OLD_PARNTS_SUPORT_HSHLDCO"),value(m,"LFE_FRST_HSHLDCO"),value(m,"TRANSR_INSTT_ENFSN_HSHLDCO"),value(m,"ETC_HSHLDCO"),totalText,priceText,perPy].forEach(t=>{const td=document.createElement("td");td.textContent=t;tr.append(td)});
      tbody.append(tr);
    });
-   const sum=key=>models.reduce((acc,m)=>acc+(Number(String(m[key]??"").replace(/,/g,""))||0),0);
+   const sum=key=>models.reduce((acc,m)=>acc+(Number(String(m[key]??"").replace(/,/g,""))||0),0);\n   const sumText=key=>models.some(m=>m[key]!==undefined&&m[key]!==null&&m[key]!=="")?sum(key).toLocaleString("ko-KR"):"미제공";
    const totalRow=document.createElement("tr");totalRow.className="model-total-row";
-   const totalCells=["합계","","",sum("SUPLY_HSHLDCO").toLocaleString("ko-KR"),sum("SPSPLY_HSHLDCO").toLocaleString("ko-KR"),
-     sum("INSTT_RECOMEND_HSHLDCO").toLocaleString("ko-KR"),sum("MNYCH_HSHLDCO").toLocaleString("ko-KR"),
-     sum("NWWDS_HSHLDCO").toLocaleString("ko-KR"),sum("OLD_PARNTS_SUPORT_HSHLDCO").toLocaleString("ko-KR"),
-     sum("LFE_FRST_HSHLDCO").toLocaleString("ko-KR"),sum("TRANSR_INSTT_ENFSN_HSHLDCO").toLocaleString("ko-KR"),
-     sum("ETC_HSHLDCO").toLocaleString("ko-KR"),(sum("SUPLY_HSHLDCO")+sum("SPSPLY_HSHLDCO")).toLocaleString("ko-KR"),
+   const hasAnyTotal=models.some(m=>["SUPLY_HSHLDCO","SPSPLY_HSHLDCO"].some(k=>m[k]!==undefined&&m[k]!==null&&m[k]!==""));
+   const totalCells=["합계","","",sumText("SUPLY_HSHLDCO"),sumText("SPSPLY_HSHLDCO"),
+     sumText("INSTT_RECOMEND_HSHLDCO"),sumText("MNYCH_HSHLDCO"),
+     sumText("NWWDS_HSHLDCO"),sumText("OLD_PARNTS_SUPORT_HSHLDCO"),
+     sumText("LFE_FRST_HSHLDCO"),sumText("TRANSR_INSTT_ENFSN_HSHLDCO"),
+     sumText("ETC_HSHLDCO"),hasAnyTotal?(sum("SUPLY_HSHLDCO")+sum("SPSPLY_HSHLDCO")).toLocaleString("ko-KR"):"미제공",
      "주택형별 상이","공급면적 기준"];
    totalCells.forEach(t=>{const td=document.createElement("td");td.textContent=t;totalRow.append(td)});
    tbody.append(totalRow);table.append(tbody);wrap.append(table);

@@ -14,7 +14,7 @@
  ["거주의무",[/거주의무\s*[:：]?\s*([^\n]{2,100})/]],
  ["재당첨 제한",[/재당첨\s*제한\s*[:：]?\s*([^\n]{2,100})/]],
  ["분양가",[/최고\s*분양가\s*[:：]?\s*([^\n]{2,60})/,/분양가\s*[:：]?\s*([^\n]{2,60})/]],
- ["발코니 확장비",[/발코니[^\n]{0,25}(?:확장|공사)[^\n]{0,35}/,/발코니\s*(?:확장)?\s*(?:금액|비용|확장비)\s*[:：]?\s*([^\n]{2,60})/]],
+ ["발코니 확장비",[/((?:발코니)[^\n]{0,80}(?:확장|공사)[^\n]{0,80})/,/((?:발코니)[^\n]{0,80}(?:금액|비용|확장비)[^\n]{0,80})/]],
  ["계약금·중도금·잔금",[/((?:계약금|중도금|잔금)[^\n]{0,120})/]],
  ["중도금 대출",[/((?:중도금\s*대출)[^\n]{0,100})/]],
  ["예비입주자 선정",[/((?:예비입주자)[^\n]{0,100})/]],
@@ -96,7 +96,18 @@
      [value(m,"HOUSE_TY"),area?area.toFixed(2):"미제공",py?py.toFixed(1)+"평":"미제공",value(m,"SUPLY_HSHLDCO"),value(m,"SPSPLY_HSHLDCO"),value(m,"INSTT_RECOMEND_HSHLDCO"),value(m,"MNYCH_HSHLDCO"),value(m,"NWWDS_HSHLDCO"),value(m,"OLD_PARNTS_SUPORT_HSHLDCO"),value(m,"LFE_FRST_HSHLDCO"),value(m,"TRANSR_INSTT_ENFSN_HSHLDCO"),value(m,"ETC_HSHLDCO"),totalText,priceText,perPy].forEach(t=>{const td=document.createElement("td");td.textContent=t;tr.append(td)});
      tbody.append(tr);
    });
-   table.append(tbody);wrap.append(table);return wrap;
+   const sum=key=>models.reduce((acc,m)=>acc+(Number(String(m[key]??"").replace(/,/g,""))||0),0);
+   const totalRow=document.createElement("tr");totalRow.className="model-total-row";
+   const totalCells=["합계","","",sum("SUPLY_HSHLDCO").toLocaleString("ko-KR"),sum("SPSPLY_HSHLDCO").toLocaleString("ko-KR"),
+     sum("INSTT_RECOMEND_HSHLDCO").toLocaleString("ko-KR"),sum("MNYCH_HSHLDCO").toLocaleString("ko-KR"),
+     sum("NWWDS_HSHLDCO").toLocaleString("ko-KR"),sum("OLD_PARNTS_SUPORT_HSHLDCO").toLocaleString("ko-KR"),
+     sum("LFE_FRST_HSHLDCO").toLocaleString("ko-KR"),sum("TRANSR_INSTT_ENFSN_HSHLDCO").toLocaleString("ko-KR"),
+     sum("ETC_HSHLDCO").toLocaleString("ko-KR"),(sum("SUPLY_HSHLDCO")+sum("SPSPLY_HSHLDCO")).toLocaleString("ko-KR"),
+     "주택형별 상이","공급면적 기준"];
+   totalCells.forEach(t=>{const td=document.createElement("td");td.textContent=t;totalRow.append(td)});
+   tbody.append(totalRow);table.append(tbody);wrap.append(table);
+   const note=document.createElement("p");note.className="table-explain";note.textContent="분양 최고금액 단위는 만원입니다. 평당가는 주택공급면적(SUPLY_AR)을 3.305785로 나눈 공급평형 기준의 단순 환산값이며, 전용면적 기준 시세나 확정 실거래가가 아닙니다.";
+   wrap.append(note);return wrap;
  }
  async function openNoticeDetail(item){
    detailHost.hidden=false;detailHost.replaceChildren();detailHost.scrollIntoView({behavior:"smooth",block:"start"});
@@ -131,7 +142,7 @@
      const pdfTools=document.createElement("div");pdfTools.className="source-pdf-tools";
      const pdfLabel=document.createElement("label");pdfLabel.className="button";pdfLabel.textContent="원문 PDF 첨부";
      const pdfInput=document.createElement("input");pdfInput.type="file";pdfInput.accept="application/pdf,.pdf";
-     const pdfStatus=document.createElement("span");pdfStatus.textContent="공고 원문 PDF를 첨부하면 브라우저에서 텍스트를 추출합니다.";
+     const pdfStatus=document.createElement("span");pdfStatus.textContent="PDF는 이 기기 안에서 분석되며 서버로 업로드되지 않습니다. 스캔형 PDF는 OCR이 필요할 수 있습니다."
      const pdfResults=document.createElement("div");pdfResults.className="detail-facts";
      pdfLabel.append(pdfInput);pdfTools.append(pdfLabel,pdfStatus);
      const printButton=document.createElement("button");printButton.type="button";printButton.className="button report-print-button";printButton.textContent="분석 리포트 PDF 저장";printButton.addEventListener("click",()=>window.print());

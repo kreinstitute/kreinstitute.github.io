@@ -62,21 +62,22 @@ function json(res, status, body) {
 
 export default async function handler(req, res) {
   const apiKey = process.env.OPENAI_API_KEY;
+  const enabled = Boolean(apiKey && process.env.KREI_AI_REVIEW_ENABLED === "true");
   if (req.method === "GET") {
     res.setHeader("Cache-Control", "no-store");
     return json(res, 200, {
-      enabled: Boolean(apiKey),
-      model: apiKey ? (process.env.OPENAI_MODEL || "gpt-4o-mini") : null
+      enabled,
+      model: enabled ? (process.env.OPENAI_MODEL || "gpt-4o-mini") : null
     });
   }
   if (req.method !== "POST") {
     res.setHeader("Allow", "GET, POST");
     return json(res, 405, { error: "METHOD_NOT_ALLOWED", message: "GET 또는 POST 요청만 지원합니다." });
   }
-  if (!apiKey) {
+  if (!enabled) {
     return json(res, 503, {
       error: "AI_NOT_CONFIGURED",
-      message: "AI 문맥검토 기능은 Vercel의 OPENAI_API_KEY 설정 후 사용할 수 있습니다."
+      message: "AI 문맥검토는 OPENAI_API_KEY와 KREI_AI_REVIEW_ENABLED=true 설정 후 사용할 수 있습니다."
     });
   }
 

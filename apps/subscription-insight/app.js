@@ -108,7 +108,7 @@
      pdfInput.addEventListener("change",async()=>{const file=pdfInput.files&&pdfInput.files[0];if(!file)return;
        if(file.size>20*1024*1024){pdfStatus.textContent="PDF는 20MB 이하 파일만 첨부할 수 있습니다.";return}
        pdfStatus.textContent="원문 PDF를 읽고 있습니다. 파일은 브라우저에서 처리됩니다.";
-       try{const parsed=await parse(file),text=parsed.pages.join("\\n"),fields=extract(text);pdfResults.replaceChildren();
+       try{const parsed=await parse(file),text=parsed.pages.join("\n"),fields=extract(text);pdfResults.replaceChildren();
          fields.forEach(f=>pdfResults.append(fact(f.label,f.value)));
          pdfStatus.textContent=file.name+" · "+parsed.total+"페이지 · 추출 후보 "+fields.filter(f=>f.value!=="원문에서 자동 추출되지 않음").length+"개. 원문과 대조하세요.";
        }catch(err){pdfStatus.textContent=err.message||"PDF 분석에 실패했습니다."}

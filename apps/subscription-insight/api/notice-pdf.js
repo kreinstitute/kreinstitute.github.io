@@ -135,7 +135,7 @@ export default async function handler(req, res) {
           continue;
         }
 
-        const safeName = (houseNm || "청약공고").replace(/[\\/:*?"<>|]/g, "_").slice(0, 70);
+        const safeName = (houseNm || "청약공고").replace(/[^\w가-힣.-]/g, "_").slice(0, 70);
         res.setHeader("Content-Type", "application/pdf");
         res.setHeader("Content-Disposition", "inline; filename*=UTF-8''" + encodeURIComponent(safeName + "_모집공고문.pdf"));
         res.setHeader("Content-Length", String(buffer.length));

@@ -24,6 +24,18 @@
  ["2순위 일정",[/((?:2순위)[^\n]{0,80})/]],
  ["입주예정",[/입주\s*예정\s*[:：]?\s*([^\n]{2,50})/]]
  ];
+ function extractKeyRows(pages){
+   const terms=/(발코니|확장비|확장공사|계약금|중도금|잔금|대출|전매제한|거주의무|재당첨|예비입주자|가점제|추첨제|지역우선|1순위|2순위|입주예정)/;
+   const found=[],seen=new Set();
+   (pages||[]).forEach((page,index)=>String(page||"").split(/\\n+/).forEach(line=>{
+     const clean=line.replace(/\\s+/g," ").trim();
+     if(clean.length<3||clean.length>260||!terms.test(clean))return;
+     const key=index+"|"+clean;
+     if(seen.has(key))return;
+     seen.add(key);found.push({page:index+1,text:clean});
+   }));
+   return found.slice(0,30);
+ }
  function extract(source){
    const pages=Array.isArray(source)?source:[String(source??"")];
    return rules.map(([label,patterns])=>{
@@ -145,17 +157,21 @@
      const pdfLabel=document.createElement("label");pdfLabel.className="button";pdfLabel.textContent="원문 PDF 첨부";
      const pdfInput=document.createElement("input");pdfInput.type="file";pdfInput.accept="application/pdf,.pdf";
      const pdfStatus=document.createElement("span");pdfStatus.textContent="PDF는 이 기기 안에서 분석되며 서버로 업로드되지 않습니다. 스캔형 PDF는 OCR이 필요할 수 있습니다."
-     const pdfResults=document.createElement("div");pdfResults.className="detail-facts";
+     const pdfResults=document.createElement("div");pdfResults.className="detail-facts";\n     const pdfKeyRows=document.createElement("div");pdfKeyRows.className="pdf-key-rows";
      pdfLabel.append(pdfInput);pdfTools.append(pdfLabel,pdfStatus);
      const printButton=document.createElement("button");printButton.type="button";printButton.className="button report-print-button";printButton.textContent="분석 리포트 PDF 저장";printButton.addEventListener("click",()=>window.print());
-     detailHost.append(pdfTools,pdfResults,printButton);
+     detailHost.append(pdfTools,pdfResults,pdfKeyRows,printButton);
      pdfInput.addEventListener("change",async()=>{const file=pdfInput.files&&pdfInput.files[0];if(!file)return;
        if(file.size>20*1024*1024){pdfStatus.textContent="PDF는 20MB 이하 파일만 첨부할 수 있습니다.";return}
        pdfStatus.textContent="원문 PDF를 읽고 있습니다. 파일은 브라우저에서 처리됩니다.";
        try{const parsed=await parse(file),text=parsed.pages.join("\n");
          if(text.replace(/\s/g,"").length<80)throw new Error("PDF에서 검색 가능한 글자를 찾지 못했습니다. 스캔 이미지형 문서일 수 있어 OCR이 필요합니다.");
-         const fields=extract(parsed.pages);pdfResults.replaceChildren();
+         const fields=extract(parsed.pages),keyRows=extractKeyRows(parsed.pages);pdfResults.replaceChildren();pdfKeyRows.replaceChildren();
          fields.forEach(f=>{const card=fact(f.label,f.value);const source=document.createElement("em");source.textContent=f.pageNumberLabel+(f.evidence?" · "+f.evidence:"");card.append(source);pdfResults.append(card)});
+         const keyHeading=document.createElement("h4");keyHeading.textContent="원문에서 찾은 주요 조건 행";pdfKeyRows.append(keyHeading);
+         if(keyRows.length){keyRows.forEach(row=>{const line=document.createElement("div");line.className="pdf-key-row";const page=document.createElement("small");page.textContent=row.page+"페이지";const text=document.createElement("p");text.textContent=row.text;line.append(page,text);pdfKeyRows.append(line)})}
+         else{const empty=document.createElement("p");empty.className="api-status";empty.textContent="주요 제한·납부조건과 관련된 텍스트 행을 자동 식별하지 못했습니다. 원문을 직접 확인하세요.";pdfKeyRows.append(empty)}
+
          pdfStatus.textContent=file.name+" · "+parsed.total+"페이지 · 추출 후보 "+fields.filter(f=>f.value!=="원문에서 자동 추출되지 않음").length+"/"+fields.length+"개. 표시된 페이지와 원문을 대조하세요.";
        }catch(err){pdfStatus.textContent=err.message||"PDF 분석에 실패했습니다."}
      });

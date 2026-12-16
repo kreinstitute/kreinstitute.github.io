@@ -640,4 +640,59 @@
  noticePrev.addEventListener("click",()=>{if(noticePage>1){noticePage--;fetchNotices()}});
  noticeNext.addEventListener("click",()=>{if(noticePage<noticeTotalPages){noticePage++;fetchNotices()}});
 
+
+ // Applicant profile checklist and purchase funding calculator (browser-only).
+ const byId=id=>document.getElementById(id);
+ const profileButton=byId("profile-check");
+ if(profileButton){
+   profileButton.addEventListener("click",()=>{
+     const val=id=>byId(id)?.value??"";
+     const home=val("p-home"),region=val("p-region"),residence=Number(val("p-residence")),years=Number(val("p-account-years")),payments=Number(val("p-payments")),household=Number(val("p-household")),marriage=val("p-marriage"),children=Number(val("p-children")),first=val("p-first"),income=Number(val("p-income")),assets=Number(val("p-assets"));
+     const checks=[
+       ["무주택 요건",home==="none"?"현재 무주택으로 입력됨":home==="past"?"과거 주택 보유 이력 확인 필요":"현재 주택 보유로 입력됨","세대원 전원의 주택 보유 이력과 모집공고일 기준을 확인하세요."],
+       ["거주지역·거주기간",region?region+" 거주 "+residence+"년":"거주지역 미입력","해당 지역 우선공급 여부와 거주기간 산정 기준을 공고문에서 확인하세요."],
+       ["청약통장",years+"년 가입 · "+payments+"회 납입","가입기간, 납입횟수, 예치금 및 지역·면적별 기준은 서로 다르므로 각각 확인하세요."],
+       ["세대 구성",household+"명 · 미성년 자녀 "+children+"명","세대주 여부, 세대원 관계, 자녀의 연령·태아 포함 여부 등 공고별 기준을 확인하세요."],
+       ["혼인·특별공급 검토",marriage==="married"?"혼인으로 입력됨":marriage==="single"?"미혼으로 입력됨":"기타로 입력됨","신혼부부·생애최초·다자녀 등은 별도 세부 요건과 소득·자산 기준이 적용됩니다."],
+       ["생애최초",first==="yes"?"해당한다고 입력됨":first==="no"?"해당하지 않는다고 입력됨":"확인 필요로 입력됨","과거 주택 소유 이력, 세대원 요건, 소득세 납부 등 세부 요건을 공고문에서 확인하세요."],
+       ["소득·자산","월 가구소득 "+income.toLocaleString("ko-KR")+"만원 · 자산 "+assets.toLocaleString("ko-KR")+"만원","공급유형별 소득 산정방식, 자산 기준일·평가항목을 확인해야 합니다."]
+     ];
+     const host=byId("profile-results");host.replaceChildren();
+     const summary=document.createElement("p");summary.className="profile-summary";summary.textContent="입력 프로필을 정리했어. 아래는 자격 확정이 아니라 공고문에서 대조할 체크리스트야.";host.append(summary);
+     checks.forEach(([title,status,note])=>{
+       const card=document.createElement("article");card.className="profile-check-card";
+       const h=document.createElement("b");h.textContent=title;
+       const s=document.createElement("span");s.textContent=status;
+       const p=document.createElement("p");p.textContent=note;
+       card.append(h,s,p);host.append(card);
+     });
+     const reminder=document.createElement("p");reminder.className="profile-reminder";reminder.textContent="현재 프로필은 이 기기에서 계산할 뿐 저장·전송하지 않습니다. 공고문 원문과 세대원 전체의 이력 확인이 필요합니다.";host.append(reminder);
+   });
+ }
+ const financeButton=byId("finance-calc");
+ if(financeButton){
+   financeButton.addEventListener("click",()=>{
+     const n=id=>Number(byId(id)?.value||0);
+     const price=n("f-price"),contract=n("f-contract"),interim=n("f-interim"),balance=n("f-balance"),options=n("f-options"),cash=n("f-cash"),loan=n("f-loan"),rate=n("f-rate"),years=n("f-years");
+     const host=byId("finance-results");host.replaceChildren();
+     const sum=contract+interim+balance;
+     const fmt=value=>Math.round(value).toLocaleString("ko-KR")+"만원";
+     const row=(label,value,sub="")=>{const el=document.createElement("div");el.className="finance-result-row";const l=document.createElement("span");l.textContent=label;const v=document.createElement("b");v.textContent=value;el.append(l,v);if(sub){const s=document.createElement("small");s.textContent=sub;el.append(s)}host.append(el)};
+     if(price<=0||contract<0||interim<0||balance<0||[contract,interim,balance].some(v=>v>100)||sum>100.01||sum<99.99||options<0||cash<0||loan<0||rate<0||years<=0){
+       const error=document.createElement("p");error.className="finance-error";error.textContent="분양대금 비율 합계가 100%인지, 금액·이율·기간이 올바른지 확인해 주세요.";host.append(error);return;
+     }
+     const total=price+options,contractAmount=price*contract/100,interimAmount=price*interim/100,balanceAmount=price*balance/100,gap=total-cash-loan;
+     const monthlyRate=rate/1200,months=years*12;
+     const monthly=monthlyRate===0?loan/months:loan*monthlyRate/(1-Math.pow(1+monthlyRate,-months));
+     const interest=monthly*months-loan;
+     const heading=document.createElement("p");heading.className="profile-summary";heading.textContent="입력한 가정에 따른 분양대금 및 자금 흐름";host.append(heading);
+     row("분양가",fmt(price));row("추가비용",fmt(options));row("총 사업비 가정",fmt(total));
+     row("계약금 ("+contract+"%)",fmt(contractAmount));row("중도금 ("+interim+"%)",fmt(interimAmount));row("잔금 ("+balance+"%)",fmt(balanceAmount));
+     row("자기자금 + 예상대출",fmt(cash+loan));row(gap>0?"추가로 필요한 자금":"계산상 남는 자금",fmt(Math.abs(gap)));
+     row("월 원리금 균등상환액",fmt(monthly), "대출 "+fmt(loan)+" · 연 "+rate+"% · "+years+"년 가정");
+     row("총 이자 추정",fmt(interest),"거치기간·중도금 이자·변동금리·수수료 제외");
+     const note=document.createElement("p");note.className="profile-reminder";note.textContent="주의: 계약금·중도금·잔금은 분양가 기준 단순 배분이며 실제 납부 회차와 일정은 공고문을 따릅니다. 대출액은 사용자가 입력한 가정으로, 규제 한도나 대출 가능액을 산출한 값이 아닙니다. 취득세·등기비·이사비 등 기타 비용은 포함하지 않았습니다.";host.append(note);
+   });
+ }
+
 })();

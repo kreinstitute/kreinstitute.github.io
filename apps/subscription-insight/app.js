@@ -172,22 +172,25 @@
      firstNote.textContent="위 내용은 한국부동산원 청약홈 공개 API를 이용한 1차 요약입니다. 전매제한·거주의무·계약금·중도금·잔금·발코니 확장비 등은 입주자모집공고 PDF 원문을 확인한 뒤 보완해야 합니다.";
      quick.append(firstNote);detailHost.append(quick);
 
-     // Prominent source and report download area.
+     // Automatic Applyhome attachment retrieval, with a local-upload fallback.
      const actions=document.createElement("section");actions.className="report-actions";
      const actionHead=document.createElement("div");actionHead.className="report-actions-heading";
-     const actionTitle=document.createElement("h3");actionTitle.textContent="원문 PDF 및 분석 리포트";
-     const actionCaption=document.createElement("p");actionCaption.textContent="청약홈 원문을 확보해 첨부하면 상세 조건을 추가 분석할 수 있습니다.";
+     const actionTitle=document.createElement("h3");actionTitle.textContent="원문 PDF 자동 확보 및 분석";
+     const actionCaption=document.createElement("p");actionCaption.textContent="청약홈 공고 상세 화면에서 모집공고문 첨부파일을 찾아 자동으로 가져옵니다.";
      actionHead.append(actionTitle,actionCaption);
      const actionGrid=document.createElement("div");actionGrid.className="report-action-grid";
+
      const sourceCard=document.createElement("div");sourceCard.className="report-action-card";
-     const sourceHeading=document.createElement("b");sourceHeading.textContent="① 입주자모집공고 원문";
-     const sourceDesc=document.createElement("p");sourceDesc.textContent="청약홈 공고 상세 페이지에서 ‘모집공고문 보기’를 눌러 원본 PDF를 열거나 저장하세요.";
-     const sourceLink=document.createElement("a");sourceLink.className="button";sourceLink.href=officialUrl;sourceLink.target="_blank";sourceLink.rel="noopener noreferrer";sourceLink.textContent="청약홈 원문 보기·PDF 받기 ↗";
-     sourceCard.append(sourceHeading,sourceDesc,sourceLink);
+     const sourceHeading=document.createElement("b");sourceHeading.textContent="① 청약홈 원문 PDF 자동 분석";
+     const sourceDesc=document.createElement("p");sourceDesc.textContent="공고별 첨부파일 링크를 자동으로 찾아 PDF를 가져온 뒤 바로 분석합니다. 원문은 브라우저에서 처리하며 서버에 저장하지 않습니다.";
+     const autoButton=document.createElement("button");autoButton.type="button";autoButton.className="button";autoButton.textContent="원문 PDF 자동 가져와 분석하기";
+     const sourceDownload=document.createElement("a");sourceDownload.className="button secondary";sourceDownload.textContent="원문 PDF 저장 ↓";sourceDownload.hidden=true;sourceDownload.style.marginTop="8px";
+     const sourceLink=document.createElement("a");sourceLink.className="button secondary";sourceLink.href=officialUrl;sourceLink.target="_blank";sourceLink.rel="noopener noreferrer";sourceLink.textContent="청약홈 상세 페이지 열기 ↗";sourceLink.style.marginTop="8px";
+     sourceCard.append(sourceHeading,sourceDesc,autoButton,sourceDownload,sourceLink);
 
      const attachCard=document.createElement("div");attachCard.className="report-action-card";
-     const attachHeading=document.createElement("b");attachHeading.textContent="② 원문 PDF 정밀 분석";
-     const attachDesc=document.createElement("p");attachDesc.textContent="받은 PDF를 첨부하면 핵심 조건과 페이지별 근거를 추출합니다. 파일은 이 브라우저 안에서만 처리됩니다.";
+     const attachHeading=document.createElement("b");attachHeading.textContent="② PDF 직접 첨부";
+     const attachDesc=document.createElement("p");attachDesc.textContent="자동 확보가 안 되는 공고나 정정공고는 청약홈에서 받은 PDF를 직접 첨부할 수 있습니다.";
      const pdfLabel=document.createElement("label");pdfLabel.className="button";pdfLabel.textContent="PDF 첨부하고 분석하기";
      const pdfInput=document.createElement("input");pdfInput.type="file";pdfInput.accept="application/pdf,.pdf";pdfInput.className="source-pdf-input";
      pdfLabel.append(pdfInput);
@@ -201,43 +204,76 @@
      reportCard.append(reportHeading,reportDesc,printButton);
      actionGrid.append(sourceCard,attachCard,reportCard);
      const pdfStatus=document.createElement("p");pdfStatus.className="source-pdf-status";pdfStatus.setAttribute("role","status");
-     pdfStatus.textContent="현재 1차 요약 표시 완료 · 원문 PDF를 첨부하면 추가 분석이 진행됩니다.";
+     pdfStatus.textContent="청약홈 공개 첨부파일을 자동으로 확인할 수 있습니다. 자동 확보에 실패하면 PDF를 직접 첨부하세요.";
      actions.append(actionHead,actionGrid,pdfStatus);detailHost.append(actions);
 
      const pdfResults=document.createElement("div");pdfResults.className="detail-facts pdf-extracted-facts";
      const pdfKeyRows=document.createElement("div");pdfKeyRows.className="pdf-key-rows";
      detailHost.append(pdfResults,pdfKeyRows);
+
+     function renderPdfAnalysis(parsed,fileName){
+       const text=parsed.pages.join("\n");
+       if(text.replace(/\s/g,"").length<80)throw new Error("PDF에서 검색 가능한 텍스트가 거의 없습니다. 스캔 이미지형 PDF일 수 있어 OCR이 필요합니다.");
+       const fields=extract(parsed.pages),keyRows=extractKeyRows(parsed.pages);
+       pdfResults.replaceChildren();pdfKeyRows.replaceChildren();
+       const pdfHeading=document.createElement("h3");pdfHeading.className="pdf-result-heading";pdfHeading.textContent="입주자모집공고 PDF 추가 분석 결과";pdfResults.append(pdfHeading);
+       fields.forEach(f=>{
+         const card=fact(f.label,f.value);
+         const source=document.createElement("em");source.textContent=f.pageNumberLabel+(f.evidence?" · "+f.evidence:"");
+         card.append(source);pdfResults.append(card);
+       });
+       const keyHeading=document.createElement("h4");keyHeading.textContent="주요 조건 원문 행";pdfKeyRows.append(keyHeading);
+       if(keyRows.length){
+         keyRows.forEach(row=>{
+           const line=document.createElement("div");line.className="pdf-key-row";
+           const page=document.createElement("small");page.textContent=row.page+"페이지";
+           const lineText=document.createElement("p");lineText.textContent=row.text;
+           line.append(page,lineText);pdfKeyRows.append(line);
+         });
+       }else{
+         const empty=document.createElement("p");empty.className="api-status";
+         empty.textContent="주요 제한·납부조건 관련 문장을 자동 식별하지 못했습니다. 원문을 직접 확인하세요.";
+         pdfKeyRows.append(empty);
+       }
+       pdfStatus.textContent=fileName+" · "+parsed.total+"페이지 · "+fields.filter(f=>f.value!=="원문에서 자동 추출되지 않음").length+"/"+fields.length+"개 항목 후보 추출 완료. 페이지와 근거 문장을 원문에서 대조하세요.";
+     }
+
+     let acquiredPdfUrl=null;
+     autoButton.addEventListener("click",async()=>{
+       autoButton.disabled=true;autoButton.textContent="청약홈에서 원문 PDF를 찾는 중…";
+       pdfStatus.textContent="공고 상세 화면의 첨부파일 정보를 확인하고 있습니다.";
+       try{
+         const params=new URLSearchParams({houseManageNo,pblancNo,houseNm:safe(d.HOUSE_NM)||safe(item.HOUSE_NM)});
+         const response=await fetch("/api/notice-pdf?"+params.toString(),{headers:{Accept:"application/pdf,application/json"}});
+         if(!response.ok){
+           let message="청약홈 원문 PDF 자동 확보에 실패했습니다.";
+           try{const error=await response.json();message=error.message||message}catch{}
+           throw new Error(message);
+         }
+         const blob=await response.blob();
+         if((await blob.slice(0,5).text())!=="%PDF-")throw new Error("청약홈에서 받은 파일이 PDF 형식이 아닙니다. 원문 페이지에서 직접 확인해주세요.");
+         const fileName=(safe(d.HOUSE_NM)||"청약공고").replace(/[\\/:*?"<>|]/g,"_").slice(0,70)+"_모집공고문.pdf";
+         if(acquiredPdfUrl)URL.revokeObjectURL(acquiredPdfUrl);
+         acquiredPdfUrl=URL.createObjectURL(blob);
+         sourceDownload.href=acquiredPdfUrl;sourceDownload.download=fileName;sourceDownload.hidden=false;
+         pdfStatus.textContent="원문 PDF 확보 완료 · 브라우저에서 페이지별 분석을 진행합니다.";
+         const parsed=await parse(blob);
+         renderPdfAnalysis(parsed,fileName);
+         pdfStatus.textContent="청약홈 원문 PDF 자동 확보·분석 완료 · "+parsed.total+"페이지. 추출값은 반드시 원문과 대조하세요.";
+       }catch(err){
+         pdfStatus.textContent=(err.message||"자동 분석에 실패했습니다.")+" 청약홈 상세 페이지에서 직접 다운로드하거나 PDF를 첨부해주세요.";
+       }finally{
+         autoButton.disabled=false;autoButton.textContent="원문 PDF 다시 가져와 분석하기";
+       }
+     });
+
      pdfInput.addEventListener("change",async()=>{
        const file=pdfInput.files&&pdfInput.files[0];if(!file)return;
        if(file.size>20*1024*1024){pdfStatus.textContent="PDF는 20MB 이하 파일만 첨부할 수 있습니다.";return}
        if(file.type!=="application/pdf"&&!file.name.toLowerCase().endsWith(".pdf")){pdfStatus.textContent="PDF 파일만 첨부할 수 있습니다.";return}
-       pdfStatus.textContent="원문 PDF를 읽고 있습니다. 문서 페이지별 텍스트를 추출합니다.";
-       try{
-         const parsed=await parse(file),text=parsed.pages.join("\n");
-         if(text.replace(/\s/g,"").length<80)throw new Error("검색 가능한 텍스트가 거의 없습니다. 스캔 이미지형 PDF일 수 있어 OCR이 필요합니다.");
-         const fields=extract(parsed.pages),keyRows=extractKeyRows(parsed.pages);
-         pdfResults.replaceChildren();pdfKeyRows.replaceChildren();
-         const pdfHeading=document.createElement("h3");pdfHeading.className="pdf-result-heading";pdfHeading.textContent="입주자모집공고 PDF 추가 분석 결과";pdfResults.append(pdfHeading);
-         fields.forEach(f=>{
-           const card=fact(f.label,f.value);
-           const source=document.createElement("em");source.textContent=f.pageNumberLabel+(f.evidence?" · "+f.evidence:"");
-           card.append(source);pdfResults.append(card);
-         });
-         const keyHeading=document.createElement("h4");keyHeading.textContent="주요 조건 원문 행";pdfKeyRows.append(keyHeading);
-         if(keyRows.length){
-           keyRows.forEach(row=>{
-             const line=document.createElement("div");line.className="pdf-key-row";
-             const page=document.createElement("small");page.textContent=row.page+"페이지";
-             const lineText=document.createElement("p");lineText.textContent=row.text;
-             line.append(page,lineText);pdfKeyRows.append(line);
-           });
-         }else{
-           const empty=document.createElement("p");empty.className="api-status";
-           empty.textContent="주요 제한·납부조건 관련 문장을 자동 식별하지 못했습니다. 원문을 직접 확인하세요.";
-           pdfKeyRows.append(empty);
-         }
-         pdfStatus.textContent=file.name+" · "+parsed.total+"페이지 · "+fields.filter(f=>f.value!=="원문에서 자동 추출되지 않음").length+"/"+fields.length+"개 항목 후보 추출 완료. 페이지와 근거 문장을 원문에서 대조하세요.";
-       }catch(err){pdfStatus.textContent=err.message||"PDF 분석에 실패했습니다."}
+       pdfStatus.textContent="첨부한 원문 PDF를 읽고 있습니다. 문서 페이지별 텍스트를 추출합니다.";
+       try{renderPdfAnalysis(await parse(file),file.name)}
+       catch(err){pdfStatus.textContent=err.message||"PDF 분석에 실패했습니다."}
      });
 
      // Detailed official API sections follow the first-screen summary and actions.

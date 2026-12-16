@@ -27,8 +27,8 @@
  function extractKeyRows(pages){
    const terms=/(발코니|확장비|확장공사|계약금|중도금|잔금|대출|전매제한|거주의무|재당첨|예비입주자|가점제|추첨제|지역우선|1순위|2순위|입주예정)/;
    const found=[],seen=new Set();
-   (pages||[]).forEach((page,index)=>String(page||"").split(/\\n+/).forEach(line=>{
-     const clean=line.replace(/\\s+/g," ").trim();
+   (pages||[]).forEach((page,index)=>String(page||"").split(/\n+/).forEach(line=>{
+     const clean=line.replace(/\s+/g," ").trim();
      if(clean.length<3||clean.length>260||!terms.test(clean))return;
      const key=index+"|"+clean;
      if(seen.has(key))return;

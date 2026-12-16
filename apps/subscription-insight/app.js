@@ -24,22 +24,24 @@
  // Official Korea Real Estate Board Applyhome APT notice API (server-side key proxy)
  const noticeList=document.getElementById("notice-list"),noticeStatus=document.getElementById("notice-status");
  const loadNotices=document.getElementById("load-notices"),noticePrev=document.getElementById("notice-prev"),noticeNext=document.getElementById("notice-next");
- let noticePage=1,noticeTotalPages=1;
+ let noticePage=1,noticeTotalPages=1,currentNoticeRows=[];
  const safe=(v)=>String(v??"").trim();
  function formatDate(v){const s=safe(v);if(/^\d{8}$/.test(s))return s.slice(0,4)+"-"+s.slice(4,6)+"-"+s.slice(6,8);return s||"미제공"}
  function renderNotices(payload){
    const rows=Array.isArray(payload?.data)?payload.data:(Array.isArray(payload?.response?.body?.items?.item)?payload.response.body.items.item:[]);
    noticeList.replaceChildren();
    if(!rows.length){const empty=document.createElement("div");empty.className="notice-empty";empty.textContent="조회된 공고가 없습니다. 조회 기간이나 지역을 바꿔 다시 검색해 주세요.";noticeList.append(empty);noticeTotalPages=1}
-   rows.forEach(item=>{
+   currentNoticeRows=rows;
+   rows.forEach((item,index)=>{
      const card=document.createElement("article");card.className="notice-item";
      const title=document.createElement("h3");title.textContent=safe(item.HOUSE_NM)||"단지명 미제공";
      const date=document.createElement("div");date.className="notice-date";date.textContent="모집공고일 "+formatDate(item.RCRIT_PBLANC_DE);
      const address=document.createElement("p");address.textContent="공급위치: "+(safe(item.HSSPLY_ADRES)||"미제공");
      const amount=document.createElement("p");amount.textContent="총 공급규모: "+(safe(item.TOT_SUPLY_HSHLDCO)||"미제공")+"세대";
-     const schedule=document.createElement("p");schedule.textContent="청약접수: "+formatDate(item.RCEPT_BGNDE||item.SUBSCRPT_RCEPT_BGNDE)+" ~ "+formatDate(item.RCEPT_ENDDE||item.SUBSCRPT_RCEPT_ENDDE);
+     const schedule=document.createElement("p");schedule.textContent="청약접수: "+formatDate(item.SPSPLY_RCEPT_BGNDE||item.SUBSCRPT_RCEPT_BGNDE||item.RCEPT_BGNDE)+" ~ "+formatDate(item.GNRL_RCEPT_ENDDE||item.SUBSCRPT_RCEPT_ENDDE||item.RCEPT_ENDDE);
      const type=document.createElement("p");type.textContent="주택구분: "+(safe(item.HOUSE_SECD_NM)||"APT");
-     card.append(date,title,address,amount,schedule,type);noticeList.append(card);
+     const detail=document.createElement("button");detail.type="button";detail.className="button notice-detail-button";detail.textContent="공고 상세 분석 →";detail.dataset.noticeIndex=String(index);
+     card.append(date,title,address,amount,schedule,type,detail);noticeList.append(card);
    });
    const total=Number(payload?.totalCount??payload?.matchCount??0),size=Number(payload?.perPage??20);
    noticeTotalPages=total?Math.max(1,Math.ceil(total/size)):(rows.length===size?noticePage+1:noticePage);

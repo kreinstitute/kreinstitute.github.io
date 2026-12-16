@@ -335,7 +335,7 @@
      const printButton=document.createElement("button");printButton.type="button";printButton.className="button";printButton.textContent="KREI 분석 리포트 PDF 저장";
      printButton.addEventListener("click",()=>window.print());
      const aiReviewButton=document.createElement("button");aiReviewButton.type="button";aiReviewButton.className="button secondary";aiReviewButton.textContent="AI 문맥검토 실행";aiReviewButton.hidden=true;aiReviewButton.disabled=true;
-     const aiAvailability=document.createElement("small");aiAvailability.className="ai-availability";aiAvailability.textContent="AI 문맥검토는 서버에 OPENAI_API_KEY가 설정된 경우 활성화됩니다.";
+     const aiAvailability=document.createElement("small");aiAvailability.className="ai-availability";aiAvailability.textContent="AI 문맥검토는 별도 서버 설정 후 활성화되며, 실행 시 추출 텍스트가 외부 AI API로 전송됩니다.";
      reportCard.append(reportHeading,reportDesc,printButton,aiReviewButton,aiAvailability);
      actionGrid.append(sourceCard,attachCard,reportCard);
      const pdfStatus=document.createElement("p");pdfStatus.className="source-pdf-status";pdfStatus.setAttribute("role","status");
@@ -359,8 +359,8 @@
          aiReviewButton.hidden=!aiEnabled;
          aiReviewButton.disabled=!aiEnabled;
          aiAvailability.textContent=aiEnabled
-           ? "AI 모델 "+(payload.model||"설정 모델")+" · 문서 원문에서 확인되는 근거만 검토합니다."
-           : "AI 문맥검토는 서버 OPENAI_API_KEY 설정 후 자동 활성화됩니다. 기본 OCR·교차확인은 현재도 이용할 수 있습니다.";
+           ? "AI 모델 "+(payload.model||"설정 모델")+" · 실행 시 추출 텍스트가 외부 AI API로 전송됩니다."
+           : "AI 문맥검토는 서버 API 키와 활성화 설정 후 사용 가능합니다. 기본 OCR·교차확인은 현재도 이용할 수 있습니다.";
        }).catch(()=>{
          aiAvailability.textContent="AI 서버 상태를 확인할 수 없습니다. 기본 OCR·교차확인은 계속 이용할 수 있습니다.";
        });

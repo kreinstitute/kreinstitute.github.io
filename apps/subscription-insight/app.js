@@ -106,7 +106,7 @@
  const sourcePdfStatus=document.getElementById("source-pdf-status");
  sourcePdfInput.addEventListener("change",async()=>{const f=sourcePdfInput.files&&sourcePdfInput.files[0];if(!f||!selectedDetail)return;
    sourcePdfStatus.textContent="원문 PDF를 읽고 있습니다. 파일은 브라우저 안에서 처리됩니다.";
-   try{const parsed=await parse(f),text=parsed.pages.join("\\n");selectedDetail.pdf={name:f.name,pages:parsed.total,fields:extract(text),text};
+   try{const parsed=await parse(f),text=parsed.pages.join("\n");selectedDetail.pdf={name:f.name,pages:parsed.total,fields:extract(text),text};
      const box=document.getElementById("pdf-extracted-grid");box.replaceChildren();
      selectedDetail.pdf.fields.forEach(x=>{const el=document.createElement("div");el.className="field";const a=document.createElement("small"),b=document.createElement("b");a.textContent=x.label;b.textContent=x.value;el.append(a,b);box.append(el)});
      document.getElementById("pdf-extracted-section").hidden=false;

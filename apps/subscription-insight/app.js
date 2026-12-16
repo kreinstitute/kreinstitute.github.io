@@ -102,5 +102,16 @@
     renderDetail(data.detail,data.models||[]);noticeStatus.textContent="청약홈 상세 API 조회 완료. PDF 원문에서 추가 확인이 필요한 항목은 별도로 표시됩니다.";
    }catch(e){noticeStatus.textContent=e.message}
  }
+ const sourcePdfInput=document.getElementById("notice-source-pdf");
+ const sourcePdfStatus=document.getElementById("source-pdf-status");
+ sourcePdfInput.addEventListener("change",async()=>{const f=sourcePdfInput.files&&sourcePdfInput.files[0];if(!f||!selectedDetail)return;
+   sourcePdfStatus.textContent="원문 PDF를 읽고 있습니다. 파일은 브라우저 안에서 처리됩니다.";
+   try{const parsed=await parse(f),text=parsed.pages.join("\\n");selectedDetail.pdf={name:f.name,pages:parsed.total,fields:extract(text),text};
+     const box=document.getElementById("pdf-extracted-grid");box.replaceChildren();
+     selectedDetail.pdf.fields.forEach(x=>{const el=document.createElement("div");el.className="field";const a=document.createElement("small"),b=document.createElement("b");a.textContent=x.label;b.textContent=x.value;el.append(a,b);box.append(el)});
+     document.getElementById("pdf-extracted-section").hidden=false;
+     sourcePdfStatus.textContent="원문 분석 완료 · "+parsed.total+"페이지 · 추출 후보 "+selectedDetail.pdf.fields.filter(x=>x.value!=="원문에서 자동 추출되지 않음").length+"개. 원문과 대조하세요.";
+   }catch(e){sourcePdfStatus.textContent=e.message||"PDF를 읽지 못했습니다."}
+ });
  reportButton.addEventListener("click",()=>{if(!selectedDetail)return;window.print()});
 })();

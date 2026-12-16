@@ -164,9 +164,26 @@
      }
      if(collected.length)candidates.push({page:row.page,title:row.text,rows:collected.slice(0,12)});
    });
-   return candidates.slice(0,12);
- }
 
+   // OCR-only pages have no PDF text coordinates. Preserve nearby numeric rows as one-cell candidates rather than inventing column boundaries.
+   const ocrPages=new Set(parsed.ocrPages||[]);
+   ocrPages.forEach(pageNo=>{
+     const lines=String(parsed.pages[pageNo-1]||"").split(/\n+/).map(line=>line.replace(/\s+/g," ").trim()).filter(Boolean);
+     for(let i=0;i<lines.length;i++){
+       if(!heads.test(lines[i]))continue;
+       const collected=[];
+       for(let j=i+1;j<Math.min(lines.length,i+10);j++){
+         if(/(\d{1,3}(?:,\d{3})+|\d+\s*(?:세대|만원|원|%|㎡|개월|년|일))/u.test(lines[j])){
+           collected.push({text:lines[j],cells:[lines[j]]});
+         } else if(collected.length>=3)break;
+       }
+       if(collected.length)candidates.push({page:pageNo,title:lines[i]+" · OCR 행 후보",rows:collected.slice(0,8)});
+     }
+   });
+   const unique=new Map();
+   candidates.forEach(item=>unique.set(item.page+"|"+item.title,item));
+   return [...unique.values()].slice(0,12);
+ }
  function buildReviewChecks(fields,pages){
    const text=(pages||[]).join("\n");
    const checks=[
@@ -184,7 +201,7 @@
      return {label:check.label,status:match?"원문 근거 발견":"원문 추가 확인 필요",evidence:match?match[0].replace(/\s+/g," ").trim().slice(0,180):""};
    });
  }
- function render(){document.getElementById("result-title").textContent=report.fields[0].value==="원문에서 자동 추출되지 않음"?"입주자모집공고 분석 결과":report.fields[0].value;document.getElementById("result-meta").textContent=report.fileName+" · "+report.pageCount+"페이지 · 브라우저 내 텍스트 추출";grid.replaceChildren();report.fields.forEach(f=>{const card=document.createElement("div");card.className="field";const label=document.createElement("small"),value=document.createElement("b"),page=document.createElement("em");label.textContent=f.label;value.textContent=f.value;page.textContent=f.pageNumberLabel+(f.evidence?" · "+f.evidence:"");card.append(label,value,page);grid.append(card)});preview.textContent=report.text.slice(0,6500)||"추출된 텍스트가 없습니다. 스캔형 PDF일 수 있습니다.";result.hidden=false;result.scrollIntoView({behavior:"smooth",block:"start"})}
+ function render(){document.getElementById("result-title").textContent=report.fields[0].value==="원문에서 자동 추출되지 않음"?"입주자모집공고 분석 결과":report.fields[0].value;document.getElementById("result-meta").textContent=report.fileName+" · "+report.pageCount+"페이지 · 브라우저 내 텍스트 추출";grid.replaceChildren();report.fields.forEach(f=>{const card=document.createElement("div");card.className="field";const label=document.createElement("small"),value=document.createElement("b"),page=document.createElement("em");label.textContent=f.label;value.textContent=f.value;page.textContent=f.pageNumberLabel+(f.sourceType?" · "+f.sourceType:"")+(f.evidence?" · "+f.evidence:"");card.append(label,value,page);grid.append(card)});preview.textContent=report.text.slice(0,6500)||"추출된 텍스트가 없습니다. 스캔형 PDF일 수 있습니다.";result.hidden=false;result.scrollIntoView({behavior:"smooth",block:"start"})}
  input.addEventListener("change",async()=>{const file=input.files&&input.files[0];if(!file)return;if(file.type!=="application/pdf"&&!file.name.toLowerCase().endsWith(".pdf")){status.textContent="PDF 파일만 업로드할 수 있습니다.";return}if(file.size>20*1024*1024){status.textContent="파일 크기는 20MB 이하로 제한됩니다.";return}fileName.textContent=file.name;result.hidden=true;progress.hidden=false;status.textContent="PDF 페이지를 읽고 있습니다.";try{const data=await parse(file);if(data.pages.some(page=>String(page||"").replace(/\s/g,"").length<35)){try{await ocrSparsePages(data,message=>{status.textContent=message})}catch(ocrError){status.textContent="일부 페이지 OCR 실패 · 텍스트 기반 추출을 계속합니다."}}const text=data.pages.join("\n");report={service:"KREI 청약 인사이트",reportType:"local-pdf-text-extraction",fileName:file.name,pageCount:data.total,analyzedAt:new Date().toISOString(),fields:extract(data.pages,data.ocrPages),tables:extractTableCandidates(data),reviewChecks:buildReviewChecks([],data.pages),ocrPages:data.ocrPages,text};if(data.pdf?.destroy)data.pdf.destroy();render();const found=report.fields.filter(x=>x.value!=="원문에서 자동 추출되지 않음").length;status.textContent="텍스트/OCR 추출 완료 · "+data.total+"페이지 · OCR "+data.ocrPages.length+"페이지 · 항목 후보 "+found+"/"+report.fields.length+"개. 원문 대조가 필요합니다."}catch(e){status.textContent=e.message||"PDF를 분석하지 못했습니다."}finally{progress.hidden=true}});
  download.addEventListener("click",()=>{if(!report)return;const blob=new Blob([JSON.stringify(report,null,2)],{type:"application/json;charset=utf-8"}),url=URL.createObjectURL(blob),a=document.createElement("a");a.href=url;a.download="krei-subscription-analysis.json";a.click();URL.revokeObjectURL(url)});
  const zone=document.getElementById("drop-zone");["dragenter","dragover"].forEach(t=>zone.addEventListener(t,e=>{e.preventDefault();zone.style.borderColor="#b3925c"}));["dragleave","drop"].forEach(t=>zone.addEventListener(t,e=>{e.preventDefault();zone.style.borderColor=""}));zone.addEventListener("drop",e=>{const f=e.dataTransfer.files[0];if(!f)return;const dt=new DataTransfer();dt.items.add(f);input.files=dt.files;input.dispatchEvent(new Event("change",{bubbles:true}))});

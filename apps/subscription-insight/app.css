@@ -190,3 +190,9 @@
 #member-data-status{grid-column:1/-1;font-size:9px;color:#806d4a;margin:0}
 @media(max-width:760px){.member-intro-grid,.member-auth-forms{grid-template-columns:1fr}.member-auth-wrap{padding:12px}.member-panel{padding:15px}.member-account-panel{grid-template-columns:1fr}.member-account-meta{text-align:left}.member-data-bar{grid-template-columns:1fr}.member-data-buttons{display:grid;grid-template-columns:1fr 1fr}.member-data-buttons .button{padding:10px 7px}}
 @media print{#member,.member-data-bar{display:none!important}}
+
+
+/* Return link to the KREI research institute homepage */
+.header-home-link{color:var(--navy);text-decoration:none;font-weight:700;border-color:#c7a76a;background:#fbfaf7;display:inline-flex;align-items:center;gap:4px}
+@media(max-width:760px){.header-home-link,.header-member-link{font-size:8px;padding:6px 7px}}
+@media(max-width:360px){.header-member-link{display:none}}

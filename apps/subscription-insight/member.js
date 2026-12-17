@@ -20,7 +20,17 @@
   const loadButton = byId("load-member-data");
   const dataStatus = byId("member-data-status");
 
-  if (!authForms || !accountPanel) return;
+  if (!authForms || !accountPanel) {
+    // Main insight page: account promotion stays on its own page.
+    // The saved-profile load action opens signup/login without sending profile data.
+    if (loadButton) {
+      loadButton.disabled = false;
+      loadButton.addEventListener("click", () => {
+        window.location.href = "./member.html?next=" + encodeURIComponent("./index.html#my-profile");
+      });
+    }
+    return;
+  }
 
   let client = null;
   let currentUser = null;

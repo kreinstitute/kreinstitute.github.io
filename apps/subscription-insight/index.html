@@ -29,6 +29,12 @@
     <button class="member-text-button" id="member-reset-password" type="button">비밀번호 재설정 메일 받기</button>
    </form>
   </div>
+  <form class="member-panel member-reset-complete" id="member-password-update-form" hidden>
+   <h3>새 비밀번호 설정</h3><p>이메일로 받은 재설정 링크가 확인되었습니다. 새 비밀번호를 입력해 주세요.</p>
+   <label>새 비밀번호<input id="member-new-password" type="password" minlength="10" maxlength="72" autocomplete="new-password" required></label>
+   <label>새 비밀번호 확인<input id="member-new-password-confirm" type="password" minlength="10" maxlength="72" autocomplete="new-password" required></label>
+   <button class="button member-submit" type="submit">비밀번호 변경</button>
+  </form>
   <div class="member-account-panel" id="member-account-panel" hidden>
    <div><span class="member-tier-label">MY KREI ACCOUNT</span><h3 id="member-account-name">회원님</h3><p id="member-account-email"></p></div>
    <div class="member-account-meta"><span>현재 회원등급</span><b id="member-account-tier">준회원</b></div>

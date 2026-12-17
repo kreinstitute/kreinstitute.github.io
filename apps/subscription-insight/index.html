@@ -1,53 +1,13 @@
 <!doctype html>
 <html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#14283f"><meta name="description" content="KREI 청약 인사이트 - 입주자모집공고 핵심정보 분석"><title>KREI 청약 인사이트</title><link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;600;700;800&family=Playfair+Display:wght@600;700&display=swap" rel="stylesheet"><link rel="stylesheet" href="./app.css"><script defer src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script><script defer src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script><script defer src="./app.js"></script><script defer src="./member.js"></script></head>
-<body><div class="topline"></div><header class="header"><a class="brand" href="./"><span class="mark">K<span>R</span>I</span><span><b>청약 인사이트</b><small>KREI SUBSCRIPTION INSIGHT</small></span></a><nav><a href="#notices">청약공고 조회</a><a href="#member">회원가입</a><a href="#my-profile">내 청약·자금</a><a href="#analyzer">공고문 분석</a><a href="#score-match">가점·공고 대조</a><a href="#guide">이용 안내</a></nav><a class="pill header-home-link" href="https://kreinstitute.github.io/" aria-label="한국부동산투자연구회 홈페이지로 이동">← 연구회 홈</a><a class="pill header-member-link" href="#member">준회원 무료 가입</a></header>
+<body><div class="topline"></div><header class="header"><a class="brand" href="./"><span class="mark">K<span>R</span>I</span><span><b>청약 인사이트</b><small>KREI SUBSCRIPTION INSIGHT</small></span></a><nav><a href="#notices">청약공고 조회</a><a href="#my-profile">내 청약·자금</a><a href="#analyzer">공고문 분석</a><a href="#score-match">가점·공고 대조</a><a href="#guide">이용 안내</a></nav><a class="pill header-home-link" href="https://kreinstitute.github.io/" aria-label="한국부동산투자연구회 홈페이지로 이동">← 연구회 홈</a><a class="pill header-member-link" href="./member.html">준회원 회원가입</a></header>
 <main><section class="hero" id="dashboard"><div class="hero-inner"><p class="eyebrow">KREI OFFICIAL DIGITAL SERVICE</p><h1>복잡한 청약공고,<br><em>핵심만 명확하게.</em></h1><p>먼저 청약공고를 조회하고 핵심정보를 확인하세요.<br>원문 PDF를 추가 분석해 세부 조건까지 검토할 수 있습니다.</p><a class="gold-button" href="#notices">청약공고 조회하기 <span>→</span></a></div><div class="hero-note">01　READ · CHECK · PLAN</div></section>
 <section class="status"><div><i></i><span><b>PDF 텍스트·OCR 분석</b><small>브라우저 내 로컬 처리</small></span></div><div><i></i><span><b>청약홈 공고 조회</b><small>한국부동산원 공식 APT API</small></span></div><div><i class="off"></i><span><b>민영주택 우선</b><small>공공분양은 후속 확장</small></span></div></section>
 
-<section class="section divider" id="member">
- <div class="heading"><div><p class="eyebrow">01 / KREI MEMBERSHIP</p><h2>회원가입 · 나의 청약정보</h2></div><p>무료 준회원으로 가입하고 내 청약 조건과 가점·자금 정보를<br>안전하게 저장해 언제든 다시 불러오세요.</p></div>
- <div class="member-intro-grid">
-  <article class="member-tier-card member-tier-associate"><span class="member-tier-label">FREE · ASSOCIATE</span><h3>준회원</h3><strong>무료</strong><p>청약 프로필 저장 및 불러오기, 가점·자금 정보 관리, 기본 청약 분석 도구 이용</p><ul><li>이메일 계정으로 가입</li><li>내 청약정보 개인별 저장</li><li>언제든 다시 접속해 이어서 이용</li></ul></article>
-  <article class="member-tier-card"><span class="member-tier-label">PREMIUM · COMING SOON</span><h3>정회원</h3><strong>유료 서비스 준비 중</strong><p>심화 분석과 개인별 리포트 등 추가 혜택을 검토하고 있습니다.</p><ul><li>준회원 기능 포함</li><li>확장 분석·리포트 기능 예정</li><li>요금 및 제공 범위 추후 공지</li></ul></article>
- </div>
- <div class="member-auth-wrap">
-  <div class="member-auth-forms" id="member-auth-forms">
-   <form class="member-panel" id="member-signup-form">
-    <h3>무료 준회원 가입</h3><p>가입 후 이메일 인증을 완료하면 저장 기능을 사용할 수 있습니다.</p>
-    <label>이름 또는 닉네임<input id="member-signup-name" type="text" maxlength="40" autocomplete="nickname" required></label>
-    <label>이메일<input id="member-signup-email" type="email" maxlength="254" autocomplete="email" required></label>
-    <label>비밀번호<input id="member-signup-password" type="password" minlength="10" maxlength="72" autocomplete="new-password" required><small>10자 이상 입력해 주세요.</small></label>
-    <label>비밀번호 확인<input id="member-signup-password-confirm" type="password" minlength="10" maxlength="72" autocomplete="new-password" required></label>
-    <label class="member-consent"><input id="member-privacy-consent" type="checkbox" required><span><a href="./privacy.html" target="_blank" rel="noopener">개인정보 처리방침</a> 및 <a href="./terms.html" target="_blank" rel="noopener">이용약관</a>을 확인하고 동의합니다.</span></label>
-    <button class="button member-submit" type="submit">무료 준회원 가입하기</button>
-   </form>
-   <form class="member-panel" id="member-login-form">
-    <h3>회원 로그인</h3><p>가입한 이메일 주소와 비밀번호로 로그인하세요.</p>
-    <label>이메일<input id="member-login-email" type="email" maxlength="254" autocomplete="username" required></label>
-    <label>비밀번호<input id="member-login-password" type="password" maxlength="72" autocomplete="current-password" required></label>
-    <button class="button member-submit" type="submit">로그인</button>
-    <button class="member-text-button" id="member-reset-password" type="button">비밀번호 재설정 메일 받기</button>
-   </form>
-  </div>
-  <form class="member-panel member-reset-complete" id="member-password-update-form" hidden>
-   <h3>새 비밀번호 설정</h3><p>이메일로 받은 재설정 링크가 확인되었습니다. 새 비밀번호를 입력해 주세요.</p>
-   <label>새 비밀번호<input id="member-new-password" type="password" minlength="10" maxlength="72" autocomplete="new-password" required></label>
-   <label>새 비밀번호 확인<input id="member-new-password-confirm" type="password" minlength="10" maxlength="72" autocomplete="new-password" required></label>
-   <button class="button member-submit" type="submit">비밀번호 변경</button>
-  </form>
-  <div class="member-account-panel" id="member-account-panel" hidden>
-   <div><span class="member-tier-label">MY KREI ACCOUNT</span><h3 id="member-account-name">회원님</h3><p id="member-account-email"></p></div>
-   <div class="member-account-meta"><span>현재 회원등급</span><b id="member-account-tier">준회원</b></div>
-   <p class="member-account-note" id="member-account-note">내 청약 조건과 가점·자금 정보를 저장하고 불러올 수 있습니다.</p>
-   <button class="button secondary" id="member-logout" type="button">로그아웃</button>
-  </div>
-  <p class="member-message" id="member-message" role="status" aria-live="polite">회원 기능 연결을 확인하고 있습니다.</p>
- </div>
- <p class="footnote">회원가입은 Supabase 인증·데이터베이스 설정이 완료된 후 활성화됩니다. 비밀번호는 KREI 사이트 데이터베이스에 저장하지 않으며 인증 제공자가 관리합니다. 주민등록번호, 계좌번호, 인증서, 신분증 등 민감한 식별·금융정보는 입력하지 마세요.</p>
-</section>
+
 <section class="section divider" id="notices"><div class="heading"><div><p class="eyebrow">02 / NOTICE MONITOR</p><h2>청약공고 모니터</h2></div><span class="coming">공식 API 연결 완료</span></div><div class="monitor"><div class="house">⌂</div><div><b>청약홈 공식 APT 공고 데이터</b><p>한국부동산원 API에서 아파트 입주자모집공고를 조회합니다. 공고문 원문과 정정사항은 별도 확인이 필요합니다.</p></div><small>OFFICIAL API</small></div><div class="notice-tools"><label>모집공고일 시작 <input type="date" id="notice-start"></label><label>종료 <input type="date" id="notice-end"></label><label>지역 <select id="notice-region"><option value="">전체 지역</option><option>서울</option><option>경기</option><option>인천</option><option>부산</option><option>대구</option><option>광주</option><option>대전</option><option>울산</option><option>세종</option><option>강원</option><option>충북</option><option>충남</option><option>전북</option><option>전남</option><option>경북</option><option>경남</option><option>제주</option></select></label><button class="button" id="load-notices" type="button">공고 불러오기</button></div><p class="api-status" id="notice-status" role="status">공고 불러오기를 누르면 최신 APT 공고를 조회합니다.</p><div class="notice-list" id="notice-list"></div><div class="notice-pagination"><button class="button secondary" id="notice-prev" disabled>이전</button><span id="notice-page">1 페이지</span><button class="button secondary" id="notice-next" disabled>다음</button></div><p class="footnote">데이터 출처: 한국부동산원 청약홈 분양정보 조회 서비스. 목록은 API 제공 범위에 따르며, 민영주택 여부와 상세 자격은 각 공고 원문에서 확인해야 합니다.</p></section>
 <section class="section divider" id="my-profile"><div class="heading"><div><p class="eyebrow">03 / MY SUBSCRIPTION PROFILE</p><h2>내 청약 조건·자금 계산</h2></div><p>내 조건을 입력해 확인할 항목을 정리하고<br>분양대금과 대출 상환액을 미리 계산합니다.</p></div>
-<div class="member-data-bar"><div><b>내 청약정보 저장소</b><small>준회원 로그인 후 청약 프로필·자금·가점 정보를 저장하고 다른 기기에서도 불러올 수 있습니다.</small></div><div class="member-data-buttons"><button class="button" id="save-member-data" type="button" disabled>내 정보 저장</button><button class="button secondary" id="load-member-data" type="button" disabled>저장된 정보 불러오기</button></div><p id="member-data-status" role="status" aria-live="polite">로그인하면 저장 기능을 사용할 수 있습니다.</p></div>
+<div class="member-data-bar"><div><b>내 청약정보 저장소</b><small>준회원 로그인 후 청약 프로필·자금·가점 정보를 저장하고 다른 기기에서도 불러올 수 있습니다.</small></div><div class="member-data-buttons"><button class="button" id="save-member-data" type="button" disabled>내 정보 저장</button><button class="button secondary" id="load-member-data" type="button" disabled>저장된 정보 불러오기</button></div><p id="member-data-status" role="status" aria-live="polite">저장된 청약정보를 불러오려면 준회원 로그인이 필요합니다.</p></div>
 <div class="profile-layout"><div class="profile-panel"><h3>① 나의 청약 프로필</h3><p class="profile-intro">로그인 상태에서 아래 저장 버튼을 누르면 내 계정에 암호화된 연결을 통해 저장됩니다. 저장하지 않은 입력값은 현재 브라우저에만 남습니다.</p>
 <div class="profile-fields">
 <label>주택 보유 상태<select id="p-home"><option value="none">현재 무주택</option><option value="past">과거 주택 보유, 현재 무주택</option><option value="owned">주택 보유 중</option></select></label>

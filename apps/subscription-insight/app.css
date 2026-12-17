@@ -143,3 +143,50 @@
 .match-card>p{font-size:9px;line-height:1.7;color:#74808a;margin:6px 0 0;white-space:pre-wrap;overflow-wrap:anywhere}
 @media(max-width:800px){.score-layout{grid-template-columns:1fr}.score-panel,.match-panel{padding:16px}}
 @media(max-width:420px){.score-panel .profile-fields{grid-template-columns:1fr}}
+
+/* KREI membership and account data */
+.header-member-link{color:#8c744b;text-decoration:none;font-weight:700}
+.member-intro-grid{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-bottom:18px}
+.member-tier-card{border:1px solid var(--line);padding:22px;background:#fff}
+.member-tier-associate{border-color:#c6b28a;background:#fbfaf7}
+.member-tier-label{display:inline-block;font-size:9px;letter-spacing:1.4px;font-weight:800;color:#9a8052}
+.member-tier-card h3{font-size:19px;color:var(--navy);margin:10px 0 4px}
+.member-tier-card>strong{font-size:14px;color:#927444}
+.member-tier-card p{font-size:10px;line-height:1.7;color:#697780;min-height:34px}
+.member-tier-card ul{padding-left:17px;margin:12px 0 0;color:#65727c;font-size:10px;line-height:1.9}
+.member-auth-wrap{border:1px solid #e2e5e4;background:#f8f9f8;padding:18px}
+.member-auth-forms{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.member-panel{background:#fff;border:1px solid var(--line);padding:20px;display:grid;gap:11px;min-width:0}
+.member-panel h3{font-size:15px;color:var(--navy);margin:0}
+.member-panel>p{font-size:10px;color:#7a8790;line-height:1.6;margin:0 0 3px}
+.member-panel>label:not(.member-consent){display:grid;gap:5px;font-size:10px;color:#5e6b74}
+.member-panel input:not([type=checkbox]){width:100%;min-width:0;padding:10px;border:1px solid #dce1e1;border-radius:3px;font:12px "Noto Sans KR",sans-serif;color:#24384a;background:#fff}
+.member-panel label small{font-size:9px;color:#939da3}
+.member-consent{display:flex;align-items:flex-start;gap:8px;font-size:10px;line-height:1.7;color:#59656e}
+.member-consent input{margin-top:3px;accent-color:#a88b56}
+.member-consent a{color:#816a42;text-decoration:underline}
+.member-submit{width:100%;min-height:40px;background:var(--navy);color:white;border-color:var(--navy)}
+.member-submit:disabled{opacity:.55;cursor:wait}
+.member-text-button{border:0;background:transparent;color:#927444;font:10px "Noto Sans KR",sans-serif;text-decoration:underline;cursor:pointer;justify-self:start;padding:4px 0}
+.member-message{margin:12px 0 0;font-size:10px;line-height:1.7;color:#786747}
+.member-message.error{color:#a04d43}
+.member-message.success{color:#3c7654}
+.member-message a{color:inherit}
+.member-account-panel{background:#fff;border:1px solid #d9dedc;padding:20px;display:grid;grid-template-columns:1fr auto;gap:12px;align-items:center}
+.member-account-panel h3{font-size:18px;margin:6px 0 2px;color:var(--navy)}
+.member-account-panel p{font-size:10px;color:#78848d;margin:0}
+.member-account-meta{display:grid;gap:5px;text-align:right}
+.member-account-meta span{font-size:9px;color:#8a949a}
+.member-account-meta b{font-size:13px;color:#927444}
+.member-account-note{grid-column:1/-1!important;padding:10px;background:#f7f5ef!important;line-height:1.7}
+.member-account-panel>button{justify-self:start}
+.member-data-bar{display:grid;grid-template-columns:1fr auto;gap:7px 15px;align-items:center;padding:15px 17px;border:1px solid #dfd8c9;background:#fbfaf7;margin:0 0 16px}
+.member-data-bar>div:first-child b,.member-data-bar>div:first-child small{display:block}
+.member-data-bar>div:first-child b{font-size:12px;color:var(--navy)}
+.member-data-bar>div:first-child small{font-size:9px;line-height:1.6;color:#7d8991;margin-top:4px}
+.member-data-buttons{display:flex;gap:7px;flex-wrap:wrap}
+.member-data-buttons .button{font-size:10px}
+.member-data-buttons .button:disabled{opacity:.45;cursor:not-allowed}
+#member-data-status{grid-column:1/-1;font-size:9px;color:#806d4a;margin:0}
+@media(max-width:760px){.member-intro-grid,.member-auth-forms{grid-template-columns:1fr}.member-auth-wrap{padding:12px}.member-panel{padding:15px}.member-account-panel{grid-template-columns:1fr}.member-account-meta{text-align:left}.member-data-bar{grid-template-columns:1fr}.member-data-buttons{display:grid;grid-template-columns:1fr 1fr}.member-data-buttons .button{padding:10px 7px}}
+@media print{#member,.member-data-bar{display:none!important}}

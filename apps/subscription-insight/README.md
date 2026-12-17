@@ -92,3 +92,51 @@ Vercel 프로젝트 설정:
 4. OCR 및 표 추출의 페이지별 신뢰도 개선
 
 © KREI · 한국부동산투자연구회
+
+
+## 회원 인증·준회원 프로필 저장
+
+### 제공 기능
+
+- 무료 준회원 이메일·비밀번호 가입 및 이메일 인증
+- 로그인·로그아웃·비밀번호 재설정 메일
+- 회원가입 시 기본 등급 `associate`(준회원) 자동 부여
+- 청약 프로필, 자금 계산 입력값, 가점 계산 입력값을 회원별로 저장·불러오기
+- Supabase Row Level Security(RLS)로 본인 데이터만 조회·수정
+- 회원 등급은 별도 `member_entitlements` 테이블에 저장하며 브라우저에서 변경 불가
+- `regular`(정회원) 등급은 추후 유료 결제 연동 또는 운영자 승인으로 부여 가능
+
+### Supabase 최초 설정
+
+1. Supabase에서 새 프로젝트를 만들고 프로젝트 URL과 공개용 `anon/public` 키를 확인합니다. 서비스 지역(Region)은 운영자가 개인정보 국외 이전·보관 요건을 확인한 뒤 선택해야 합니다.
+2. Supabase SQL Editor에서 `supabase/schema.sql` 전체를 실행합니다. 회원가입 시 준회원 등급을 자동 생성하고, 회원별 저장 데이터 테이블에 RLS 정책을 적용합니다.
+3. Supabase Authentication에서 Email 로그인 및 이메일 확인(Confirm email)을 켭니다. Site URL과 Redirect URLs에 운영 주소 `https://krei-subscription-insight.vercel.app/`를 등록합니다. Preview 배포를 쓸 경우 해당 URL도 별도로 등록합니다.
+4. 이메일 인증 메일이 안정적으로 발송되도록 Supabase SMTP 설정을 확인합니다. 기본 발송 서비스는 운영 규모·발송량에 제한이 있을 수 있습니다.
+5. Vercel 프로젝트의 Production 환경변수에 다음 값을 등록합니다.
+   - `SUPABASE_URL`: Supabase Project URL
+   - `SUPABASE_ANON_KEY`: Supabase 공개 anon key (서비스 역할 키가 아님)
+   - `KREI_MEMBER_AUTH_ENABLED`: 개인정보 처리방침·이용약관을 검토하고 필수 항목을 채운 뒤에만 `true`
+6. Vercel을 재배포합니다. API 경로 `/api/member-config`가 공개 anon key만 프런트엔드에 전달합니다. 이 키는 공개 가능한 키이며 데이터 접근은 RLS가 통제합니다.
+
+**절대 브라우저 코드나 GitHub에 `SUPABASE_SERVICE_ROLE_KEY`를 넣지 마세요.** 이 구현은 서비스 역할 키를 사용하지 않습니다.
+
+### 회원 등급 운영
+
+- 가입 시 `member_entitlements.membership_tier = 'associate'`로 자동 등록됩니다.
+- 현재 사이트에서는 무료 준회원 기능만 활성화합니다. 정회원 결제·자동승인·가격은 아직 구현하지 않았습니다.
+- 운영자가 정회원으로 승인할 때는 Supabase SQL Editor에서 회원 UUID를 확인한 뒤 아래와 같이 등급을 변경할 수 있습니다.
+
+```sql
+update public.member_entitlements
+set membership_tier = 'regular'
+where user_id = '회원의-auth-user-uuid';
+```
+
+### 저장 데이터와 개인정보
+
+- 저장 범위: 주택 보유·거주·세대·혼인·자녀·소득·자산, 청약통장 및 가점 계산 입력값, 분양대금·대출 시뮬레이션 입력값
+- 저장하지 않는 항목: 비밀번호(인증 제공자 관리), 주민등록번호, 계좌번호, 업로드한 모집공고 PDF 파일
+- 사용자가 저장 버튼을 누를 때만 입력값을 DB에 전송합니다. 회원별 데이터 조회·수정은 RLS에서 본인 계정으로 제한합니다.
+- `privacy.html`의 운영자 연락처, Supabase 보관 지역, 보유기간 등 대괄호 표시 항목은 실제 운영 정보로 채우고 법률 검토 후 공개해야 합니다.
+- 개인정보 처리방침을 완성하고 서비스 운영자·문의처 및 데이터 보관/삭제 절차를 확정하기 전에는 `KREI_MEMBER_AUTH_ENABLED=true`로 켜지 마세요.
+- 이 기능은 회원 데이터 저장 기능이며, 청약 자격·당첨 가능성·대출 승인 결과를 보증하지 않습니다.

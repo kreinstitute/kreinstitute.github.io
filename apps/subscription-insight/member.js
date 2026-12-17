@@ -21,14 +21,56 @@
   const dataStatus = byId("member-data-status");
 
   if (!authForms || !accountPanel) {
-    // Main insight page: account promotion stays on its own page.
-    // The saved-profile load action opens signup/login without sending profile data.
+    // Main insight page: keep signup/login on member.html while preserving
+    // authenticated profile save/load actions on the profile form.
+    const openMemberPage = () => {
+      window.location.href = "./member.html?next=" + encodeURIComponent("./index.html#my-profile");
+    };
     if (loadButton) {
       loadButton.disabled = false;
-      loadButton.addEventListener("click", () => {
-        window.location.href = "./member.html?next=" + encodeURIComponent("./index.html#my-profile");
-      });
+      loadButton.addEventListener("click", () => currentUser ? loadProfile() : openMemberPage());
     }
+    if (saveButton) {
+      saveButton.addEventListener("click", () => currentUser ? saveProfile() : openMemberPage());
+    }
+
+    (async () => {
+      try {
+        const configResponse = await fetch("/api/member-config", { cache: "no-store" });
+        if (!configResponse.ok) throw new Error("회원 설정을 확인하지 못했습니다.");
+        const config = await configResponse.json();
+        if (!config.enabled || !window.supabase?.createClient) {
+          if (saveButton) saveButton.disabled = true;
+          if (loadButton) loadButton.disabled = false;
+          setDataStatus(config.enabled ? "인증 모듈을 불러오지 못했습니다." : "회원 저장 기능 준비 중 · 준회원 가입 페이지에서 이용 가능 여부를 확인하세요.", "error");
+          return;
+        }
+        client = window.supabase.createClient(config.url, config.anonKey, {
+          auth: { persistSession: true, autoRefreshToken: true, detectSessionInUrl: true }
+        });
+        const { data, error } = await client.auth.getSession();
+        if (error) throw error;
+        currentUser = data.session?.user || null;
+        setDataButtonsEnabled(Boolean(currentUser));
+        if (loadButton && !currentUser) loadButton.disabled = false;
+        setDataStatus(currentUser
+          ? "로그인 완료 · 저장된 정보 불러오기 또는 내 정보 저장을 이용하세요."
+          : "저장된 정보를 불러오려면 준회원 로그인이 필요합니다. ‘저장된 정보 불러오기’를 눌러주세요.");
+        client.auth.onAuthStateChange((_event, session) => {
+          currentUser = session?.user || null;
+          setDataButtonsEnabled(Boolean(currentUser));
+          if (!currentUser && loadButton) loadButton.disabled = false;
+          setDataStatus(currentUser
+            ? "로그인 완료 · 저장된 정보 불러오기 또는 내 정보 저장을 이용하세요."
+            : "저장된 정보를 불러오려면 준회원 로그인이 필요합니다. ‘저장된 정보 불러오기’를 눌러주세요.");
+        });
+      } catch (error) {
+        console.error("KREI profile action initialization failed:", error);
+        if (saveButton) saveButton.disabled = true;
+        if (loadButton) loadButton.disabled = false;
+        setDataStatus("회원 기능을 연결하지 못했습니다. 잠시 후 다시 시도해 주세요.", "error");
+      }
+    })();
     return;
   }
 

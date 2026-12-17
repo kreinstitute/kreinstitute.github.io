@@ -14,6 +14,7 @@
   const byId = (id) => document.getElementById(id);
   const authForms = byId("member-auth-forms");
   const accountPanel = byId("member-account-panel");
+  const resetCompleteForm = byId("member-password-update-form");
   const message = byId("member-message");
   const saveButton = byId("save-member-data");
   const loadButton = byId("load-member-data");
@@ -204,12 +205,30 @@
         }
       });
 
-      const { data, error } = await client.auth.getSession();
-      if (error) throw error;
-      await renderSession(data.session);
-      client.auth.onAuthStateChange((_event, session) => {
+      client.auth.onAuthStateChange((event, session) => {
+        if (event === "PASSWORD_RECOVERY") {
+          currentUser = session?.user || null;
+          authForms.hidden = true;
+          accountPanel.hidden = true;
+          resetCompleteForm.hidden = false;
+          setDataButtonsEnabled(false);
+          setMessage("새 비밀번호를 설정해 주세요.", "success");
+          return;
+        }
         Promise.resolve().then(() => renderSession(session));
       });
+
+      const { data, error } = await client.auth.getSession();
+      if (error) throw error;
+      if (window.location.hash.includes("type=recovery")) {
+        resetCompleteForm.hidden = false;
+        authForms.hidden = true;
+        accountPanel.hidden = true;
+        setDataButtonsEnabled(false);
+        setMessage("새 비밀번호를 설정해 주세요.", "success");
+      } else {
+        await renderSession(data.session);
+      }
     } catch (error) {
       console.error("KREI member initialization failed:", error);
       authForms.hidden = true;
@@ -294,6 +313,31 @@
     } catch (error) {
       console.error("KREI password reset failed:", error);
       setMessage("재설정 메일을 보내지 못했습니다. 이메일과 인증 메일 설정을 확인해 주세요.", "error");
+    }
+  });
+
+
+  resetCompleteForm.addEventListener("submit", async (event) => {
+    event.preventDefault();
+    const form = event.currentTarget;
+    const password = byId("member-new-password").value;
+    const confirmation = byId("member-new-password-confirm").value;
+    if (password.length < 10) return setMessage("비밀번호는 10자 이상 입력해 주세요.", "error");
+    if (password !== confirmation) return setMessage("새 비밀번호 확인이 일치하지 않습니다.", "error");
+    setBusy(form, true);
+    try {
+      const { error } = await client.auth.updateUser({ password });
+      if (error) throw error;
+      form.reset();
+      form.hidden = true;
+      const { data } = await client.auth.getSession();
+      await renderSession(data.session);
+      setMessage("비밀번호가 변경되었습니다.", "success");
+    } catch (error) {
+      console.error("KREI password update failed:", error);
+      setMessage("비밀번호를 변경하지 못했습니다. 재설정 링크가 만료되었는지 확인하고 다시 요청해 주세요.", "error");
+    } finally {
+      setBusy(form, false);
     }
   });
 

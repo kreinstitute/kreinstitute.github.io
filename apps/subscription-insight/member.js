@@ -44,7 +44,7 @@
     }
   }
 
-  document.querySelectorAll("#member-signup-form button[type=submit],#member-login-form button[type=submit]").forEach((button) => {
+  document.querySelectorAll("#member-signup-form button[type=submit],#member-login-form button[type=submit],#member-password-update-form button[type=submit]").forEach((button) => {
     button.dataset.defaultText = button.textContent;
   });
 

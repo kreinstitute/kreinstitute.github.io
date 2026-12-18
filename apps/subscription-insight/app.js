@@ -430,7 +430,7 @@
            const row=document.createElement("div");row.className="ai-check-row";
            const topic=document.createElement("b");topic.textContent=item.topic||"검토 항목";
            const state=document.createElement("span");state.textContent=item.status==="identified"?"근거 발견":item.status==="not_found"?"문서에서 미발견":"추가 확인";state.className=item.status||"unclear";
-           const evidence=document.createElement("p");evidence.textContent=(item.page>0?"["+item.page+"페이지] ":"")+(item.evidence||"근거 문구 없음");
+           const evidence=document.createElement("p");evidence.className="source-evidence";evidence.textContent=(item.page>0?"["+item.page+"페이지] ":"")+(item.evidence||"근거 문구 없음");
            row.append(topic,state,evidence);list.append(row);
          });
          aiReviewPanel.append(list);
@@ -441,8 +441,8 @@
            const row=document.createElement("div");row.className="ai-conflict";
            const title=document.createElement("b");title.textContent=item.topic||"충돌 후보";
            const issue=document.createElement("p");issue.textContent=item.issue||"";
-           const a=document.createElement("p");a.textContent=(item.pageA>0?"["+item.pageA+"페이지] ":"")+(item.evidenceA||"");
-           const b=document.createElement("p");b.textContent=(item.pageB>0?"["+item.pageB+"페이지] ":"")+(item.evidenceB||"");
+           const a=document.createElement("p");a.className="source-evidence";a.textContent=(item.pageA>0?"["+item.pageA+"페이지] ":"")+(item.evidenceA||"");
+           const b=document.createElement("p");b.className="source-evidence";b.textContent=(item.pageB>0?"["+item.pageB+"페이지] ":"")+(item.evidenceB||"");
            row.append(title,issue,a,b);aiReviewPanel.append(row);
          });
        }
@@ -493,8 +493,10 @@
        fields.forEach(f=>{
          const card=fact(f.label,f.value);
          const source=document.createElement("em");
-         source.textContent=f.pageNumberLabel+" · "+f.sourceType+(f.evidence?" · "+f.evidence:"");
-         card.append(source);pdfResults.append(card);
+         source.textContent=f.pageNumberLabel+" · "+f.sourceType;
+         card.append(source);
+         if(f.evidence){const quote=document.createElement("small");quote.className="source-evidence";quote.textContent=(document.documentElement.lang==="en"?"Original text: ":"원문 근거: ")+f.evidence;card.append(quote)}
+         pdfResults.append(card);
        });
 
        const reviewHeading=document.createElement("h3");reviewHeading.textContent="핵심 조건 교차확인";pdfReview.append(reviewHeading);
@@ -503,7 +505,7 @@
          const card=document.createElement("div");card.className="review-card";
          const label=document.createElement("b"),state=document.createElement("span"),evidence=document.createElement("p");
          label.textContent=check.label;state.textContent=check.status;state.className=check.evidence?"review-found":"review-missing";
-         evidence.textContent=check.evidence||"PDF에서 관련 문장을 찾지 못했습니다. 해당 항목이 없다는 뜻은 아니므로 원문을 직접 확인해야 합니다.";
+         evidence.className="source-evidence";evidence.textContent=check.evidence||"PDF에서 관련 문장을 찾지 못했습니다. 해당 항목이 없다는 뜻은 아니므로 원문을 직접 확인해야 합니다.";
          card.append(label,state,evidence);reviewGrid.append(card);
        });
        pdfReview.append(reviewGrid);
@@ -530,7 +532,7 @@
            const table=document.createElement("table");table.className="extracted-table";
            tableData.rows.forEach(row=>{
              const tr=document.createElement("tr");
-             (row.cells||[row.text]).forEach(cellText=>{const td=document.createElement("td");td.textContent=cellText;tr.append(td)});
+             (row.cells||[row.text]).forEach(cellText=>{const td=document.createElement("td");td.className="source-evidence";td.textContent=cellText;tr.append(td)});
              table.append(tr);
            });
            wrap.append(table);pdfTables.append(wrap);
@@ -709,11 +711,21 @@
    const noHomePoints=months=>months<0?0:months<12?2:months>=180?32:Math.min(30,(Math.floor(months/12)+1)*2);
    const dependentPoints=count=>count<=0?5:count===1?10:count===2?15:count===3?20:count===4?25:count===5?30:35;
    const appendScoreRow=(host,label,value,note)=>{const row=document.createElement("div");row.className="score-row";const title=document.createElement("b"),points=document.createElement("strong"),detail=document.createElement("small");title.textContent=label;points.textContent=value;detail.textContent=note;row.append(title,points,detail);host.append(row)};
-   const makeMatchCard=(host,title,status,detail,evidence)=>{const card=document.createElement("article");card.className="match-card";const h=document.createElement("b"),s=document.createElement("span"),p=document.createElement("p");h.textContent=title;s.textContent=status;p.textContent=detail+(evidence?"\n원문 근거: "+evidence:"");card.append(h,s,p);host.append(card)};
+   const makeMatchCard=(host,title,status,detail,evidence)=>{const card=document.createElement("article");card.className="match-card";const h=document.createElement("b"),s=document.createElement("span"),p=document.createElement("p");h.textContent=title;s.textContent=status;p.textContent=detail;card.append(h,s,p);if(evidence){const quote=document.createElement("blockquote");quote.className="source-evidence";quote.textContent=(document.documentElement.lang==="en"?"Original source: ":"원문 근거: ")+evidence;card.append(quote)}host.append(card)};
    scoreButton.addEventListener("click",()=>{
      const host=byId("score-results"),matchHost=byId("notice-match-results");host.replaceChildren();matchHost.replaceChildren();
      const notice=dateObj(byId("s-date").value),birth=dateObj(byId("s-birth").value),marriage=dateObj(byId("s-married").value),account=dateObj(byId("s-account-date").value),spouseAccount=dateObj(byId("s-spouse-account-date").value),freeDate=dateObj(byId("s-free-date").value);
      const history=byId("s-history").value,housefree=byId("s-housefree").value,dependents=Number(byId("s-dependents").value),region=byId("s-region").value,residence=Number(byId("s-residence-years").value||0);
+     if(byId("s-nationality")?.value==="foreign"){
+       const english=document.documentElement.lang==="en";
+       const p=document.createElement("p");p.className="profile-reminder";
+       p.textContent=english
+         ?"This score calculator estimates the Korean 84-point framework for general supply of private-sector housing only. It does not calculate a score for foreign nationals or determine whether a foreign national may apply. Eligibility can depend on immigration or registration status, household circumstances, housing type and the specific recruitment notice. Please confirm directly with the housing provider and the original notice."
+         :"본 가점 계산기는 민영주택 일반공급의 국내 84점 가점 체계를 참고한 추정 도구입니다. 외국 국적 신청자의 가점이나 청약 신청 가능 여부를 계산·판정하지 않습니다. 외국인의 신청 가능 여부는 체류·등록 자격, 세대 구성, 주택 유형 및 개별 모집공고에 따라 달라질 수 있으므로 공급기관에 별도로 확인하시기 바랍니다.";
+       host.append(p);
+       const q=document.createElement("p");q.className="profile-reminder";q.textContent=english?"The PDF comparison feature remains available as a source-text checklist. It is not an official eligibility determination.":"PDF 대조 기능은 원문 문구를 확인하는 체크리스트로 계속 이용할 수 있습니다. 공식적인 청약 자격 판정은 아닙니다.";
+       matchHost.append(q);return;
+     }
      const errors=[];
      if(!notice||!birth||!account)errors.push("가점 기준일, 생년월일, 본인 청약통장 최초 가입일을 입력하세요.");
      if(notice&&birth&&birth>notice)errors.push("생년월일이 가점 기준일보다 늦습니다.");

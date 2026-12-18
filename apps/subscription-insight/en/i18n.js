@@ -252,6 +252,37 @@
     "청약 가점 계산·공고별 자격 대조":"Subscription Score Estimate & Notice Comparison",
     "입주자모집공고 분석":"Recruitment Notice Analysis","공고문 PDF 업로드":"Upload Recruitment Notice PDF",
     "공고 불러오기":"Load Announcements","내 정보 저장":"Save My Information","저장된 정보 불러오기":"Load Saved Information"
+
+    "단지명":"Complex Name","공급위치":"Supply Location","공급규모":"Total Supply",
+    "모집공고일":"Recruitment Announcement Date","특별공급 접수":"Special Supply Application Period",
+    "일반공급 접수":"General Supply Application Period","당첨자 발표":"Winner Announcement Date",
+    "전매제한":"Resale Restriction","거주의무":"Mandatory Residence Period","재당첨 제한":"Re-subscription Restriction",
+    "발코니 확장비":"Balcony Extension Cost","계약금·중도금·잔금":"Initial Deposit · Interim Payments · Final Balance",
+    "중도금 대출":"Interim Payment Loan","예비입주자 선정":"Preliminary Resident Selection",
+    "가점제·추첨제":"Points-based / Lottery-based Allocation","지역우선":"Local Priority",
+    "1순위 자격":"Priority 1 Eligibility","2순위 일정":"Priority 2 Schedule","입주예정":"Expected Move-in",
+    " · OCR 행 후보":" · OCR row candidate","발코니 확장비·유상옵션":"Balcony Extension Cost & Paid Options",
+    "예비입주자":"Preliminary Residents","가점·추첨 비율":"Points / Lottery Allocation Ratio",
+    " · 전체 ":" · Total "," · 모집공고일 ":" · Announcement Date ","API 미제공":"Not provided by API",
+    "원문 근거: ":"Original source: ","PDF 파일만 첨부할 수 있습니다.":"Only PDF files can be attached.",
+    "입력하신 프로필을 정리했습니다. 아래 내용은 청약 자격을 확정하는 판정이 아니라, 모집공고 원문과 대조해야 할 체크리스트입니다.":"Your profile has been organised. The items below are not a determination of eligibility; they are a checklist to compare with the original recruitment notice.",
+    "개월 기준":"months as of the reference date","계산 보류":"Calculation withheld",
+    "/모집공고일, 접수기간, 당첨자 발표":"Announcement date, application period and winner announcement",
+    "지역우선·거주기간":"Local Priority & Residence Period"," · 거주기간 ":" · Residence period ",
+    "무주택·세대주 요건":"Non-Homeownership & Household-Head Requirements",
+    "1순위·청약통장 요건":"Priority 1 & Subscription Savings Account Requirements",
+    "특별공급 유형·가구 조건":"Special Supply Type & Household Criteria",
+    "명 · 혼인신고일 ":" people · Marriage Registration Date ",
+    "소득·자산 기준":"Income & Asset Criteria",
+    "검토할 문서 텍스트가 충분하지 않습니다. 스캔 PDF OCR을 먼저 실행하세요.":"There is not enough document text to review. Run OCR on the scanned PDF first.",
+    "페이지별 텍스트가 필요합니다. 최대 120페이지까지 보낼 수 있습니다.":"Page-by-page text is required. A maximum of 120 pages can be submitted.",
+    "AI 검토 요청에 실패했습니다.":"The AI review request failed.",
+    "AI 검토가 완전히 끝나지 않았습니다. 텍스트 추출 결과를 확인해주세요.":"The AI review did not finish. Please check the extracted text.",
+    "AI 검토 결과가 비어 있습니다.":"The AI review returned an empty result.",
+    "AI 검토 결과를 해석할 수 없습니다.":"The AI review result could not be parsed.",
+    "AI 검토 서버에 연결하지 못했습니다.":"Could not connect to the AI review server.",
+    "GET 또는 POST 요청만 지원합니다.":"Only GET or POST requests are supported.",
+    "AI 문맥검토는 OPENAI_API_KEY와 KREI_AI_REVIEW_ENABLED=true 설정 후 사용할 수 있습니다.":"AI context review requires OPENAI_API_KEY and KREI_AI_REVIEW_ENABLED=true to be configured."
   };
   const regionNames={"서울":"Seoul","경기":"Gyeonggi-do","인천":"Incheon","부산":"Busan","대구":"Daegu","광주":"Gwangju","대전":"Daejeon","울산":"Ulsan","세종":"Sejong","강원":"Gangwon State","충북":"North Chungcheong","충남":"South Chungcheong","전북":"North Jeolla","전남":"South Jeolla","경북":"North Gyeongsang","경남":"South Gyeongsang","제주":"Jeju"};
   const keys=Object.keys(M).sort((a,b)=>b.length-a.length);
@@ -259,6 +290,8 @@
     let value=String(input??"");
     if (Object.prototype.hasOwnProperty.call(regionNames,value)) return regionNames[value];
     for(const key of keys) if(value.includes(key)) value=value.split(key).join(M[key]);
+    for(const [ko,en] of Object.entries(regionNames)) if(value.includes(ko)) value=value.split(ko).join(en);
+    value=value.replace(" 거주 "," resident for ").replace(" 거주기간 "," residence period ");
     value=value.replace(/(\d[\d,]*)페이지/g,"$1 page(s)")
       .replace(/(\d[\d,]*)세대/g,"$1 units")
       .replace(/(\d[\d,]*)회/g,"$1 payments")

@@ -718,7 +718,13 @@
      const host=byId("score-results"),matchHost=byId("notice-match-results");host.replaceChildren();matchHost.replaceChildren();
      const notice=dateObj(byId("s-date").value),birth=dateObj(byId("s-birth").value),marriage=dateObj(byId("s-married").value),account=dateObj(byId("s-account-date").value),spouseAccount=dateObj(byId("s-spouse-account-date").value),freeDate=dateObj(byId("s-free-date").value);
      const history=byId("s-history").value,housefree=byId("s-housefree").value,dependents=Number(byId("s-dependents").value),region=byId("s-region").value,residence=Number(byId("s-residence-years").value||0);
-     if(byId("s-nationality")?.value==="foreign"){
+     const applicantNationality=byId("s-nationality")?.value||"";
+     if(!applicantNationality){
+       const p=document.createElement("p");p.className="profile-reminder";
+       p.textContent=document.documentElement.lang==="en"?"Please select the applicant’s nationality before calculating a subscription score.":"청약 가점을 계산하기 전에 신청자의 국적을 선택하시기 바랍니다.";
+       host.append(p);return;
+     }
+     if(applicantNationality==="foreign"){
        const english=document.documentElement.lang==="en";
        const p=document.createElement("p");p.className="profile-reminder";
        p.textContent=english

@@ -8,9 +8,9 @@
     empty:"No reported transactions were found for this region and period.",
     unavailable:"The market data server could not be reached. Check deployment status and try again.",
     missing:"The market data API is not deployed yet.",
-    volume:"Monthly apartment sale transactions", price:"Monthly median price per sq. m",
+    volume:"Reported sale contracts by contract month", price:"Monthly median price per sq. m",
     month:" months", noChange:"No comparison data", up:"Up month over month", down:"Down month over month", same:"Unchanged month over month",
-    footV:"Transaction counts are based on contract month. Historical figures may change due to delayed reports or cancellations.",
+    footV:"Counts are derived from MOLIT records by contract month. They differ from the Korea Real Estate Board's official monthly transaction statistics, which use report date and month-end publication. Historical figures may change due to late reports or cancellations.",
     footP:"Each transaction amount (KRW 10,000) is divided by exclusive floor area (sq. m); the monthly median is calculated. This is not an official price index.",
     tableEmpty:"No monthly statistics available.", units:"transactions", priceUnit:"KRW 10k / sq. m",
     source:"MOLIT apartment sale transaction records", updated:"Updated: "
@@ -21,9 +21,9 @@
     empty:"선택한 기간에 해당 지역의 신고된 거래 데이터가 없습니다.",
     unavailable:"시장 데이터 서버에 연결하지 못했습니다. 배포 상태를 확인한 뒤 다시 시도해 주세요.",
     missing:"시장 데이터 API가 아직 배포되지 않았습니다.",
-    volume:"월별 아파트 매매 거래량", price:"월별 ㎡당 중위 거래가격",
+    volume:"월별 실거래 신고 건수(계약월)", price:"월별 ㎡당 중위 거래가격",
     month:"개월", noChange:"비교 데이터 없음", up:"전월 대비 상승", down:"전월 대비 하락", same:"전월과 동일",
-    footV:"거래량은 계약년월 기준 실거래 신고 건수입니다. 신고 지연·해제 등에 따라 과거 수치가 변경될 수 있습니다.",
+    footV:"국토교통부 원자료에서 계약년월 기준으로 직접 집계한 건수입니다. 한국부동산원 공식 거래량 통계(신고일 기준·월말 공표)와 집계 기준이 다르며 신고 지연·해제에 따라 과거 수치가 변경될 수 있습니다.",
     footP:"각 거래의 신고금액(만원)을 전용면적(㎡)으로 나눈 뒤 월별 중위값으로 집계한 참고지표입니다. 공식 가격지수가 아닙니다.",
     tableEmpty:"월별 통계가 없습니다.", units:"건", priceUnit:"만원/㎡",
     source:"국토교통부 아파트 매매 실거래가 자료", updated:"갱신: "

@@ -1,0 +1,135 @@
+(function () {
+  "use strict";
+  const english = document.documentElement.lang === "en";
+  const text = english ? {
+    ready:"Data connected", waiting:"Data API setup required", error:"Data request error",
+    noKey:"The MOLIT transaction API key is not configured on the server. Apply for the Apartment Sale Transaction API at data.go.kr, then add the decoded key as Vercel environment variable MOLIT_SERVICE_KEY.",
+    request:"Requesting data. This may take a moment.",
+    empty:"No reported transactions were found for this region and period.",
+    unavailable:"The market data server could not be reached. Check deployment status and try again.",
+    missing:"The market data API is not deployed yet.",
+    volume:"Monthly apartment sale transactions", price:"Monthly median price per sq. m",
+    month:" months", noChange:"No comparison data", up:"Up month over month", down:"Down month over month", same:"Unchanged month over month",
+    footV:"Transaction counts are based on contract month. Historical figures may change due to delayed reports or cancellations.",
+    footP:"Each transaction amount (KRW 10,000) is divided by exclusive floor area (sq. m); the monthly median is calculated. This is not an official price index.",
+    tableEmpty:"No monthly statistics available.", units:"transactions", priceUnit:"KRW 10k / sq. m",
+    source:"MOLIT apartment sale transaction records", updated:"Updated: "
+  } : {
+    ready:"데이터 연결 완료", waiting:"데이터 API 연동 대기", error:"데이터 조회 오류",
+    noKey:"국토교통부 실거래가 API 키가 서버에 등록되지 않았습니다. 공공데이터포털에서 아파트 매매 실거래가 API를 신청한 뒤 발급받은 디코딩 인증키를 Vercel 환경변수 MOLIT_SERVICE_KEY에 등록해야 실제 통계가 표시됩니다.",
+    request:"데이터를 조회하고 있습니다. 잠시 기다려 주세요.",
+    empty:"선택한 기간에 해당 지역의 신고된 거래 데이터가 없습니다.",
+    unavailable:"시장 데이터 서버에 연결하지 못했습니다. 배포 상태를 확인한 뒤 다시 시도해 주세요.",
+    missing:"시장 데이터 API가 아직 배포되지 않았습니다.",
+    volume:"월별 아파트 매매 거래량", price:"월별 ㎡당 중위 거래가격",
+    month:"개월", noChange:"비교 데이터 없음", up:"전월 대비 상승", down:"전월 대비 하락", same:"전월과 동일",
+    footV:"거래량은 계약년월 기준 실거래 신고 건수입니다. 신고 지연·해제 등에 따라 과거 수치가 변경될 수 있습니다.",
+    footP:"각 거래의 신고금액(만원)을 전용면적(㎡)으로 나눈 뒤 월별 중위값으로 집계한 참고지표입니다. 공식 가격지수가 아닙니다.",
+    tableEmpty:"월별 통계가 없습니다.", units:"건", priceUnit:"만원/㎡",
+    source:"국토교통부 아파트 매매 실거래가 자료", updated:"갱신: "
+  };
+  const regions = [
+    ["11110","서울 종로구","Seoul · Jongno-gu"],["11140","서울 중구","Seoul · Jung-gu"],["11170","서울 용산구","Seoul · Yongsan-gu"],["11200","서울 성동구","Seoul · Seongdong-gu"],["11215","서울 광진구","Seoul · Gwangjin-gu"],["11230","서울 동대문구","Seoul · Dongdaemun-gu"],["11260","서울 중랑구","Seoul · Jungnang-gu"],["11290","서울 성북구","Seoul · Seongbuk-gu"],["11305","서울 강북구","Seoul · Gangbuk-gu"],["11320","서울 도봉구","Seoul · Dobong-gu"],["11350","서울 노원구","Seoul · Nowon-gu"],["11380","서울 은평구","Seoul · Eunpyeong-gu"],["11410","서울 서대문구","Seoul · Seodaemun-gu"],["11440","서울 마포구","Seoul · Mapo-gu"],["11470","서울 양천구","Seoul · Yangcheon-gu"],["11500","서울 강서구","Seoul · Gangseo-gu"],["11530","서울 구로구","Seoul · Guro-gu"],["11545","서울 금천구","Seoul · Geumcheon-gu"],["11560","서울 영등포구","Seoul · Yeongdeungpo-gu"],["11590","서울 동작구","Seoul · Dongjak-gu"],["11620","서울 관악구","Seoul · Gwanak-gu"],["11650","서울 서초구","Seoul · Seocho-gu"],["11680","서울 강남구","Seoul · Gangnam-gu"],["11710","서울 송파구","Seoul · Songpa-gu"],["11740","서울 강동구","Seoul · Gangdong-gu"],
+    ["28110","인천 중구","Incheon · Jung-gu"],["28185","인천 연수구","Incheon · Yeonsu-gu"],["28200","인천 남동구","Incheon · Namdong-gu"],["28237","인천 부평구","Incheon · Bupyeong-gu"],["28260","인천 서구","Incheon · Seo-gu"],
+    ["41117","수원 영통구","Suwon · Yeongtong-gu"],["41135","성남 분당구","Seongnam · Bundang-gu"],["41173","안양 동안구","Anyang · Dongan-gu"],["41210","광명시","Gwangmyeong-si"],["41220","평택시","Pyeongtaek-si"],["41290","과천시","Gwacheon-si"],["41450","하남시","Hanam-si"],["41465","용인 수지구","Yongin · Suji-gu"],["41570","김포시","Gimpo-si"],["41590","화성시","Hwaseong-si"],
+    ["26350","부산 해운대구","Busan · Haeundae-gu"],["26500","부산 수영구","Busan · Suyeong-gu"],["27260","대구 수성구","Daegu · Suseong-gu"],["30200","대전 유성구","Daejeon · Yuseong-gu"],["29140","광주 서구","Gwangju · Seo-gu"],["31140","울산 남구","Ulsan · Nam-gu"],["36110","세종시","Sejong-si"],
+    ["42110","춘천시","Chuncheon-si"],["42130","원주시","Wonju-si"],["42150","강릉시","Gangneung-si"],["43111","청주 상당구","Cheongju · Sangdang-gu"],["43113","청주 흥덕구","Cheongju · Heungdeok-gu"],["44133","천안 서북구","Cheonan · Seobuk-gu"],["45111","전주 완산구","Jeonju · Wansan-gu"],["45130","군산시","Gunsan-si"],["46110","목포시","Mokpo-si"],["46150","순천시","Suncheon-si"],["47111","포항 남구","Pohang · Nam-gu"],["47190","구미시","Gumi-si"],["48123","창원 성산구","Changwon · Seongsan-gu"],["48250","김해시","Gimhae-si"],["48330","양산시","Yangsan-si"],["50110","제주시","Jeju-si"],["50130","서귀포시","Seogwipo-si"]
+  ];
+  const apiBase="https://krei-subscription-insight.vercel.app/api/market-insight";
+  const regionSelect=document.getElementById("region-select");
+  const periodSelect=document.getElementById("period-select");
+  const statusEl=document.getElementById("data-status");
+  const statusMessage=document.getElementById("status-message");
+  const chartBox=document.getElementById("market-chart");
+  let currentData=null;
+  let activeMetric="volume";
+
+  function safe(value){return String(value==null?"":value).replace(/[&<>"']/g,function(c){return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c];});}
+  function number(value,digits){if(value==null||!Number.isFinite(Number(value)))return "—";return new Intl.NumberFormat(english?"en-US":"ko-KR",{maximumFractionDigits:digits==null?0:digits}).format(Number(value));}
+  function pct(value){if(value==null||!Number.isFinite(Number(value)))return "—";return (Number(value)>0?"+":"")+number(value,1)+"%";}
+  function changeClass(value){return value==null?"":Number(value)>0?"positive":Number(value)<0?"negative":"";}
+  function status(kind,message){statusEl.className="data-status"+(kind?" "+kind:"");statusEl.innerHTML="<i></i>"+safe(kind==="connected"?text.ready:kind==="error"?text.error:text.waiting);statusMessage.textContent=message;}
+  function fillRegions(){regions.forEach(function(r){const o=document.createElement("option");o.value=r[0];o.textContent=english?r[2]:r[1];if(r[0]==="11680")o.selected=true;regionSelect.appendChild(o);});}
+  function resetKpis(){["kpi-volume","kpi-volume-rate","kpi-price","kpi-price-rate"].forEach(function(id){document.getElementById(id).textContent="—";});["kpi-volume-change","kpi-volume-rate-note","kpi-price-change","kpi-price-rate-note"].forEach(function(id){document.getElementById(id).textContent=text.noChange;});}
+  function emptyChart(message,detail){chartBox.innerHTML='<div class="chart-empty"><span class="empty-mark">KRI</span><strong>'+safe(message)+'</strong><p>'+safe(detail||"")+'</p></div>';document.getElementById("trend-table").innerHTML='<tr><td colspan="5" class="table-empty">'+safe(text.tableEmpty)+'</td></tr>';document.getElementById("row-count").textContent="0"+text.month;}
+  function renderKpis(rows){
+    if(!rows.length){resetKpis();return;}
+    const latest=rows[rows.length-1];
+    document.getElementById("kpi-volume").textContent=number(latest.count)+(english?" txns":"건");
+    document.getElementById("kpi-volume-change").textContent=latest.month||"";
+    const vr=document.getElementById("kpi-volume-rate");vr.textContent=pct(latest.volumeChangePct);vr.className="metric-value "+changeClass(latest.volumeChangePct);
+    document.getElementById("kpi-volume-rate-note").textContent=latest.volumeChangePct==null?text.noChange:Number(latest.volumeChangePct)>0?text.up:Number(latest.volumeChangePct)<0?text.down:text.same;
+    document.getElementById("kpi-price").textContent=latest.medianPricePerSqm==null?"—":number(latest.medianPricePerSqm,1);
+    document.getElementById("kpi-price-change").textContent=latest.medianPricePerSqm==null?text.noChange:text.priceUnit;
+    const pr=document.getElementById("kpi-price-rate");pr.textContent=pct(latest.priceChangePct);pr.className="metric-value "+changeClass(latest.priceChangePct);
+    document.getElementById("kpi-price-rate-note").textContent=latest.priceChangePct==null?text.noChange:Number(latest.priceChangePct)>0?text.up:Number(latest.priceChangePct)<0?text.down:text.same;
+  }
+  function makeChart(rows,metric){
+    const vals=rows.map(function(r){return metric==="volume"?Number(r.count||0):Number(r.medianPricePerSqm||0);});
+    const valid=vals.filter(Number.isFinite);
+    if(!valid.length||valid.every(function(v){return v===0;}))return '<div class="chart-empty"><span class="empty-mark">KRI</span><strong>'+safe(text.empty)+'</strong></div>';
+    const W=920,H=235,L=55,R=18,T=18,B=36,min=metric==="volume"?0:Math.max(0,Math.min.apply(null,valid)*.94),max=Math.max.apply(null,valid)*1.12||1,uw=W-L-R,uh=H-T-B;
+    const x=function(i){return L+(rows.length<=1?uw/2:i*uw/(rows.length-1));};
+    const y=function(v){return T+uh-((v-min)/(max-min||1))*uh;};
+    let svg="";
+    for(let g=0;g<4;g++){const gy=T+g*uh/3;svg+='<line x1="'+L+'" y1="'+gy+'" x2="'+(W-R)+'" y2="'+gy+'" stroke="#edf0f2"/><text x="'+(L-9)+'" y="'+(gy+4)+'" text-anchor="end" fill="#8c98a2" font-size="10">'+safe(number(max-(max-min)*g/3))+'</text>';}
+    if(metric==="volume"){
+      const bw=Math.max(5,Math.min(24,uw/rows.length*.56));
+      rows.forEach(function(r,i){const v=Number(r.count||0),yy=y(v);svg+='<rect x="'+(x(i)-bw/2)+'" y="'+yy+'" width="'+bw+'" height="'+Math.max(0,T+uh-yy)+'" rx="2" fill="#c7a76a"><title>'+safe(r.month)+": "+safe(number(v))+'</title></rect>';});
+    }else{
+      const pts=rows.map(function(r,i){return x(i)+","+y(Number(r.medianPricePerSqm||0));}).join(" ");
+      svg+='<polyline points="'+pts+'" fill="none" stroke="#b18c51" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>';
+      rows.forEach(function(r,i){const v=Number(r.medianPricePerSqm||0);svg+='<circle cx="'+x(i)+'" cy="'+y(v)+'" r="3.4" fill="#fff" stroke="#b18c51" stroke-width="2"><title>'+safe(r.month)+": "+safe(number(v,1))+'</title></circle>';});
+    }
+    rows.forEach(function(r,i){if(rows.length>12&&i%2!==0&&i!==rows.length-1)return;svg+='<text x="'+x(i)+'" y="'+(H-8)+'" text-anchor="middle" fill="#87939d" font-size="9">'+safe(String(r.month||"").slice(2))+'</text>';});
+    return '<svg viewBox="0 0 '+W+' '+H+'" role="img" aria-label="'+safe(metric==="volume"?text.volume:text.price)+'">'+svg+'</svg>';
+  }
+  function renderTable(rows){
+    const body=document.getElementById("trend-table");
+    if(!rows.length){body.innerHTML='<tr><td colspan="5" class="table-empty">'+safe(text.tableEmpty)+'</td></tr>';return;}
+    body.innerHTML=rows.slice().reverse().map(function(r){return "<tr><td>"+safe(r.month)+"</td><td>"+number(r.count)+"</td><td class=\""+changeClass(r.volumeChangePct)+"\">"+pct(r.volumeChangePct)+"</td><td>"+(r.medianPricePerSqm==null?"—":number(r.medianPricePerSqm,1)+" "+safe(text.priceUnit))+"</td><td class=\""+changeClass(r.priceChangePct)+"\">"+pct(r.priceChangePct)+"</td></tr>";}).join("");
+  }
+  function renderChart(){
+    if(!currentData)return;
+    document.getElementById("chart-legend-label").textContent=activeMetric==="volume"?text.volume:text.price;
+    document.getElementById("chart-footnote").textContent=activeMetric==="volume"?text.footV:text.footP;
+    chartBox.innerHTML=makeChart(currentData.rows||[],activeMetric);
+  }
+  function renderData(data){
+    currentData=data;const rows=data.rows||[];const region=regions.find(function(r){return r[0]===regionSelect.value;});
+    document.getElementById("selected-region-title").textContent=(english?region[2]:region[1])+(english?" Market Trends":" 시장동향");
+    document.getElementById("data-period").textContent=rows.length?rows[0].month+" – "+rows[rows.length-1].month:(english?"No records":"거래 데이터 없음");
+    document.getElementById("row-count").textContent=rows.length+text.month;
+    renderKpis(rows);renderTable(rows);renderChart();
+  }
+  async function load(){
+    const region=regions.find(function(r){return r[0]===regionSelect.value;});
+    document.getElementById("refresh-button").disabled=true;
+    status("",text.request);
+    chartBox.innerHTML='<div class="chart-empty"><span class="empty-mark">KRI</span><strong>'+safe(text.request)+'</strong></div>';
+    try{
+      const url=apiBase+"?lawdCode="+encodeURIComponent(region[0])+"&months="+encodeURIComponent(periodSelect.value)+"&regionName="+encodeURIComponent(english?region[2]:region[1]);
+      const response=await fetch(url,{headers:{"Accept":"application/json"}});
+      const result=await response.json();
+      if(!response.ok){
+        currentData=null;resetKpis();
+        const message=result.error==="MOLIT_NOT_CONFIGURED"?text.noKey:result.message||text.unavailable;
+        status(result.error==="MOLIT_NOT_CONFIGURED"?"": "error",message);
+        emptyChart(message,result.error==="MOLIT_NOT_CONFIGURED"?"API key setup is required on the Vercel server.":text.empty);
+        document.getElementById("data-period").textContent=english?"Data pending":"데이터 대기 중";
+        return;
+      }
+      status("connected",text.source+" · "+text.updated+new Date(result.fetchedAt).toLocaleString(english?"en-US":"ko-KR"));
+      renderData(result);
+    }catch(e){
+      currentData=null;resetKpis();status("error",text.unavailable);emptyChart(text.unavailable,text.missing);
+    }finally{document.getElementById("refresh-button").disabled=false;}
+  }
+  fillRegions();
+  document.getElementById("year").textContent=new Date().getFullYear();
+  document.getElementById("refresh-button").addEventListener("click",load);
+  regionSelect.addEventListener("change",load);
+  periodSelect.addEventListener("change",load);
+  document.querySelectorAll(".chart-tab").forEach(function(button){button.addEventListener("click",function(){activeMetric=button.dataset.metric;document.querySelectorAll(".chart-tab").forEach(function(b){b.classList.toggle("active",b===button);b.setAttribute("aria-pressed",String(b===button));});renderChart();});});
+  resetKpis();load();
+})();

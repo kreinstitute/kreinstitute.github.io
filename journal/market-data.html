@@ -17,7 +17,14 @@
 <body>
 <div class="topline"></div><header class="site-header"><div class="container header-inner">
 <a class="brand" href="../index.html"><span class="brand-mark">K<span>R</span>I</span><span class="brand-copy"><strong>한국부동산투자연구회</strong><small>KOREA REAL ESTATE INVESTMENT RESEARCH INSTITUTE</small></span></a>
-<nav class="main-nav" aria-label="주요 메뉴"><a href="../index.html">연구회 홈</a><a href="index.html">KREI JOURNAL</a><a href="rent-data.html">아파트 전월세</a> <a href="price-indices.html">가격지수</a><a href="data-sources.html">데이터 출처</a></nav><a class="header-cta" href="../index.html#membership">회원 안내 <span>↗</span></a>
+<button class="menu-toggle" aria-label="메뉴 열기" aria-expanded="false"><span></span><span></span><span></span></button>
+<nav class="main-nav" aria-label="주요 메뉴">
+<details class="nav-group" name="krei-navigation"><summary>연구회 소개<span class="nav-chevron" aria-hidden="true"></span></summary><div class="nav-panel"><a href="/#about">연구회 소개</a><a href="/#research">연구 분야</a><a href="/#contact">문의하기</a></div></details>
+<details class="nav-group" name="krei-navigation"><summary>연구·자료<span class="nav-chevron" aria-hidden="true"></span></summary><div class="nav-panel"><a href="/#notices">공지사항</a><a href="/#library">연구자료실</a><a href="/#columns">인사이트·칼럼</a></div></details>
+<details class="nav-group" name="krei-navigation"><summary>부동산 데이터<span class="nav-chevron" aria-hidden="true"></span></summary><div class="nav-panel"><a href="https://krei-subscription-insight.vercel.app/" target="_blank" rel="noopener noreferrer">청약 인사이트</a><a href="/market-insight/">지역별 시장동향</a></div></details>
+<details class="nav-group" name="krei-navigation"><summary>간행물<span class="nav-chevron" aria-hidden="true"></span></summary><div class="nav-panel"><a href="/journal/">KREI JOURNAL</a><a href="/journal/#archive">지난 호 아카이브</a></div></details>
+<details class="nav-group" name="krei-navigation"><summary>회원·참여<span class="nav-chevron" aria-hidden="true"></span></summary><div class="nav-panel"><a href="/#membership">회원 안내</a><a href="/#membership">회원가입 신청</a></div></details>
+</nav>
 </div></header>
 <main>
 <section class="data-hero"><div class="container"><p class="eyebrow light">KREI · NATIONAL HOUSING DATA</p><h1>전국 아파트<br><em>매매 실거래 데이터</em></h1><p class="data-lead">국토교통부 실거래가 API 원자료를 전국 시군구 단위로 수집하고, 조회 범위와 데이터 상태를 확인할 수 있도록 집계한 공개 대시보드입니다. 거래금액·가격 변동 분석은 원자료 검증 후 별도 공개합니다.</p><div class="data-meta"><span id="period">기준월 확인 중</span><span>OFFICIAL SOURCE · MOLIT</span><span>COUNT-ONLY VIEW</span></div></div></section>
@@ -65,4 +72,5 @@ fetch("data/molit/latest-summary.json").then(r=>{if(!r.ok)throw new Error("아�
  document.getElementById("dashboard").hidden=false;
 }).catch(err=>{const e=document.getElementById("error");e.textContent=err.message;e.hidden=false});
 </script>
+  <script src="/navigation.js" defer></script>
 </body></html>

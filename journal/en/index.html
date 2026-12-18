@@ -28,8 +28,13 @@
   <header class="site-header">
     <div class="container header-inner">
       <a class="brand" href="../../en/"><span class="brand-mark">K<span>R</span>I</span><span class="brand-copy"><strong>Korea Real Estate Investment Research Institute</strong><small>KREI · THINK · RESEARCH · SHARE</small></span></a>
-      <nav class="main-nav" aria-label="Main navigation">
-        <a href="../../en/">KREI Home</a><a href="#about-journal">About</a><a href="#latest">Latest Issue</a><a href="#archive">Archive</a><a href="#principles">Editorial Principles</a>
+            <button class="menu-toggle" aria-label="Open menu" aria-expanded="false"><span></span><span></span><span></span></button>
+<nav class="main-nav" aria-label="Main navigation">
+        <details class="nav-group" name="krei-navigation"><summary>About KREI<span class="nav-chevron" aria-hidden="true"></span></summary><div class="nav-panel"><a href="/en/#about">About the Institute</a><a href="/en/#research">Research Areas</a><a href="/en/#contact">Contact</a></div></details>
+        <details class="nav-group" name="krei-navigation"><summary>Research & Resources<span class="nav-chevron" aria-hidden="true"></span></summary><div class="nav-panel"><a href="/en/#notices">Notices</a><a href="/en/#library">Research Library</a><a href="/en/#columns">Insights & Columns</a></div></details>
+        <details class="nav-group" name="krei-navigation"><summary>Property Data<span class="nav-chevron" aria-hidden="true"></span></summary><div class="nav-panel"><a href="https://krei-subscription-insight.vercel.app/en/" target="_blank" rel="noopener noreferrer">Subscription Insight</a><a href="/market-insight/en/">Regional Market Trends</a></div></details>
+        <details class="nav-group" name="krei-navigation"><summary>Publications<span class="nav-chevron" aria-hidden="true"></span></summary><div class="nav-panel"><a href="/journal/en/">KREI JOURNAL</a><a href="/journal/en/#archive">Issue Archive</a></div></details>
+        <details class="nav-group" name="krei-navigation"><summary>Membership<span class="nav-chevron" aria-hidden="true"></span></summary><div class="nav-panel"><a href="/en/#membership">Membership Guide</a><a href="/en/#membership">Join KREI</a></div></details>
       </nav>
     </div>
   </header>
@@ -75,5 +80,6 @@
   <footer class="site-footer"><div class="container footer-main"><a class="brand footer-brand" href="../../en/"><span class="brand-mark">K<span>R</span>I</span><span class="brand-copy"><strong>Korea Real Estate Investment Research Institute</strong><small>KREI · THINK · RESEARCH · SHARE</small></span></a><p>KREI JOURNAL · Monthly Real Estate Research Publication</p></div><div class="container footer-bottom"><span>© <span id="year"></span> KREI. ALL RIGHTS RESERVED.</span><span>This publication is for general information only and does not constitute individual investment advice.</span></div><nav class="language-switch-bottom" aria-label="Language selection"><span class="language-caption">LANGUAGE</span><a href="/journal/" lang="ko">한국어</a><span class="separator" aria-hidden="true">|</span><a href="/journal/en/" lang="en" aria-current="page">English</a></nav>
 </footer>
   <script>document.getElementById("year").textContent = new Date().getFullYear();</script>
+  <script src="../../navigation.js" defer></script>
 </body>
 </html>

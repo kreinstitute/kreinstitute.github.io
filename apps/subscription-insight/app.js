@@ -211,6 +211,8 @@
  const loadNotices=document.getElementById("load-notices"),noticePrev=document.getElementById("notice-prev"),noticeNext=document.getElementById("notice-next");
  let noticePage=1,noticeTotalPages=1,currentNoticeRows=[];
  const safe=(v)=>String(v??"").trim();
+ const regionEnglishNames={"서울":"Seoul","경기":"Gyeonggi-do","인천":"Incheon","부산":"Busan","대구":"Daegu","광주":"Gwangju","대전":"Daejeon","울산":"Ulsan","세종":"Sejong","강원":"Gangwon State","충북":"North Chungcheong","충남":"South Chungcheong","전북":"North Jeolla","전남":"South Jeolla","경북":"North Gyeongsang","경남":"South Gyeongsang","제주":"Jeju"};
+ const regionDisplay=(value)=>document.documentElement.lang==="en"?(regionEnglishNames[value]||value):value;
  function formatDate(v){const s=safe(v);if(/^\d{8}$/.test(s))return s.slice(0,4)+"-"+s.slice(4,6)+"-"+s.slice(6,8);return s||"미제공"}
  function renderNotices(payload){
    const rows=Array.isArray(payload?.data)?payload.data:(Array.isArray(payload?.response?.body?.items?.item)?payload.response.body.items.item:[]);
@@ -430,7 +432,7 @@
            const row=document.createElement("div");row.className="ai-check-row";
            const topic=document.createElement("b");topic.textContent=item.topic||"검토 항목";
            const state=document.createElement("span");state.textContent=item.status==="identified"?"근거 발견":item.status==="not_found"?"문서에서 미발견":"추가 확인";state.className=item.status||"unclear";
-           const evidence=document.createElement("p");evidence.textContent=(item.page>0?"["+item.page+"페이지] ":"")+(item.evidence||"근거 문구 없음");
+           const evidence=document.createElement("p");evidence.className="source-evidence";evidence.textContent=(item.page>0?"["+item.page+"페이지] ":"")+(item.evidence||"근거 문구 없음");
            row.append(topic,state,evidence);list.append(row);
          });
          aiReviewPanel.append(list);
@@ -441,8 +443,8 @@
            const row=document.createElement("div");row.className="ai-conflict";
            const title=document.createElement("b");title.textContent=item.topic||"충돌 후보";
            const issue=document.createElement("p");issue.textContent=item.issue||"";
-           const a=document.createElement("p");a.textContent=(item.pageA>0?"["+item.pageA+"페이지] ":"")+(item.evidenceA||"");
-           const b=document.createElement("p");b.textContent=(item.pageB>0?"["+item.pageB+"페이지] ":"")+(item.evidenceB||"");
+           const a=document.createElement("p");a.className="source-evidence";a.textContent=(item.pageA>0?"["+item.pageA+"페이지] ":"")+(item.evidenceA||"");
+           const b=document.createElement("p");b.className="source-evidence";b.textContent=(item.pageB>0?"["+item.pageB+"페이지] ":"")+(item.evidenceB||"");
            row.append(title,issue,a,b);aiReviewPanel.append(row);
          });
        }
@@ -457,7 +459,7 @@
        aiReviewPanel.replaceChildren();
        const loading=document.createElement("p");loading.className="api-status";loading.textContent="페이지별 원문 텍스트를 바탕으로 일정·자격·금액·제한사항을 교차 검토합니다.";aiReviewPanel.append(loading);
        try{
-         const response=await fetch("/api/notice-ai-review",{method:"POST",headers:{"Content-Type":"application/json",Accept:"application/json"},body:JSON.stringify({pages:currentAiPages})});
+         const response=await fetch("/api/notice-ai-review",{method:"POST",headers:{"Content-Type":"application/json",Accept:"application/json"},body:JSON.stringify({pages:currentAiPages,language:document.documentElement.lang==="en"?"en":"ko"})});
          const payload=await response.json();
          if(!response.ok)throw new Error(payload.message||"AI 문맥검토에 실패했습니다.");
          currentAnalysisData.aiAudit=payload.analysis;
@@ -493,8 +495,10 @@
        fields.forEach(f=>{
          const card=fact(f.label,f.value);
          const source=document.createElement("em");
-         source.textContent=f.pageNumberLabel+" · "+f.sourceType+(f.evidence?" · "+f.evidence:"");
-         card.append(source);pdfResults.append(card);
+         source.textContent=f.pageNumberLabel+" · "+f.sourceType;
+         card.append(source);
+         if(f.evidence){const quote=document.createElement("small");quote.className="source-evidence";quote.textContent=(document.documentElement.lang==="en"?"Original text: ":"원문 근거: ")+f.evidence;card.append(quote)}
+         pdfResults.append(card);
        });
 
        const reviewHeading=document.createElement("h3");reviewHeading.textContent="핵심 조건 교차확인";pdfReview.append(reviewHeading);
@@ -503,7 +507,7 @@
          const card=document.createElement("div");card.className="review-card";
          const label=document.createElement("b"),state=document.createElement("span"),evidence=document.createElement("p");
          label.textContent=check.label;state.textContent=check.status;state.className=check.evidence?"review-found":"review-missing";
-         evidence.textContent=check.evidence||"PDF에서 관련 문장을 찾지 못했습니다. 해당 항목이 없다는 뜻은 아니므로 원문을 직접 확인해야 합니다.";
+         evidence.className="source-evidence";evidence.textContent=check.evidence||"PDF에서 관련 문장을 찾지 못했습니다. 해당 항목이 없다는 뜻은 아니므로 원문을 직접 확인해야 합니다.";
          card.append(label,state,evidence);reviewGrid.append(card);
        });
        pdfReview.append(reviewGrid);
@@ -530,7 +534,7 @@
            const table=document.createElement("table");table.className="extracted-table";
            tableData.rows.forEach(row=>{
              const tr=document.createElement("tr");
-             (row.cells||[row.text]).forEach(cellText=>{const td=document.createElement("td");td.textContent=cellText;tr.append(td)});
+             (row.cells||[row.text]).forEach(cellText=>{const td=document.createElement("td");td.className="source-evidence";td.textContent=cellText;tr.append(td)});
              table.append(tr);
            });
            wrap.append(table);pdfTables.append(wrap);
@@ -596,7 +600,7 @@
      detailHost.append(section("02. 청약 및 계약 일정",dates));
 
      const rulesGrid=document.createElement("div");rulesGrid.className="detail-facts";
-     [["주택구분",value(d,"HOUSE_SECD_NM")],["분양구분",value(d,"RENT_SECD_NM")],["공급지역",value(d,"SUBSCRPT_AREA_CODE_NM")],["투기과열지구",flagValue(d,"SPECLT_RDN_EARTH_AT")],["분양가상한제",flagValue(d,"PARCPRC_ULS_AT")],["조정대상지역",areaFlagValue(d,"MDAT_TRGET_AREA_SECD")],["공공주택지구",value(d,"PUBLIC_HOUSE_EARTH_AT")],["대규모 택지개발지구",value(d,"LRSCL_BLDLND_AT")],["수도권 내 민영 공공주택지구",value(d,"NPLN_PRVOPR_PUBLIC_HOUSE_AT")],["정비사업 여부",value(d,"IMPRMN_BSNS_AT")],["전매제한·거주의무·재당첨제한","입주자모집공고 PDF 원문 확인 필요"]].forEach(x=>rulesGrid.append(fact(x[0],x[1])));
+     [["주택구분",value(d,"HOUSE_SECD_NM")],["분양구분",value(d,"RENT_SECD_NM")],["공급지역",regionDisplay(value(d,"SUBSCRPT_AREA_CODE_NM"))],["투기과열지구",flagValue(d,"SPECLT_RDN_EARTH_AT")],["분양가상한제",flagValue(d,"PARCPRC_ULS_AT")],["조정대상지역",areaFlagValue(d,"MDAT_TRGET_AREA_SECD")],["공공주택지구",value(d,"PUBLIC_HOUSE_EARTH_AT")],["대규모 택지개발지구",value(d,"LRSCL_BLDLND_AT")],["수도권 내 민영 공공주택지구",value(d,"NPLN_PRVOPR_PUBLIC_HOUSE_AT")],["정비사업 여부",value(d,"IMPRMN_BSNS_AT")],["전매제한·거주의무·재당첨제한","입주자모집공고 PDF 원문 확인 필요"]].forEach(x=>rulesGrid.append(fact(x[0],x[1])));
      detailHost.append(section("03. 청약 규제 및 자격 확인",rulesGrid));
 
      const rankDates=document.createElement("div");rankDates.className="detail-facts";
@@ -650,7 +654,7 @@
      const home=val("p-home"),region=val("p-region"),residence=Number(val("p-residence")),years=Number(val("p-account-years")),payments=Number(val("p-payments")),household=Number(val("p-household")),marriage=val("p-marriage"),children=Number(val("p-children")),first=val("p-first"),income=Number(val("p-income")),assets=Number(val("p-assets"));
      const checks=[
        ["무주택 요건",home==="none"?"현재 무주택으로 입력됨":home==="past"?"과거 주택 보유 이력 확인 필요":"현재 주택 보유로 입력됨","세대원 전원의 주택 보유 이력과 모집공고일 기준을 확인하세요."],
-       ["거주지역·거주기간",region?region+" 거주 "+residence+"년":"거주지역 미입력","해당 지역 우선공급 여부와 거주기간 산정 기준을 공고문에서 확인하세요."],
+       ["거주지역·거주기간",region?(document.documentElement.lang==="en"?"Residential area "+regionDisplay(region)+" · Residence period "+residence+" years":region+" 거주 "+residence+"년"):"거주지역 미입력","해당 지역 우선공급 여부와 거주기간 산정 기준을 공고문에서 확인하세요."],
        ["청약통장",years+"년 가입 · "+payments+"회 납입","가입기간, 납입횟수, 예치금 및 지역·면적별 기준은 서로 다르므로 각각 확인하세요."],
        ["세대 구성",household+"명 · 미성년 자녀 "+children+"명","세대주 여부, 세대원 관계, 자녀의 연령·태아 포함 여부 등 공고별 기준을 확인하세요."],
        ["혼인·특별공급 검토",marriage==="married"?"혼인으로 입력됨":marriage==="single"?"미혼으로 입력됨":"기타로 입력됨","신혼부부·생애최초·다자녀 등은 별도 세부 요건과 소득·자산 기준이 적용됩니다."],
@@ -658,7 +662,7 @@
        ["소득·자산","월 가구소득 "+income.toLocaleString("ko-KR")+"만원 · 자산 "+assets.toLocaleString("ko-KR")+"만원","공급유형별 소득 산정방식, 자산 기준일·평가항목을 확인해야 합니다."]
      ];
      const host=byId("profile-results");host.replaceChildren();
-     const summary=document.createElement("p");summary.className="profile-summary";summary.textContent="입력 프로필을 정리했어. 아래는 자격 확정이 아니라 공고문에서 대조할 체크리스트야.";host.append(summary);
+     const summary=document.createElement("p");summary.className="profile-summary";summary.textContent="입력하신 프로필을 정리했습니다. 아래 내용은 청약 자격을 확정하는 판정이 아니라, 모집공고 원문과 대조해야 할 체크리스트입니다.";host.append(summary);
      checks.forEach(([title,status,note])=>{
        const card=document.createElement("article");card.className="profile-check-card";
        const h=document.createElement("b");h.textContent=title;
@@ -709,11 +713,27 @@
    const noHomePoints=months=>months<0?0:months<12?2:months>=180?32:Math.min(30,(Math.floor(months/12)+1)*2);
    const dependentPoints=count=>count<=0?5:count===1?10:count===2?15:count===3?20:count===4?25:count===5?30:35;
    const appendScoreRow=(host,label,value,note)=>{const row=document.createElement("div");row.className="score-row";const title=document.createElement("b"),points=document.createElement("strong"),detail=document.createElement("small");title.textContent=label;points.textContent=value;detail.textContent=note;row.append(title,points,detail);host.append(row)};
-   const makeMatchCard=(host,title,status,detail,evidence)=>{const card=document.createElement("article");card.className="match-card";const h=document.createElement("b"),s=document.createElement("span"),p=document.createElement("p");h.textContent=title;s.textContent=status;p.textContent=detail+(evidence?"\n원문 근거: "+evidence:"");card.append(h,s,p);host.append(card)};
+   const makeMatchCard=(host,title,status,detail,evidence)=>{const card=document.createElement("article");card.className="match-card";const h=document.createElement("b"),s=document.createElement("span"),p=document.createElement("p");h.textContent=title;s.textContent=status;p.textContent=detail;card.append(h,s,p);if(evidence){const quote=document.createElement("blockquote");quote.className="source-evidence";quote.textContent=(document.documentElement.lang==="en"?"Original source: ":"원문 근거: ")+evidence;card.append(quote)}host.append(card)};
    scoreButton.addEventListener("click",()=>{
      const host=byId("score-results"),matchHost=byId("notice-match-results");host.replaceChildren();matchHost.replaceChildren();
      const notice=dateObj(byId("s-date").value),birth=dateObj(byId("s-birth").value),marriage=dateObj(byId("s-married").value),account=dateObj(byId("s-account-date").value),spouseAccount=dateObj(byId("s-spouse-account-date").value),freeDate=dateObj(byId("s-free-date").value);
      const history=byId("s-history").value,housefree=byId("s-housefree").value,dependents=Number(byId("s-dependents").value),region=byId("s-region").value,residence=Number(byId("s-residence-years").value||0);
+     const applicantNationality=byId("s-nationality")?.value||"";
+     if(!applicantNationality){
+       const p=document.createElement("p");p.className="profile-reminder";
+       p.textContent=document.documentElement.lang==="en"?"Please select the applicant’s nationality before calculating a subscription score.":"청약 가점을 계산하기 전에 신청자의 국적을 선택하시기 바랍니다.";
+       host.append(p);return;
+     }
+     if(applicantNationality==="foreign"){
+       const english=document.documentElement.lang==="en";
+       const p=document.createElement("p");p.className="profile-reminder";
+       p.textContent=english
+         ?"This score calculator estimates the Korean 84-point framework for general supply of private-sector housing only. It does not calculate a score for foreign nationals or determine whether a foreign national may apply. Eligibility can depend on immigration or registration status, household circumstances, housing type and the specific recruitment notice. Please confirm directly with the housing provider and the original notice."
+         :"본 가점 계산기는 민영주택 일반공급의 국내 84점 가점 체계를 참고한 추정 도구입니다. 외국 국적 신청자의 가점이나 청약 신청 가능 여부를 계산·판정하지 않습니다. 외국인의 신청 가능 여부는 체류·등록 자격, 세대 구성, 주택 유형 및 개별 모집공고에 따라 달라질 수 있으므로 공급기관에 별도로 확인하시기 바랍니다.";
+       host.append(p);
+       const q=document.createElement("p");q.className="profile-reminder";q.textContent=english?"The PDF comparison feature remains available as a source-text checklist. It is not an official eligibility determination.":"PDF 대조 기능은 원문 문구를 확인하는 체크리스트로 계속 이용할 수 있습니다. 공식적인 청약 자격 판정은 아닙니다.";
+       matchHost.append(q);return;
+     }
      const errors=[];
      if(!notice||!birth||!account)errors.push("가점 기준일, 생년월일, 본인 청약통장 최초 가입일을 입력하세요.");
      if(notice&&birth&&birth>notice)errors.push("생년월일이 가점 기준일보다 늦습니다.");
@@ -756,8 +776,8 @@
        const lines=noticeText.split(/\n+/).map(line=>line.replace(/\s+/g," ").trim()).filter(line=>line.length>5);
        const evidence=pattern=>{const line=lines.find(item=>pattern.test(item));return line?line.slice(0,220):""};
        const rows=[
-         ["모집공고일·청약 일정","/모집공고일, 접수기간, 당첨자 발표","/(모집공고일|청약접수|접수기간|당첨자 발표|당첨자발표)/"],
-         ["지역우선·거주기간","거주지역 "+(region||"미입력")+" · 거주기간 "+residence+"년","/(지역우선|해당지역|기타지역|거주기간|계속하여.*거주|이상.*거주)/"],
+         ["모집공고일·청약 일정","모집공고일, 접수기간, 당첨자 발표","/(모집공고일|청약접수|접수기간|당첨자 발표|당첨자발표)/"],
+         ["지역우선·거주기간",document.documentElement.lang==="en"?"Residential area "+(region?regionDisplay(region):"not entered")+" · Residence period "+residence+" years":"거주지역 "+(region||"미입력")+" · 거주기간 "+residence+"년","/(지역우선|해당지역|기타지역|거주기간|계속하여.*거주|이상.*거주)/"],
          ["무주택·세대주 요건","세대원 전원 무주택: "+(housefree==="yes"?"예":housefree==="no"?"아니오":"확인 필요"),"/(무주택|주택소유|주택 소유|세대주|세대원)/"],
          ["1순위·청약통장 요건","본인 가입기간 "+Math.floor(ownMonths/12)+"년 "+(ownMonths%12)+"개월","/(1순위|청약통장|가입기간|예치금|납입횟수)/"],
          ["특별공급 유형·가구 조건","부양가족 "+dependents+"명 · 혼인신고일 "+(byId("s-married").value||"미입력"),"/(특별공급|신혼부부|생애최초|다자녀|노부모)/"],

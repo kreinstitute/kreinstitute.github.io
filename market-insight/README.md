@@ -15,7 +15,7 @@ The dashboard requests /api/market-insight with a 5-digit district code and a 6,
 The region picker starts with Seoul districts and selected major cities in the 수도권 and other metropolitan areas. Expand and maintain the district-code master from an authoritative legal-dong code source before describing the selector as exhaustive nationwide coverage.
 
 ## Methodology
-- Transaction counts are grouped by contract month from reported apartment sale transactions.
+- The displayed transaction count is a KREI-derived count of MOLIT apartment sale records grouped by contract month. It is not the Korea Real Estate Board's nationally approved monthly transaction-volume statistic, which is based on report date and published at month-end. The two series must not be mixed without clearly stating their different collection rules.
 - The price indicator is the monthly median of deal amount (만원) divided by exclusive floor area (㎡). It is not an official price index.
 - Canceled transactions are excluded when the source marks a cancellation.
 - Past figures can change because of delayed reporting, cancellation or correction.

@@ -29,14 +29,14 @@ window.KRI_CONTENT = {
       category: "시장동향",
       title: "주택시장을 이해하는 5가지 핵심 지표",
       summary: "주택가격, 거래량, 공급, 전세가격, 미분양을 통해 주택시장을 입체적으로 이해하는 기초 연구자료입니다.",
-      url: "assets/KRI_Research_Brief_01_Housing_Market_Indicators.pdf"
+      url: ""
     },
     {
       date: "2026-12-12",
       category: "투자·자산관리",
       title: "부동산 투자 의사결정을 위한 6단계 분석체계",
       summary: "입지, 가격, 현금흐름, 금융비용, 보유기간, 출구전략을 활용한 투자 검토 프레임워크입니다.",
-      url: "assets/KRI_Research_Brief_02_Investment_Framework.pdf"
+      url: ""
     },
     {
       date: "2026-12-12",

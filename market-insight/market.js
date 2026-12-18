@@ -49,7 +49,45 @@
   function pct(value){if(value==null||!Number.isFinite(Number(value)))return "—";return (Number(value)>0?"+":"")+number(value,1)+"%";}
   function changeClass(value){return value==null?"":Number(value)>0?"positive":Number(value)<0?"negative":"";}
   function status(kind,message){statusEl.className="data-status"+(kind?" "+kind:"");statusEl.innerHTML="<i></i>"+safe(kind==="connected"?text.ready:kind==="error"?text.error:text.waiting);statusMessage.textContent=message;}
-  function fillRegions(){regions.forEach(function(r){const o=document.createElement("option");o.value=r[0];o.textContent=english?r[2]:r[1];if(r[0]==="11680")o.selected=true;regionSelect.appendChild(o);});}
+  const provinceSelect=document.getElementById("province-select");
+  const citySelect=document.getElementById("city-select");
+  const districtSelect=document.getElementById("district-select");
+  const provinceNames={"11":["서울특별시","Seoul"],"28":["인천광역시","Incheon"],"41":["경기도","Gyeonggi-do"],"26":["부산광역시","Busan"],"27":["대구광역시","Daegu"],"12":["광주·전남특별시","Gwangju–Jeonnam Special City"],"30":["대전광역시","Daejeon"],"31":["울산광역시","Ulsan"],"36":["세종특별자치시","Sejong"],"51":["강원특별자치도","Gangwon State"],"43":["충청북도","Chungcheongbuk-do"],"44":["충청남도","Chungcheongnam-do"],"52":["전북특별자치도","Jeonbuk State"],"47":["경상북도","Gyeongsangbuk-do"],"48":["경상남도","Gyeongsangnam-do"],"50":["제주특별자치도","Jeju"]};
+  const metroCities={"11":["서울특별시","Seoul"],"28":["인천광역시","Incheon"],"26":["부산광역시","Busan"],"27":["대구광역시","Daegu"],"30":["대전광역시","Daejeon"],"31":["울산광역시","Ulsan"],"36":["세종특별자치시","Sejong"]};
+  function regionMeta(r){
+    const prefix=r[0].slice(0,2), province=provinceNames[prefix]||["기타","Other"], koParts=r[1].split(" "), enParts=r[2].split(" · ");
+    let cityKo,cityEn,districtKo="",districtEn="";
+    if(metroCities[prefix]){cityKo=metroCities[prefix][0];cityEn=metroCities[prefix][1];if(koParts.length>1){districtKo=koParts.slice(1).join(" ");districtEn=enParts.slice(1).join(" ");}}
+    else if(prefix==="12"&&r[1].indexOf("광주특별시 ")===0){cityKo="광주특별시";cityEn="Gwangju Special City";districtKo=koParts.slice(1).join(" ");districtEn=enParts.slice(1).join(" ");}
+    else if(koParts.length>1){cityKo=koParts[0].endsWith("시")?koParts[0]:koParts[0]+"시";cityEn=enParts[0];districtKo=koParts.slice(1).join(" ");districtEn=enParts.slice(1).join(" ");}
+    else{cityKo=r[1];cityEn=r[2];}
+    return {code:r[0],provinceCode:prefix,provinceKo:province[0],provinceEn:province[1],cityKo:cityKo,cityEn:cityEn,districtKo:districtKo,districtEn:districtEn};
+  }
+  const regionItems=regions.map(regionMeta);
+  function addOption(select,value,label){const o=document.createElement("option");o.value=value;o.textContent=label;select.appendChild(o);}
+  function fillRegions(){
+    regions.forEach(function(r){addOption(regionSelect,r[0],english?r[2]:r[1]);});
+    Array.from(new Set(regionItems.map(function(r){return r.provinceCode;}))).forEach(function(code){const p=provinceNames[code];if(p)addOption(provinceSelect,code,english?p[1]:p[0]);});
+    provinceSelect.value="11";fillCities();citySelect.value="서울특별시";fillDistricts();districtSelect.value="11680";regionSelect.value="11680";
+  }
+  function fillCities(){
+    citySelect.innerHTML="";
+    const items=regionItems.filter(function(r){return r.provinceCode===provinceSelect.value;});
+    Array.from(new Map(items.map(function(r){return [r.cityKo,r];})).values()).forEach(function(r){addOption(citySelect,r.cityKo,english?r.cityEn:r.cityKo);});
+    citySelect.disabled=!citySelect.options.length;
+  }
+  function fillDistricts(){
+    districtSelect.innerHTML="";
+    const items=regionItems.filter(function(r){return r.provinceCode===provinceSelect.value&&r.cityKo===citySelect.value;});
+    const districts=items.filter(function(r){return r.districtKo;});
+    if(districts.length){districts.forEach(function(r){addOption(districtSelect,r.code,english?r.districtEn:r.districtKo);});districtSelect.disabled=false;}
+    else{addOption(districtSelect,"",english?"No district":"구·군 없음");districtSelect.disabled=true;}
+  }
+  function syncRegionAndLoad(){
+    const items=regionItems.filter(function(r){return r.provinceCode===provinceSelect.value&&r.cityKo===citySelect.value;});
+    const selected=districtSelect.disabled?items.find(function(r){return !r.districtKo;}):items.find(function(r){return r.code===districtSelect.value;});
+    if(!selected)return;regionSelect.value=selected.code;load();
+  }
   function resetKpis(){["kpi-volume","kpi-volume-rate","kpi-price","kpi-price-rate"].forEach(function(id){document.getElementById(id).textContent="—";});["kpi-volume-change","kpi-volume-rate-note","kpi-price-change","kpi-price-rate-note"].forEach(function(id){document.getElementById(id).textContent=text.noChange;});}
   function emptyChart(message,detail){chartBox.innerHTML='<div class="chart-empty"><span class="empty-mark">KRI</span><strong>'+safe(message)+'</strong><p>'+safe(detail||"")+'</p></div>';document.getElementById("trend-table").innerHTML='<tr><td colspan="5" class="table-empty">'+safe(text.tableEmpty)+'</td></tr>';document.getElementById("row-count").textContent="0"+text.month;}
   function renderKpis(rows){
@@ -96,7 +134,7 @@
     chartBox.innerHTML=makeChart(currentData.rows||[],activeMetric);
   }
   function renderData(data){
-    currentData=data;const rows=data.rows||[];const region=regions.find(function(r){return r[0]===regionSelect.value;});
+    currentData=data;const rows=data.rows||[];const region=regions.find(function(r){return r[0]===regionSelect.value;});if(!region)return;
     document.getElementById("selected-region-title").textContent=(english?region[2]:region[1])+(english?" Market Trends":" 시장동향");
     document.getElementById("data-period").textContent=rows.length?rows[0].month+" – "+rows[rows.length-1].month:(english?"No records":"거래 데이터 없음");
     document.getElementById("row-count").textContent=rows.length+text.month;
@@ -104,6 +142,7 @@
   }
   async function load(){
     const region=regions.find(function(r){return r[0]===regionSelect.value;});
+    if(!region)return;
     document.getElementById("refresh-button").disabled=true;
     status("",text.request);
     chartBox.innerHTML='<div class="chart-empty"><span class="empty-mark">KRI</span><strong>'+safe(text.request)+'</strong></div>';
@@ -128,7 +167,9 @@
   fillRegions();
   document.getElementById("year").textContent=new Date().getFullYear();
   document.getElementById("refresh-button").addEventListener("click",load);
-  regionSelect.addEventListener("change",load);
+  provinceSelect.addEventListener("change",function(){fillCities();fillDistricts();syncRegionAndLoad();});
+  citySelect.addEventListener("change",function(){fillDistricts();syncRegionAndLoad();});
+  districtSelect.addEventListener("change",syncRegionAndLoad);
   periodSelect.addEventListener("change",load);
   document.querySelectorAll(".chart-tab").forEach(function(button){button.addEventListener("click",function(){activeMetric=button.dataset.metric;document.querySelectorAll(".chart-tab").forEach(function(b){b.classList.toggle("active",b===button);b.setAttribute("aria-pressed",String(b===button));});renderChart();});});
   resetKpis();load();

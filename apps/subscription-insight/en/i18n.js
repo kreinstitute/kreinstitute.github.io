@@ -186,7 +186,7 @@
     "예":"Yes","아니오":"No",
     "본인 가입기간 ":"Applicant account tenure: ","부양가족 ":"Dependents: ",
     "혼인신고일 ":"Marriage registration date: ","미입력":"Not entered",
-    "소득·자산 기준":"Income & Asset Criteria",
+    "소득·자산 기준":"Income & Asset Criteria","확인 필요":"Needs verification",
     "내 청약 프로필의 소득·자산과 공고 기준을 별도 대조하세요.":"Compare the income and assets in your profile separately with the criteria in the notice.",
     "원문 근거 발견":"Source wording found","원문 추가 확인 필요":"Further source review required",
     "대조 대상: ":"Compared document: ","첨부한 공고 PDF":"Attached notice PDF",
@@ -300,7 +300,7 @@
     return value;
   }
   window.KREI_I18N={translateText};
-  const skip = node => node.parentElement?.closest("script,style,noscript,textarea,.source p,.pdf-key-row p,.ai-finding blockquote,.pdf-review blockquote,.pdf-key-rows blockquote");
+  const skip = node => node.parentElement?.closest("script,style,noscript,textarea,.source p,.pdf-key-row p,.ai-finding blockquote,.pdf-review blockquote,.pdf-key-rows blockquote,.source-evidence");
   function scan(root=document){
     const walker=document.createTreeWalker(root,NodeFilter.SHOW_TEXT);
     let node;

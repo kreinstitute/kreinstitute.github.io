@@ -7,7 +7,7 @@
     "f-price", "f-contract", "f-interim", "f-balance", "f-options", "f-cash",
     "f-loan", "f-rate", "f-years",
     "s-date", "s-birth", "s-married", "s-history", "s-free-date", "s-housefree",
-    "s-dependents", "s-account-date", "s-spouse-account-date", "s-region",
+    "s-dependents", "s-account-date", "s-spouse-account-date", "s-nationality", "s-region",
     "s-residence-years"
   ];
 

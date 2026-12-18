@@ -457,7 +457,7 @@
        aiReviewPanel.replaceChildren();
        const loading=document.createElement("p");loading.className="api-status";loading.textContent="페이지별 원문 텍스트를 바탕으로 일정·자격·금액·제한사항을 교차 검토합니다.";aiReviewPanel.append(loading);
        try{
-         const response=await fetch("/api/notice-ai-review",{method:"POST",headers:{"Content-Type":"application/json",Accept:"application/json"},body:JSON.stringify({pages:currentAiPages})});
+         const response=await fetch("/api/notice-ai-review",{method:"POST",headers:{"Content-Type":"application/json",Accept:"application/json"},body:JSON.stringify({pages:currentAiPages,language:document.documentElement.lang==="en"?"en":"ko"})});
          const payload=await response.json();
          if(!response.ok)throw new Error(payload.message||"AI 문맥검토에 실패했습니다.");
          currentAnalysisData.aiAudit=payload.analysis;
@@ -658,7 +658,7 @@
        ["소득·자산","월 가구소득 "+income.toLocaleString("ko-KR")+"만원 · 자산 "+assets.toLocaleString("ko-KR")+"만원","공급유형별 소득 산정방식, 자산 기준일·평가항목을 확인해야 합니다."]
      ];
      const host=byId("profile-results");host.replaceChildren();
-     const summary=document.createElement("p");summary.className="profile-summary";summary.textContent="입력 프로필을 정리했어. 아래는 자격 확정이 아니라 공고문에서 대조할 체크리스트야.";host.append(summary);
+     const summary=document.createElement("p");summary.className="profile-summary";summary.textContent="입력하신 프로필을 정리했습니다. 아래 내용은 청약 자격을 확정하는 판정이 아니라, 모집공고 원문과 대조해야 할 체크리스트입니다.";host.append(summary);
      checks.forEach(([title,status,note])=>{
        const card=document.createElement("article");card.className="profile-check-card";
        const h=document.createElement("b");h.textContent=title;

@@ -768,7 +768,7 @@
        const lines=noticeText.split(/\n+/).map(line=>line.replace(/\s+/g," ").trim()).filter(line=>line.length>5);
        const evidence=pattern=>{const line=lines.find(item=>pattern.test(item));return line?line.slice(0,220):""};
        const rows=[
-         ["모집공고일·청약 일정","/모집공고일, 접수기간, 당첨자 발표","/(모집공고일|청약접수|접수기간|당첨자 발표|당첨자발표)/"],
+         ["모집공고일·청약 일정","모집공고일, 접수기간, 당첨자 발표","/(모집공고일|청약접수|접수기간|당첨자 발표|당첨자발표)/"],
          ["지역우선·거주기간","거주지역 "+(region||"미입력")+" · 거주기간 "+residence+"년","/(지역우선|해당지역|기타지역|거주기간|계속하여.*거주|이상.*거주)/"],
          ["무주택·세대주 요건","세대원 전원 무주택: "+(housefree==="yes"?"예":housefree==="no"?"아니오":"확인 필요"),"/(무주택|주택소유|주택 소유|세대주|세대원)/"],
          ["1순위·청약통장 요건","본인 가입기간 "+Math.floor(ownMonths/12)+"년 "+(ownMonths%12)+"개월","/(1순위|청약통장|가입기간|예치금|납입횟수)/"],

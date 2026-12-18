@@ -6,7 +6,7 @@ function send(res,status,body){return res.status(status).json(body);}
 function decodeXml(value){return String(value||"").replace(/&amp;/g,"&").replace(/&lt;/g,"<").replace(/&gt;/g,">").replace(/&quot;/g,'"').replace(/&#39;/g,"'").replace(/&#x([0-9a-f]+);/gi,(_,h)=>String.fromCodePoint(parseInt(h,16))).replace(/&#([0-9]+);/g,(_,d)=>String.fromCodePoint(parseInt(d,10))).trim();}
 function tag(xml,name){const source=String(xml||"");const open="<"+name+">";const close="</"+name+">";const start=source.indexOf(open);if(start<0)return "";const end=source.indexOf(close,start+open.length);return end<0?"":decodeXml(source.slice(start+open.length,end));}
 function parseItems(xml){
-  const items=String(xml||"").split(/<item(?:\\s[^>]*)?>/i).slice(1).map(part=>part.split(/<\\/item>/i)[0]);
+  const items=String(xml||"").split("<item>").slice(1).map(part=>part.split("</item>")[0]);
   return items.map(item=>{
     const amount=Number(tag(item,"dealAmount").replace(/,/g,"").replace(/[^0-9.]/g,""));
     const area=Number(tag(item,"excluUseAr").replace(/,/g,""));

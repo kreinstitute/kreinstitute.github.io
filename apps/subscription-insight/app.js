@@ -211,6 +211,8 @@
  const loadNotices=document.getElementById("load-notices"),noticePrev=document.getElementById("notice-prev"),noticeNext=document.getElementById("notice-next");
  let noticePage=1,noticeTotalPages=1,currentNoticeRows=[];
  const safe=(v)=>String(v??"").trim();
+ const regionEnglishNames={"서울":"Seoul","경기":"Gyeonggi-do","인천":"Incheon","부산":"Busan","대구":"Daegu","광주":"Gwangju","대전":"Daejeon","울산":"Ulsan","세종":"Sejong","강원":"Gangwon State","충북":"North Chungcheong","충남":"South Chungcheong","전북":"North Jeolla","전남":"South Jeolla","경북":"North Gyeongsang","경남":"South Gyeongsang","제주":"Jeju"};
+ const regionDisplay=(value)=>document.documentElement.lang==="en"?(regionEnglishNames[value]||value):value;
  function formatDate(v){const s=safe(v);if(/^\d{8}$/.test(s))return s.slice(0,4)+"-"+s.slice(4,6)+"-"+s.slice(6,8);return s||"미제공"}
  function renderNotices(payload){
    const rows=Array.isArray(payload?.data)?payload.data:(Array.isArray(payload?.response?.body?.items?.item)?payload.response.body.items.item:[]);
@@ -598,7 +600,7 @@
      detailHost.append(section("02. 청약 및 계약 일정",dates));
 
      const rulesGrid=document.createElement("div");rulesGrid.className="detail-facts";
-     [["주택구분",value(d,"HOUSE_SECD_NM")],["분양구분",value(d,"RENT_SECD_NM")],["공급지역",value(d,"SUBSCRPT_AREA_CODE_NM")],["투기과열지구",flagValue(d,"SPECLT_RDN_EARTH_AT")],["분양가상한제",flagValue(d,"PARCPRC_ULS_AT")],["조정대상지역",areaFlagValue(d,"MDAT_TRGET_AREA_SECD")],["공공주택지구",value(d,"PUBLIC_HOUSE_EARTH_AT")],["대규모 택지개발지구",value(d,"LRSCL_BLDLND_AT")],["수도권 내 민영 공공주택지구",value(d,"NPLN_PRVOPR_PUBLIC_HOUSE_AT")],["정비사업 여부",value(d,"IMPRMN_BSNS_AT")],["전매제한·거주의무·재당첨제한","입주자모집공고 PDF 원문 확인 필요"]].forEach(x=>rulesGrid.append(fact(x[0],x[1])));
+     [["주택구분",value(d,"HOUSE_SECD_NM")],["분양구분",value(d,"RENT_SECD_NM")],["공급지역",regionDisplay(value(d,"SUBSCRPT_AREA_CODE_NM"))],["투기과열지구",flagValue(d,"SPECLT_RDN_EARTH_AT")],["분양가상한제",flagValue(d,"PARCPRC_ULS_AT")],["조정대상지역",areaFlagValue(d,"MDAT_TRGET_AREA_SECD")],["공공주택지구",value(d,"PUBLIC_HOUSE_EARTH_AT")],["대규모 택지개발지구",value(d,"LRSCL_BLDLND_AT")],["수도권 내 민영 공공주택지구",value(d,"NPLN_PRVOPR_PUBLIC_HOUSE_AT")],["정비사업 여부",value(d,"IMPRMN_BSNS_AT")],["전매제한·거주의무·재당첨제한","입주자모집공고 PDF 원문 확인 필요"]].forEach(x=>rulesGrid.append(fact(x[0],x[1])));
      detailHost.append(section("03. 청약 규제 및 자격 확인",rulesGrid));
 
      const rankDates=document.createElement("div");rankDates.className="detail-facts";
@@ -769,7 +771,7 @@
        const evidence=pattern=>{const line=lines.find(item=>pattern.test(item));return line?line.slice(0,220):""};
        const rows=[
          ["모집공고일·청약 일정","모집공고일, 접수기간, 당첨자 발표","/(모집공고일|청약접수|접수기간|당첨자 발표|당첨자발표)/"],
-         ["지역우선·거주기간","거주지역 "+(region||"미입력")+" · 거주기간 "+residence+"년","/(지역우선|해당지역|기타지역|거주기간|계속하여.*거주|이상.*거주)/"],
+         ["지역우선·거주기간",document.documentElement.lang==="en"?"Residential area "+(region?regionDisplay(region):"not entered")+" · Residence period "+residence+" years":"거주지역 "+(region||"미입력")+" · 거주기간 "+residence+"년","/(지역우선|해당지역|기타지역|거주기간|계속하여.*거주|이상.*거주)/"],
          ["무주택·세대주 요건","세대원 전원 무주택: "+(housefree==="yes"?"예":housefree==="no"?"아니오":"확인 필요"),"/(무주택|주택소유|주택 소유|세대주|세대원)/"],
          ["1순위·청약통장 요건","본인 가입기간 "+Math.floor(ownMonths/12)+"년 "+(ownMonths%12)+"개월","/(1순위|청약통장|가입기간|예치금|납입횟수)/"],
          ["특별공급 유형·가구 조건","부양가족 "+dependents+"명 · 혼인신고일 "+(byId("s-married").value||"미입력"),"/(특별공급|신혼부부|생애최초|다자녀|노부모)/"],

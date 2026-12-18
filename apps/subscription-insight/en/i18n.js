@@ -272,7 +272,7 @@
     "무주택·세대주 요건":"Non-Homeownership & Household-Head Requirements",
     "1순위·청약통장 요건":"Priority 1 & Subscription Savings Account Requirements",
     "특별공급 유형·가구 조건":"Special Supply Type & Household Criteria",
-    "명 · 혼인신고일 ":" people · Marriage Registration Date ",
+    "명 · 혼인신고일 ":" people · Marriage Registration Date ","모집공고일, 접수기간, 당첨자 발표":"Announcement date, application period and winner announcement",
     "소득·자산 기준":"Income & Asset Criteria",
     "검토할 문서 텍스트가 충분하지 않습니다. 스캔 PDF OCR을 먼저 실행하세요.":"There is not enough document text to review. Run OCR on the scanned PDF first.",
     "페이지별 텍스트가 필요합니다. 최대 120페이지까지 보낼 수 있습니다.":"Page-by-page text is required. A maximum of 120 pages can be submitted.",
@@ -290,7 +290,6 @@
     let value=String(input??"");
     if (Object.prototype.hasOwnProperty.call(regionNames,value)) return regionNames[value];
     for(const key of keys) if(value.includes(key)) value=value.split(key).join(M[key]);
-    for(const [ko,en] of Object.entries(regionNames)) if(value.includes(ko)) value=value.split(ko).join(en);
     value=value.replace(" 거주 "," resident for ").replace(" 거주기간 "," residence period ");
     value=value.replace(/(\d[\d,]*)페이지/g,"$1 page(s)")
       .replace(/(\d[\d,]*)세대/g,"$1 units")

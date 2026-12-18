@@ -75,3 +75,31 @@
   .nav-panel a{padding:10px 12px;border-bottom:0;font-size:12px}
   .nav-group[open]>.nav-panel{display:flex}
 }
+
+/* Make the Korean / English language switch easy to spot */
+.language-switch-bottom{
+  display:flex;align-items:center;justify-content:center;gap:14px;
+  width:max-content;max-width:calc(100% - 32px);margin:22px auto 18px;
+  padding:12px 22px;border:1px solid rgba(199,167,106,.48);
+  border-radius:8px;background:rgba(255,255,255,.07);
+  font-size:12px;letter-spacing:.15px;
+}
+.language-switch-bottom .language-caption{font-size:10px;letter-spacing:1.1px}
+.language-switch-bottom a{display:inline-flex;align-items:center;justify-content:center;min-width:58px;min-height:38px;padding:0 14px;border:1px solid rgba(225,201,147,.42);border-radius:5px;font-size:13px;font-weight:700;text-decoration:none}
+.language-switch-bottom a[aria-current="page"]{background:#c7a76a;border-color:#c7a76a;color:#14283f;text-decoration:none}
+.language-switch-bottom .separator{font-size:12px;opacity:.75}
+.language-switch-bottom.on-light{
+  gap:14px;padding:13px 22px;margin:26px auto 38px;
+  border:1px solid #d8c69f;border-radius:8px;background:#faf8f3;
+  box-shadow:0 4px 14px rgba(20,40,63,.045)
+}
+.language-switch-bottom.on-light a{border-color:#d8c69f;background:#fff;color:#82683e}
+.language-switch-bottom.on-light a[aria-current="page"]{background:#14283f;border-color:#14283f;color:#fff}
+@media(max-width:720px){
+  .language-switch-bottom,.language-switch-bottom.on-light{
+    width:max-content;max-width:calc(100% - 32px);justify-content:center;
+    gap:10px;padding:10px 14px;margin:20px auto 28px;font-size:11px
+  }
+  .language-switch-bottom a{min-width:64px;min-height:42px;padding:0 12px;font-size:13px}
+  .language-switch-bottom .language-caption{font-size:9px}
+}

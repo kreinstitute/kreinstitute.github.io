@@ -14,7 +14,14 @@
 </style></head><body>
 <div class="topline"></div><header class="site-header"><div class="container header-inner">
 <a class="brand" href="../index.html"><span class="brand-mark">K<span>R</span>I</span><span class="brand-copy"><strong>한국부동산투자연구회</strong><small>KOREA REAL ESTATE INVESTMENT RESEARCH INSTITUTE</small></span></a>
-<nav class="main-nav" aria-label="주요 메뉴"><a href="../index.html">연구회 홈</a><a href="index.html">KREI JOURNAL</a><a href="market-data.html">아파트 매매</a><a href="rent-data.html">아파트 전월세</a><a href="price-indices.html">가격지수</a></nav><a class="header-cta" href="../index.html#membership">회원 안내 <span>↗</span></a>
+<button class="menu-toggle" aria-label="메뉴 열기" aria-expanded="false"><span></span><span></span><span></span></button>
+<nav class="main-nav" aria-label="주요 메뉴">
+<details class="nav-group" name="krei-navigation"><summary>연구회 소개<span class="nav-chevron" aria-hidden="true"></span></summary><div class="nav-panel"><a href="/#about">연구회 소개</a><a href="/#research">연구 분야</a><a href="/#contact">문의하기</a></div></details>
+<details class="nav-group" name="krei-navigation"><summary>연구·자료<span class="nav-chevron" aria-hidden="true"></span></summary><div class="nav-panel"><a href="/#notices">공지사항</a><a href="/#library">연구자료실</a><a href="/#columns">인사이트·칼럼</a></div></details>
+<details class="nav-group" name="krei-navigation"><summary>부동산 데이터<span class="nav-chevron" aria-hidden="true"></span></summary><div class="nav-panel"><a href="https://krei-subscription-insight.vercel.app/" target="_blank" rel="noopener noreferrer">청약 인사이트</a><a href="/market-insight/">지역별 시장동향</a></div></details>
+<details class="nav-group" name="krei-navigation"><summary>간행물<span class="nav-chevron" aria-hidden="true"></span></summary><div class="nav-panel"><a href="/journal/">KREI JOURNAL</a><a href="/journal/#archive">지난 호 아카이브</a></div></details>
+<details class="nav-group" name="krei-navigation"><summary>회원·참여<span class="nav-chevron" aria-hidden="true"></span></summary><div class="nav-panel"><a href="/#membership">회원 안내</a><a href="/#membership">회원가입 신청</a></div></details>
+</nav>
 </div></header>
 <main>
 <section class="hero"><div class="container"><p class="eyebrow light">KREI · REB TRANSACTION PRICE INDEX</p><h1>아파트<br><em>실거래가격지수</em></h1><p class="lead">한국부동산원 R-ONE 통계표에서 아파트 매매·전세 실거래가격지수의 월별 흐름을 별도 계열로 보여줍니다. 지수는 거래가격 흐름을 나타내는 통계이며, 원화 단위의 평균 거래가격이나 개별 아파트 시세가 아닙니다.</p></div></section>
@@ -94,4 +101,5 @@ Promise.all([fetch("data/reb/latest-data.json").then(r=>{if(!r.ok)throw new Erro
  document.getElementById("dashboard").hidden=false;render();
 }).catch(e=>{const el=document.getElementById("error");el.textContent=e.message+" 인증키는 R-ONE Open API 발급키이며, 국토교통부 실거래 API 키와 별개입니다.";el.hidden=false;});
 </script>
+  <script src="/navigation.js" defer></script>
 </body></html>

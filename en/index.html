@@ -38,18 +38,12 @@
         <span></span><span></span><span></span>
       </button>
       <nav class="main-nav" aria-label="Main navigation">
-        <a href="#about">About</a>
-        <a href="#research">Research Areas</a>
-        <a href="#notices">Notices</a>
-        <a href="#library">Research Library</a>
-        <a href="#columns">Insights & Columns</a>
-        <a href="https://krei-subscription-insight.vercel.app/en/">Subscription Insight</a>
-        <a href="/market-insight/en/">Market Insight</a>
-        <a href="../journal/en/">KREI JOURNAL</a>
-        <a href="#membership">Membership</a>
-
+        <details class="nav-group" name="krei-navigation"><summary>About KREI<span class="nav-chevron" aria-hidden="true"></span></summary><div class="nav-panel"><a href="/en/#about">About the Institute</a><a href="/en/#research">Research Areas</a><a href="/en/#contact">Contact</a></div></details>
+        <details class="nav-group" name="krei-navigation"><summary>Research & Resources<span class="nav-chevron" aria-hidden="true"></span></summary><div class="nav-panel"><a href="/en/#notices">Notices</a><a href="/en/#library">Research Library</a><a href="/en/#columns">Insights & Columns</a></div></details>
+        <details class="nav-group" name="krei-navigation"><summary>Property Data<span class="nav-chevron" aria-hidden="true"></span></summary><div class="nav-panel"><a href="https://krei-subscription-insight.vercel.app/en/" target="_blank" rel="noopener noreferrer">Subscription Insight</a><a href="/market-insight/en/">Regional Market Trends</a></div></details>
+        <details class="nav-group" name="krei-navigation"><summary>Publications<span class="nav-chevron" aria-hidden="true"></span></summary><div class="nav-panel"><a href="/journal/en/">KREI JOURNAL</a><a href="/journal/en/#archive">Issue Archive</a></div></details>
+        <details class="nav-group" name="krei-navigation"><summary>Membership<span class="nav-chevron" aria-hidden="true"></span></summary><div class="nav-panel"><a href="/en/#membership">Membership Guide</a><a href="/en/#membership">Join KREI</a></div></details>
       </nav>
-      <a class="header-cta" href="#membership">Membership <span>↗</span></a>
     </div>
   </header>
 
@@ -245,5 +239,6 @@
 </footer>
   <script src="./data.js"></script>
   <script src="./script.js"></script>
+  <script src="/navigation.js" defer></script>
 </body>
 </html>

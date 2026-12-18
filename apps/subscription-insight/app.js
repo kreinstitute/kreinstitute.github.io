@@ -654,7 +654,7 @@
      const home=val("p-home"),region=val("p-region"),residence=Number(val("p-residence")),years=Number(val("p-account-years")),payments=Number(val("p-payments")),household=Number(val("p-household")),marriage=val("p-marriage"),children=Number(val("p-children")),first=val("p-first"),income=Number(val("p-income")),assets=Number(val("p-assets"));
      const checks=[
        ["무주택 요건",home==="none"?"현재 무주택으로 입력됨":home==="past"?"과거 주택 보유 이력 확인 필요":"현재 주택 보유로 입력됨","세대원 전원의 주택 보유 이력과 모집공고일 기준을 확인하세요."],
-       ["거주지역·거주기간",region?region+" 거주 "+residence+"년":"거주지역 미입력","해당 지역 우선공급 여부와 거주기간 산정 기준을 공고문에서 확인하세요."],
+       ["거주지역·거주기간",region?(document.documentElement.lang==="en"?"Residential area "+regionDisplay(region)+" · Residence period "+residence+" years":region+" 거주 "+residence+"년"):"거주지역 미입력","해당 지역 우선공급 여부와 거주기간 산정 기준을 공고문에서 확인하세요."],
        ["청약통장",years+"년 가입 · "+payments+"회 납입","가입기간, 납입횟수, 예치금 및 지역·면적별 기준은 서로 다르므로 각각 확인하세요."],
        ["세대 구성",household+"명 · 미성년 자녀 "+children+"명","세대주 여부, 세대원 관계, 자녀의 연령·태아 포함 여부 등 공고별 기준을 확인하세요."],
        ["혼인·특별공급 검토",marriage==="married"?"혼인으로 입력됨":marriage==="single"?"미혼으로 입력됨":"기타로 입력됨","신혼부부·생애최초·다자녀 등은 별도 세부 요건과 소득·자산 기준이 적용됩니다."],

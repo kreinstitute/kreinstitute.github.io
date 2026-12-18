@@ -283,6 +283,31 @@
     "AI 검토 서버에 연결하지 못했습니다.":"Could not connect to the AI review server.",
     "GET 또는 POST 요청만 지원합니다.":"Only GET or POST requests are supported.",
     "AI 문맥검토는 OPENAI_API_KEY와 KREI_AI_REVIEW_ENABLED=true 설정 후 사용할 수 있습니다.":"AI context review requires OPENAI_API_KEY and KREI_AI_REVIEW_ENABLED=true to be configured."
+
+    "무주택 요건":"Non-Homeownership Requirement",
+    "현재 무주택으로 입력됨":"Entered as currently not owning a home",
+    "과거 주택 보유 이력 확인 필요":"Previous homeownership history requires verification",
+    "현재 주택 보유로 입력됨":"Entered as currently owning a home",
+    "세대원 전원의 주택 보유 이력과 모집공고일 기준을 확인하세요.":"Check the homeownership history of all household members and the reference date in the recruitment notice.",
+    "해당 지역 우선공급 여부와 거주기간 산정 기준을 공고문에서 확인하세요.":"Check local-priority supply rules and the method used to calculate the residence period in the recruitment notice.",
+    "청약통장":"Housing Subscription Savings Account",
+    "년 가입 · ":" years since opening · ",
+    "회 납입":" payments made",
+    "가입기간, 납입횟수, 예치금 및 지역·면적별 기준은 서로 다르므로 각각 확인하세요.":"Account tenure, payment count and required balance vary by region and housing area. Check each requirement separately.",
+    "세대 구성":"Household Composition",
+    "명 · 미성년 자녀 ":" household members · minor children: ",
+    "세대주 여부, 세대원 관계, 자녀의 연령·태아 포함 여부 등 공고별 기준을 확인하세요.":"Check the notice for household-head status, family relationships, children's ages and whether unborn children are included.",
+    "혼인·특별공급 검토":"Marriage & Special Supply Review",
+    "혼인으로 입력됨":"Entered as married",
+    "미혼으로 입력됨":"Entered as not married",
+    "기타로 입력됨":"Entered as other",
+    "신혼부부·생애최초·다자녀 등은 별도 세부 요건과 소득·자산 기준이 적용됩니다.":"Separate detailed eligibility, income and asset criteria apply to newlywed, first-time homebuyer and multi-child special supply categories.",
+    "해당한다고 입력됨":"Entered as potentially applicable",
+    "해당하지 않는다고 입력됨":"Entered as not applicable",
+    "확인 필요로 입력됨":"Entered as requiring verification",
+    "과거 주택 소유 이력, 세대원 요건, 소득세 납부 등 세부 요건을 공고문에서 확인하세요.":"Check the notice for detailed conditions, including previous homeownership, household-member requirements and income tax payment history.",
+    "소득·자산":"Income & Assets",
+    "공급유형별 소득 산정방식, 자산 기준일·평가항목을 확인해야 합니다.":"Check the income calculation method, asset reference date and assessment items for each supply category."
   };
   const regionNames={"서울":"Seoul","경기":"Gyeonggi-do","인천":"Incheon","부산":"Busan","대구":"Daegu","광주":"Gwangju","대전":"Daejeon","울산":"Ulsan","세종":"Sejong","강원":"Gangwon State","충북":"North Chungcheong","충남":"South Chungcheong","전북":"North Jeolla","전남":"South Jeolla","경북":"North Gyeongsang","경남":"South Gyeongsang","제주":"Jeju"};
   const keys=Object.keys(M).sort((a,b)=>b.length-a.length);

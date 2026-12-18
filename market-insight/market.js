@@ -131,7 +131,5 @@
   regionSelect.addEventListener("change",load);
   periodSelect.addEventListener("change",load);
   document.querySelectorAll(".chart-tab").forEach(function(button){button.addEventListener("click",function(){activeMetric=button.dataset.metric;document.querySelectorAll(".chart-tab").forEach(function(b){b.classList.toggle("active",b===button);b.setAttribute("aria-pressed",String(b===button));});renderChart();});});
-  const menuButton=document.querySelector(".menu-toggle");const nav=document.querySelector(".main-nav");
-  if(menuButton&&nav)menuButton.addEventListener("click",function(){const open=nav.classList.toggle("open");menuButton.setAttribute("aria-expanded",String(open));});
   resetKpis();load();
 })();

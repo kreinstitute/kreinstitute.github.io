@@ -19,6 +19,8 @@
   const saveButton = byId("save-member-data");
   const loadButton = byId("load-member-data");
   const dataStatus = byId("member-data-status");
+  const isEnglish = document.documentElement.lang === "en";
+  const localize = (value) => window.KREI_I18N?.translateText ? window.KREI_I18N.translateText(String(value)) : String(value);
 
   if (!authForms || !accountPanel) {
     // Main insight page: keep signup/login on member.html while preserving
@@ -79,12 +81,12 @@
   let currentTier = "associate";
 
   function setMessage(text, kind = "") {
-    message.textContent = text;
+    message.textContent = localize(text);
     message.className = "member-message" + (kind ? " " + kind : "");
   }
 
   function setDataStatus(text, kind = "") {
-    dataStatus.textContent = text;
+    dataStatus.textContent = localize(text);
     dataStatus.dataset.kind = kind;
   }
 
@@ -92,7 +94,7 @@
     const submit = form.querySelector('button[type="submit"]');
     if (submit) {
       submit.disabled = busy;
-      submit.textContent = busy ? "처리 중..." : submit.dataset.defaultText;
+      submit.textContent = busy ? localize("처리 중...") : localize(submit.dataset.defaultText);
     }
   }
 
@@ -140,8 +142,8 @@
       return;
     }
 
-    const displayName = String(currentUser.user_metadata?.display_name || "회원").slice(0, 40);
-    byId("member-account-name").textContent = displayName + "님";
+    const displayName = String(currentUser.user_metadata?.display_name || (isEnglish ? "Member" : "회원")).slice(0, 40);
+    byId("member-account-name").textContent = displayName + (isEnglish ? "" : "님");
     byId("member-account-email").textContent = currentUser.email || "";
     await refreshTier();
     setMessage("로그인되었습니다. 내 청약정보 영역에서 저장 또는 불러오기를 이용하세요.", "success");
@@ -209,7 +211,7 @@
       setDataStatus("먼저 준회원 로그인을 해주세요.", "error");
       return;
     }
-    if (!window.confirm("저장된 청약정보를 현재 입력칸에 불러올까요? 현재 입력된 값은 덮어써집니다.")) return;
+    if (!window.confirm(localize("저장된 청약정보를 현재 입력칸에 불러올까요? 현재 입력된 값은 덮어써집니다."))) return;
     loadButton.disabled = true;
     setDataStatus("저장된 정보를 불러오고 있습니다.");
     try {

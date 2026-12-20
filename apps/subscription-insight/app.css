@@ -210,3 +210,8 @@
 .language-switch-bottom.on-light a[aria-current="page"]{color:#14283f}
 .language-switch-bottom.on-light .separator{color:#c4cbd0}
 @media(max-width:760px){.language-switch-bottom{justify-content:flex-start}.language-switch-bottom.on-light{justify-content:center}}
+
+/* Member account self-service controls */
+.member-account-actions{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+.member-delete-button{border:0;background:transparent;color:#a04d43;font:10px "Noto Sans KR",sans-serif;text-decoration:underline;cursor:pointer;padding:8px 0}
+.member-delete-button:disabled{opacity:.55;cursor:wait}

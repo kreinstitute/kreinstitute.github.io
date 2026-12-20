@@ -1,0 +1,48 @@
+{
+  "provider": "한국부동산원",
+  "generated_at": "2026-12-20",
+  "source_api": "https://www.reb.or.kr/r-one/openapi/SttsApiTblData.do",
+  "start_year": 2006,
+  "end_year": 2026,
+  "series_count": 2,
+  "record_count": 10752,
+  "series": [
+    {
+      "series_id": "apt_sale_transaction_index",
+      "series_name_ko": "아파트 매매 실거래가격지수",
+      "statbl_id": "A_2024_00178",
+      "record_count": 6720,
+      "blank_value_rows_skipped": 240,
+      "region_count": 28,
+      "start_year": 2006,
+      "first_period": "2006-01",
+      "latest_period": "2025-12",
+      "latest_national_value": "97.4836737268038",
+      "latest_national_unit": "지수",
+      "source_url": "https://www.reb.or.kr/r-one/portal/stat/easyStatPage/A_2024_00178.do",
+      "base_period": "2026-06=100"
+    },
+    {
+      "series_id": "apt_jeonse_transaction_index",
+      "series_name_ko": "아파트 전세 실거래가격지수",
+      "statbl_id": "A_2024_00182",
+      "record_count": 4032,
+      "blank_value_rows_skipped": 144,
+      "region_count": 28,
+      "start_year": 2014,
+      "first_period": "2014-01",
+      "latest_period": "2025-12",
+      "latest_national_value": "96.1185449274627",
+      "latest_national_unit": "지수",
+      "source_url": "https://www.reb.or.kr/r-one/portal/stat/easyStatPage/A_2024_00182.do",
+      "base_period": "2026-06=100"
+    }
+  ],
+  "quality_notes": [
+    "지수는 한국부동산원이 제공하는 공동주택 실거래가격지수이며, 매매·전세 계열을 분리해 저장합니다.",
+    "지역별 원자료의 발표 범위와 주기가 서로 다를 수 있으므로 시군구 단위 전국 비교로 확대 해석하지 않습니다.",
+    "기준시점은 계열별 메타데이터를 따르며, 지수 수준은 원화 가격이나 평균 거래가격이 아닙니다.",
+    "API 전체 페이지의 list_total_count와 원본 행 수가 일치하고 중복이 없을 때만 결과를 생성합니다.",
+    "한국부동산원이 지수값(DTA_VAL)을 제공하지 않은 행은 임의의 값으로 보정하지 않고 제외하며, 계열별 제외 건수를 blank_value_rows_skipped에 기록합니다."
+  ]
+}\n

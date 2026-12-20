@@ -24,8 +24,8 @@ export default async function handler(req, res) {
 
   const supabaseUrl = String(process.env.SUPABASE_URL || "").trim().replace(/\/$/, "");
   const anonKey = String(process.env.SUPABASE_ANON_KEY || "").trim();
-  const serviceRoleKey = String(process.env.SUPABASE_SERVICE_ROLE_KEY || "").trim();
-  if (!/^https:\/\//i.test(supabaseUrl) || !anonKey || !serviceRoleKey) {
+  const secretKey = String(process.env.SUPABASE_SECRET_KEY || "").trim();
+  if (!/^https:\/\//i.test(supabaseUrl) || !anonKey || !secretKey) {
     return json(res, 503, { error: "ACCOUNT_DELETION_NOT_CONFIGURED" });
   }
 
@@ -44,7 +44,7 @@ export default async function handler(req, res) {
 
     const deleteResponse = await fetch(supabaseUrl + "/auth/v1/admin/users/" + encodeURIComponent(user.id), {
       method: "DELETE",
-      headers: { apikey: serviceRoleKey, Authorization: "Bearer " + serviceRoleKey }
+      headers: { apikey: secretKey }
     });
     if (!deleteResponse.ok) {
       return json(res, 502, { error: "ACCOUNT_DELETION_FAILED" });

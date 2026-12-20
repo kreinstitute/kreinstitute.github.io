@@ -22,15 +22,15 @@ export default async function handler(req, res) {
     return json(res, 403, { error: "ORIGIN_NOT_ALLOWED" });
   }
 
-  const supabaseUrl = String(process.env.SUPABASE_URL || "").trim().replace(/\\/$/, "");
+  const supabaseUrl = String(process.env.SUPABASE_URL || "").trim().replace(/\/$/, "");
   const anonKey = String(process.env.SUPABASE_ANON_KEY || "").trim();
   const serviceRoleKey = String(process.env.SUPABASE_SERVICE_ROLE_KEY || "").trim();
-  if (!/^https:\\/\\//i.test(supabaseUrl) || !anonKey || !serviceRoleKey) {
+  if (!/^https:\/\//i.test(supabaseUrl) || !anonKey || !serviceRoleKey) {
     return json(res, 503, { error: "ACCOUNT_DELETION_NOT_CONFIGURED" });
   }
 
   const authorization = String(req.headers.authorization || "");
-  const match = authorization.match(/^Bearer\\s+(.+)$/i);
+  const match = authorization.match(/^Bearer\s+(.+)$/i);
   if (!match) return json(res, 401, { error: "UNAUTHORIZED" });
 
   try {

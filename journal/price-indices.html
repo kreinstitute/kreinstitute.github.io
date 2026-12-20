@@ -89,7 +89,7 @@ async function fetchJson(path,label){
  const response=await fetch(path+"?v=20261220-2",{cache:"no-store"});
  if(!response.ok)throw new Error(label+" 파일을 불러오지 못했습니다. (HTTP "+response.status+")");
  let raw=(await response.text()).replace(/^\uFEFF/,"").trim();
- raw=raw.replace(/\\\\n\\s*$/,"");
+ raw=raw.replace(/\\n\s*$/,"");
  if(raw.startsWith("<"))throw new Error(label+" 파일 대신 HTML 응답을 받았습니다. GitHub Pages 배포 상태를 확인해야 합니다.");
  try{return JSON.parse(raw)}catch(error){throw new Error(label+" JSON 형식 오류: "+error.message)}
 }

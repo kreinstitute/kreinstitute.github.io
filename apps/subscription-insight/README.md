@@ -134,7 +134,8 @@ Supabase Dashboard의 Authentication → Email Templates에서 Confirm signup �
 Auth URL Configuration에는 다음 주소를 등록합니다.
 
 - Site URL: `https://krei-subscription-insight.vercel.app`
-- Redirect URL: `https://krei-subscription-insight.vercel.app/**`
+- Redirect URL: `https://krei-subscription-insight.vercel.app/member.html` (한국어 가입·로그인 및 비밀번호 재설정)
+- Redirect URL: `https://krei-subscription-insight.vercel.app/en/member.html` (English signup/login and password reset)
 
 운영 도메인에서 실제 인증·비밀번호 재설정 링크가 정상 복귀하는지 확인합니다. Preview 도메인은 필요한 경우에만 별도로 허용하고, 와일드카드 범위를 불필요하게 넓히지 않습니다. SMTP는 운영 도메인 인증이 가능한 외부 SMTP를 설정한 뒤 발신자 주소, SPF, DKIM, DMARC 및 발송 제한을 확인합니다. 인증 메일과 비밀번호 재설정 메일을 한국어·영어 환경에서 각각 실제 수신 테스트하기 전에는 회원가입을 공개하지 않습니다.
 

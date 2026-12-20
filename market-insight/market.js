@@ -104,7 +104,7 @@
     const province=provinceNames[provinceSelect.value]||["",""];
     if(citySelect.value==="__ALL_CITIES__")return (english?province[1]:province[0])+(english?" · All cities / counties":" 전체 시·군");
     const city=citySelect.options[citySelect.selectedIndex]?citySelect.options[citySelect.selectedIndex].textContent:"";
-    if(districtSelect.value==="__ALL_DISTRICTS__")return city+(english?" · All districts":" 전체 구·군");
+    if(districtSelect.value==="__ALL_DISTRICTS__"){const cityItems=regionItems.filter(function(r){return r.provinceCode===provinceSelect.value&&r.cityKo===citySelect.value;});return cityItems.some(function(r){return r.districtKo;})?city+(english?" · All districts":" 전체 구·군"):city;}
     const district=districtSelect.options[districtSelect.selectedIndex]?districtSelect.options[districtSelect.selectedIndex].textContent:"";
     return city+(district&&district!==(english?"Entire city / county":"시·군 전체")?" "+district:"");
   }

@@ -1,4 +1,4 @@
-const APIS = {
+export const config = { maxDuration: 60 };\n\nconst APIS = {
   sale: {
     key: "MOLIT_SERVICE_KEY",
     url: "https://apis.data.go.kr/1613000/RTMSDataSvcAptTrade/getRTMSDataSvcAptTrade",

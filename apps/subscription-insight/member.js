@@ -252,6 +252,12 @@
         return;
       }
 
+      const signupForm = byId("member-signup-form");
+      if (signupForm) signupForm.hidden = config.signupEnabled !== true;
+      if (config.signupEnabled !== true) {
+        setMessage("신규 회원가입은 현재 준비 중입니다. 기존 회원은 로그인할 수 있습니다.");
+      }
+
       if (!window.supabase?.createClient) throw new Error("인증 모듈을 불러오지 못했습니다.");
       client = window.supabase.createClient(config.url, config.anonKey, {
         auth: {

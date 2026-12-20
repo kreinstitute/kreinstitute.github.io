@@ -403,6 +403,38 @@
     }
   });
 
+  byId("member-delete-account").addEventListener("click", async () => {
+    if (!client || !currentUser) return;
+    const confirmed = window.confirm(localize("회원 탈퇴를 진행할까요? 계정과 저장된 청약 프로필이 영구 삭제되며 복구할 수 없습니다."));
+    if (!confirmed) return;
+    const button = byId("member-delete-account");
+    button.disabled = true;
+    setMessage("회원 계정과 저장 정보를 삭제하고 있습니다.");
+    try {
+      const { data, error: sessionError } = await client.auth.getSession();
+      if (sessionError) throw sessionError;
+      const accessToken = data.session?.access_token;
+      if (!accessToken) throw new Error("인증 세션을 확인할 수 없습니다.");
+      const response = await fetch("/api/member-delete", {
+        method: "POST",
+        headers: { Authorization: "Bearer " + accessToken }
+      });
+      const result = await response.json().catch(() => ({}));
+      if (!response.ok) {
+        if (response.status === 503) throw new Error("ACCOUNT_DELETION_NOT_CONFIGURED");
+        throw new Error("ACCOUNT_DELETION_FAILED");
+      }
+      await client.auth.signOut();
+      window.location.replace("./");
+    } catch (error) {
+      console.error("KREI account deletion failed:", error);
+      setMessage(error.message === "ACCOUNT_DELETION_NOT_CONFIGURED"
+        ? "회원 탈퇴 기능을 아직 설정 중입니다. 운영자에게 문의해 주세요."
+        : "회원 탈퇴를 완료하지 못했습니다. 다시 시도하거나 운영자에게 문의해 주세요.", "error");
+      button.disabled = false;
+    }
+  });
+
   byId("member-logout").addEventListener("click", async () => {
     if (!client) return;
     const { error } = await client.auth.signOut();

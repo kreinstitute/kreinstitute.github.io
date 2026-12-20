@@ -150,7 +150,10 @@ def normalize_row(row, series, collected_at):
         raise ValueError(f"unexpected item code for {series['series_id']}: {item_code}")
     raw_value = str(row.get("DTA_VAL") if row.get("DTA_VAL") is not None else "").strip()
     if not raw_value:
-        raise ValueError(f"missing index value for {series['series_id']} / {row.get('WRTTIME_IDTFR_ID')}")
+        # R-ONE may include period/region rows for which no index was published.
+        # Preserve the omission in collection diagnostics instead of failing the
+        # entire historical series; valid rows are still strictly validated below.
+        return None
     try:
         value = Decimal(raw_value.replace(",", ""))
     except InvalidOperation as exc:
@@ -206,12 +209,23 @@ def collect_series(api_key, series, start_year, end_year, page_size, collected_a
             time.sleep(0.15)
     if len(raw_rows) != expected_total:
         raise RuntimeError(f"incomplete R-ONE collection for {series['series_id']}: {len(raw_rows)}/{expected_total}")
-    normalized = [normalize_row(row, series, collected_at) for row in raw_rows]
+    normalized_all = [normalize_row(row, series, collected_at) for row in raw_rows]
+    missing_value_count = sum(row is None for row in normalized_all)
+    normalized = [row for row in normalized_all if row is not None]
+    if not normalized:
+        raise RuntimeError(f"R-ONE returned no rows with index values for {series['series_id']}")
+    if missing_value_count:
+        print(
+            f"WARNING: skipped {missing_value_count} rows with blank DTA_VAL "
+            f"for {series['series_id']}; these omissions are recorded in the summary.",
+            file=sys.stderr,
+            flush=True,
+        )
     keys = [(row["period"], row["region_code"], row["region_name"]) for row in normalized]
     if len(keys) != len(set(keys)):
         raise RuntimeError(f"duplicate period/region rows in {series['series_id']}")
     normalized.sort(key=lambda row: (row["region_name"], row["period"]))
-    return normalized
+    return normalized, missing_value_count
 
 
 def load_series(path):
@@ -256,7 +270,7 @@ def main():
         series_start_year = max(args.start_year, int(series["start_year"]))
         if series_start_year > args.end_year:
             raise SystemExit("ERROR: end year precedes a configured series start year")
-        rows = collect_series(api_key, series, series_start_year, args.end_year, args.page_size, collected_at)
+        rows, missing_value_count = collect_series(api_key, series, series_start_year, args.end_year, args.page_size, collected_at)
         all_rows.extend(rows)
         latest_period = max(row["period"] for row in rows)
         latest_rows = [row for row in rows if row["period"] == latest_period]
@@ -266,6 +280,7 @@ def main():
             "series_name_ko": series["name_ko"],
             "statbl_id": series["statbl_id"],
             "record_count": len(rows),
+            "blank_value_rows_skipped": missing_value_count,
             "region_count": len({row["region_code"] or row["region_name"] for row in rows}),
             "start_year": series_start_year,
             "first_period": min(row["period"] for row in rows),
@@ -307,7 +322,8 @@ def main():
             "지수는 한국부동산원이 제공하는 공동주택 실거래가격지수이며, 매매·전세 계열을 분리해 저장합니다.",
             "지역별 원자료의 발표 범위와 주기가 서로 다를 수 있으므로 시군구 단위 전국 비교로 확대 해석하지 않습니다.",
             "기준시점은 계열별 메타데이터를 따르며, 지수 수준은 원화 가격이나 평균 거래가격이 아닙니다.",
-            "API 전체 페이지의 list_total_count와 수집 행 수가 일치하고 중복이 없을 때만 결과를 생성합니다.",
+            "API 전체 페이지의 list_total_count와 원본 행 수가 일치하고 중복이 없을 때만 결과를 생성합니다.",
+            "한국부동산원이 지수값(DTA_VAL)을 제공하지 않은 행은 임의의 값으로 보정하지 않고 제외하며, 계열별 제외 건수를 blank_value_rows_skipped에 기록합니다.",
         ],
     }
     summary_path = args.output_dir / "summary.json"

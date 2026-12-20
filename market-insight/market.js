@@ -174,11 +174,11 @@
     const head=document.querySelector(".table-panel thead");
     const body=document.getElementById("trend-table");
     if(activeMarket==="rent"){
-      head.innerHTML="<tr><th>계약월</th><th>전체 건수</th><th>전세</th><th>월세</th><th>중위 보증금</th><th>중위 월세</th></tr>";
+      head.innerHTML=english?"<tr><th>Contract month</th><th>Total</th><th>Jeonse</th><th>Monthly</th><th>Median deposit</th><th>Median rent</th></tr>":"<tr><th>계약월</th><th>전체 건수</th><th>전세</th><th>월세</th><th>중위 보증금</th><th>중위 월세</th></tr>";
       if(!rows.length){body.innerHTML='<tr><td colspan="6" class="table-empty">'+safe(text.tableEmpty)+'</td></tr>';return;}
       body.innerHTML=rows.slice().reverse().map(function(r){return "<tr><td>"+safe(r.month)+"</td><td>"+number(r.count)+"</td><td>"+number(r.jeonseCount)+"</td><td>"+number(r.monthlyCount)+"</td><td>"+(r.medianDeposit==null?"—":number(r.medianDeposit)+" 만원")+"</td><td>"+(r.medianMonthlyRent==null?"—":number(r.medianMonthlyRent)+" 만원")+"</td></tr>";}).join("");
     }else{
-      head.innerHTML="<tr><th>계약월</th><th>거래량</th><th>거래량 증감률</th><th>중위 실거래가</th><th>㎡당 가격 증감률</th></tr>";
+      head.innerHTML=english?"<tr><th>Contract month</th><th>Transactions</th><th>Volume change</th><th>Median price / sq. m</th><th>Price change</th></tr>":"<tr><th>계약월</th><th>거래량</th><th>거래량 증감률</th><th>중위 실거래가</th><th>㎡당 가격 증감률</th></tr>";
       if(!rows.length){body.innerHTML='<tr><td colspan="5" class="table-empty">'+safe(text.tableEmpty)+'</td></tr>';return;}
       body.innerHTML=rows.slice().reverse().map(function(r){return "<tr><td>"+safe(r.month)+"</td><td>"+number(r.count)+"</td><td class=\\""+changeClass(r.volumeChangePct)+"\\">"+pct(r.volumeChangePct)+"</td><td>"+(r.medianPricePerSqm==null?"—":number(r.medianPricePerSqm,1)+" "+safe(text.priceUnit))+"</td><td class=\\""+changeClass(r.priceChangePct)+"\\">"+pct(r.priceChangePct)+"</td></tr>";}).join("");
     }
@@ -222,7 +222,7 @@
         document.getElementById("data-period").textContent=english?"Data pending":"데이터 대기 중";
         return;
       }
-      status("connected",text.source+" · "+text.updated+new Date(result.fetchedAt).toLocaleString(english?"en-US":"ko-KR"));
+      status("connected",(result.source&&result.source.name?result.source.name:text.source)+" · "+text.updated+new Date(result.fetchedAt).toLocaleString(english?"en-US":"ko-KR"));
       renderData(result);
     }catch(e){
       currentData=null;resetKpis();status("error",text.unavailable);emptyChart(text.unavailable,text.missing);

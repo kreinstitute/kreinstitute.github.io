@@ -22,6 +22,12 @@
   const isEnglish = document.documentElement.lang === "en";
   const localize = (value) => window.KREI_I18N?.translateText ? window.KREI_I18N.translateText(String(value)) : String(value);
 
+  // Shared by both the main insight page and the dedicated member page.
+  // Initialize before the main-page early-return branch uses these bindings.
+  let client = null;
+  let currentUser = null;
+  let currentTier = "associate";
+
   if (!authForms || !accountPanel) {
     // Main insight page: keep signup/login on member.html while preserving
     // authenticated profile save/load actions on the profile form.
@@ -75,10 +81,6 @@
     })();
     return;
   }
-
-  let client = null;
-  let currentUser = null;
-  let currentTier = "associate";
 
   function setMessage(text, kind = "") {
     message.textContent = localize(text);

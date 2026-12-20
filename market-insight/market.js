@@ -74,21 +74,45 @@
   }
   function fillCities(){
     citySelect.innerHTML="";
+    addOption(citySelect,"__ALL_CITIES__",english?"All cities / counties":"전체 시·군");
     const items=regionItems.filter(function(r){return r.provinceCode===provinceSelect.value;});
     Array.from(new Map(items.map(function(r){return [r.cityKo,r];})).values()).forEach(function(r){addOption(citySelect,r.cityKo,english?r.cityEn:r.cityKo);});
-    citySelect.disabled=!citySelect.options.length;
+    citySelect.disabled=!items.length;
   }
   function fillDistricts(){
     districtSelect.innerHTML="";
+    if(citySelect.value==="__ALL_CITIES__"){
+      addOption(districtSelect,"__ALL_DISTRICTS__",english?"All districts":"전체 구·군");
+      districtSelect.disabled=true;
+      return;
+    }
     const items=regionItems.filter(function(r){return r.provinceCode===provinceSelect.value&&r.cityKo===citySelect.value;});
     const districts=items.filter(function(r){return r.districtKo;});
-    if(districts.length){districts.forEach(function(r){addOption(districtSelect,r.code,english?r.districtEn:r.districtKo);});districtSelect.disabled=false;}
-    else{addOption(districtSelect,"",english?"No district":"구·군 없음");districtSelect.disabled=true;}
+    addOption(districtSelect,"__ALL_DISTRICTS__",districts.length?(english?"All districts":"전체 구·군"):(english?"Entire city / county":"시·군 전체"));
+    districts.forEach(function(r){addOption(districtSelect,r.code,english?r.districtEn:r.districtKo);});
+    districtSelect.disabled=false;
+  }
+  function selectedRegionItems(){
+    const provinceItems=regionItems.filter(function(r){return r.provinceCode===provinceSelect.value;});
+    if(citySelect.value==="__ALL_CITIES__")return provinceItems;
+    const cityItems=provinceItems.filter(function(r){return r.cityKo===citySelect.value;});
+    if(districtSelect.value==="__ALL_DISTRICTS__")return cityItems;
+    const chosen=cityItems.find(function(r){return r.code===districtSelect.value;});
+    return chosen?[chosen]:cityItems.filter(function(r){return !r.districtKo;}).slice(0,1);
+  }
+  function selectedRegionLabel(){
+    const province=provinceNames[provinceSelect.value]||["",""];
+    if(citySelect.value==="__ALL_CITIES__")return (english?province[1]:province[0])+(english?" · All cities / counties":" 전체 시·군");
+    const city=citySelect.options[citySelect.selectedIndex]?citySelect.options[citySelect.selectedIndex].textContent:"";
+    if(districtSelect.value==="__ALL_DISTRICTS__")return city+(english?" · All districts":" 전체 구·군");
+    const district=districtSelect.options[districtSelect.selectedIndex]?districtSelect.options[districtSelect.selectedIndex].textContent:"";
+    return city+(district&&district!==(english?"Entire city / county":"시·군 전체")?" "+district:"");
   }
   function syncRegionAndLoad(){
-    const items=regionItems.filter(function(r){return r.provinceCode===provinceSelect.value&&r.cityKo===citySelect.value;});
-    const selected=districtSelect.disabled?items.find(function(r){return !r.districtKo;}):items.find(function(r){return r.code===districtSelect.value;});
-    if(!selected)return;regionSelect.value=selected.code;load();
+    const selected=selectedRegionItems();
+    if(!selected.length)return;
+    regionSelect.value=selected[0].code;
+    load();
   }
   function resetKpis(){
     ["kpi-volume","kpi-volume-rate","kpi-price","kpi-price-rate"].forEach(function(id){document.getElementById(id).textContent="—";});
@@ -192,8 +216,8 @@
     chartBox.innerHTML=makeChart(currentData.rows||[],activeMetric);
   }
   function renderData(data){
-    currentData=data;const rows=data.rows||[];const region=regions.find(function(r){return r[0]===regionSelect.value;});if(!region)return;
-    document.getElementById("selected-region-title").textContent=(english?region[2]:region[1])+(english?" Market Trends":" 시장동향");
+    currentData=data;const rows=data.rows||[];const regionLabel=data.region&&data.region.name?data.region.name:selectedRegionLabel();
+    document.getElementById("selected-region-title").textContent=regionLabel+(english?" Market Trends":" 시장동향");
     document.getElementById("data-period").textContent=rows.length?rows[0].month+" – "+rows[rows.length-1].month:(english?"No records":"거래 데이터 없음");
     document.getElementById("row-count").textContent=rows.length+text.month;
     configureLabels();renderKpis(rows);renderTable(rows);renderChart();
@@ -205,13 +229,14 @@
     }else{detail.hidden=true;detail.innerHTML="";}
   }
   async function load(){
-    const region=regions.find(function(r){return r[0]===regionSelect.value;});
-    if(!region)return;
+    const selected=selectedRegionItems();
+    if(!selected.length)return;
     document.getElementById("refresh-button").disabled=true;
     status("",text.request);
     chartBox.innerHTML='<div class="chart-empty"><span class="empty-mark">KRI</span><strong>'+safe(text.request)+'</strong></div>';
     try{
-      const url=apiBase+"?market="+encodeURIComponent(activeMarket)+"&lawdCode="+encodeURIComponent(region[0])+"&months="+encodeURIComponent(periodSelect.value)+"&regionName="+encodeURIComponent(english?region[2]:region[1]);
+      const codes=selected.map(function(r){return r.code;});
+      const url=apiBase+"?market="+encodeURIComponent(activeMarket)+"&lawdCodes="+encodeURIComponent(codes.join(","))+"&months="+encodeURIComponent(periodSelect.value)+"&regionName="+encodeURIComponent(selectedRegionLabel());
       const response=await fetch(url,{headers:{"Accept":"application/json"}});
       const result=await response.json();
       if(!response.ok){
@@ -232,7 +257,7 @@
   document.getElementById("year").textContent=new Date().getFullYear();
   document.getElementById("refresh-button").addEventListener("click",load);
   marketSelect.addEventListener("change",function(){activeMarket=marketSelect.value;activeMetric=activeMarket==="rent"?"volume":"volume";configureLabels();load();});
-  provinceSelect.addEventListener("change",function(){fillCities();fillDistricts();syncRegionAndLoad();});
+  provinceSelect.addEventListener("change",function(){fillCities();citySelect.value="__ALL_CITIES__";fillDistricts();syncRegionAndLoad();});
   citySelect.addEventListener("change",function(){fillDistricts();syncRegionAndLoad();});
   districtSelect.addEventListener("change",syncRegionAndLoad);
   periodSelect.addEventListener("change",load);

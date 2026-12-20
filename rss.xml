@@ -1,0 +1,28 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<rss version="2.0">
+  <channel>
+    <title>한국부동산투자연구회 KREI</title>
+    <link>https://kreinstitute.github.io/</link>
+    <description>한국부동산투자연구회의 부동산 시장 분석, 연구자료 및 인사이트</description>
+    <language>ko-KR</language>
+    <lastBuildDate>Sun, 20 Dec 2026 00:00:00 +0900</lastBuildDate>
+    <item>
+      <title>한국부동산투자연구회 홈페이지</title>
+      <link>https://kreinstitute.github.io/</link>
+      <guid isPermaLink="true">https://kreinstitute.github.io/</guid>
+      <description>한국부동산투자연구회 공식 홈페이지에서 부동산 시장 분석과 연구 활동을 확인하세요.</description>
+    </item>
+    <item>
+      <title>KREI Journal</title>
+      <link>https://kreinstitute.github.io/journal/</link>
+      <guid isPermaLink="true">https://kreinstitute.github.io/journal/</guid>
+      <description>한국부동산투자연구회의 정기간행물과 시장 분석 콘텐츠입니다.</description>
+    </item>
+    <item>
+      <title>KREI Market Insight</title>
+      <link>https://kreinstitute.github.io/market-insight/</link>
+      <guid isPermaLink="true">https://kreinstitute.github.io/market-insight/</guid>
+      <description>지역별 부동산 시장 데이터와 인사이트를 제공합니다.</description>
+    </item>
+  </channel>
+</rss>

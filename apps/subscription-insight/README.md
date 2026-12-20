@@ -139,6 +139,15 @@ Auth URL Configuration에는 다음 주소를 등록합니다.
 
 운영 도메인에서 실제 인증·비밀번호 재설정 링크가 정상 복귀하는지 확인합니다. Preview 도메인은 필요한 경우에만 별도로 허용하고, 와일드카드 범위를 불필요하게 넓히지 않습니다. SMTP는 운영 도메인 인증이 가능한 외부 SMTP를 설정한 뒤 발신자 주소, SPF, DKIM, DMARC 및 발송 제한을 확인합니다. 인증 메일과 비밀번호 재설정 메일을 한국어·영어 환경에서 각각 실제 수신 테스트하기 전에는 회원가입을 공개하지 않습니다.
 
+### 회원 탈퇴 및 서버 관리자 키
+
+- 회원 탈퇴 API는 사용자의 로그인 access token을 먼저 검증한 뒤, 검증된 본인 계정만 Supabase Auth Admin API로 삭제합니다.
+- 서버의 Vercel Production 환경변수 `SUPABASE_SECRET_KEY`에는 Supabase의 새 Secret API key(`sb_secret_...`)를 설정합니다.
+- 새 Secret API key는 `apikey` 헤더로만 전달합니다. JWT가 아닌 새 키를 `Authorization: Bearer`에 넣지 않습니다.
+- Secret API key는 RLS를 우회하는 강력한 권한이므로 서버 환경변수에만 보관하고, 브라우저·저장소·로그·메신저에 노출하지 않습니다.
+- Auth 사용자 삭제 시 `member_profiles`, `member_entitlements`의 `auth.users(id)` 외래키 `ON DELETE CASCADE`에 따라 회원별 데이터도 삭제됩니다.
+- 운영 배포 후 반드시 테스트 전용 계정으로 탈퇴를 실행하고, Supabase Auth Users와 두 테이블에서 삭제가 완료됐는지 확인합니다.
+
 ### 회원 등급 운영
 
 - 가입 시 `member_entitlements.membership_tier = 'associate'`로 자동 등록됩니다.

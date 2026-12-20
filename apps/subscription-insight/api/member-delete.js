@@ -44,7 +44,7 @@ export default async function handler(req, res) {
 
     const deleteResponse = await fetch(supabaseUrl + "/auth/v1/admin/users/" + encodeURIComponent(user.id), {
       method: "DELETE",
-      headers: { apikey: secretKey, Authorization: "Bearer " + secretKey }
+      headers: { apikey: secretKey }
     });
     if (!deleteResponse.ok) {
       return json(res, 502, { error: "ACCOUNT_DELETION_FAILED" });

@@ -9,7 +9,7 @@ This release adds a bilingual public dashboard and a server-side proxy for the M
    - Value: the decoded service key issued by data.go.kr
 3. Redeploy the Vercel project.
 
-The dashboard requests /api/market-insight with a 5-digit district code and a 6, 12 or 24 complete-month period. The key remains on the server and is never sent to the browser.
+The dashboard requests `/api/market-insight` with a 5-digit district code, a 6, 12 or 24 complete-month period, and `market=sale`, `market=sale-detail`, or `market=rent`. The keys remain on the server and are never sent to the browser. The detailed-sale mode returns monthly aggregates plus up to 300 recent transaction rows. Redeploy Vercel after changing environment variables or code.
 
 ## First-release coverage
 The region picker starts with Seoul districts and selected major cities in the 수도권 and other metropolitan areas. Expand and maintain the district-code master from an authoritative legal-dong code source before describing the selector as exhaustive nationwide coverage.
@@ -23,3 +23,4 @@ The region picker starts with Seoul districts and selected major cities in the �
 
 ## Next release
 Add complete regional coverage from official district codes, Korea Real Estate Board official sale/rent price indices, unsold inventory, move-in supply and regional comparison.
+\n\n## MOLIT transaction API modes\n\n- Sale (`market=sale`): monthly contract counts and median reported amount per exclusive square metre.\n- Detailed sale (`market=sale-detail`): uses the detailed endpoint and also returns up to 300 recent transaction rows with complex name, contract date, reported amount, exclusive area, floor and neighbourhood fields.\n- Rental (`market=rent`): monthly jeonse/monthly-rent contract counts, median deposit and median monthly rent. A zero monthly-rent amount is classified as jeonse; a positive amount as monthly rent. This is a simple analytical classification, not a legal determination of contract type.\n- These derived measures are not official price indices. Rental records may include both new and renewed contracts, and past values may change.\n

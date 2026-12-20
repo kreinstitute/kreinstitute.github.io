@@ -85,7 +85,7 @@ function render(){
  });
  tbody.innerHTML=tableRows.join("");
 }
-Promise.all([fetch("data/reb/latest-data.json").then(r=>{if(!r.ok)throw new Error("아직 공개된 한국부동산원 인증 수집 결과가 없습니다.");return r.json()}),fetch("data/reb/latest-summary.json").then(r=>{if(!r.ok)throw new Error("수집 요약이 아직 공개되지 않았습니다.");return r.json()})]).then(([data,summary])=>{
+Promise.all([fetch("data/reb/latest-data.json").then(r=>{if(!r.ok)throw new Error("아직 공개된 한국부동산원 인증 수집 결과가 없습니다.");return r.text()}).then(t=>JSON.parse(t.replace(/\\n\s*$/, ""))),fetch("data/reb/latest-summary.json").then(r=>{if(!r.ok)throw new Error("수집 요약이 아직 공개되지 않았습니다.");return r.json()})]).then(([data,summary])=>{
  rows=data.records||[];
  document.getElementById("generated").textContent="최종 수집일 "+summary.generated_at+" · 기준 연도 "+summary.start_year+"–"+summary.end_year;
  document.getElementById("records-count").textContent=fmt(summary.record_count);

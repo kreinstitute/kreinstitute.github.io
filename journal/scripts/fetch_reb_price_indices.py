@@ -308,7 +308,7 @@ def main():
         "records": all_rows,
     }
     data_path = args.output_dir / "latest-data.json"
-    data_path.write_text(json.dumps(data, ensure_ascii=False, separators=(",", ":")) + "\\n", encoding="utf-8")
+    data_path.write_text(json.dumps(data, ensure_ascii=False, separators=(",", ":")) + "\n", encoding="utf-8")
     summary = {
         "provider": config.get("provider", "한국부동산원"),
         "generated_at": collected_at,
@@ -327,7 +327,7 @@ def main():
         ],
     }
     summary_path = args.output_dir / "summary.json"
-    summary_path.write_text(json.dumps(summary, ensure_ascii=False, indent=2) + "\\n", encoding="utf-8")
+    summary_path.write_text(json.dumps(summary, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
     print(json.dumps({"record_count": len(all_rows), "series": series_summary}, ensure_ascii=False))
 
 

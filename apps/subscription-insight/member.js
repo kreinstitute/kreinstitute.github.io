@@ -318,8 +318,8 @@
         options: {
           data: {
             display_name: name,
-            privacy_policy_version: "draft-2026-12-18",
-            terms_version: "2026-12-17",
+            privacy_policy_version: "draft-2026-12-20",
+            terms_version: "draft-2026-12-20",
             consented_at: new Date().toISOString()
           },
           emailRedirectTo: window.location.origin + window.location.pathname

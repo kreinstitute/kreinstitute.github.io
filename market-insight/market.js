@@ -204,7 +204,7 @@
     }else{
       head.innerHTML=english?"<tr><th>Contract month</th><th>Transactions</th><th>Volume change</th><th>Median price / sq. m</th><th>Price change</th></tr>":"<tr><th>계약월</th><th>거래량</th><th>거래량 증감률</th><th>중위 실거래가</th><th>㎡당 가격 증감률</th></tr>";
       if(!rows.length){body.innerHTML='<tr><td colspan="5" class="table-empty">'+safe(text.tableEmpty)+'</td></tr>';return;}
-      body.innerHTML=rows.slice().reverse().map(function(r){return "<tr><td>"+safe(r.month)+"</td><td>"+number(r.count)+"</td><td class=\"+changeClass(r.volumeChangePct)+"\\">"+pct(r.volumeChangePct)+"</td><td>"+(r.medianPricePerSqm==null?"—":number(r.medianPricePerSqm,1)+" "+safe(text.priceUnit))+"</td><td class=\"+changeClass(r.priceChangePct)+"\\">"+pct(r.priceChangePct)+"</td></tr>";}).join("");
+            body.innerHTML=rows.slice().reverse().map(function(r){return "<tr><td>"+safe(r.month)+"</td><td>"+number(r.count)+"</td><td class=\""+changeClass(r.volumeChangePct)+"\">"+pct(r.volumeChangePct)+"</td><td>"+(r.medianPricePerSqm==null?"—":number(r.medianPricePerSqm,1)+" "+safe(text.priceUnit))+"</td><td class=\""+changeClass(r.priceChangePct)+"\">"+pct(r.priceChangePct)+"</td></tr>";}).join("");
     }
   }
   function renderChart(){

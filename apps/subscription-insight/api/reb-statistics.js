@@ -68,6 +68,8 @@ export default async function handler(req, res) {
 
   for (const [name, raw] of Object.entries(req.query)) {
     if (name === "service" || name === "pIndex" || name === "pSize") continue;
+    // Ignore common analytics/tracking query parameters added by link previews.
+    if (/^(utm_[a-z0-9_]+|gclid|fbclid|msclkid|_ga)$/i.test(name)) continue;
     if (!ALLOWED_PARAMS.has(name)) {
       return reply(res, 400, { error: "INVALID_PARAMETER", message: "허용되지 않은 조회 인자입니다: " + name });
     }

@@ -38,11 +38,13 @@
   const apiBase="https://krei-subscription-insight.vercel.app/api/market-insight";
   const regionSelect=document.getElementById("region-select");
   const periodSelect=document.getElementById("period-select");
+  const marketSelect=document.getElementById("market-select");
   const statusEl=document.getElementById("data-status");
   const statusMessage=document.getElementById("status-message");
   const chartBox=document.getElementById("market-chart");
   let currentData=null;
   let activeMetric="volume";
+  let activeMarket="sale";
 
   function safe(value){return String(value==null?"":value).replace(/[&<>"']/g,function(c){return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c];});}
   function number(value,digits){if(value==null||!Number.isFinite(Number(value)))return "—";return new Intl.NumberFormat(english?"en-US":"ko-KR",{maximumFractionDigits:digits==null?0:digits}).format(Number(value));}
@@ -88,13 +90,58 @@
     const selected=districtSelect.disabled?items.find(function(r){return !r.districtKo;}):items.find(function(r){return r.code===districtSelect.value;});
     if(!selected)return;regionSelect.value=selected.code;load();
   }
-  function resetKpis(){["kpi-volume","kpi-volume-rate","kpi-price","kpi-price-rate"].forEach(function(id){document.getElementById(id).textContent="—";});["kpi-volume-change","kpi-volume-rate-note","kpi-price-change","kpi-price-rate-note"].forEach(function(id){document.getElementById(id).textContent=text.noChange;});}
+  function resetKpis(){
+    ["kpi-volume","kpi-volume-rate","kpi-price","kpi-price-rate"].forEach(function(id){document.getElementById(id).textContent="—";});
+    ["kpi-volume-change","kpi-volume-rate-note","kpi-price-change","kpi-price-rate-note"].forEach(function(id){document.getElementById(id).textContent=text.noChange;});
+  }
+  function configureLabels(){
+    const labels=document.querySelectorAll(".metric-card .metric-label");
+    const notes=document.querySelectorAll(".metric-card small");
+    if(activeMarket==="rent"){
+      labels[0].textContent=english?"Monthly rental contracts":"월간 전월세 계약 건수";
+      labels[1].textContent=english?"Jeonse / monthly rent":"전세 / 월세 계약";
+      labels[2].textContent=english?"Median deposit":"중위 보증금";
+      labels[3].textContent=english?"Median monthly rent":"중위 월세";
+      notes[0].textContent=english?"MOLIT contract month":"국토교통부 계약월 기준";
+      notes[1].textContent=english?"Jeonse / monthly contracts":"전세 / 월세 건수";
+      notes[2].textContent=english?"KRW 10,000":"만원";
+      notes[3].textContent=english?"KRW 10,000 / month":"만원/월";
+    }else{
+      labels[0].textContent=english?"Monthly reported sale contracts":"월간 실거래 신고 건수";
+      labels[1].textContent=english?"Change in reported contracts":"신고 건수 전월 대비";
+      labels[2].textContent=english?"Median transaction price":"중위 실거래 가격";
+      labels[3].textContent=english?"Price per sq. m. change":"㎡당 가격 전월 대비";
+      notes[0].textContent=english?"MOLIT contract month":"국토교통부 계약월 기준";
+      notes[1].textContent=english?"Month-over-month change":"전월 대비 증감률";
+      notes[2].textContent=english?"KRW 10k / sq. m · adjusted by area":"만원/㎡ · 면적 보정 거래가격";
+      notes[3].textContent=english?"Change in monthly median":"월별 중위값 증감률";
+    }
+    document.querySelectorAll(".chart-tab").forEach(function(button){
+      const m=button.dataset.metric;
+      button.hidden=activeMarket==="rent"?!["volume","deposit","rent"].includes(m):!["volume","price"].includes(m);
+      if(activeMarket!=="rent"&&m==="price")button.hidden=false;
+    });
+    if(activeMarket==="rent"&&activeMetric==="price")activeMetric="deposit";
+    if(activeMarket!=="rent"&&(activeMetric==="deposit"||activeMetric==="rent"))activeMetric="price";
+    document.querySelectorAll(".chart-tab").forEach(function(b){b.classList.toggle("active",b.dataset.metric===activeMetric);b.setAttribute("aria-pressed",String(b.dataset.metric===activeMetric));});
+  }
   function emptyChart(message,detail){chartBox.innerHTML='<div class="chart-empty"><span class="empty-mark">KRI</span><strong>'+safe(message)+'</strong><p>'+safe(detail||"")+'</p></div>';document.getElementById("trend-table").innerHTML='<tr><td colspan="5" class="table-empty">'+safe(text.tableEmpty)+'</td></tr>';document.getElementById("row-count").textContent="0"+text.month;}
   function renderKpis(rows){
     if(!rows.length){resetKpis();return;}
     const latest=rows[rows.length-1];
     document.getElementById("kpi-volume").textContent=number(latest.count)+(english?" txns":"건");
-    document.getElementById("kpi-volume-change").textContent=latest.month||"";
+    if(activeMarket==="rent"){
+      document.getElementById("kpi-volume-change").textContent=number(latest.jeonseCount)+" / "+number(latest.monthlyCount)+(english?" Jeonse / monthly":" 전세 / 월세");
+      document.getElementById("kpi-volume-rate").textContent=latest.jeonseCount+"/"+latest.monthlyCount;
+      document.getElementById("kpi-volume-rate").className="metric-value";
+      document.getElementById("kpi-volume-rate-note").textContent=english?"Jeonse / monthly":"전세 / 월세";
+      document.getElementById("kpi-price").textContent=latest.medianDeposit==null?"—":number(latest.medianDeposit);
+      document.getElementById("kpi-price-change").textContent=english?"KRW 10k":"만원";
+      document.getElementById("kpi-price-rate").textContent=latest.medianMonthlyRent==null?"—":number(latest.medianMonthlyRent);
+      document.getElementById("kpi-price-rate").className="metric-value";
+      document.getElementById("kpi-price-rate-note").textContent=english?"KRW 10k / month":"만원/월";
+      return;
+    }
     const vr=document.getElementById("kpi-volume-rate");vr.textContent=pct(latest.volumeChangePct);vr.className="metric-value "+changeClass(latest.volumeChangePct);
     document.getElementById("kpi-volume-rate-note").textContent=latest.volumeChangePct==null?text.noChange:Number(latest.volumeChangePct)>0?text.up:Number(latest.volumeChangePct)<0?text.down:text.same;
     document.getElementById("kpi-price").textContent=latest.medianPricePerSqm==null?"—":number(latest.medianPricePerSqm,1);
@@ -103,34 +150,45 @@
     document.getElementById("kpi-price-rate-note").textContent=latest.priceChangePct==null?text.noChange:Number(latest.priceChangePct)>0?text.up:Number(latest.priceChangePct)<0?text.down:text.same;
   }
   function makeChart(rows,metric){
-    const vals=rows.map(function(r){return metric==="volume"?Number(r.count||0):Number(r.medianPricePerSqm||0);});
+    const key=metric==="volume"?"count":metric==="deposit"?"medianDeposit":metric==="rent"?"medianMonthlyRent":"medianPricePerSqm";
+    const vals=rows.map(function(r){return Number(r[key]||0);});
     const valid=vals.filter(Number.isFinite);
     if(!valid.length||valid.every(function(v){return v===0;}))return '<div class="chart-empty"><span class="empty-mark">KRI</span><strong>'+safe(text.empty)+'</strong></div>';
     const W=920,H=235,L=55,R=18,T=18,B=36,min=metric==="volume"?0:Math.max(0,Math.min.apply(null,valid)*.94),max=Math.max.apply(null,valid)*1.12||1,uw=W-L-R,uh=H-T-B;
     const x=function(i){return L+(rows.length<=1?uw/2:i*uw/(rows.length-1));};
     const y=function(v){return T+uh-((v-min)/(max-min||1))*uh;};
     let svg="";
-    for(let g=0;g<4;g++){const gy=T+g*uh/3;svg+='<line x1="'+L+'" y1="'+gy+'" x2="'+(W-R)+'" y2="'+gy+'" stroke="#edf0f2"/><text x="'+(L-9)+'" y="'+(gy+4)+'" text-anchor="end" fill="#8c98a2" font-size="10">'+safe(number(max-(max-min)*g/3))+'</text>';}
+    for(let g=0;g<4;g++){const gy=T+g*uh/3;svg+='<line x1="'+L+'" y1="'+gy+'" x2="'+(W-R)+'" y2="'+gy+'" stroke="#edf0f2"/><text x="'+(L-9)+'" y="'+(gy+4)+'" text-anchor="end" fill="#8c98a2" font-size="10">'+safe(number(max-(max-min)*g/3,metric==="volume"?0:1))+'</text>';}
     if(metric==="volume"){
       const bw=Math.max(5,Math.min(24,uw/rows.length*.56));
-      rows.forEach(function(r,i){const v=Number(r.count||0),yy=y(v);svg+='<rect x="'+(x(i)-bw/2)+'" y="'+yy+'" width="'+bw+'" height="'+Math.max(0,T+uh-yy)+'" rx="2" fill="#c7a76a"><title>'+safe(r.month)+": "+safe(number(v))+'</title></rect>';});
+      rows.forEach(function(r,i){const v=Number(r[key]||0),yy=y(v);svg+='<rect x="'+(x(i)-bw/2)+'" y="'+yy+'" width="'+bw+'" height="'+Math.max(0,T+uh-yy)+'" rx="2" fill="#c7a76a"><title>'+safe(r.month)+": "+safe(number(v))+'</title></rect>';});
     }else{
-      const pts=rows.map(function(r,i){return x(i)+","+y(Number(r.medianPricePerSqm||0));}).join(" ");
+      const pts=rows.map(function(r,i){return x(i)+","+y(Number(r[key]||0));}).join(" ");
       svg+='<polyline points="'+pts+'" fill="none" stroke="#b18c51" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>';
-      rows.forEach(function(r,i){const v=Number(r.medianPricePerSqm||0);svg+='<circle cx="'+x(i)+'" cy="'+y(v)+'" r="3.4" fill="#fff" stroke="#b18c51" stroke-width="2"><title>'+safe(r.month)+": "+safe(number(v,1))+'</title></circle>';});
+      rows.forEach(function(r,i){const v=Number(r[key]||0);svg+='<circle cx="'+x(i)+'" cy="'+y(v)+'" r="3.4" fill="#fff" stroke="#b18c51" stroke-width="2"><title>'+safe(r.month)+": "+safe(number(v,1))+'</title></circle>';});
     }
     rows.forEach(function(r,i){if(rows.length>12&&i%2!==0&&i!==rows.length-1)return;svg+='<text x="'+x(i)+'" y="'+(H-8)+'" text-anchor="middle" fill="#87939d" font-size="9">'+safe(String(r.month||"").slice(2))+'</text>';});
-    return '<svg viewBox="0 0 '+W+' '+H+'" role="img" aria-label="'+safe(metric==="volume"?text.volume:text.price)+'">'+svg+'</svg>';
+    return '<svg viewBox="0 0 '+W+' '+H+'" role="img" aria-label="'+safe(metric==="volume"?text.volume:metric==="price"?text.price:metric==="deposit"?(english?"Median deposit":"중위 보증금"):(english?"Median monthly rent":"중위 월세"))+'">'+svg+'</svg>';
   }
   function renderTable(rows){
+    const head=document.querySelector(".table-panel thead");
     const body=document.getElementById("trend-table");
-    if(!rows.length){body.innerHTML='<tr><td colspan="5" class="table-empty">'+safe(text.tableEmpty)+'</td></tr>';return;}
-    body.innerHTML=rows.slice().reverse().map(function(r){return "<tr><td>"+safe(r.month)+"</td><td>"+number(r.count)+"</td><td class=\""+changeClass(r.volumeChangePct)+"\">"+pct(r.volumeChangePct)+"</td><td>"+(r.medianPricePerSqm==null?"—":number(r.medianPricePerSqm,1)+" "+safe(text.priceUnit))+"</td><td class=\""+changeClass(r.priceChangePct)+"\">"+pct(r.priceChangePct)+"</td></tr>";}).join("");
+    if(activeMarket==="rent"){
+      head.innerHTML="<tr><th>계약월</th><th>전체 건수</th><th>전세</th><th>월세</th><th>중위 보증금</th><th>중위 월세</th></tr>";
+      if(!rows.length){body.innerHTML='<tr><td colspan="6" class="table-empty">'+safe(text.tableEmpty)+'</td></tr>';return;}
+      body.innerHTML=rows.slice().reverse().map(function(r){return "<tr><td>"+safe(r.month)+"</td><td>"+number(r.count)+"</td><td>"+number(r.jeonseCount)+"</td><td>"+number(r.monthlyCount)+"</td><td>"+(r.medianDeposit==null?"—":number(r.medianDeposit)+" 만원")+"</td><td>"+(r.medianMonthlyRent==null?"—":number(r.medianMonthlyRent)+" 만원")+"</td></tr>";}).join("");
+    }else{
+      head.innerHTML="<tr><th>계약월</th><th>거래량</th><th>거래량 증감률</th><th>중위 실거래가</th><th>㎡당 가격 증감률</th></tr>";
+      if(!rows.length){body.innerHTML='<tr><td colspan="5" class="table-empty">'+safe(text.tableEmpty)+'</td></tr>';return;}
+      body.innerHTML=rows.slice().reverse().map(function(r){return "<tr><td>"+safe(r.month)+"</td><td>"+number(r.count)+"</td><td class=\\""+changeClass(r.volumeChangePct)+"\\">"+pct(r.volumeChangePct)+"</td><td>"+(r.medianPricePerSqm==null?"—":number(r.medianPricePerSqm,1)+" "+safe(text.priceUnit))+"</td><td class=\\""+changeClass(r.priceChangePct)+"\\">"+pct(r.priceChangePct)+"</td></tr>";}).join("");
+    }
   }
   function renderChart(){
     if(!currentData)return;
-    document.getElementById("chart-legend-label").textContent=activeMetric==="volume"?text.volume:text.price;
-    document.getElementById("chart-footnote").textContent=activeMetric==="volume"?text.footV:text.footP;
+    const labels={volume:text.volume,price:text.price,deposit:english?"Median monthly deposit":"月별 중위 보증금",rent:english?"Median monthly rent":"월별 중위 월세"};
+    document.getElementById("chart-legend-label").textContent=labels[activeMetric]||text.volume;
+    const foot=document.getElementById("chart-footnote");
+    foot.textContent=activeMarket==="rent"?(activeMetric==="volume"?"전월세 계약월 기준 집계이며 전세는 월세금액 0원, 월세는 월세금액이 0원 초과인 계약으로 구분합니다.":"보증금·월세는 각 월의 계약 신고금액 중위값입니다. 신규·갱신 계약이 섞여 있으며 공식 전월세 가격지수와 다릅니다."):(activeMetric==="volume"?text.footV:text.footP);
     chartBox.innerHTML=makeChart(currentData.rows||[],activeMetric);
   }
   function renderData(data){
@@ -138,7 +196,13 @@
     document.getElementById("selected-region-title").textContent=(english?region[2]:region[1])+(english?" Market Trends":" 시장동향");
     document.getElementById("data-period").textContent=rows.length?rows[0].month+" – "+rows[rows.length-1].month:(english?"No records":"거래 데이터 없음");
     document.getElementById("row-count").textContent=rows.length+text.month;
-    renderKpis(rows);renderTable(rows);renderChart();
+    configureLabels();renderKpis(rows);renderTable(rows);renderChart();
+    let detail=document.getElementById("detail-transactions");
+    if(!detail){detail=document.createElement("section");detail.id="detail-transactions";detail.className="table-panel";document.querySelector(".table-panel").after(detail);}
+    if(activeMarket==="sale-detail"&&Array.isArray(data.transactions)){
+      detail.hidden=false;
+      detail.innerHTML='<div class="table-heading"><div><p class="eyebrow">DETAILED TRANSACTIONS</p><h2>매매 상세 거래내역</h2></div><span>최근 '+data.transactions.length+'건 · 최대 300건</span></div><div class="table-scroll"><table><thead><tr><th>계약일</th><th>단지명</th><th>거래금액(만원)</th><th>전용면적(㎡)</th><th>층</th><th>읍면동</th></tr></thead><tbody>'+data.transactions.map(function(t){return "<tr><td>"+safe(t.dealDate)+"</td><td>"+safe(t.aptName)+"</td><td>"+number(t.amount)+"</td><td>"+number(t.area,2)+"</td><td>"+safe(t.floor)+"</td><td>"+safe(t.umdName)+"</td></tr>";}).join("")+'</tbody></table></div>';
+    }else{detail.hidden=true;detail.innerHTML="";}
   }
   async function load(){
     const region=regions.find(function(r){return r[0]===regionSelect.value;});
@@ -147,12 +211,12 @@
     status("",text.request);
     chartBox.innerHTML='<div class="chart-empty"><span class="empty-mark">KRI</span><strong>'+safe(text.request)+'</strong></div>';
     try{
-      const url=apiBase+"?lawdCode="+encodeURIComponent(region[0])+"&months="+encodeURIComponent(periodSelect.value)+"&regionName="+encodeURIComponent(english?region[2]:region[1]);
+      const url=apiBase+"?market="+encodeURIComponent(activeMarket)+"&lawdCode="+encodeURIComponent(region[0])+"&months="+encodeURIComponent(periodSelect.value)+"&regionName="+encodeURIComponent(english?region[2]:region[1]);
       const response=await fetch(url,{headers:{"Accept":"application/json"}});
       const result=await response.json();
       if(!response.ok){
         currentData=null;resetKpis();
-        const message=result.error==="MOLIT_NOT_CONFIGURED"?text.noKey:result.message||text.unavailable;
+        const message=result.error==="MOLIT_NOT_CONFIGURED"?(english?"The Vercel environment variable "+(result.keyName||"MOLIT_SERVICE_KEY")+" is missing.": "Vercel 환경변수 "+(result.keyName||"MOLIT_SERVICE_KEY")+"가 등록되지 않았습니다."):result.message||text.unavailable;
         status(result.error==="MOLIT_NOT_CONFIGURED"?"": "error",message);
         emptyChart(message,result.error==="MOLIT_NOT_CONFIGURED"?"API key setup is required on the Vercel server.":text.empty);
         document.getElementById("data-period").textContent=english?"Data pending":"데이터 대기 중";
@@ -167,10 +231,11 @@
   fillRegions();
   document.getElementById("year").textContent=new Date().getFullYear();
   document.getElementById("refresh-button").addEventListener("click",load);
+  marketSelect.addEventListener("change",function(){activeMarket=marketSelect.value;activeMetric=activeMarket==="rent"?"volume":"volume";configureLabels();load();});
   provinceSelect.addEventListener("change",function(){fillCities();fillDistricts();syncRegionAndLoad();});
   citySelect.addEventListener("change",function(){fillDistricts();syncRegionAndLoad();});
   districtSelect.addEventListener("change",syncRegionAndLoad);
   periodSelect.addEventListener("change",load);
   document.querySelectorAll(".chart-tab").forEach(function(button){button.addEventListener("click",function(){activeMetric=button.dataset.metric;document.querySelectorAll(".chart-tab").forEach(function(b){b.classList.toggle("active",b===button);b.setAttribute("aria-pressed",String(b===button));});renderChart();});});
-  resetKpis();load();
+  configureLabels();resetKpis();load();
 })();

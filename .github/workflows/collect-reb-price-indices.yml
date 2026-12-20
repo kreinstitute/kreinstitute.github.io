@@ -27,11 +27,10 @@ jobs:
           REB_API_KEY: ${{ secrets.REB_API_KEY }}
         run: |
           if [[ -z "$REB_API_KEY" ]]; then
-            echo "available=false" >> "$GITHUB_OUTPUT"
-            echo "REB_API_KEY is not configured. Skipping collection; no sample-mode data will be published."
-          else
-            echo "available=true" >> "$GITHUB_OUTPUT"
+            echo "::error title=Missing REB_API_KEY::Add the 한국부동산원 R-ONE API key in Settings → Secrets and variables → Actions → Repository secrets."
+            exit 1
           fi
+          echo "available=true" >> "$GITHUB_OUTPUT"
 
       - name: Set up Python
         if: steps.credential.outputs.available == 'true'

@@ -14,9 +14,10 @@ export default function handler(req, res) {
 
   const url = String(process.env.SUPABASE_URL || "").trim();
   const anonKey = String(process.env.SUPABASE_ANON_KEY || "").trim();
-  const enabled = process.env.KREI_MEMBER_AUTH_ENABLED === "true"
-    && /^https:\/\//i.test(url)
-    && Boolean(anonKey);
+  const enabled = /^https:\/\//i.test(url) && Boolean(anonKey);
+  // This flag controls public registration only. Existing members can still sign in
+  // while new registrations remain closed in the Supabase dashboard.
+  const signupEnabled = process.env.KREI_MEMBER_AUTH_ENABLED === "true";
 
   if (!enabled) {
     return json(res, 200, {
@@ -28,6 +29,7 @@ export default function handler(req, res) {
   return json(res, 200, {
     enabled: true,
     url,
-    anonKey
+    anonKey,
+    signupEnabled
   });
 }

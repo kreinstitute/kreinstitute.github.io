@@ -85,7 +85,15 @@ function render(){
  });
  tbody.innerHTML=tableRows.join("");
 }
-Promise.all([fetch("data/reb/latest-data.json").then(r=>{if(!r.ok)throw new Error("아직 공개된 한국부동산원 인증 수집 결과가 없습니다.");return r.text()}).then(t=>JSON.parse(t.replace(/\\n\s*$/, ""))),fetch("data/reb/latest-summary.json").then(r=>{if(!r.ok)throw new Error("수집 요약이 아직 공개되지 않았습니다.");return r.json()})]).then(([data,summary])=>{
+async function fetchJson(path,label){
+ const response=await fetch(path+"?v=20261220-2",{cache:"no-store"});
+ if(!response.ok)throw new Error(label+" 파일을 불러오지 못했습니다. (HTTP "+response.status+")");
+ let raw=(await response.text()).replace(/^\\uFEFF/,"").trim();
+ raw=raw.replace(/\\\\n\\s*$/,"");
+ if(raw.startsWith("<"))throw new Error(label+" 파일 대신 HTML 응답을 받았습니다. GitHub Pages 배포 상태를 확인해야 합니다.");
+ try{return JSON.parse(raw)}catch(error){throw new Error(label+" JSON 형식 오류: "+error.message)}
+}
+Promise.all([fetchJson("data/reb/latest-data.json","가격지수 원자료"),fetchJson("data/reb/latest-summary.json","가격지수 수집 요약")]).then(([data,summary])=>{
  rows=data.records||[];
  document.getElementById("generated").textContent="최종 수집일 "+summary.generated_at+" · 기준 연도 "+summary.start_year+"–"+summary.end_year;
  document.getElementById("records-count").textContent=fmt(summary.record_count);

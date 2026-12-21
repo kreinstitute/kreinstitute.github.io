@@ -265,10 +265,10 @@
       const summaries=await Promise.all(responses.map(function(r){return r.json();}));
       const sale=summaries[0],rent=summaries[1];
       const fmt=function(v){return number(v,0);};
-      document.getElementById("snapshot-sale-count").textContent=fmt(sale.transaction_count)+"건";
-      document.getElementById("snapshot-rent-count").textContent=fmt(rent.transaction_count)+"건";
-      document.getElementById("snapshot-sale-month").textContent=sale.contract_month+" 기준";
-      document.getElementById("snapshot-rent-month").textContent=rent.contract_month+" 기준";
+      document.getElementById("snapshot-sale-count").textContent=fmt(sale.transaction_count)+(english?"":"건");
+      document.getElementById("snapshot-rent-count").textContent=fmt(rent.transaction_count)+(english?"":"건");
+      document.getElementById("snapshot-sale-month").textContent=sale.contract_month+(english?" reference month":" 기준");
+      document.getElementById("snapshot-rent-month").textContent=rent.contract_month+(english?" reference month":" 기준");
       document.getElementById("snapshot-sale-coverage").textContent=fmt(sale.districts_with_transactions)+"/"+fmt(sale.expected_district_count);
       document.getElementById("snapshot-rent-coverage").textContent=fmt(rent.districts_with_transactions)+"/"+fmt(rent.expected_district_count);
       document.getElementById("snapshot-month").textContent=(english?"Latest month · ":"최신 기준월 · ")+sale.contract_month;

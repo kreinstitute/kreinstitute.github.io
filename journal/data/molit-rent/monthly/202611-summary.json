@@ -1,0 +1,1681 @@
+{
+  "provider": "국토교통부",
+  "dataset": "아파트 전월세 실거래가 자료",
+  "source_url": "https://www.data.go.kr/data/15126474/openapi.do",
+  "contract_month": "202611",
+  "expected_district_count": 270,
+  "districts_with_transactions": 241,
+  "districts_without_transaction_records": 29,
+  "districts_failed": 0,
+  "district_status_counts": {
+    "collected": 241,
+    "no_data": 29
+  },
+  "xml_page_count": 253,
+  "transaction_count": 73080,
+  "lease_type_counts": {
+    "전세": 33746,
+    "월세": 39334
+  },
+  "province_transaction_counts": {
+    "강원특별자치도": 2092,
+    "경기도": 23945,
+    "경상남도": 2872,
+    "경상북도": 1847,
+    "대구광역시": 2518,
+    "대전광역시": 1776,
+    "부산광역시": 4099,
+    "서울특별시": 15464,
+    "세종특별자치시": 1779,
+    "울산광역시": 852,
+    "인천광역시": 3993,
+    "전남광주통합특별시": 4516,
+    "전북특별자치도": 1594,
+    "제주특별자치도": 374,
+    "충청남도": 3482,
+    "충청북도": 1877
+  },
+  "district_transaction_counts": [
+    {
+      "lawd_cd": "11110",
+      "region_name": "서울특별시 종로구",
+      "status": "collected",
+      "transaction_rows": 131
+    },
+    {
+      "lawd_cd": "11140",
+      "region_name": "서울특별시 중구",
+      "status": "collected",
+      "transaction_rows": 199
+    },
+    {
+      "lawd_cd": "11170",
+      "region_name": "서울특별시 용산구",
+      "status": "collected",
+      "transaction_rows": 668
+    },
+    {
+      "lawd_cd": "11200",
+      "region_name": "서울특별시 성동구",
+      "status": "collected",
+      "transaction_rows": 529
+    },
+    {
+      "lawd_cd": "11215",
+      "region_name": "서울특별시 광진구",
+      "status": "collected",
+      "transaction_rows": 307
+    },
+    {
+      "lawd_cd": "11230",
+      "region_name": "서울특별시 동대문구",
+      "status": "collected",
+      "transaction_rows": 564
+    },
+    {
+      "lawd_cd": "11260",
+      "region_name": "서울특별시 중랑구",
+      "status": "collected",
+      "transaction_rows": 349
+    },
+    {
+      "lawd_cd": "11290",
+      "region_name": "서울특별시 성북구",
+      "status": "collected",
+      "transaction_rows": 517
+    },
+    {
+      "lawd_cd": "11305",
+      "region_name": "서울특별시 강북구",
+      "status": "collected",
+      "transaction_rows": 182
+    },
+    {
+      "lawd_cd": "11320",
+      "region_name": "서울특별시 도봉구",
+      "status": "collected",
+      "transaction_rows": 319
+    },
+    {
+      "lawd_cd": "11350",
+      "region_name": "서울특별시 노원구",
+      "status": "collected",
+      "transaction_rows": 1090
+    },
+    {
+      "lawd_cd": "11380",
+      "region_name": "서울특별시 은평구",
+      "status": "collected",
+      "transaction_rows": 589
+    },
+    {
+      "lawd_cd": "11410",
+      "region_name": "서울특별시 서대문구",
+      "status": "collected",
+      "transaction_rows": 473
+    },
+    {
+      "lawd_cd": "11440",
+      "region_name": "서울특별시 마포구",
+      "status": "collected",
+      "transaction_rows": 772
+    },
+    {
+      "lawd_cd": "11470",
+      "region_name": "서울특별시 양천구",
+      "status": "collected",
+      "transaction_rows": 750
+    },
+    {
+      "lawd_cd": "11500",
+      "region_name": "서울특별시 강서구",
+      "status": "collected",
+      "transaction_rows": 1173
+    },
+    {
+      "lawd_cd": "11530",
+      "region_name": "서울특별시 구로구",
+      "status": "collected",
+      "transaction_rows": 583
+    },
+    {
+      "lawd_cd": "11545",
+      "region_name": "서울특별시 금천구",
+      "status": "collected",
+      "transaction_rows": 165
+    },
+    {
+      "lawd_cd": "11560",
+      "region_name": "서울특별시 영등포구",
+      "status": "collected",
+      "transaction_rows": 585
+    },
+    {
+      "lawd_cd": "11590",
+      "region_name": "서울특별시 동작구",
+      "status": "collected",
+      "transaction_rows": 498
+    },
+    {
+      "lawd_cd": "11620",
+      "region_name": "서울특별시 관악구",
+      "status": "collected",
+      "transaction_rows": 400
+    },
+    {
+      "lawd_cd": "11650",
+      "region_name": "서울특별시 서초구",
+      "status": "collected",
+      "transaction_rows": 914
+    },
+    {
+      "lawd_cd": "11680",
+      "region_name": "서울특별시 강남구",
+      "status": "collected",
+      "transaction_rows": 1225
+    },
+    {
+      "lawd_cd": "11710",
+      "region_name": "서울특별시 송파구",
+      "status": "collected",
+      "transaction_rows": 1379
+    },
+    {
+      "lawd_cd": "11740",
+      "region_name": "서울특별시 강동구",
+      "status": "collected",
+      "transaction_rows": 1103
+    },
+    {
+      "lawd_cd": "12110",
+      "region_name": "전남광주통합특별시 목포시",
+      "status": "collected",
+      "transaction_rows": 244
+    },
+    {
+      "lawd_cd": "12130",
+      "region_name": "전남광주통합특별시 여수시",
+      "status": "collected",
+      "transaction_rows": 815
+    },
+    {
+      "lawd_cd": "12150",
+      "region_name": "전남광주통합특별시 순천시",
+      "status": "collected",
+      "transaction_rows": 507
+    },
+    {
+      "lawd_cd": "12170",
+      "region_name": "전남광주통합특별시 나주시",
+      "status": "collected",
+      "transaction_rows": 243
+    },
+    {
+      "lawd_cd": "12190",
+      "region_name": "전남광주통합특별시 광양시",
+      "status": "collected",
+      "transaction_rows": 412
+    },
+    {
+      "lawd_cd": "12210",
+      "region_name": "전남광주통합특별시 동구",
+      "status": "collected",
+      "transaction_rows": 103
+    },
+    {
+      "lawd_cd": "12240",
+      "region_name": "전남광주통합특별시 서구",
+      "status": "collected",
+      "transaction_rows": 263
+    },
+    {
+      "lawd_cd": "12270",
+      "region_name": "전남광주통합특별시 남구",
+      "status": "collected",
+      "transaction_rows": 249
+    },
+    {
+      "lawd_cd": "12300",
+      "region_name": "전남광주통합특별시 북구",
+      "status": "collected",
+      "transaction_rows": 445
+    },
+    {
+      "lawd_cd": "12330",
+      "region_name": "전남광주통합특별시 광산구",
+      "status": "collected",
+      "transaction_rows": 499
+    },
+    {
+      "lawd_cd": "12710",
+      "region_name": "전남광주통합특별시 담양군",
+      "status": "collected",
+      "transaction_rows": 4
+    },
+    {
+      "lawd_cd": "12720",
+      "region_name": "전남광주통합특별시 곡성군",
+      "status": "collected",
+      "transaction_rows": 3
+    },
+    {
+      "lawd_cd": "12730",
+      "region_name": "전남광주통합특별시 구례군",
+      "status": "collected",
+      "transaction_rows": 3
+    },
+    {
+      "lawd_cd": "12740",
+      "region_name": "전남광주통합특별시 고흥군",
+      "status": "collected",
+      "transaction_rows": 20
+    },
+    {
+      "lawd_cd": "12750",
+      "region_name": "전남광주통합특별시 보성군",
+      "status": "collected",
+      "transaction_rows": 7
+    },
+    {
+      "lawd_cd": "12760",
+      "region_name": "전남광주통합특별시 화순군",
+      "status": "collected",
+      "transaction_rows": 572
+    },
+    {
+      "lawd_cd": "12770",
+      "region_name": "전남광주통합특별시 장흥군",
+      "status": "collected",
+      "transaction_rows": 6
+    },
+    {
+      "lawd_cd": "12780",
+      "region_name": "전남광주통합특별시 강진군",
+      "status": "no_data",
+      "transaction_rows": 0
+    },
+    {
+      "lawd_cd": "12790",
+      "region_name": "전남광주통합특별시 해남군",
+      "status": "collected",
+      "transaction_rows": 4
+    },
+    {
+      "lawd_cd": "12800",
+      "region_name": "전남광주통합특별시 영암군",
+      "status": "collected",
+      "transaction_rows": 26
+    },
+    {
+      "lawd_cd": "12810",
+      "region_name": "전남광주통합특별시 무안군",
+      "status": "collected",
+      "transaction_rows": 46
+    },
+    {
+      "lawd_cd": "12820",
+      "region_name": "전남광주통합특별시 함평군",
+      "status": "collected",
+      "transaction_rows": 20
+    },
+    {
+      "lawd_cd": "12830",
+      "region_name": "전남광주통합특별시 영광군",
+      "status": "collected",
+      "transaction_rows": 2
+    },
+    {
+      "lawd_cd": "12840",
+      "region_name": "전남광주통합특별시 장성군",
+      "status": "collected",
+      "transaction_rows": 21
+    },
+    {
+      "lawd_cd": "12850",
+      "region_name": "전남광주통합특별시 완도군",
+      "status": "collected",
+      "transaction_rows": 2
+    },
+    {
+      "lawd_cd": "12860",
+      "region_name": "전남광주통합특별시 진도군",
+      "status": "no_data",
+      "transaction_rows": 0
+    },
+    {
+      "lawd_cd": "12870",
+      "region_name": "전남광주통합특별시 신안군",
+      "status": "no_data",
+      "transaction_rows": 0
+    },
+    {
+      "lawd_cd": "26110",
+      "region_name": "부산광역시 중구",
+      "status": "collected",
+      "transaction_rows": 7
+    },
+    {
+      "lawd_cd": "26140",
+      "region_name": "부산광역시 서구",
+      "status": "collected",
+      "transaction_rows": 90
+    },
+    {
+      "lawd_cd": "26170",
+      "region_name": "부산광역시 동구",
+      "status": "collected",
+      "transaction_rows": 67
+    },
+    {
+      "lawd_cd": "26200",
+      "region_name": "부산광역시 영도구",
+      "status": "collected",
+      "transaction_rows": 73
+    },
+    {
+      "lawd_cd": "26230",
+      "region_name": "부산광역시 부산진구",
+      "status": "collected",
+      "transaction_rows": 614
+    },
+    {
+      "lawd_cd": "26260",
+      "region_name": "부산광역시 동래구",
+      "status": "collected",
+      "transaction_rows": 333
+    },
+    {
+      "lawd_cd": "26290",
+      "region_name": "부산광역시 남구",
+      "status": "collected",
+      "transaction_rows": 263
+    },
+    {
+      "lawd_cd": "26320",
+      "region_name": "부산광역시 북구",
+      "status": "collected",
+      "transaction_rows": 227
+    },
+    {
+      "lawd_cd": "26350",
+      "region_name": "부산광역시 해운대구",
+      "status": "collected",
+      "transaction_rows": 539
+    },
+    {
+      "lawd_cd": "26380",
+      "region_name": "부산광역시 사하구",
+      "status": "collected",
+      "transaction_rows": 204
+    },
+    {
+      "lawd_cd": "26410",
+      "region_name": "부산광역시 금정구",
+      "status": "collected",
+      "transaction_rows": 139
+    },
+    {
+      "lawd_cd": "26440",
+      "region_name": "부산광역시 강서구",
+      "status": "collected",
+      "transaction_rows": 731
+    },
+    {
+      "lawd_cd": "26470",
+      "region_name": "부산광역시 연제구",
+      "status": "collected",
+      "transaction_rows": 202
+    },
+    {
+      "lawd_cd": "26500",
+      "region_name": "부산광역시 수영구",
+      "status": "collected",
+      "transaction_rows": 199
+    },
+    {
+      "lawd_cd": "26530",
+      "region_name": "부산광역시 사상구",
+      "status": "collected",
+      "transaction_rows": 174
+    },
+    {
+      "lawd_cd": "26710",
+      "region_name": "부산광역시 기장군",
+      "status": "collected",
+      "transaction_rows": 237
+    },
+    {
+      "lawd_cd": "27110",
+      "region_name": "대구광역시 중구",
+      "status": "collected",
+      "transaction_rows": 168
+    },
+    {
+      "lawd_cd": "27140",
+      "region_name": "대구광역시 동구",
+      "status": "collected",
+      "transaction_rows": 436
+    },
+    {
+      "lawd_cd": "27170",
+      "region_name": "대구광역시 서구",
+      "status": "collected",
+      "transaction_rows": 64
+    },
+    {
+      "lawd_cd": "27200",
+      "region_name": "대구광역시 남구",
+      "status": "collected",
+      "transaction_rows": 155
+    },
+    {
+      "lawd_cd": "27230",
+      "region_name": "대구광역시 북구",
+      "status": "collected",
+      "transaction_rows": 463
+    },
+    {
+      "lawd_cd": "27260",
+      "region_name": "대구광역시 수성구",
+      "status": "collected",
+      "transaction_rows": 511
+    },
+    {
+      "lawd_cd": "27290",
+      "region_name": "대구광역시 달서구",
+      "status": "collected",
+      "transaction_rows": 454
+    },
+    {
+      "lawd_cd": "27710",
+      "region_name": "대구광역시 달성군",
+      "status": "collected",
+      "transaction_rows": 265
+    },
+    {
+      "lawd_cd": "27720",
+      "region_name": "대구광역시 군위군",
+      "status": "collected",
+      "transaction_rows": 2
+    },
+    {
+      "lawd_cd": "28125",
+      "region_name": "인천광역시 제물포구",
+      "status": "collected",
+      "transaction_rows": 92
+    },
+    {
+      "lawd_cd": "28155",
+      "region_name": "인천광역시 영종구",
+      "status": "collected",
+      "transaction_rows": 290
+    },
+    {
+      "lawd_cd": "28177",
+      "region_name": "인천광역시 미추홀구",
+      "status": "collected",
+      "transaction_rows": 326
+    },
+    {
+      "lawd_cd": "28185",
+      "region_name": "인천광역시 연수구",
+      "status": "collected",
+      "transaction_rows": 885
+    },
+    {
+      "lawd_cd": "28200",
+      "region_name": "인천광역시 남동구",
+      "status": "collected",
+      "transaction_rows": 522
+    },
+    {
+      "lawd_cd": "28237",
+      "region_name": "인천광역시 부평구",
+      "status": "collected",
+      "transaction_rows": 557
+    },
+    {
+      "lawd_cd": "28245",
+      "region_name": "인천광역시 계양구",
+      "status": "collected",
+      "transaction_rows": 309
+    },
+    {
+      "lawd_cd": "28275",
+      "region_name": "인천광역시 서해구",
+      "status": "collected",
+      "transaction_rows": 426
+    },
+    {
+      "lawd_cd": "28290",
+      "region_name": "인천광역시 검단구",
+      "status": "collected",
+      "transaction_rows": 562
+    },
+    {
+      "lawd_cd": "28710",
+      "region_name": "인천광역시 강화군",
+      "status": "collected",
+      "transaction_rows": 24
+    },
+    {
+      "lawd_cd": "28720",
+      "region_name": "인천광역시 옹진군",
+      "status": "no_data",
+      "transaction_rows": 0
+    },
+    {
+      "lawd_cd": "30110",
+      "region_name": "대전광역시 동구",
+      "status": "collected",
+      "transaction_rows": 199
+    },
+    {
+      "lawd_cd": "30140",
+      "region_name": "대전광역시 중구",
+      "status": "collected",
+      "transaction_rows": 198
+    },
+    {
+      "lawd_cd": "30170",
+      "region_name": "대전광역시 서구",
+      "status": "collected",
+      "transaction_rows": 640
+    },
+    {
+      "lawd_cd": "30200",
+      "region_name": "대전광역시 유성구",
+      "status": "collected",
+      "transaction_rows": 596
+    },
+    {
+      "lawd_cd": "30230",
+      "region_name": "대전광역시 대덕구",
+      "status": "collected",
+      "transaction_rows": 143
+    },
+    {
+      "lawd_cd": "31110",
+      "region_name": "울산광역시 중구",
+      "status": "collected",
+      "transaction_rows": 114
+    },
+    {
+      "lawd_cd": "31140",
+      "region_name": "울산광역시 남구",
+      "status": "collected",
+      "transaction_rows": 218
+    },
+    {
+      "lawd_cd": "31170",
+      "region_name": "울산광역시 동구",
+      "status": "collected",
+      "transaction_rows": 116
+    },
+    {
+      "lawd_cd": "31200",
+      "region_name": "울산광역시 북구",
+      "status": "collected",
+      "transaction_rows": 240
+    },
+    {
+      "lawd_cd": "31710",
+      "region_name": "울산광역시 울주군",
+      "status": "collected",
+      "transaction_rows": 164
+    },
+    {
+      "lawd_cd": "36000",
+      "region_name": "세종특별자치시",
+      "status": "no_data",
+      "transaction_rows": 0
+    },
+    {
+      "lawd_cd": "36110",
+      "region_name": "세종특별자치시 세종시",
+      "status": "collected",
+      "transaction_rows": 1779
+    },
+    {
+      "lawd_cd": "41110",
+      "region_name": "경기도 수원시",
+      "status": "no_data",
+      "transaction_rows": 0
+    },
+    {
+      "lawd_cd": "41111",
+      "region_name": "경기도 수원시장안구",
+      "status": "collected",
+      "transaction_rows": 274
+    },
+    {
+      "lawd_cd": "41113",
+      "region_name": "경기도 수원시권선구",
+      "status": "collected",
+      "transaction_rows": 489
+    },
+    {
+      "lawd_cd": "41115",
+      "region_name": "경기도 수원시팔달구",
+      "status": "collected",
+      "transaction_rows": 314
+    },
+    {
+      "lawd_cd": "41117",
+      "region_name": "경기도 수원시영통구",
+      "status": "collected",
+      "transaction_rows": 681
+    },
+    {
+      "lawd_cd": "41130",
+      "region_name": "경기도 성남시",
+      "status": "no_data",
+      "transaction_rows": 0
+    },
+    {
+      "lawd_cd": "41131",
+      "region_name": "경기도 성남시수정구",
+      "status": "collected",
+      "transaction_rows": 361
+    },
+    {
+      "lawd_cd": "41133",
+      "region_name": "경기도 성남시중원구",
+      "status": "collected",
+      "transaction_rows": 277
+    },
+    {
+      "lawd_cd": "41135",
+      "region_name": "경기도 성남시분당구",
+      "status": "collected",
+      "transaction_rows": 1086
+    },
+    {
+      "lawd_cd": "41150",
+      "region_name": "경기도 의정부시",
+      "status": "collected",
+      "transaction_rows": 701
+    },
+    {
+      "lawd_cd": "41170",
+      "region_name": "경기도 안양시",
+      "status": "no_data",
+      "transaction_rows": 0
+    },
+    {
+      "lawd_cd": "41171",
+      "region_name": "경기도 안양시만안구",
+      "status": "collected",
+      "transaction_rows": 309
+    },
+    {
+      "lawd_cd": "41173",
+      "region_name": "경기도 안양시동안구",
+      "status": "collected",
+      "transaction_rows": 785
+    },
+    {
+      "lawd_cd": "41190",
+      "region_name": "경기도 부천시",
+      "status": "no_data",
+      "transaction_rows": 0
+    },
+    {
+      "lawd_cd": "41192",
+      "region_name": "경기도 부천시원미구",
+      "status": "collected",
+      "transaction_rows": 489
+    },
+    {
+      "lawd_cd": "41194",
+      "region_name": "경기도 부천시소사구",
+      "status": "collected",
+      "transaction_rows": 212
+    },
+    {
+      "lawd_cd": "41196",
+      "region_name": "경기도 부천시오정구",
+      "status": "collected",
+      "transaction_rows": 137
+    },
+    {
+      "lawd_cd": "41210",
+      "region_name": "경기도 광명시",
+      "status": "collected",
+      "transaction_rows": 534
+    },
+    {
+      "lawd_cd": "41220",
+      "region_name": "경기도 평택시",
+      "status": "collected",
+      "transaction_rows": 1514
+    },
+    {
+      "lawd_cd": "41250",
+      "region_name": "경기도 동두천시",
+      "status": "collected",
+      "transaction_rows": 97
+    },
+    {
+      "lawd_cd": "41270",
+      "region_name": "경기도 안산시",
+      "status": "no_data",
+      "transaction_rows": 0
+    },
+    {
+      "lawd_cd": "41271",
+      "region_name": "경기도 안산시상록구",
+      "status": "collected",
+      "transaction_rows": 206
+    },
+    {
+      "lawd_cd": "41273",
+      "region_name": "경기도 안산시단원구",
+      "status": "collected",
+      "transaction_rows": 351
+    },
+    {
+      "lawd_cd": "41280",
+      "region_name": "경기도 고양시",
+      "status": "no_data",
+      "transaction_rows": 0
+    },
+    {
+      "lawd_cd": "41281",
+      "region_name": "경기도 고양시덕양구",
+      "status": "collected",
+      "transaction_rows": 1100
+    },
+    {
+      "lawd_cd": "41285",
+      "region_name": "경기도 고양시일산동구",
+      "status": "collected",
+      "transaction_rows": 392
+    },
+    {
+      "lawd_cd": "41287",
+      "region_name": "경기도 고양시일산서구",
+      "status": "collected",
+      "transaction_rows": 534
+    },
+    {
+      "lawd_cd": "41290",
+      "region_name": "경기도 과천시",
+      "status": "collected",
+      "transaction_rows": 179
+    },
+    {
+      "lawd_cd": "41310",
+      "region_name": "경기도 구리시",
+      "status": "collected",
+      "transaction_rows": 290
+    },
+    {
+      "lawd_cd": "41360",
+      "region_name": "경기도 남양주시",
+      "status": "collected",
+      "transaction_rows": 1402
+    },
+    {
+      "lawd_cd": "41370",
+      "region_name": "경기도 오산시",
+      "status": "collected",
+      "transaction_rows": 510
+    },
+    {
+      "lawd_cd": "41390",
+      "region_name": "경기도 시흥시",
+      "status": "collected",
+      "transaction_rows": 726
+    },
+    {
+      "lawd_cd": "41410",
+      "region_name": "경기도 군포시",
+      "status": "collected",
+      "transaction_rows": 414
+    },
+    {
+      "lawd_cd": "41430",
+      "region_name": "경기도 의왕시",
+      "status": "collected",
+      "transaction_rows": 275
+    },
+    {
+      "lawd_cd": "41450",
+      "region_name": "경기도 하남시",
+      "status": "collected",
+      "transaction_rows": 772
+    },
+    {
+      "lawd_cd": "41460",
+      "region_name": "경기도 용인시",
+      "status": "no_data",
+      "transaction_rows": 0
+    },
+    {
+      "lawd_cd": "41461",
+      "region_name": "경기도 용인시처인구",
+      "status": "collected",
+      "transaction_rows": 374
+    },
+    {
+      "lawd_cd": "41463",
+      "region_name": "경기도 용인시기흥구",
+      "status": "collected",
+      "transaction_rows": 686
+    },
+    {
+      "lawd_cd": "41465",
+      "region_name": "경기도 용인시수지구",
+      "status": "collected",
+      "transaction_rows": 746
+    },
+    {
+      "lawd_cd": "41480",
+      "region_name": "경기도 파주시",
+      "status": "collected",
+      "transaction_rows": 1060
+    },
+    {
+      "lawd_cd": "41500",
+      "region_name": "경기도 이천시",
+      "status": "collected",
+      "transaction_rows": 288
+    },
+    {
+      "lawd_cd": "41550",
+      "region_name": "경기도 안성시",
+      "status": "collected",
+      "transaction_rows": 389
+    },
+    {
+      "lawd_cd": "41570",
+      "region_name": "경기도 김포시",
+      "status": "collected",
+      "transaction_rows": 830
+    },
+    {
+      "lawd_cd": "41590",
+      "region_name": "경기도 화성시",
+      "status": "no_data",
+      "transaction_rows": 0
+    },
+    {
+      "lawd_cd": "41591",
+      "region_name": "경기도 화성시만세구",
+      "status": "collected",
+      "transaction_rows": 836
+    },
+    {
+      "lawd_cd": "41593",
+      "region_name": "경기도 화성시효행구",
+      "status": "collected",
+      "transaction_rows": 577
+    },
+    {
+      "lawd_cd": "41595",
+      "region_name": "경기도 화성시병점구",
+      "status": "collected",
+      "transaction_rows": 250
+    },
+    {
+      "lawd_cd": "41597",
+      "region_name": "경기도 화성시동탄구",
+      "status": "collected",
+      "transaction_rows": 1307
+    },
+    {
+      "lawd_cd": "41610",
+      "region_name": "경기도 광주시",
+      "status": "collected",
+      "transaction_rows": 320
+    },
+    {
+      "lawd_cd": "41630",
+      "region_name": "경기도 양주시",
+      "status": "collected",
+      "transaction_rows": 649
+    },
+    {
+      "lawd_cd": "41650",
+      "region_name": "경기도 포천시",
+      "status": "collected",
+      "transaction_rows": 64
+    },
+    {
+      "lawd_cd": "41670",
+      "region_name": "경기도 여주시",
+      "status": "collected",
+      "transaction_rows": 63
+    },
+    {
+      "lawd_cd": "41800",
+      "region_name": "경기도 연천군",
+      "status": "collected",
+      "transaction_rows": 23
+    },
+    {
+      "lawd_cd": "41820",
+      "region_name": "경기도 가평군",
+      "status": "collected",
+      "transaction_rows": 27
+    },
+    {
+      "lawd_cd": "41830",
+      "region_name": "경기도 양평군",
+      "status": "collected",
+      "transaction_rows": 45
+    },
+    {
+      "lawd_cd": "43110",
+      "region_name": "충청북도 청주시",
+      "status": "no_data",
+      "transaction_rows": 0
+    },
+    {
+      "lawd_cd": "43111",
+      "region_name": "충청북도 청주시상당구",
+      "status": "collected",
+      "transaction_rows": 346
+    },
+    {
+      "lawd_cd": "43112",
+      "region_name": "충청북도 청주시서원구",
+      "status": "collected",
+      "transaction_rows": 223
+    },
+    {
+      "lawd_cd": "43113",
+      "region_name": "충청북도 청주시흥덕구",
+      "status": "collected",
+      "transaction_rows": 506
+    },
+    {
+      "lawd_cd": "43114",
+      "region_name": "충청북도 청주시청원구",
+      "status": "collected",
+      "transaction_rows": 257
+    },
+    {
+      "lawd_cd": "43130",
+      "region_name": "충청북도 충주시",
+      "status": "collected",
+      "transaction_rows": 225
+    },
+    {
+      "lawd_cd": "43150",
+      "region_name": "충청북도 제천시",
+      "status": "collected",
+      "transaction_rows": 63
+    },
+    {
+      "lawd_cd": "43720",
+      "region_name": "충청북도 보은군",
+      "status": "collected",
+      "transaction_rows": 1
+    },
+    {
+      "lawd_cd": "43730",
+      "region_name": "충청북도 옥천군",
+      "status": "collected",
+      "transaction_rows": 6
+    },
+    {
+      "lawd_cd": "43740",
+      "region_name": "충청북도 영동군",
+      "status": "collected",
+      "transaction_rows": 6
+    },
+    {
+      "lawd_cd": "43745",
+      "region_name": "충청북도 증평군",
+      "status": "collected",
+      "transaction_rows": 18
+    },
+    {
+      "lawd_cd": "43750",
+      "region_name": "충청북도 진천군",
+      "status": "collected",
+      "transaction_rows": 146
+    },
+    {
+      "lawd_cd": "43760",
+      "region_name": "충청북도 괴산군",
+      "status": "collected",
+      "transaction_rows": 1
+    },
+    {
+      "lawd_cd": "43770",
+      "region_name": "충청북도 음성군",
+      "status": "collected",
+      "transaction_rows": 77
+    },
+    {
+      "lawd_cd": "43800",
+      "region_name": "충청북도 단양군",
+      "status": "collected",
+      "transaction_rows": 2
+    },
+    {
+      "lawd_cd": "44130",
+      "region_name": "충청남도 천안시",
+      "status": "no_data",
+      "transaction_rows": 0
+    },
+    {
+      "lawd_cd": "44131",
+      "region_name": "충청남도 천안시동남구",
+      "status": "collected",
+      "transaction_rows": 354
+    },
+    {
+      "lawd_cd": "44133",
+      "region_name": "충청남도 천안시서북구",
+      "status": "collected",
+      "transaction_rows": 749
+    },
+    {
+      "lawd_cd": "44150",
+      "region_name": "충청남도 공주시",
+      "status": "collected",
+      "transaction_rows": 74
+    },
+    {
+      "lawd_cd": "44180",
+      "region_name": "충청남도 보령시",
+      "status": "collected",
+      "transaction_rows": 365
+    },
+    {
+      "lawd_cd": "44200",
+      "region_name": "충청남도 아산시",
+      "status": "collected",
+      "transaction_rows": 837
+    },
+    {
+      "lawd_cd": "44210",
+      "region_name": "충청남도 서산시",
+      "status": "collected",
+      "transaction_rows": 159
+    },
+    {
+      "lawd_cd": "44230",
+      "region_name": "충청남도 논산시",
+      "status": "collected",
+      "transaction_rows": 85
+    },
+    {
+      "lawd_cd": "44250",
+      "region_name": "충청남도 계룡시",
+      "status": "collected",
+      "transaction_rows": 74
+    },
+    {
+      "lawd_cd": "44270",
+      "region_name": "충청남도 당진시",
+      "status": "collected",
+      "transaction_rows": 583
+    },
+    {
+      "lawd_cd": "44710",
+      "region_name": "충청남도 금산군",
+      "status": "collected",
+      "transaction_rows": 8
+    },
+    {
+      "lawd_cd": "44760",
+      "region_name": "충청남도 부여군",
+      "status": "collected",
+      "transaction_rows": 2
+    },
+    {
+      "lawd_cd": "44770",
+      "region_name": "충청남도 서천군",
+      "status": "collected",
+      "transaction_rows": 23
+    },
+    {
+      "lawd_cd": "44790",
+      "region_name": "충청남도 청양군",
+      "status": "collected",
+      "transaction_rows": 1
+    },
+    {
+      "lawd_cd": "44800",
+      "region_name": "충청남도 홍성군",
+      "status": "collected",
+      "transaction_rows": 130
+    },
+    {
+      "lawd_cd": "44810",
+      "region_name": "충청남도 예산군",
+      "status": "collected",
+      "transaction_rows": 35
+    },
+    {
+      "lawd_cd": "44825",
+      "region_name": "충청남도 태안군",
+      "status": "collected",
+      "transaction_rows": 3
+    },
+    {
+      "lawd_cd": "47110",
+      "region_name": "경상북도 포항시",
+      "status": "no_data",
+      "transaction_rows": 0
+    },
+    {
+      "lawd_cd": "47111",
+      "region_name": "경상북도 포항시남구",
+      "status": "collected",
+      "transaction_rows": 236
+    },
+    {
+      "lawd_cd": "47113",
+      "region_name": "경상북도 포항시북구",
+      "status": "collected",
+      "transaction_rows": 360
+    },
+    {
+      "lawd_cd": "47130",
+      "region_name": "경상북도 경주시",
+      "status": "collected",
+      "transaction_rows": 247
+    },
+    {
+      "lawd_cd": "47150",
+      "region_name": "경상북도 김천시",
+      "status": "collected",
+      "transaction_rows": 93
+    },
+    {
+      "lawd_cd": "47170",
+      "region_name": "경상북도 안동시",
+      "status": "collected",
+      "transaction_rows": 57
+    },
+    {
+      "lawd_cd": "47190",
+      "region_name": "경상북도 구미시",
+      "status": "collected",
+      "transaction_rows": 265
+    },
+    {
+      "lawd_cd": "47210",
+      "region_name": "경상북도 영주시",
+      "status": "collected",
+      "transaction_rows": 85
+    },
+    {
+      "lawd_cd": "47230",
+      "region_name": "경상북도 영천시",
+      "status": "collected",
+      "transaction_rows": 17
+    },
+    {
+      "lawd_cd": "47250",
+      "region_name": "경상북도 상주시",
+      "status": "collected",
+      "transaction_rows": 11
+    },
+    {
+      "lawd_cd": "47280",
+      "region_name": "경상북도 문경시",
+      "status": "collected",
+      "transaction_rows": 5
+    },
+    {
+      "lawd_cd": "47290",
+      "region_name": "경상북도 경산시",
+      "status": "collected",
+      "transaction_rows": 416
+    },
+    {
+      "lawd_cd": "47730",
+      "region_name": "경상북도 의성군",
+      "status": "collected",
+      "transaction_rows": 2
+    },
+    {
+      "lawd_cd": "47750",
+      "region_name": "경상북도 청송군",
+      "status": "no_data",
+      "transaction_rows": 0
+    },
+    {
+      "lawd_cd": "47760",
+      "region_name": "경상북도 영양군",
+      "status": "no_data",
+      "transaction_rows": 0
+    },
+    {
+      "lawd_cd": "47770",
+      "region_name": "경상북도 영덕군",
+      "status": "no_data",
+      "transaction_rows": 0
+    },
+    {
+      "lawd_cd": "47820",
+      "region_name": "경상북도 청도군",
+      "status": "collected",
+      "transaction_rows": 2
+    },
+    {
+      "lawd_cd": "47830",
+      "region_name": "경상북도 고령군",
+      "status": "collected",
+      "transaction_rows": 3
+    },
+    {
+      "lawd_cd": "47840",
+      "region_name": "경상북도 성주군",
+      "status": "no_data",
+      "transaction_rows": 0
+    },
+    {
+      "lawd_cd": "47850",
+      "region_name": "경상북도 칠곡군",
+      "status": "collected",
+      "transaction_rows": 30
+    },
+    {
+      "lawd_cd": "47900",
+      "region_name": "경상북도 예천군",
+      "status": "collected",
+      "transaction_rows": 18
+    },
+    {
+      "lawd_cd": "47920",
+      "region_name": "경상북도 봉화군",
+      "status": "no_data",
+      "transaction_rows": 0
+    },
+    {
+      "lawd_cd": "47930",
+      "region_name": "경상북도 울진군",
+      "status": "no_data",
+      "transaction_rows": 0
+    },
+    {
+      "lawd_cd": "47940",
+      "region_name": "경상북도 울릉군",
+      "status": "no_data",
+      "transaction_rows": 0
+    },
+    {
+      "lawd_cd": "48120",
+      "region_name": "경상남도 창원시",
+      "status": "no_data",
+      "transaction_rows": 0
+    },
+    {
+      "lawd_cd": "48121",
+      "region_name": "경상남도 창원시의창구",
+      "status": "collected",
+      "transaction_rows": 175
+    },
+    {
+      "lawd_cd": "48123",
+      "region_name": "경상남도 창원시성산구",
+      "status": "collected",
+      "transaction_rows": 374
+    },
+    {
+      "lawd_cd": "48125",
+      "region_name": "경상남도 창원시마산합포구",
+      "status": "collected",
+      "transaction_rows": 178
+    },
+    {
+      "lawd_cd": "48127",
+      "region_name": "경상남도 창원시마산회원구",
+      "status": "collected",
+      "transaction_rows": 110
+    },
+    {
+      "lawd_cd": "48129",
+      "region_name": "경상남도 창원시진해구",
+      "status": "collected",
+      "transaction_rows": 338
+    },
+    {
+      "lawd_cd": "48170",
+      "region_name": "경상남도 진주시",
+      "status": "collected",
+      "transaction_rows": 265
+    },
+    {
+      "lawd_cd": "48220",
+      "region_name": "경상남도 통영시",
+      "status": "collected",
+      "transaction_rows": 48
+    },
+    {
+      "lawd_cd": "48240",
+      "region_name": "경상남도 사천시",
+      "status": "collected",
+      "transaction_rows": 94
+    },
+    {
+      "lawd_cd": "48250",
+      "region_name": "경상남도 김해시",
+      "status": "collected",
+      "transaction_rows": 438
+    },
+    {
+      "lawd_cd": "48270",
+      "region_name": "경상남도 밀양시",
+      "status": "collected",
+      "transaction_rows": 32
+    },
+    {
+      "lawd_cd": "48310",
+      "region_name": "경상남도 거제시",
+      "status": "collected",
+      "transaction_rows": 260
+    },
+    {
+      "lawd_cd": "48330",
+      "region_name": "경상남도 양산시",
+      "status": "collected",
+      "transaction_rows": 539
+    },
+    {
+      "lawd_cd": "48720",
+      "region_name": "경상남도 의령군",
+      "status": "no_data",
+      "transaction_rows": 0
+    },
+    {
+      "lawd_cd": "48730",
+      "region_name": "경상남도 함안군",
+      "status": "collected",
+      "transaction_rows": 5
+    },
+    {
+      "lawd_cd": "48740",
+      "region_name": "경상남도 창녕군",
+      "status": "collected",
+      "transaction_rows": 2
+    },
+    {
+      "lawd_cd": "48820",
+      "region_name": "경상남도 고성군",
+      "status": "collected",
+      "transaction_rows": 2
+    },
+    {
+      "lawd_cd": "48840",
+      "region_name": "경상남도 남해군",
+      "status": "collected",
+      "transaction_rows": 1
+    },
+    {
+      "lawd_cd": "48850",
+      "region_name": "경상남도 하동군",
+      "status": "collected",
+      "transaction_rows": 1
+    },
+    {
+      "lawd_cd": "48860",
+      "region_name": "경상남도 산청군",
+      "status": "collected",
+      "transaction_rows": 2
+    },
+    {
+      "lawd_cd": "48870",
+      "region_name": "경상남도 함양군",
+      "status": "collected",
+      "transaction_rows": 2
+    },
+    {
+      "lawd_cd": "48880",
+      "region_name": "경상남도 거창군",
+      "status": "collected",
+      "transaction_rows": 6
+    },
+    {
+      "lawd_cd": "48890",
+      "region_name": "경상남도 합천군",
+      "status": "no_data",
+      "transaction_rows": 0
+    },
+    {
+      "lawd_cd": "50110",
+      "region_name": "제주특별자치도 제주시",
+      "status": "collected",
+      "transaction_rows": 228
+    },
+    {
+      "lawd_cd": "50130",
+      "region_name": "제주특별자치도 서귀포시",
+      "status": "collected",
+      "transaction_rows": 146
+    },
+    {
+      "lawd_cd": "51110",
+      "region_name": "강원특별자치도 춘천시",
+      "status": "collected",
+      "transaction_rows": 305
+    },
+    {
+      "lawd_cd": "51130",
+      "region_name": "강원특별자치도 원주시",
+      "status": "collected",
+      "transaction_rows": 855
+    },
+    {
+      "lawd_cd": "51150",
+      "region_name": "강원특별자치도 강릉시",
+      "status": "collected",
+      "transaction_rows": 293
+    },
+    {
+      "lawd_cd": "51170",
+      "region_name": "강원특별자치도 동해시",
+      "status": "collected",
+      "transaction_rows": 272
+    },
+    {
+      "lawd_cd": "51190",
+      "region_name": "강원특별자치도 태백시",
+      "status": "collected",
+      "transaction_rows": 111
+    },
+    {
+      "lawd_cd": "51210",
+      "region_name": "강원특별자치도 속초시",
+      "status": "collected",
+      "transaction_rows": 159
+    },
+    {
+      "lawd_cd": "51230",
+      "region_name": "강원특별자치도 삼척시",
+      "status": "collected",
+      "transaction_rows": 24
+    },
+    {
+      "lawd_cd": "51720",
+      "region_name": "강원특별자치도 홍천군",
+      "status": "collected",
+      "transaction_rows": 19
+    },
+    {
+      "lawd_cd": "51730",
+      "region_name": "강원특별자치도 횡성군",
+      "status": "collected",
+      "transaction_rows": 1
+    },
+    {
+      "lawd_cd": "51750",
+      "region_name": "강원특별자치도 영월군",
+      "status": "collected",
+      "transaction_rows": 1
+    },
+    {
+      "lawd_cd": "51760",
+      "region_name": "강원특별자치도 평창군",
+      "status": "collected",
+      "transaction_rows": 9
+    },
+    {
+      "lawd_cd": "51770",
+      "region_name": "강원특별자치도 정선군",
+      "status": "collected",
+      "transaction_rows": 4
+    },
+    {
+      "lawd_cd": "51780",
+      "region_name": "강원특별자치도 철원군",
+      "status": "collected",
+      "transaction_rows": 11
+    },
+    {
+      "lawd_cd": "51790",
+      "region_name": "강원특별자치도 화천군",
+      "status": "collected",
+      "transaction_rows": 2
+    },
+    {
+      "lawd_cd": "51800",
+      "region_name": "강원특별자치도 양구군",
+      "status": "collected",
+      "transaction_rows": 2
+    },
+    {
+      "lawd_cd": "51810",
+      "region_name": "강원특별자치도 인제군",
+      "status": "collected",
+      "transaction_rows": 1
+    },
+    {
+      "lawd_cd": "51820",
+      "region_name": "강원특별자치도 고성군",
+      "status": "collected",
+      "transaction_rows": 14
+    },
+    {
+      "lawd_cd": "51830",
+      "region_name": "강원특별자치도 양양군",
+      "status": "collected",
+      "transaction_rows": 9
+    },
+    {
+      "lawd_cd": "52110",
+      "region_name": "전북특별자치도 전주시",
+      "status": "no_data",
+      "transaction_rows": 0
+    },
+    {
+      "lawd_cd": "52111",
+      "region_name": "전북특별자치도 전주시완산구",
+      "status": "collected",
+      "transaction_rows": 222
+    },
+    {
+      "lawd_cd": "52113",
+      "region_name": "전북특별자치도 전주시덕진구",
+      "status": "collected",
+      "transaction_rows": 330
+    },
+    {
+      "lawd_cd": "52130",
+      "region_name": "전북특별자치도 군산시",
+      "status": "collected",
+      "transaction_rows": 306
+    },
+    {
+      "lawd_cd": "52140",
+      "region_name": "전북특별자치도 익산시",
+      "status": "collected",
+      "transaction_rows": 289
+    },
+    {
+      "lawd_cd": "52180",
+      "region_name": "전북특별자치도 정읍시",
+      "status": "collected",
+      "transaction_rows": 46
+    },
+    {
+      "lawd_cd": "52190",
+      "region_name": "전북특별자치도 남원시",
+      "status": "collected",
+      "transaction_rows": 148
+    },
+    {
+      "lawd_cd": "52210",
+      "region_name": "전북특별자치도 김제시",
+      "status": "collected",
+      "transaction_rows": 171
+    },
+    {
+      "lawd_cd": "52710",
+      "region_name": "전북특별자치도 완주군",
+      "status": "collected",
+      "transaction_rows": 74
+    },
+    {
+      "lawd_cd": "52720",
+      "region_name": "전북특별자치도 진안군",
+      "status": "no_data",
+      "transaction_rows": 0
+    },
+    {
+      "lawd_cd": "52730",
+      "region_name": "전북특별자치도 무주군",
+      "status": "collected",
+      "transaction_rows": 2
+    },
+    {
+      "lawd_cd": "52740",
+      "region_name": "전북특별자치도 장수군",
+      "status": "no_data",
+      "transaction_rows": 0
+    },
+    {
+      "lawd_cd": "52750",
+      "region_name": "전북특별자치도 임실군",
+      "status": "collected",
+      "transaction_rows": 1
+    },
+    {
+      "lawd_cd": "52770",
+      "region_name": "전북특별자치도 순창군",
+      "status": "collected",
+      "transaction_rows": 2
+    },
+    {
+      "lawd_cd": "52790",
+      "region_name": "전북특별자치도 고창군",
+      "status": "collected",
+      "transaction_rows": 1
+    },
+    {
+      "lawd_cd": "52800",
+      "region_name": "전북특별자치도 부안군",
+      "status": "collected",
+      "transaction_rows": 2
+    }
+  ],
+  "amount_unit": "10,000 KRW",
+  "area_unit": "m²",
+  "output_csv": "build/molit-rent/processed/molit_apt_rent_202611.csv",
+  "quality_notes": [
+    "보증금·월세 금액은 만원 단위 원문을 숫자로 정규화했습니다.",
+    "API 응답 XML에는 rentGbn 항목이 없어 monthlyRent 값으로 전세·월세를 파생 분류했습니다.",
+    "monthlyRent=0은 전세, 0 초과는 월세, 공란은 미분류로 표시합니다.",
+    "전국 원본 XML 253페이지(73,080건)를 독립 재파싱해 전세 33,746건·월세 39,334건으로 검증했습니다.",
+    "무자료 지역과 수집 실패 지역은 manifest 상태로 구분합니다."
+  ],
+  "lease_type_basis": "KREI 파생 분류: 원본 XML monthlyRent가 0이면 전세, 0보다 크면 월세, 공란이면 미분류. 원본 XML에는 rentGbn 요소가 없음.",
+  "classification_verification": {
+    "method": "기존에 완료된 전국 수집 작업의 보관 원본 XML 253페이지를 독립적으로 다시 파싱",
+    "verified_at_kst": "2026-12-15 12:24 이후",
+    "parsed_rows": 73080,
+    "counts": {
+      "전세": 33746,
+      "월세": 39334,
+      "미분류": 0
+    }
+  }
+}

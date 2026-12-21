@@ -84,6 +84,8 @@ export default async function handler(req,res){
   if(apartmentName&&market!=="sale-detail")return send(res,400,{error:"INVALID_APARTMENT_FILTER",message:"아파트 단지명 필터는 sale-detail 조회에서만 사용할 수 있습니다."});
   if(req.query.aptName!==undefined&&!normalizedApartmentName)return send(res,400,{error:"INVALID_APARTMENT_NAME",message:"조회할 아파트 단지명을 입력해 주세요."});if((apartmentUmdName||apartmentJibun)&&!normalizedApartmentName)return send(res,400,{error:"INVALID_APARTMENT_FILTER",message:"읍면동·지번 필터에는 아파트 단지명도 필요합니다."});
   if(![6,12,24].includes(months))return send(res,400,{error:"INVALID_PERIOD",message:"조회기간은 6, 12, 24개월 중 하나여야 합니다."});
+  const includeRegionBreakdown=String(req.query.regionBreakdown||"")==="true";
+  if(includeRegionBreakdown&&(market!=="sale"||normalizedApartmentName))return send(res,400,{error:"INVALID_REGION_BREAKDOWN",message:"지역별 가격 분포는 단지 필터가 없는 매매 조회에서만 사용할 수 있습니다."});
   const requestedTaskCount=codes.length*months;
   const MAX_REGION_MONTH_REQUESTS=300;
   if(requestedTaskCount>MAX_REGION_MONTH_REQUESTS){
@@ -150,6 +152,25 @@ export default async function handler(req,res){
       pageLimitPerRegionMonth:5,
       pageSize:1000
     };
+    if(includeRegionBreakdown){
+      payload.regionStats=codes.map(code=>{
+        const codeIndexes=tasks.map((task,index)=>task.code===code?index:-1).filter(index=>index>=0);
+        const regionTransactions=codeIndexes.flatMap(index=>fetched[index]||[]);
+        const unitPrices=regionTransactions.map(row=>row.amount/row.area);
+        const dealAmounts=regionTransactions.map(row=>row.amount);
+        const coverageRows=codeIndexes.map(index=>({month:tasks[index].ym,coverage:fetched[index]?.coverage||{}}));
+        return {
+          lawdCode:code,
+          transactionCount:regionTransactions.length,
+          medianPricePerSqm:median(unitPrices)==null?null:Math.round(median(unitPrices)*10)/10,
+          medianDealAmount:median(dealAmounts)==null?null:Math.round(median(dealAmounts)),
+          monthsWithTransactions:codeIndexes.filter(index=>(fetched[index]||[]).length>0).length,
+          complete:coverageRows.every(row=>!row.coverage.truncated),
+          truncatedMonths:coverageRows.filter(row=>row.coverage.truncated).map(row=>row.month)
+        };
+      });
+      payload.regionBreakdownMethod="선택 지역의 최근 "+months+"개월 아파트 매매 신고자료를 시·군·구별로 합산한 신고금액/전용면적 중위값. 취소 거래 제외.";
+    }
     if(normalizedApartmentName){
       const matched=grouped.flat();
       const withUnitPrice=matched.map(x=>Object.assign({},x,{unitPricePerSqm:x.amount/x.area}));
@@ -170,6 +191,27 @@ export default async function handler(req,res){
         lowestPricePerSqm:toStat(sortedByUnitPrice[0]),
         highestPricePerSqm:toStat(sortedByUnitPrice[sortedByUnitPrice.length-1])
       };
+      const areaGroups=new Map();
+      matched.forEach(row=>{
+        const areaKey=Math.round(row.area);
+        if(!areaGroups.has(areaKey))areaGroups.set(areaKey,[]);
+        areaGroups.get(areaKey).push(row);
+      });
+      payload.areaStats=Array.from(areaGroups.entries()).map(([areaKey,items])=>{
+        const unitPrices=items.map(row=>row.amount/row.area);
+        const amounts=items.map(row=>row.amount);
+        const latest=items.slice().sort((a,b)=>(b.year+String(b.month).padStart(2,"0")+String(b.day).padStart(2,"0")).localeCompare(a.year+String(a.month).padStart(2,"0")+String(a.day).padStart(2,"0")))[0];
+        return {
+          areaKey,
+          areaLabel:"전용 "+areaKey+"㎡",
+          transactionCount:items.length,
+          medianDealAmount:median(amounts)==null?null:Math.round(median(amounts)),
+          medianPricePerSqm:median(unitPrices)==null?null:Math.round(median(unitPrices)*10)/10,
+          minDealAmount:Math.min(...amounts),
+          maxDealAmount:Math.max(...amounts),
+          latestDealDate:latest.year+"-"+String(latest.month).padStart(2,"0")+"-"+String(latest.day).padStart(2,"0")
+        };
+      }).sort((a,b)=>a.areaKey-b.areaKey);
     }
     if(market==="sale-detail"){
       const transactionLimit=normalizedApartmentName?100:300;

@@ -35,8 +35,17 @@
           <button type="button" id="load-apartment-markers" class="map-apartment-load">아파트 단지 불러오기</button>
           <small>최근 6개월 실거래 신고가 확인된 단지 중 최대 15곳을 표시합니다.</small>
         </section>
+        <section class="map-heatmap-tools" aria-label="시도별 아파트 가격 분포">
+          <span>03 / REGIONAL PRICE DISTRIBUTION</span>
+          <h3>시·도별 가격 분포</h3>
+          <label for="heatmap-province">분석할 시·도 선택</label>
+          <select id="heatmap-province"><option value="">시·도를 선택하세요</option></select>
+          <button type="button" id="load-region-heatmap">시·도 가격 히트맵 보기</button>
+          <p>최근 6개월 아파트 매매 신고자료를 시·군·구별 ㎡당 중위 단가로 비교합니다. 색상은 단가 구간, 원 크기는 거래량을 나타냅니다.</p>
+          <div id="map-heatmap-legend" class="map-heatmap-legend" hidden></div>
+        </section>
         <section class="map-watchlist-tools" aria-label="회원 관심 아파트와 지역">
-          <span>03 / MY WATCHLIST</span>
+          <span>04 / MY WATCHLIST</span>
           <h3>내 관심 아파트·지역</h3>
           <p id="map-watchlist-status" role="status">로그인하면 저장한 관심 아파트와 관심 지역을 지도에서 볼 수 있습니다.</p>
           <button type="button" id="load-watchlist-apartments" disabled>관심목록 지도에 표시</button>
@@ -60,8 +69,8 @@
       <p class="eyebrow">KREI MAP FEATURES</p><h2>관심목록부터 실거래 데이터까지 한 화면에서.</h2>
       <div class="map-next-grid">
         <article><span>01</span><b>관심 아파트·지역 지도</b><p>저장한 관심목록을 구분된 마커로 표시하고 지역별 거래 흐름 확인</p></article>
-        <article><span>02</span><b>평형별 거래 비교</b><p>전용면적과 평형별 최근 거래가격 비교</p></article>
-        <article><span>03</span><b>가격 분포·히트맵</b><p>지역별 가격과 거래량 분포를 한눈에 비교</p></article>
+        <article><span>02</span><b>평형별 거래 비교</b><p>단지 상세 팝업에서 전용면적별 거래 건수와 중위가격 비교</p></article>
+        <article><span>03</span><b>시·도별 가격 히트맵</b><p>시·군·구별 ㎡당 중위 단가와 거래량을 버블로 비교</p></article>
       </div>
     </section>
   </main>

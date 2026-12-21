@@ -411,3 +411,31 @@
 .krei-region-watchlist-marker b{font-size:9px;line-height:1.3}.krei-region-watchlist-marker span{max-width:120px;overflow:hidden;text-overflow:ellipsis;font-size:7px;line-height:1.3}
 .map-watchlist-market{justify-self:start;padding:6px 9px;border:1px solid #c9b98d;border-radius:3px;background:#f8f4e9;color:#66532d;font:600 9px "Noto Sans KR",sans-serif;cursor:pointer}
 .map-watchlist-market:disabled{opacity:.6;cursor:wait}
+
+
+/* Apartment exclusive-area comparison */
+.krei-area-comparison{display:grid;gap:5px;margin:7px 0 4px}
+.krei-area-row{display:grid;grid-template-columns:minmax(64px,1fr) auto auto;gap:4px 8px;align-items:center;padding:7px 8px;border:1px solid #e6e9e8;border-radius:4px;background:#f8faf9}
+.krei-area-row b{color:#263b4e;font-size:9px}
+.krei-area-row span{color:#7d8991;font-size:8px}
+.krei-area-row strong{color:#14283f;font-size:9px;text-align:right}
+.krei-area-row small{grid-column:1/-1;color:#7c8991;font-size:8px;text-align:right}
+.krei-detail-area-note{margin:3px 0 8px;color:#87929a;font-size:7px;line-height:1.5}
+
+/* Regional price distribution heat layer */
+.map-heatmap-tools{display:grid;gap:7px;margin:0 0 15px;padding:13px;border:1px solid #e5dfcf;background:#faf8f2}
+.map-heatmap-tools>span{font-size:8px;letter-spacing:1px;font-weight:800;color:#9b8354}
+.map-heatmap-tools h3{margin:0;color:var(--navy);font-size:13px}
+.map-heatmap-tools label{font-size:9px;color:#65727a}
+.map-heatmap-tools select{width:100%;min-height:36px;padding:7px;border:1px solid #dce1e1;border-radius:3px;background:#fff;color:#24384a;font:10px "Noto Sans KR",sans-serif}
+.map-heatmap-tools button{min-height:38px;border:1px solid #c9b98d;border-radius:3px;background:#f2ecdd;color:#66532d;font:700 10px "Noto Sans KR",sans-serif;cursor:pointer}
+.map-heatmap-tools button:disabled{opacity:.5;cursor:wait}
+.map-heatmap-tools p{margin:0;color:#77838c;font-size:9px;line-height:1.6}
+.map-heatmap-legend{display:grid;gap:5px;padding:9px;background:#fff;border:1px solid #e5dfcf}
+.map-heatmap-legend-title{color:#5f6870;font-size:8px;font-weight:700}
+.map-heatmap-swatches{display:grid;grid-template-columns:repeat(5,1fr);gap:3px}
+.map-heatmap-swatches i{height:8px;border-radius:2px}
+.map-heatmap-legend small{color:#7c8790;font-size:7px;line-height:1.5}
+.map-heatmap-card{gap:5px}
+.map-heatmap-card>small{font-size:8px;line-height:1.5;color:#82909a}
+.map-heatmap-card .map-watchlist-market{margin-top:1px}

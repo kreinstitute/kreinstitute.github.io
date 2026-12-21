@@ -63,7 +63,7 @@ jobs:
           MOLIT_SERVICE_KEY: ${{ secrets.MOLIT_SERVICE_KEY }}
           MONTH: ${{ steps.month.outputs.value }}
         run: |
-          python journal/scripts/fetch_molit_apt_trade.py --month "$MONTH" --codes journal/data/lawd_codes.csv --output-dir build/molit --workers 6
+          python journal/scripts/fetch_molit_apt_trade.py --month "$MONTH" --codes journal/data/lawd_codes.csv --output-dir build/molit --workers 4
       - name: Normalize official XML into nationwide CSV
         env:
           MONTH: ${{ steps.month.outputs.value }}

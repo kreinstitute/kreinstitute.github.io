@@ -58,6 +58,7 @@ export default async function handler(req,res){
       months.push({month:found[2],year:Number(found[1]),compressedBytes:Number(xmlValue(entry,"Size")||0),lastModified:xmlValue(entry,"LastModified")||null});
     }
     months.sort((a,b)=>b.month.localeCompare(a.month));
-    const totalCompressedBytes=months.reduce((sum,item)=>sum+item.compressedBytes,0);\n    return send(res,200,{dataset,count:months.length,totalCompressedBytes,months,source:"KREI verified monthly MOLIT archive"});
+    const totalCompressedBytes=months.reduce((sum,item)=>sum+item.compressedBytes,0);
+    return send(res,200,{dataset,count:months.length,totalCompressedBytes,months,source:"KREI verified monthly MOLIT archive"});
   }catch(error){console.error("Archive list error:",error?.message||"unknown");return send(res,502,{error:"ARCHIVE_LIST_FAILED"});}
 }

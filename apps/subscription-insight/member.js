@@ -268,6 +268,194 @@
     return element;
   }
 
+  function formatRate(value) {
+    if (value == null || !Number.isFinite(Number(value))) return "—";
+    const number = Number(value);
+    return (number > 0 ? "+" : "") + number.toFixed(1) + "%";
+  }
+
+  function appendPriceExtrema(results, label, stat) {
+    const wrapper = document.createElement("div");
+    wrapper.className = "watchlist-price-extreme";
+    appendWatchlistText(wrapper, "strong", "", label);
+    if (!stat) {
+      appendWatchlistText(wrapper, "span", "", isEnglish ? "No matching transaction" : "일치 거래 없음");
+      results.append(wrapper);
+      return;
+    }
+    appendWatchlistText(wrapper, "span", "", stat.dealDate + " · " + formatManWon(stat.amount) +
+      " · " + Number(stat.area).toFixed(2) + "㎡ · " +
+      Number(stat.unitPricePerSqm).toLocaleString("ko-KR", { maximumFractionDigits: 1 }) +
+      (isEnglish ? " 10k KRW/㎡" : "만원/㎡") +
+      (stat.floor ? " · " + stat.floor + (isEnglish ? "F" : "층") : ""));
+    results.append(wrapper);
+  }
+
+  function renderApartmentComparison(results, payload, monthRows) {
+    const stats = payload.apartmentStats || {};
+    const benchmarkRows = Array.isArray(payload.regionBenchmarkRows) ? payload.regionBenchmarkRows : [];
+    const benchmarkByMonth = new Map(benchmarkRows.map(row => [row.month, row]));
+    const comparison = monthRows.map(row => ({
+      apartment: row,
+      region: benchmarkByMonth.get(row.month) || null
+    }));
+    const latestComparable = comparison.find(pair =>
+      pair.apartment.medianPricePerSqm != null &&
+      pair.region && pair.region.medianPricePerSqm != null
+    );
+
+    const panel = document.createElement("div");
+    panel.className = "watchlist-comparison-panel";
+    appendWatchlistText(panel, "strong", "", isEnglish ? "Apartment vs. regional market" : "단지와 지역 시장 비교");
+    if (stats.medianPricePerSqm != null) {
+      appendWatchlistText(panel, "p", "",
+        (isEnglish ? "12-month apartment median: " : "최근 12개월 단지 중위가격: ") +
+        Number(stats.medianPricePerSqm).toLocaleString("ko-KR", { maximumFractionDigits: 1 }) +
+        (isEnglish ? " 10k KRW/㎡" : "만원/㎡"));
+    }
+    if (latestComparable) {
+      const apartmentValue = Number(latestComparable.apartment.medianPricePerSqm);
+      const regionValue = Number(latestComparable.region.medianPricePerSqm);
+      const premium = regionValue ? (apartmentValue / regionValue - 1) * 100 : null;
+      appendWatchlistText(panel, "p", "",
+        (isEnglish ? "Latest comparable month (" : "최근 비교 가능 월(") + latestComparable.apartment.month + "): " +
+        (isEnglish ? "apartment " : "단지 ") + apartmentValue.toLocaleString("ko-KR", { maximumFractionDigits: 1 }) +
+        (isEnglish ? " vs region " : "만원/㎡ · 지역 ") +
+        regionValue.toLocaleString("ko-KR", { maximumFractionDigits: 1 }) +
+        (isEnglish ? " 10k KRW/㎡" : "만원/㎡") +
+        (premium == null ? "" : " · " + (isEnglish ? "premium/discount " : "지역 대비 ") + formatRate(premium)));
+    } else {
+      appendWatchlistText(panel, "p", "", isEnglish
+        ? "There is not enough matching apartment and regional data for a comparison yet."
+        : "단지와 지역의 동일 월 가격 표본이 없어 아직 비교할 수 없습니다.");
+    }
+    results.append(panel);
+
+    if (stats.count > 0) {
+      const extremes = document.createElement("div");
+      extremes.className = "watchlist-price-extremes";
+      appendPriceExtrema(extremes, isEnglish ? "Lowest price per ㎡" : "최저 ㎡당 신고가격", stats.lowestPricePerSqm);
+      appendPriceExtrema(extremes, isEnglish ? "Highest price per ㎡" : "최고 ㎡당 신고가격", stats.highestPricePerSqm);
+      results.append(extremes);
+    }
+
+    if (comparison.length) {
+      const monthly = document.createElement("div");
+      monthly.className = "watchlist-monthly-summary";
+      appendWatchlistText(monthly, "strong", "", isEnglish ? "Monthly apartment / regional comparison" : "월별 단지·지역 가격 비교");
+      const list = document.createElement("ul");
+      comparison.forEach(pair => {
+        const a = pair.apartment;
+        const r = pair.region;
+        const apartmentPrice = a.medianPricePerSqm == null ? "—" : Number(a.medianPricePerSqm).toLocaleString("ko-KR", {maximumFractionDigits:1});
+        const regionPrice = !r || r.medianPricePerSqm == null ? "—" : Number(r.medianPricePerSqm).toLocaleString("ko-KR", {maximumFractionDigits:1});
+        const premium = r && r.medianPricePerSqm ? formatRate((Number(a.medianPricePerSqm) / Number(r.medianPricePerSqm) - 1) * 100) : "—";
+        appendWatchlistText(list, "li", "", a.month + " · " +
+          (isEnglish ? a.count + " apt deals" : "단지 " + a.count + "건") +
+          " · " + (isEnglish ? "apt " : "단지 ") + apartmentPrice +
+          " · " + (isEnglish ? "region " : "지역 ") + regionPrice +
+          (isEnglish ? " 10k KRW/㎡" : "만원/㎡") + " · " + premium);
+      });
+      monthly.append(list);
+      results.append(monthly);
+    }
+  }
+
+  async function loadRegionMarket(item, results, trigger) {
+    if (trigger.dataset.loading === "true") return;
+    trigger.dataset.loading = "true";
+    trigger.disabled = true;
+    results.replaceChildren();
+    appendWatchlistText(results, "p", "watchlist-transaction-loading",
+      isEnglish ? "Loading regional market indicators..." : "지역별 거래량과 가격 흐름을 조회하고 있습니다.");
+    try {
+      const districts = await getLawdCodes();
+      const district = resolveLawdCode(item.region || item.name, districts);
+      if (!district) throw new Error(isEnglish
+        ? "The saved region does not match an official city/district code."
+        : "등록된 지역을 공식 시·군·구 코드와 연결하지 못했습니다. 지역명을 확인해 주세요.");
+      const params = new URLSearchParams({
+        market: "sale",
+        lawdCode: district.lawd_cd,
+        regionName: district.region_name,
+        months: "12"
+      });
+      const response = await fetch("/api/market-insight?" + params.toString(), {
+        headers: { Accept: "application/json" },
+        cache: "no-store"
+      });
+      let payload;
+      try { payload = await response.json(); }
+      catch (_) { throw new Error(isEnglish ? "The market service returned an unreadable response." : "지역시장 서비스에서 올바른 응답을 받지 못했습니다."); }
+      if (!response.ok) throw new Error(payload.message || (isEnglish ? "Could not retrieve regional market data." : "지역시장 데이터를 조회하지 못했습니다."));
+      results.replaceChildren();
+
+      const rows = Array.isArray(payload.rows) ? payload.rows.slice(-6).reverse() : [];
+      const latest = (payload.rows || []).slice().reverse().find(row => row.count > 0);
+      if (latest) {
+        appendWatchlistText(results, "p", "watchlist-region-summary",
+          (isEnglish ? "Latest month with transactions: " : "최근 거래 발생월: ") + latest.month +
+          " · " + latest.count + (isEnglish ? " deals" : "건") +
+          " · " + (latest.medianPricePerSqm == null ? (isEnglish ? "price n/a" : "가격 표본 없음") :
+            Number(latest.medianPricePerSqm).toLocaleString("ko-KR", {maximumFractionDigits:1}) + (isEnglish ? " 10k KRW/㎡" : "만원/㎡")) +
+          (latest.priceChangePct == null ? "" : " · " + (isEnglish ? "MoM " : "전월 대비 ") + formatRate(latest.priceChangePct)));
+      } else {
+        appendWatchlistText(results, "p", "watchlist-empty", isEnglish
+          ? "No sale transactions were reported in the selected period."
+          : "조회기간에 매매 신고 거래가 없습니다.");
+      }
+
+      if (rows.length) {
+        const maxCount = Math.max(1, ...rows.map(row => Number(row.count) || 0));
+        const chart = document.createElement("div");
+        chart.className = "watchlist-region-months";
+        rows.forEach(row => {
+          const line = document.createElement("div");
+          line.className = "watchlist-region-month";
+          const label = document.createElement("div");
+          label.className = "watchlist-region-month-label";
+          appendWatchlistText(label, "strong", "", row.month);
+          appendWatchlistText(label, "span", "", (row.count || 0) + (isEnglish ? " deals" : "건"));
+          const track = document.createElement("div");
+          track.className = "watchlist-volume-track";
+          const bar = document.createElement("div");
+          bar.className = "watchlist-volume-bar";
+          const width = Math.max(0, Math.min(100, (Number(row.count) || 0) / maxCount * 100));
+          bar.style.width = width.toFixed(1) + "%";
+          track.append(bar);
+          const detail = document.createElement("small");
+          detail.textContent = row.medianPricePerSqm == null
+            ? (isEnglish ? "Price n/a" : "가격 표본 없음")
+            : Number(row.medianPricePerSqm).toLocaleString("ko-KR", {maximumFractionDigits:1}) +
+              (isEnglish ? " 10k KRW/㎡" : "만원/㎡") +
+              (row.priceChangePct == null ? "" : " · " + formatRate(row.priceChangePct));
+          line.append(label, track, detail);
+          chart.append(line);
+        });
+        results.append(chart);
+      }
+      const source = document.createElement("a");
+      source.href = "https://www.data.go.kr/data/15126469/openapi.do";
+      source.target = "_blank";
+      source.rel = "noopener noreferrer";
+      source.textContent = isEnglish ? "Source: Ministry of Land apartment sale disclosures" : "출처: 국토교통부 아파트 매매 실거래가 자료";
+      results.append(source);
+      appendWatchlistText(results, "small", "watchlist-transaction-note", isEnglish
+        ? "Monthly contract counts and median reported price per ㎡; not asking prices or an official price index."
+        : "월별 계약 건수 및 신고가격의 ㎡당 중위값입니다. 호가나 공식 가격지수와는 다릅니다.");
+      setWatchlistStatus(isEnglish ? "Regional market lookup completed." : "관심 지역 시장 흐름 조회를 완료했습니다.", "success");
+    } catch (error) {
+      console.error("KREI regional market lookup failed:", error);
+      results.replaceChildren();
+      appendWatchlistText(results, "p", "watchlist-transaction-error", error.message ||
+        (isEnglish ? "Could not retrieve regional market data." : "지역시장 데이터를 조회하지 못했습니다."));
+      setWatchlistStatus(error.message || (isEnglish ? "Regional market lookup failed." : "지역시장 조회에 실패했습니다."), "error");
+    } finally {
+      trigger.dataset.loading = "false";
+      trigger.disabled = false;
+    }
+  }
+
   async function loadApartmentTransactions(item, results, trigger) {
     if (trigger.dataset.loading === "true") return;
     trigger.dataset.loading = "true";
@@ -308,36 +496,24 @@
         isEnglish
           ? "Matched transactions in the last 12 months: " + totalCount + " (showing the latest " + displayedTransactions + ")."
           : "최근 12개월 단지명 일치 거래 " + totalCount.toLocaleString("ko-KR") + "건 · 최근 거래 " + displayedTransactions + "건 표시");
+      const monthRows = (payload.rows || []).slice(-6).reverse();
       if (!transactions.length) {
         appendWatchlistText(results, "p", "watchlist-empty", isEnglish
           ? "No exact-name transaction records were found in the selected district for the last 12 months. Check the complex name or address."
           : "최근 12개월 동안 해당 지역에서 단지명이 정확히 일치하는 매매 신고 내역을 찾지 못했습니다. 단지명과 지역을 확인해 주세요.");
       } else {
-        const monthRows = (payload.rows || []).filter(row => Number(row.count) > 0).slice(-6).reverse();
-        if (monthRows.length) {
-          const monthly = document.createElement("div");
-          monthly.className = "watchlist-monthly-summary";
-          appendWatchlistText(monthly, "strong", "", isEnglish ? "Recent monthly trend" : "최근 월별 거래 흐름");
-          const list = document.createElement("ul");
-          monthRows.forEach(row => {
-            const price = row.medianPricePerSqm == null
-              ? (isEnglish ? "Price n/a" : "가격 표본 없음")
-              : Math.round(Number(row.medianPricePerSqm) * 10) / 10 + (isEnglish ? " 10k KRW/㎡" : "만원/㎡");
-            const amount = row.medianDealAmount == null ? "" : " · " + formatManWon(row.medianDealAmount);
-            appendWatchlistText(list, "li", "", row.month + " · " + row.count + (isEnglish ? " deals" : "건") + " · " + price + amount);
-          });
-          monthly.append(list);
-          results.append(monthly);
-        }
+        renderApartmentComparison(results, payload, monthRows);
         const list = document.createElement("ul");
         list.className = "watchlist-transactions-list";
         transactions.slice(0, 10).forEach(tx => {
           const area = Number(tx.area) ? Number(tx.area).toFixed(2) + "㎡" : "";
           const floor = tx.floor ? tx.floor + (isEnglish ? "F" : "층") : "";
+          const pricePerSqm = Number(tx.unitPricePerSqm) ? Number(tx.unitPricePerSqm).toLocaleString("ko-KR", {maximumFractionDigits:1}) + (isEnglish ? " 10k KRW/㎡" : "만원/㎡") : "";
           const location = [tx.umdName, tx.jibun].filter(Boolean).join(" ");
-          const details = [area, floor, location].filter(Boolean).join(" · ");
+          const details = [area, floor, pricePerSqm, location].filter(Boolean).join(" · ");
           appendWatchlistText(list, "li", "", tx.dealDate + " · " + formatManWon(tx.amount) + (details ? " · " + details : ""));
         });
+        appendWatchlistText(results, "strong", "", isEnglish ? "Latest reported transactions" : "최근 신고 거래");
         results.append(list);
       }
       const source = document.createElement("a");
@@ -377,14 +553,18 @@
       memo.textContent = item.memo;
       card.append(memo);
     }
-    if (type === "apartment") {
+    if (type === "apartment" || type === "region") {
       const lookup = document.createElement("button");
       lookup.type = "button";
       lookup.className = "watchlist-transaction-button";
-      lookup.textContent = isEnglish ? "View recent transactions" : "최근 실거래 조회";
+      lookup.textContent = type === "apartment"
+        ? (isEnglish ? "View recent transactions & price comparison" : "실거래·지역 가격 비교")
+        : (isEnglish ? "View regional market trend" : "지역 거래량·가격 흐름");
       const results = document.createElement("div");
       results.className = "watchlist-transaction-results";
-      lookup.addEventListener("click", () => loadApartmentTransactions(item, results, lookup));
+      lookup.addEventListener("click", () => type === "apartment"
+        ? loadApartmentTransactions(item, results, lookup)
+        : loadRegionMarket(item, results, lookup));
       card.append(lookup, results);
     }
     const remove = document.createElement("button");

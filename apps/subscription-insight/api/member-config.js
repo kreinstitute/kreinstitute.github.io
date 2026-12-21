@@ -30,6 +30,9 @@ export default function handler(req, res) {
     enabled: true,
     url,
     anonKey,
-    signupEnabled
+    signupEnabled,
+    googleEnabled: process.env.KREI_OAUTH_GOOGLE_ENABLED === "true",
+    naverEnabled: process.env.KREI_OAUTH_NAVER_ENABLED === "true",
+    kakaoEnabled: process.env.KREI_OAUTH_KAKAO_ENABLED === "true"
   });
 }

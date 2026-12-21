@@ -301,11 +301,13 @@
       }
       setWatchlistStatus(isEnglish ? "Saved to your watchlist." : "관심 목록에 저장했습니다.", "success");
       await loadWatchlist();
+      return true;
     } catch (error) {
       console.error("KREI watchlist save failed:", error);
       setWatchlistStatus(error.message === "DUPLICATE_WATCHLIST_ITEM"
         ? (isEnglish ? "This item is already in your watchlist." : "이미 관심 목록에 등록된 항목입니다.")
         : (isEnglish ? "Could not save this item. The watchlist database may not be configured yet." : "저장하지 못했습니다. 관심 목록 데이터베이스 설정을 확인해 주세요."), "error");
+      return false;
     }
   }
 
@@ -334,7 +336,7 @@
         region: byId("watch-apartment-region").value.trim(),
         address: byId("watch-apartment-address").value.trim(),
         memo: byId("watch-apartment-memo").value.trim()
-      }).then(() => apartmentForm.reset());
+      }).then(saved => { if (saved) apartmentForm.reset(); });
     });
     regionForm.addEventListener("submit", event => {
       event.preventDefault();
@@ -343,7 +345,7 @@
         name: byId("watch-region-district").value.trim(),
         region: byId("watch-region-province").value.trim() + " " + byId("watch-region-district").value.trim(),
         memo: byId("watch-region-memo").value.trim()
-      }).then(() => regionForm.reset());
+      }).then(saved => { if (saved) regionForm.reset(); });
     });
   }
 
@@ -358,6 +360,12 @@
 
     if (!signedIn) {
       currentTier = "associate";
+      const apartmentList = byId("watch-apartment-list");
+      const regionList = byId("watch-region-list");
+      if (apartmentList) apartmentList.replaceChildren();
+      if (regionList) regionList.replaceChildren();
+      if (byId("watchlist-count")) byId("watchlist-count").textContent = "0";
+      setWatchlistStatus(isEnglish ? "Sign in to view and manage your watchlist." : "로그인하면 관심 목록을 확인하고 관리할 수 있습니다.");
       setDataStatus("로그인하면 저장 기능을 사용할 수 있습니다.");
       return;
     }

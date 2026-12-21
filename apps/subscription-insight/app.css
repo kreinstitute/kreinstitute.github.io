@@ -308,3 +308,6 @@
   .watchlist-region-month{grid-template-columns:68px 1fr;gap:6px}
   .watchlist-region-month small{grid-column:2;text-align:left}
 }
+
+
+.watchlist-data-warning{margin:0;padding:9px 10px;border-left:3px solid #b7833f;border-radius:4px;background:#fff8ed;color:#79552b;font-size:.78rem;line-height:1.5}

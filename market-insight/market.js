@@ -544,7 +544,7 @@
     if(!body||!summary)return;
     if(!rows.length){
       summary.textContent=signalHistoryComplete?(english?"No districts currently meet the signal thresholds.":"현재 기준을 충족하는 지역이 없습니다."):(english?"Insufficient archive history. Three preceding monthly summaries are required.":"월별 누적 이력이 부족합니다. 직전 3개월 자료가 쌓인 뒤 분석할 수 있습니다.");
-      body.innerHTML='<tr><td colspan="5" class="table-empty">'+(english?"No qualifying signals yet. Three complete prior months are required.":"조건을 충족하는 신호가 없습니다. 직전 3개월의 월별 자료가 모두 필요합니다.")+'</td></tr>';
+      body.innerHTML='<tr><td colspan="5" class="table-empty">'+(signalHistoryComplete?(english?"No qualifying signals.":"조건을 충족하는 신호가 없습니다."):(english?"Waiting for three prior monthly archives.":"직전 3개월 자료 누적을 기다리고 있습니다."))+'</td></tr>';
       return;
     }
     summary.textContent=english?"Showing up to 12 districts with at least ±30% movement versus both the previous month and the three-month average (minimum baseline: 10 transactions).":"전월 및 이전 3개월 평균 대비 모두 ±30% 이상 변동한 지역 중 최대 12곳입니다. 기준 거래량은 월평균 10건 이상입니다.";

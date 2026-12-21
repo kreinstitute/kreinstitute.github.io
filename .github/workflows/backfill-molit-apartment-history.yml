@@ -58,8 +58,8 @@ jobs:
                   raise SystemExit("Month must use YYYYMM.")
               year, month = int(value[:4]), int(value[4:])
               today = date.today()
-              if year < 2006 or not 1 <= month <= 12 or (year, month) > (today.year, today.month):
-                  raise SystemExit("Month is outside the supported input range (200601 to current month).")
+              if year < 2006 or not 1 <= month <= 12 or (year, month) >= (today.year, today.month):
+                  raise SystemExit("Backfill accepts only completed contract months; select a month no later than the previous month.")
               return year * 12 + month - 1
           first, last = parse(start), parse(end)
           if last < first:

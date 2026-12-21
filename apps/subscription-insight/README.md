@@ -61,6 +61,10 @@ Vercel 프로젝트 설정:
 - `OPENAI_API_KEY`: 선택적 AI 문맥검토 기능을 위한 API 키
 - `KREI_AI_REVIEW_ENABLED`: 선택적 AI 문맥검토 활성화 플래그 (`true`로 설정해야 노출)
 - `OPENAI_MODEL`: 선택적 모델 지정 (미설정 시 `gpt-4o-mini`)
+- `MOLIT_SERVICE_KEY`: 지역별 매매 실거래 및 가격 히트맵용 국토교통부 인증키
+- `MOLIT_DETAIL_SERVICE_KEY`: 단지별 매매 상세 조회용 인증키
+- `MOLIT_RENT_SERVICE_KEY`: 단지별 전월세 실거래 비교용 인증키
+- `NAVER_MAPS_CLIENT_ID`: 지도 및 Geocoding용 공개 Client ID
 - Production 및 Preview 환경에 등록
 
 인증키는 공개 GitHub 코드나 브라우저 코드에 저장하지 않습니다.

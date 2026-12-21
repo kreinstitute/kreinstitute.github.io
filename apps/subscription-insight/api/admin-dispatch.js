@@ -35,7 +35,8 @@ export default async function handler(req, res) {
       const dataset = kind === "sale-history" ? "sale" : "rent";
       const startMonth = String(req.body?.startMonth || "").trim().replace("-", "");
       const endMonth = String(req.body?.endMonth || "").trim().replace("-", "");
-      const validMonth = value => /^\d{4}(0[1-9]|1[0-2])$/.test(value) && Number(value.slice(0, 4)) >= 2006 && Number(value) <= new Date().getUTCFullYear() * 100 + new Date().getUTCMonth() + 1;
+      const latestCompletedOrdinal = new Date().getUTCFullYear() * 12 + new Date().getUTCMonth() - 1;
+      const validMonth = value => /^\d{4}(0[1-9]|1[0-2])$/.test(value) && Number(value.slice(0, 4)) >= 2006 && Number(value.slice(0, 4)) * 12 + Number(value.slice(4, 6)) - 1 <= latestCompletedOrdinal;
       if (!validMonth(startMonth) || !validMonth(endMonth)) return json(res, 400, { error: "INVALID_MONTH_RANGE" });
       const ordinal = value => Number(value.slice(0, 4)) * 12 + Number(value.slice(4, 6));
       const months = ordinal(endMonth) - ordinal(startMonth) + 1;

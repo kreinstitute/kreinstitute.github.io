@@ -439,3 +439,24 @@
 .map-heatmap-card{gap:5px}
 .map-heatmap-card>small{font-size:8px;line-height:1.5;color:#82909a}
 .map-heatmap-card .map-watchlist-market{margin-top:1px}
+
+
+/* Integrated sale, jeonse and monthly rent comparison */
+.krei-tenure-comparison{display:grid;gap:7px}
+.krei-tenure-area{display:grid;gap:5px;padding:9px;border:1px solid #e4e7e6;border-radius:4px;background:#fafbfa}
+.krei-tenure-heading{display:flex;align-items:center;justify-content:space-between;gap:6px;padding-bottom:4px;border-bottom:1px solid #e8ebea}
+.krei-tenure-heading b{color:#14283f;font-size:10px}
+.krei-tenure-heading span{color:#87929a;font-size:7px}
+.krei-tenure-row{display:grid;grid-template-columns:minmax(82px,1fr) minmax(0,1.5fr);gap:8px;align-items:start;font-size:8px;line-height:1.45}
+.krei-tenure-row span{color:#78858e}
+.krei-tenure-row strong{color:#263d50;text-align:right;overflow-wrap:anywhere}
+.krei-rent-kpis{display:grid;grid-template-columns:1fr 1fr;gap:6px}
+.krei-rent-kpis>div{display:grid;gap:3px;padding:8px;background:#f7f8f8;border:1px solid #e5e8e8}
+.krei-rent-kpis small{color:#7d8991;font-size:8px}
+.krei-rent-kpis strong{color:#14283f;font-size:10px}
+.krei-rent-kpis span{color:#77838c;font-size:8px}
+.krei-rent-trend{display:grid;gap:5px}
+.krei-rent-trend-row{display:grid;grid-template-columns:48px auto auto;gap:4px 7px;align-items:center;padding:6px 7px;border:1px solid #e8ebea;background:#fafbfa;font-size:8px}
+.krei-rent-trend-row>span{color:#6f7d86}
+.krei-rent-trend-row>b{text-align:right;color:#405467;font-size:8px}
+.krei-rent-trend-row>small{grid-column:1/-1;color:#87929a;font-size:7px;line-height:1.45;text-align:right}

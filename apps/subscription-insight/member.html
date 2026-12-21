@@ -69,8 +69,8 @@
      </form>
      <form id="watch-region-form" class="watchlist-form">
       <h5>관심 지역 등록</h5>
-      <label>시·도<input id="watch-region-province" type="text" maxlength="60" placeholder="예: 경기도" required></label>
-      <label>시·군·구<input id="watch-region-district" type="text" maxlength="80" placeholder="예: 성남시 분당구" required></label>
+      <label>시·도 (선택)<input id="watch-region-province" type="text" maxlength="60" placeholder="선택 입력, 예: 경기도"></label>
+      <label>공식 시·군·구 명칭<input id="watch-region-district" type="text" maxlength="100" list="watch-region-options" placeholder="자동완성 목록에서 선택해 주세요" required><datalist id="watch-region-options"></datalist><small>정확한 지역 통계를 위해 공식 명칭을 선택해 주세요.</small></label>
       <label>메모 (선택)<input id="watch-region-memo" type="text" maxlength="300" placeholder="관심 이유, 목표 매매가 등"></label>
       <button class="button member-submit" type="submit">지역 저장</button>
      </form>

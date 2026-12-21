@@ -69,8 +69,8 @@
      </form>
      <form id="watch-region-form" class="watchlist-form">
       <h5>Add a Region</h5>
-      <label>Province / City<input id="watch-region-province" type="text" maxlength="60" placeholder="e.g. Gyeonggi-do" required></label>
-      <label>City / District<input id="watch-region-district" type="text" maxlength="80" placeholder="e.g. Seongnam-si Bundang-gu" required></label>
+      <label>Province / City (optional)<input id="watch-region-province" type="text" maxlength="60" placeholder="Optional, e.g. Gyeonggi-do"></label>
+      <label>Official City / District<input id="watch-region-district" type="text" maxlength="100" list="watch-region-options" placeholder="Choose an official city/district name" required><datalist id="watch-region-options"></datalist><small>Select an official name from the suggestions so KREI can map it to the correct district code.</small></label>
       <label>Note (optional)<input id="watch-region-memo" type="text" maxlength="300" placeholder="Reason for interest, target price, etc."></label>
       <button class="button member-submit" type="submit">Save Region</button>
      </form>

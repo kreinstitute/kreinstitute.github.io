@@ -63,6 +63,8 @@ jobs:
         run: |
           python journal/scripts/parse_molit_apt_rent.py --input-dir "build/molit-rent/$MONTH" --output-dir build/molit-rent/processed
       - name: Publish aggregate summary to KREI site
+        env:
+          MONTH: ${{ steps.month.outputs.value }}
         run: |
           mkdir -p journal/data/molit-rent/monthly
           cp build/molit-rent/processed/summary.json journal/data/molit-rent/latest-summary.json

@@ -50,5 +50,31 @@ document.querySelectorAll("[data-dataset]").forEach(button=>button.addEventListe
  }catch(err){say($("dispatch-message"),err.message||"작업을 접수하지 못했습니다.","error")}
  finally{button.disabled=false;}
 }));
+function monthNumber(value){
+ const match=String(value||"").match(/^(\d{4})-(0[1-9]|1[0-2])$/);
+ return match?Number(match[1])*12+Number(match[2])-1:null;
+}
+document.querySelectorAll("[data-backfill]").forEach(button=>button.addEventListener("click",async()=>{
+ if(!session||button.disabled)return;
+ const start=$("archive-start-month").value,end=$("archive-end-month").value;
+ const first=monthNumber(start),last=monthNumber(end);
+ if(first===null||last===null||last<first){say($("backfill-message"),"시작 월과 종료 월을 올바르게 선택해 주세요.","error");return;}
+ if(last-first+1>252){say($("backfill-message"),"한 번에 최대 21년(252개월) 범위까지 요청할 수 있어요.","error");return;}
+ const today=new Date();const previousMonth=new Date(today.getFullYear(),today.getMonth(),1);previousMonth.setMonth(previousMonth.getMonth()-1);
+ const latestCompleted=previousMonth.getFullYear()*12+previousMonth.getMonth();
+ if(last>latestCompleted){say($("backfill-message"),"완료된 계약월까지만 수집할 수 있어요. 최신 대상월은 "+previousMonth.getFullYear()+"-"+String(previousMonth.getMonth()+1).padStart(2,"0")+"입니다.","error");return;}
+ const dataset=button.dataset.backfill;
+ const startMonth=start.replace("-",""),endMonth=end.replace("-","");
+ const label=dataset==="sale"?"매매":"전월세";
+ if(!confirm(label+" "+start+"부터 "+end+"까지 과거 자료를 수집할까요? 3개월 단위로 나누어 자동 진행하며, 한 구간이 실패하면 후속 구간은 중단됩니다."))return;
+ button.disabled=true;say($("backfill-message"),label+" 과거자료 "+start+"~"+end+" 수집을 접수하고 있습니다. 3개월 단위로 자동 이어 실행됩니다.");
+ try{
+  const r=await fetch("/api/admin-dispatch",{method:"POST",headers:{"Content-Type":"application/json",Authorization:"Bearer "+session.access_token},body:JSON.stringify({dataset:dataset+"-history",startMonth,endMonth,autoContinue:true}),cache:"no-store"});
+  const d=await r.json().catch(()=>({}));
+  if(!r.ok)throw new Error(d.error==="ADMIN_DISPATCH_NOT_CONFIGURED"?"서버에 GitHub Actions 토큰 설정이 필요합니다.":d.error||"과거 자료 적재 요청 실패");
+  say($("backfill-message"),label+" "+start+"~"+end+" 전체 기간 적재가 접수됐어. 3개월 단위로 자동 진행되며 실패 구간에서 멈춰.","success");
+ }catch(err){say($("backfill-message"),err.message||"과거 자료 적재 요청을 접수하지 못했습니다.","error")}
+ finally{button.disabled=false;}
+}));
 init();
 })();

@@ -1,0 +1,171 @@
+name: Backfill MOLIT Apartment Transaction History
+
+on:
+  workflow_dispatch:
+    inputs:
+      dataset:
+        description: "Transaction dataset to backfill"
+        required: true
+        type: choice
+        options:
+          - sale
+          - rent
+      start_month:
+        description: "First contract month (YYYYMM)"
+        required: true
+        type: string
+      end_month:
+        description: "Last contract month (YYYYMM)"
+        required: true
+        type: string
+      auto_continue:
+        description: "Automatically queue the next 3-month batch after a successful batch"
+        required: false
+        default: true
+        type: boolean
+
+permissions:
+  contents: read
+  actions: write
+
+concurrency:
+  group: molit-history-backfill
+  cancel-in-progress: false
+
+jobs:
+  backfill:
+    runs-on: ubuntu-latest
+    timeout-minutes: 360
+    steps:
+      - uses: actions/checkout@v4
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Validate total range and select next 3-month batch
+        id: range
+        env:
+          START_MONTH: ${{ inputs.start_month }}
+          END_MONTH: ${{ inputs.end_month }}
+        run: |
+          python - <<'PY'
+          import os, re
+          from datetime import date
+          from pathlib import Path
+          start, end = os.environ["START_MONTH"].strip(), os.environ["END_MONTH"].strip()
+          def parse(value):
+              if not re.fullmatch(r"\d{6}", value):
+                  raise SystemExit("Month must use YYYYMM.")
+              year, month = int(value[:4]), int(value[4:])
+              today = date.today()
+              if year < 2006 or not 1 <= month <= 12 or (year, month) >= (today.year, today.month):
+                  raise SystemExit("Backfill accepts only completed contract months; select a month no later than the previous month.")
+              return year * 12 + month - 1
+          first, last = parse(start), parse(end)
+          if last < first:
+              raise SystemExit("end_month must be on or after start_month.")
+          count = last - first + 1
+          if count > 252:
+              raise SystemExit("The maximum backfill range is 252 months (21 years).")
+          months=[]
+          for value in range(first, min(last + 1, first + 3)):
+              year, month0 = divmod(value, 12)
+              months.append(f"{year:04d}{month0 + 1:02d}")
+          next_value = first + 3
+          next_month = ""
+          if next_value <= last:
+              year, month0 = divmod(next_value, 12)
+              next_month = f"{year:04d}{month0 + 1:02d}"
+          Path("/tmp/krei-months.txt").write_text("\n".join(months) + "\n")
+          print("This run:", ", ".join(months))
+          print("Next batch:", next_month or "none")
+          with open(os.environ["GITHUB_OUTPUT"], "a", encoding="utf-8") as output:
+              output.write("dataset=${{ inputs.dataset }}\n")
+              output.write("next_month=" + next_month + "\n")
+          PY
+      - name: Refresh official nationwide district code list
+        run: |
+          python journal/scripts/build_lawd_codes.py --output journal/data/lawd_codes.csv --manifest journal/data/lawd_codes_manifest.json
+      - name: Confirm R2 archive credentials
+        env:
+          R2_ACCOUNT_ID: ${{ secrets.R2_ACCOUNT_ID }}
+          R2_BUCKET: ${{ secrets.R2_BUCKET }}
+          R2_ACCESS_KEY_ID: ${{ secrets.R2_ACCESS_KEY_ID }}
+          R2_SECRET_ACCESS_KEY: ${{ secrets.R2_SECRET_ACCESS_KEY }}
+        run: |
+          if [[ -z "$R2_ACCOUNT_ID" || -z "$R2_BUCKET" || -z "$R2_ACCESS_KEY_ID" || -z "$R2_SECRET_ACCESS_KEY" ]]; then
+            echo "::error::Set R2_ACCOUNT_ID, R2_BUCKET, R2_ACCESS_KEY_ID, and R2_SECRET_ACCESS_KEY before starting historical backfill."
+            exit 1
+          fi
+      - name: Backfill and archive selected months
+        env:
+          DATASET: ${{ steps.range.outputs.dataset }}
+          MOLIT_SERVICE_KEY: ${{ inputs.dataset == 'sale' && secrets.MOLIT_SERVICE_KEY || secrets.MOLIT_SERVICE_KEY_RENT }}
+          R2_ACCOUNT_ID: ${{ secrets.R2_ACCOUNT_ID }}
+          R2_BUCKET: ${{ secrets.R2_BUCKET }}
+          R2_ACCESS_KEY_ID: ${{ secrets.R2_ACCESS_KEY_ID }}
+          R2_SECRET_ACCESS_KEY: ${{ secrets.R2_SECRET_ACCESS_KEY }}
+        run: |
+          while IFS= read -r MONTH; do
+            [[ -z "$MONTH" ]] && continue
+            echo "::group::Collect ${DATASET} ${MONTH}"
+            if [[ "$DATASET" == "sale" ]]; then
+              python journal/scripts/fetch_molit_apt_trade.py --month "$MONTH" --codes journal/data/lawd_codes.csv --output-dir build/molit --workers 2
+              python journal/scripts/parse_molit_apt_trade.py --input-dir "build/molit/$MONTH" --output-dir build/molit/processed
+              CSV="build/molit/processed/molit_apt_trade_${MONTH}.csv"
+              SUMMARY="build/molit/processed/summary.json"
+            else
+              python journal/scripts/fetch_molit_apt_rent.py --month "$MONTH" --codes journal/data/lawd_codes.csv --output-dir build/molit-rent --workers 2
+              python journal/scripts/parse_molit_apt_rent.py --input-dir "build/molit-rent/$MONTH" --output-dir build/molit-rent/processed
+              CSV="build/molit-rent/processed/molit_apt_rent_${MONTH}.csv"
+              SUMMARY="build/molit-rent/processed/summary.json"
+            fi
+            python journal/scripts/archive_molit_to_r2.py --dataset "$DATASET" --month "$MONTH" --csv "$CSV" --summary "$SUMMARY"
+            echo "::endgroup::"
+          done < /tmp/krei-months.txt
+      - name: Queue next 3-month batch
+        if: steps.range.outputs.next_month != '' && inputs.auto_continue
+        env:
+          GH_TOKEN: ${{ github.token }}
+          DATASET: ${{ steps.range.outputs.dataset }}
+          NEXT_MONTH: ${{ steps.range.outputs.next_month }}
+          END_MONTH: ${{ inputs.end_month }}
+        run: |
+          payload="$(python - <<'PY'
+          import json, os
+          print(json.dumps({
+              "ref": "main",
+              "inputs": {
+                  "dataset": os.environ["DATASET"],
+                  "start_month": os.environ["NEXT_MONTH"],
+                  "end_month": os.environ["END_MONTH"],
+                  "auto_continue": True
+              }
+          }))
+          PY
+          )"
+          status="$(curl --silent --show-error --output /tmp/dispatch-response.json --write-out "%{http_code}" \
+            --request POST \
+            --header "Authorization: Bearer $GH_TOKEN" \
+            --header "Accept: application/vnd.github+json" \
+            --header "X-GitHub-Api-Version: 2022-11-28" \
+            --header "Content-Type: application/json" \
+            --data "$payload" \
+            "https://api.github.com/repos/kreinstitute/kreinstitute.github.io/actions/workflows/backfill-molit-apartment-history.yml/dispatches")"
+          if [[ "$status" != "200" && "$status" != "204" ]]; then
+            echo "::error::Could not queue the next historical batch (HTTP $status)."
+            cat /tmp/dispatch-response.json
+            exit 1
+          fi
+          echo "Queued next backfill batch starting $NEXT_MONTH through $END_MONTH."
+
+      - name: Upload review artifacts (temporary fallback)
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: molit-history-backfill-${{ inputs.dataset }}-${{ inputs.start_month }}-${{ inputs.end_month }}
+          path: |
+            build/molit/
+            build/molit-rent/
+          if-no-files-found: ignore
+          retention-days: 30

@@ -305,7 +305,7 @@
   const provinceSelect=document.getElementById("province-select");
   const citySelect=document.getElementById("city-select");
   const districtSelect=document.getElementById("district-select");
-  const provinceNames={"11":["서울특별시","Seoul"],"28":["인천광역시","Incheon"],"41":["경기도","Gyeonggi-do"],"26":["부산광역시","Busan"],"27":["대구광역시","Daegu"],"12":["광주·전남특별시","Gwangju–Jeonnam Special City"],"30":["대전광역시","Daejeon"],"31":["울산광역시","Ulsan"],"36":["세종특별자치시","Sejong"],"51":["강원특별자치도","Gangwon State"],"43":["충청북도","Chungcheongbuk-do"],"44":["충청남도","Chungcheongnam-do"],"52":["전북특별자치도","Jeonbuk State"],"47":["경상북도","Gyeongsangbuk-do"],"48":["경상남도","Gyeongsangnam-do"],"50":["제주특별자치도","Jeju"]};
+  const provinceNames={"11":["서울특별시","Seoul"],"28":["인천광역시","Incheon"],"41":["경기도","Gyeonggi-do"],"26":["부산광역시","Busan"],"27":["대구광역시","Daegu"],"12":["전남광주통합특별시","Gwangju–Jeonnam Special City"],"30":["대전광역시","Daejeon"],"31":["울산광역시","Ulsan"],"36":["세종특별자치시","Sejong"],"51":["강원특별자치도","Gangwon State"],"43":["충청북도","Chungcheongbuk-do"],"44":["충청남도","Chungcheongnam-do"],"52":["전북특별자치도","Jeonbuk State"],"47":["경상북도","Gyeongsangbuk-do"],"48":["경상남도","Gyeongsangnam-do"],"50":["제주특별자치도","Jeju"]};
   const metroCities={"11":["서울특별시","Seoul"],"28":["인천광역시","Incheon"],"26":["부산광역시","Busan"],"27":["대구광역시","Daegu"],"30":["대전광역시","Daejeon"],"31":["울산광역시","Ulsan"],"36":["세종특별자치시","Sejong"]};
   function regionMeta(r){
     const prefix=r[0].slice(0,2), province=provinceNames[prefix]||["기타","Other"], koParts=r[1].split(" "), enParts=r[2].split(" · ");

@@ -492,7 +492,7 @@
       const result=await response.json();
       if(!response.ok){
         currentData=null;resetKpis();
-        const message=result.error==="MOLIT_NOT_CONFIGURED"?(english?"The Vercel environment variable "+(result.keyName||"MOLIT_SERVICE_KEY")+" is missing.": "Vercel 환경변수 "+(result.keyName||"MOLIT_SERVICE_KEY")+"가 등록되지 않았습니다."):result.message||text.unavailable;
+        const message=result.error==="MOLIT_NOT_CONFIGURED"?(english?"The Vercel environment variable "+(result.keyName||"MOLIT_SERVICE_KEY")+" is missing.": "Vercel 환경변수 "+(result.keyName||"MOLIT_SERVICE_KEY")+"가 등록되지 않았습니다."):result.error==="QUERY_TOO_LARGE"?(english?(result.suggestedMonths?"This selection is too large. Shorten the period to "+result.suggestedMonths+" months or less, or narrow the region.":"This selection includes too many regions. Choose a city or county instead."):result.message):result.message||text.unavailable;
         status(result.error==="MOLIT_NOT_CONFIGURED"?"": "error",message);
         emptyChart(message,result.error==="MOLIT_NOT_CONFIGURED"?"API key setup is required on the Vercel server.":text.empty);
         document.getElementById("data-period").textContent=english?"Data pending":"데이터 대기 중";

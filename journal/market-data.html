@@ -98,7 +98,7 @@ fetch("data/molit/latest-summary.json").then(r=>{if(!r.ok)throw new Error("아�
      const data=await response.json();if(!response.ok)throw new Error(data.error||"아카이브를 불러오지 못했습니다.");
      select.innerHTML="";
      (data.months||[]).forEach(item=>{const option=document.createElement("option");option.value=item.month;option.textContent=item.month.slice(0,4)+"년 "+item.month.slice(4,6)+"월 · "+(Number(item.compressedBytes||0)/1024/1024).toFixed(1)+"MB";select.append(option);});
-     count.textContent=(data.count||0)+"개월 보관";
+     count.textContent=(data.count||0)+"개월 보관 · "+(Number(data.totalCompressedBytes||0)/1024/1024).toFixed(1)+"MB";
      if(!data.count){select.disabled=true;button.disabled=true;status.textContent="아직 보관된 과거 자료가 없습니다.";return;}
      select.disabled=false;button.disabled=false;status.textContent="보관된 월을 선택해 전국 거래 원자료 CSV를 받을 수 있습니다.";
      button.addEventListener("click",()=>{const month=select.value;if(month)window.location.href="https://krei-subscription-insight.vercel.app/api/archive-data?dataset="+dataset+"&month="+month;});

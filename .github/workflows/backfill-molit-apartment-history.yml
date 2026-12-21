@@ -1,0 +1,120 @@
+name: Backfill MOLIT Apartment Transaction History
+
+on:
+  workflow_dispatch:
+    inputs:
+      dataset:
+        description: "Transaction dataset to backfill"
+        required: true
+        type: choice
+        options:
+          - sale
+          - rent
+      start_month:
+        description: "First contract month (YYYYMM)"
+        required: true
+        type: string
+      end_month:
+        description: "Last contract month (YYYYMM); range is limited to 3 months per run"
+        required: true
+        type: string
+
+permissions:
+  contents: read
+
+concurrency:
+  group: molit-history-backfill
+  cancel-in-progress: false
+
+jobs:
+  backfill:
+    runs-on: ubuntu-latest
+    timeout-minutes: 360
+    steps:
+      - uses: actions/checkout@v4
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Validate month range (maximum 3 months per run)
+        id: range
+        env:
+          START_MONTH: ${{ inputs.start_month }}
+          END_MONTH: ${{ inputs.end_month }}
+        run: |
+          python - <<'PY'
+          import os, re
+          from datetime import date
+          from pathlib import Path
+          start, end = os.environ["START_MONTH"].strip(), os.environ["END_MONTH"].strip()
+          def parse(value):
+              if not re.fullmatch(r"\\d{6}", value):
+                  raise SystemExit("Month must use YYYYMM.")
+              year, month = int(value[:4]), int(value[4:])
+              if year < 2006 or year > date.today().year or not 1 <= month <= 12:
+                  raise SystemExit("Month is outside the supported input range (200601 to current year).")
+              return year * 12 + month - 1
+          first, last = parse(start), parse(end)
+          if last < first:
+              raise SystemExit("end_month must be on or after start_month.")
+          count = last - first + 1
+          if count > 3:
+              raise SystemExit("A backfill run is limited to 3 months to control API usage. Split the range into smaller runs.")
+          months=[]
+          for value in range(first, last + 1):
+              year, month0 = divmod(value, 12)
+              months.append(f"{year:04d}{month0 + 1:02d}")
+          Path("/tmp/krei-months.txt").write_text("\\n".join(months) + "\\n")
+          print("Validated months:", ", ".join(months))
+          PY
+          echo "dataset=${{ inputs.dataset }}" >> "$GITHUB_OUTPUT"
+      - name: Refresh official nationwide district code list
+        run: |
+          python journal/scripts/build_lawd_codes.py --output journal/data/lawd_codes.csv --manifest journal/data/lawd_codes_manifest.json
+      - name: Confirm R2 archive credentials
+        env:
+          R2_ACCOUNT_ID: ${{ secrets.R2_ACCOUNT_ID }}
+          R2_BUCKET: ${{ secrets.R2_BUCKET }}
+          R2_ACCESS_KEY_ID: ${{ secrets.R2_ACCESS_KEY_ID }}
+          R2_SECRET_ACCESS_KEY: ${{ secrets.R2_SECRET_ACCESS_KEY }}
+        run: |
+          if [[ -z "$R2_ACCOUNT_ID" || -z "$R2_BUCKET" || -z "$R2_ACCESS_KEY_ID" || -z "$R2_SECRET_ACCESS_KEY" ]]; then
+            echo "::error::Set R2_ACCOUNT_ID, R2_BUCKET, R2_ACCESS_KEY_ID, and R2_SECRET_ACCESS_KEY before starting historical backfill."
+            exit 1
+          fi
+      - name: Backfill and archive selected months
+        env:
+          DATASET: ${{ steps.range.outputs.dataset }}
+          MOLIT_SERVICE_KEY: ${{ inputs.dataset == 'sale' && secrets.MOLIT_SERVICE_KEY || secrets.MOLIT_SERVICE_KEY_RENT }}
+          R2_ACCOUNT_ID: ${{ secrets.R2_ACCOUNT_ID }}
+          R2_BUCKET: ${{ secrets.R2_BUCKET }}
+          R2_ACCESS_KEY_ID: ${{ secrets.R2_ACCESS_KEY_ID }}
+          R2_SECRET_ACCESS_KEY: ${{ secrets.R2_SECRET_ACCESS_KEY }}
+        run: |
+          while IFS= read -r MONTH; do
+            [[ -z "$MONTH" ]] && continue
+            echo "::group::Collect ${DATASET} ${MONTH}"
+            if [[ "$DATASET" == "sale" ]]; then
+              python journal/scripts/fetch_molit_apt_trade.py --month "$MONTH" --codes journal/data/lawd_codes.csv --output-dir build/molit --workers 2
+              python journal/scripts/parse_molit_apt_trade.py --input-dir "build/molit/$MONTH" --output-dir build/molit/processed
+              CSV="build/molit/processed/molit_apt_trade_${MONTH}.csv"
+              SUMMARY="build/molit/processed/summary.json"
+            else
+              python journal/scripts/fetch_molit_apt_rent.py --month "$MONTH" --codes journal/data/lawd_codes.csv --output-dir build/molit-rent --workers 2
+              python journal/scripts/parse_molit_apt_rent.py --input-dir "build/molit-rent/$MONTH" --output-dir build/molit-rent/processed
+              CSV="build/molit-rent/processed/molit_apt_rent_${MONTH}.csv"
+              SUMMARY="build/molit-rent/processed/summary.json"
+            fi
+            python journal/scripts/archive_molit_to_r2.py --dataset "$DATASET" --month "$MONTH" --csv "$CSV" --summary "$SUMMARY"
+            echo "::endgroup::"
+          done < /tmp/krei-months.txt
+      - name: Upload review artifacts (temporary fallback)
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: molit-history-backfill-${{ inputs.dataset }}-${{ inputs.start_month }}-${{ inputs.end_month }}
+          path: |
+            build/molit/
+            build/molit-rent/
+          if-no-files-found: ignore
+          retention-days: 30

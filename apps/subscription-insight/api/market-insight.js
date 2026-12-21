@@ -30,7 +30,7 @@ function numeric(value){return Number(String(value||"").replace(/,/g,"").replace
 function median(values){const a=values.filter(Number.isFinite).sort((x,y)=>x-y);if(!a.length)return null;const m=Math.floor(a.length/2);return a.length%2?a[m]:(a[m-1]+a[m])/2;}
 function change(current,previous){if(!Number.isFinite(current)||!Number.isFinite(previous)||previous===0)return null;return Math.round((current-previous)/previous*10000)/100;}
 function monthList(count){const now=new Date();const latest=new Date(Date.UTC(now.getUTCFullYear(),now.getUTCMonth()-1,1));const result=[];for(let i=count-1;i>=0;i--){const d=new Date(Date.UTC(latest.getUTCFullYear(),latest.getUTCMonth()-i,1));result.push(String(d.getUTCFullYear())+String(d.getUTCMonth()+1).padStart(2,"0"));}return result;}
-function normalizeApartmentName(value){return String(value||"").normalize("NFKC").toLocaleLowerCase("ko-KR").replace(/[\\s\\u00a0]/g,"");}
+function normalizeApartmentName(value){return String(value||"").normalize("NFKC").toLocaleLowerCase("ko-KR").replace(/[\s\u00a0]/g,"");}
 function parseSaleItem(item){
   const amount=numeric(tag(item,"dealAmount"));const area=numeric(tag(item,"excluUseAr"));
   return {amount,area,cancelled:Boolean(tag(item,"cdealType")),aptName:tag(item,"aptNm"),year:tag(item,"dealYear"),month:tag(item,"dealMonth"),day:tag(item,"dealDay"),floor:tag(item,"floor"),buildYear:tag(item,"buildYear"),umdName:tag(item,"umdNm"),jibun:tag(item,"jibun"),dealType:tag(item,"dealingGbn"),registeredAt:tag(item,"rgstDate"),dong:tag(item,"aptDong")};

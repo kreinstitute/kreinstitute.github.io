@@ -271,3 +271,28 @@ where user_id = '회원의-auth-user-uuid';
 - 월 순현금흐름은 월세 수입 - 월 대출이자 - 월 보유·관리비입니다. 대출 원금상환은 포함하지 않으며, 세금·공실·수선비·매도비용 등 미입력 항목은 결과에 반영되지 않습니다.
 - 연간 자기자본 현금수익률은 월 순현금흐름 × 12 ÷ 필요 자기자본으로 계산합니다. 매매가 하락 여력은 필요 자기자본 ÷ 매매 중위가격의 단순 비율이며, 매각가격 하락 시 손실 가능성을 가늠하는 참고치이지 손익분기 매도가격을 보장하지 않습니다.
 - 취득세·중개보수 등 법정 비용률을 임의로 가정하지 않습니다. 해당 비용은 사용자가 직접 금액으로 입력하며, 계산 결과는 투자 권유·대출 가능액·세후 수익률을 뜻하지 않습니다.
+
+
+## KREI 관리자 데이터 운영센터
+
+관리자 전용 화면은 `https://krei-subscription-insight.vercel.app/admin.html`입니다. 공개 홈페이지의 수집 현황 페이지에는 수동 실행 링크를 노출하지 않습니다.
+
+### 관리자 인증 및 서버 설정
+
+Vercel Production 환경변수에 다음 값을 등록해야 합니다.
+
+- `KREI_ADMIN_EMAIL`: 허용할 관리자 이메일. 현재 지정 주소는 `loveducks1@gmail.com`입니다.
+- `KREI_GITHUB_ACTIONS_TOKEN`: GitHub fine-grained personal access token. 대상 저장소 `kreinstitute/kreinstitute.github.io`에 한정하고 Actions: Read and write 권한을 부여합니다. 토큰은 브라우저나 GitHub 저장소 코드에 절대 넣지 않습니다.
+- 기존 `SUPABASE_URL`, `SUPABASE_ANON_KEY`: 관리자 이메일 매직링크 인증과 서버 측 토큰 검증에 사용합니다.
+
+Supabase Authentication에서 이메일 로그인을 활성화하고 Redirect URLs에 `https://krei-subscription-insight.vercel.app/admin.html`을 추가합니다. 지정 이메일 계정은 Supabase Auth 사용자로 사전 생성/초대하고 이메일 확인을 완료해야 합니다. 관리자 화면은 신규 계정 자동 생성을 허용하지 않습니다.
+
+서버 API `/api/admin-status`와 `/api/admin-dispatch`는 Supabase에 세션 토큰을 검증하고 이메일이 `KREI_ADMIN_EMAIL`과 정확히 일치하는지 확인합니다. GitHub 토큰은 서버에서만 사용됩니다. 관리자 인증 설정 또는 GitHub 토큰이 누락되면 실행은 fail-closed로 거부됩니다.
+
+### 현재 기능 및 제한
+
+- 관리자 이메일 매직링크 로그인
+- 서버 측 이메일 allowlist 검증
+- 매매·전월세 월별 수집, 가격지수 수집 workflow dispatch
+- 실행 요청 접수와 실제 수집 완료 상태를 구분
+- 과거 매매·전월세 전체 아카이브 적재는 후속 단계입니다. 현재 공개 저장소에는 최신 월별 요약만 남고, 원본/정규화 Actions 아티팩트는 30일 보관입니다.

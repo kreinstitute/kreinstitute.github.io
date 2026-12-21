@@ -15,6 +15,7 @@ on:
     paths:
       - "journal/scripts/fetch_molit_apt_trade.py"
       - "journal/scripts/parse_molit_apt_trade.py"
+      - "journal/scripts/archive_molit_to_r2.py"
 
 permissions:
   contents: write

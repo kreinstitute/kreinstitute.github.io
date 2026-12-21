@@ -240,3 +240,29 @@
 .member-dashboard-actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
 .member-dashboard-link{font-size:10px;text-decoration:none;display:inline-flex;align-items:center;justify-content:center;min-height:36px;padding:8px 12px}
 @media(max-width:560px){.member-dashboard-grid{grid-template-columns:1fr}.member-dashboard-actions{display:grid}.member-dashboard-link{width:100%}}
+
+
+.member-watchlist{margin:18px 0 4px;padding:16px;border:1px solid #e1e5e4;background:#f8f9f8}
+.member-watchlist-heading{display:flex;align-items:flex-start;justify-content:space-between;gap:12px}
+.member-watchlist-heading h4{margin:0;color:var(--navy);font-size:13px}
+.member-watchlist-heading p{margin:5px 0 12px;color:#7a8790;font-size:10px;line-height:1.6}
+.member-watchlist-heading>span{flex:none;padding:4px 8px;background:#fff;border:1px solid var(--line);font-size:10px;color:var(--navy)}
+.watchlist-forms{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.watchlist-form{display:grid;gap:8px;padding:12px;background:#fff;border:1px solid var(--line)}
+.watchlist-form h5,.watchlist-results h5{margin:0;color:var(--navy);font-size:11px}
+.watchlist-form label{display:grid;gap:4px;font-size:9px;color:#65727a}
+.watchlist-form input{width:100%;min-width:0;padding:9px;border:1px solid #dce1e1;border-radius:3px;font:11px "Noto Sans KR",sans-serif;color:#24384a;background:#fff}
+.watchlist-form .member-submit{min-height:36px;font-size:10px}
+.watchlist-results{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:16px}
+.watchlist-results>div{min-width:0}
+.watchlist-results h5{margin-bottom:8px}
+.watchlist-list{display:grid;gap:7px}
+.watchlist-item{position:relative;display:grid;gap:4px;padding:10px 62px 10px 10px;background:#fff;border:1px solid var(--line);min-width:0}
+.watchlist-item strong{font-size:10px;color:var(--navy);overflow-wrap:anywhere}
+.watchlist-item span,.watchlist-item p{margin:0;font-size:9px;color:#7a8790;line-height:1.5;overflow-wrap:anywhere}
+.watchlist-remove{position:absolute;right:8px;top:8px;border:0;background:transparent;color:#a04d43;font-size:9px;text-decoration:underline;cursor:pointer}
+.watchlist-empty{margin:0;padding:10px;background:#fff;color:#929ba0;font-size:9px}
+.watchlist-status{margin:10px 0 0;font-size:9px;line-height:1.6;color:#7a8790}
+.watchlist-status[data-kind="success"]{color:#3c7654}
+.watchlist-status[data-kind="error"]{color:#a04d43}
+@media(max-width:560px){.watchlist-forms,.watchlist-results{grid-template-columns:1fr}}

@@ -1,0 +1,31 @@
+name: Validate Subscription Insight
+
+on:
+  pull_request:
+    paths:
+      - "apps/subscription-insight/**"
+      - ".github/workflows/validate-subscription-insight.yml"
+  push:
+    branches: [main]
+    paths:
+      - "apps/subscription-insight/**"
+      - ".github/workflows/validate-subscription-insight.yml"
+
+permissions:
+  contents: read
+
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - name: Check member script syntax
+        run: node --check apps/subscription-insight/member.js
+      - name: Check API module syntax
+        run: node --input-type=module --check < apps/subscription-insight/api/market-insight.js
+      - name: Validate district code JSON
+        run: node -e "JSON.parse(require('fs').readFileSync('apps/subscription-insight/region-codes.json', 'utf8'))"

@@ -62,7 +62,7 @@
      <form id="watch-apartment-form" class="watchlist-form">
       <h5>관심 아파트 등록</h5>
       <label>아파트·단지명<input id="watch-apartment-name" type="text" maxlength="100" placeholder="예: 마포래미안푸르지오" required></label>
-      <label>지역<input id="watch-apartment-region" type="text" maxlength="100" placeholder="예: 서울특별시 마포구" required></label>
+      <label>지역<input id="watch-apartment-region" type="text" maxlength="100" list="watch-apartment-region-options" placeholder="공식 시·군·구 명칭을 선택해 주세요" required><datalist id="watch-apartment-region-options"></datalist><small>실거래 조회를 위해 자동완성 목록에서 공식 시·군·구 명칭을 선택해 주세요.</small></label>
       <label>주소 (선택)<input id="watch-apartment-address" type="text" maxlength="200" placeholder="도로명 또는 지번 주소"></label>
       <label>메모 (선택)<input id="watch-apartment-memo" type="text" maxlength="300" placeholder="관심 평형, 매수 검토 등"></label>
       <button class="button member-submit" type="submit">아파트 저장</button>

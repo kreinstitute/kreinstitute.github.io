@@ -29,6 +29,17 @@
  <div id="signal-summary" class="signal-summary">Regional signals will appear as monthly archives accumulate.</div>
  <div class="table-scroll"><table class="signal-table"><thead><tr><th>Region</th><th>Latest month</th><th>vs previous month</th><th>vs 3-month avg.</th><th>Signal</th></tr></thead><tbody id="signal-rows"><tr><td colspan="5" class="table-empty">Checking data</td></tr></tbody></table></div>
  <p class="snapshot-note" id="signal-note">Transaction volume is an activity signal, not a price direction indicator. Signals are withheld until a three-month comparison baseline is available.</p>
+ <div class="price-signal-block">
+  <div class="price-signal-heading"><h3>Transaction-sample price movements</h3><span>Median transaction samples · not an official price index</span></div>
+  <div class="signal-controls price-signal-controls" role="group" aria-label="Select price metric">
+   <button type="button" class="price-signal-tab active" data-price-metric="sale" aria-pressed="true">Sale price / sq. m</button>
+   <button type="button" class="price-signal-tab" data-price-metric="deposit" aria-pressed="false">Rental deposit</button>
+   <button type="button" class="price-signal-tab" data-price-metric="rent" aria-pressed="false">Monthly rent</button>
+  </div>
+  <div id="price-signal-summary" class="signal-summary">Regional sample-price movements will appear as monthly archives accumulate.</div>
+  <div class="table-scroll"><table class="signal-table price-signal-table"><thead><tr><th>Region</th><th>Latest median</th><th>Samples</th><th>vs previous month</th><th>vs prior 3-month avg.</th></tr></thead><tbody id="price-signal-rows"><tr><td colspan="5" class="table-empty">Waiting for price archives</td></tr></tbody></table></div>
+  <p class="snapshot-note" id="price-signal-note">Only regions with at least 10 samples in the latest and each of the preceding three months are compared. The baseline is the simple average of the three monthly medians. Transaction mix affects results; this is not an official price index.</p>
+ </div>
 </section>
 <div class="section-heading market-section-heading"><div><p class="eyebrow">MONTHLY MARKET SNAPSHOT</p><h2 id="selected-region-title">Seoul · Gangnam-gu Market Trends</h2></div><span class="data-period" id="data-period">Awaiting data</span></div>
 <div class="metric-grid"><article class="metric-card"><span class="metric-label">Reported sale contracts by contract month</span><strong class="metric-value" id="kpi-volume">—</strong><span class="metric-change" id="kpi-volume-change">Shown when connected</span><small>MOLIT contract-month basis</small></article><article class="metric-card"><span class="metric-label">Change in reported sale contracts</span><strong class="metric-value" id="kpi-volume-rate">—</strong><span class="metric-change" id="kpi-volume-rate-note">Compared with prior month</span><small>Month-over-month change</small></article><article class="metric-card"><span class="metric-label">Median transaction price</span><strong class="metric-value" id="kpi-price">—</strong><span class="metric-change" id="kpi-price-change">Shown when connected</span><small>KRW 10k / sq. m</small></article><article class="metric-card"><span class="metric-label">Price / sq. m change</span><strong class="metric-value" id="kpi-price-rate">—</strong><span class="metric-change" id="kpi-price-rate-note">Compared with prior month</span><small>Monthly median change</small></article></div>

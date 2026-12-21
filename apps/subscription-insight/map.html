@@ -21,11 +21,19 @@
     <section class="map-intro">
       <p class="eyebrow">KREI LOCATION INTELLIGENCE</p>
       <h1>지도로 찾고,<br><em>데이터로 판단하다.</em></h1>
-      <p>주소나 아파트 단지를 검색해 지도에서 위치를 확인하세요.<br>향후 실거래가·지역 분석·관심 단지 기능을 연결하는 KREI 지도 서비스의 첫 단계입니다.</p>
+      <p>주소 검색과 지역별 실거래 단지 탐색을 지원합니다.<br>단지별 최근 신고가격과 거래 흐름을 지도에서 확인하세요.</p>
     </section>
     <section class="map-workspace" aria-label="부동산 지도 탐색">
       <aside class="map-sidebar">
         <div class="map-search-heading"><div><span>01 / LOCATION SEARCH</span><h2>장소·아파트 찾기</h2></div><span class="map-beta">BETA</span></div>
+        <section class="map-apartment-tools" aria-label="지역별 아파트 단지 표시">
+          <span>02 / APARTMENT TRANSACTION MAP</span>
+          <h3>실거래 단지를 지도에 표시</h3>
+          <label for="map-apartment-region">시·군·구 선택</label>
+          <select id="map-apartment-region"><option value="">지역을 선택하세요</option></select>
+          <button type="button" id="load-apartment-markers" class="map-apartment-load">아파트 단지 불러오기</button>
+          <small>최근 6개월 실거래 신고가 확인된 단지 중 최대 15곳을 표시합니다.</small>
+        </section>
         <form id="map-search-form" class="map-search-form">
           <label for="map-query">아파트명 또는 도로명·지번 주소</label>
           <div class="map-search-row"><input id="map-query" type="search" maxlength="160" placeholder="예: 마포래미안푸르지오 또는 서울 마포구 월드컵로" autocomplete="off" required><button type="submit" id="map-search-button">검색</button></div>
@@ -43,9 +51,9 @@
     <section class="map-next">
       <p class="eyebrow">NEXT DEVELOPMENT</p><h2>지도 위에 KREI 데이터를 더합니다.</h2>
       <div class="map-next-grid">
-        <article><span>02</span><b>아파트 단지 핀</b><p>전국 아파트 단지 위치와 단지별 기본정보 표시</p></article>
-        <article><span>03</span><b>실거래가 오버레이</b><p>최근 거래가격·평당가·거래량을 지도에서 비교</p></article>
-        <article><span>04</span><b>나의 관심 단지</b><p>회원 관심 아파트를 지도에 모아 투자 관찰목록으로 관리</p></article>
+        <article><span>02</span><b>회원 관심 단지 지도</b><p>로그인한 회원의 관심 아파트를 지도에 모아 표시</p></article>
+        <article><span>03</span><b>평형별 거래 비교</b><p>전용면적과 평형별 최근 거래가격 비교</p></article>
+        <article><span>04</span><b>가격 분포·히트맵</b><p>지역별 가격과 거래량 분포를 한눈에 비교</p></article>
       </div>
     </section>
   </main>

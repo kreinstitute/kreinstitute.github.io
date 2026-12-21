@@ -289,10 +289,35 @@ Supabase Authentication에서 이메일 로그인을 활성화하고 Redirect UR
 
 서버 API `/api/admin-status`와 `/api/admin-dispatch`는 Supabase에 세션 토큰을 검증하고 이메일이 `KREI_ADMIN_EMAIL`과 정확히 일치하는지 확인합니다. GitHub 토큰은 서버에서만 사용됩니다. 관리자 인증 설정 또는 GitHub 토큰이 누락되면 실행은 fail-closed로 거부됩니다.
 
-### 현재 기능 및 제한
+### 관리자 기능 및 배포 후 설정
 
-- 관리자 이메일 매직링크 로그인
-- 서버 측 이메일 allowlist 검증
+- 관리자 이메일 매직링크 로그인 및 서버 측 이메일 allowlist 검증
 - 매매·전월세 월별 수집, 가격지수 수집 workflow dispatch
+- 매매·전월세 과거자료를 최대 3개월 단위로 일괄 수집해 R2 비공개 버킷에 적재
+- R2 아카이브 월 목록과 월별 CSV 다운로드 API 제공
 - 실행 요청 접수와 실제 수집 완료 상태를 구분
-- 과거 매매·전월세 전체 아카이브 적재는 후속 단계입니다. 현재 공개 저장소에는 최신 월별 요약만 남고, 원본/정규화 Actions 아티팩트는 30일 보관입니다.
+
+Vercel Production 및 GitHub Repository Actions Secrets에 다음 네 값을 각각 등록해야 합니다.
+
+- `R2_ACCOUNT_ID`: Cloudflare 계정 ID
+- `R2_BUCKET`: 비공개 버킷 이름 (권장: `krei-molit-archive`)
+- `R2_ACCESS_KEY_ID`: 버킷 전용 R2 S3 Access Key ID
+- `R2_SECRET_ACCESS_KEY`: 동일 R2 S3 Secret Access Key
+
+Cloudflare R2에서 버킷을 비공개로 생성하고, R2 API Token은 Object Read & Write 권한으로 해당 버킷만 선택해 발급합니다. 발급된 S3 Access Key ID·Secret Access Key와 계정 ID를 GitHub Actions Repository secrets 및 Vercel Production 환경변수에 같은 이름으로 등록합니다. 일반 Cloudflare API Token이 아니라 R2 S3 API용 Access Key ID와 Secret Access Key를 사용합니다. S3 endpoint는 `https://<ACCOUNT_ID>.r2.cloudflarestorage.com`, signing region은 `auto`입니다.
+
+월별 자동 수집 workflow는 네 R2 secret이 설정된 경우 검증된 정규화 CSV를 압축해 업로드합니다. 설정 전에는 기존 GitHub Actions artifact만 30일 보관하며, 업로드 실패는 workflow 실패로 표시됩니다. 과거자료 workflow는 R2 credentials가 없으면 시작 단계에서 중단됩니다.
+
+저장 구조:
+- `molit/sale/YYYY/YYYYMM.csv.gz`
+- `molit/sale/YYYY/YYYYMM-summary.json`
+- `molit/sale/YYYY/YYYYMM-manifest.json`
+- 전월세는 `molit/rent/` 아래 동일 구조
+
+공개 조회 API:
+- `GET /api/archive-list?dataset=sale|rent`: 보관월 목록 및 압축 크기
+- `GET /api/archive-data?dataset=sale|rent&month=YYYYMM`: 해당 월 전체 CSV gzip 파일 다운로드
+
+매매·전월세 과거 적재 workflow는 한 번에 최대 3개월만 허용합니다. 시작월은 2006년 1월로 제한하고, 여러 달을 처리하려면 구간을 나누어 실행합니다. 현재 공식 시군구 코드 목록을 기준으로 수집하므로 행정구역 통폐합·코드 변경 이전의 역사적 관할구역 누락 가능성은 별도 검증이 필요합니다. 전 기간이 자동으로 완전 수집되었다고 간주하지 않습니다.
+
+Cloudflare R2 Standard 무료 구간은 월 10GB-month 저장량 등 제한이 있으며, 초과 사용량에는 요금이 발생할 수 있습니다. 대량 과거 적재 전후로 R2 사용량을 확인합니다. Git 저장소에는 대용량 월별 CSV를 넣지 않습니다.

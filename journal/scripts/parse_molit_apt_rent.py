@@ -5,7 +5,8 @@ import csv
 import json
 import re
 import xml.etree.ElementTree as ET
-from collections import Counter
+from collections import Counter, defaultdict
+from statistics import median
 from datetime import date, datetime, timezone, timedelta
 from pathlib import Path
 
@@ -131,8 +132,41 @@ def main():
     counts = Counter(row["region_code"] for row in rows)
     status = Counter(row.get("status") for row in districts.values())
     province = Counter()
-    for code, count in counts.items():
-        province[str(districts[code]["region_name"]).split()[0]] += count
+    district_deposits, district_monthly = defaultdict(list), defaultdict(list)
+    province_deposits, province_monthly = defaultdict(list), defaultdict(list)
+    for row in rows:
+        code=row["region_code"]
+        province_name=str(districts[code]["region_name"]).split()[0]
+        province[province_name] += 1
+        deposit=row["deposit_10k_krw"]
+        monthly=row["monthly_rent_10k_krw"]
+        if deposit != "":
+            district_deposits[code].append(deposit)
+            province_deposits[province_name].append(deposit)
+        if row["lease_type"]=="월세" and monthly != "":
+            district_monthly[code].append(monthly)
+            province_monthly[province_name].append(monthly)
+    province_price_summary={
+        name:{
+            "deposit_sample_count":len(deposits),
+            "median_deposit_10k_krw":round(median(deposits),2) if deposits else None,
+            "monthly_rent_sample_count":len(province_monthly.get(name,[])),
+            "median_monthly_rent_10k_krw":round(median(province_monthly[name]),2) if province_monthly.get(name) else None
+        } for name,deposits in sorted(province_deposits.items())
+    }
+    district_rows=[]
+    for code in sorted(districts):
+        district=districts[code]
+        deposits=district_deposits.get(code,[])
+        monthly=district_monthly.get(code,[])
+        district_rows.append({
+            "lawd_cd":code,"region_name":district["region_name"],"status":district["status"],
+            "transaction_rows":counts.get(code,0),
+            "deposit_sample_count":len(deposits),
+            "median_deposit_10k_krw":round(median(deposits),2) if deposits else None,
+            "monthly_rent_sample_count":len(monthly),
+            "median_monthly_rent_10k_krw":round(median(monthly),2) if monthly else None
+        })
     now = datetime.now(timezone.utc)
     summary = {
         "provider": "국토교통부",
@@ -151,10 +185,8 @@ def main():
         "lease_type_counts": dict(Counter(row["lease_type"] for row in rows)),
         "lease_type_basis": "월세금액(monthlyRent) 원문 기준: 0=전세, 1 이상=월세, 공란=미분류",
         "province_transaction_counts": dict(sorted(province.items())),
-        "district_transaction_counts": [
-            {"lawd_cd": code, "region_name": districts[code]["region_name"], "status": districts[code]["status"], "transaction_rows": counts.get(code, 0)}
-            for code in sorted(districts)
-        ],
+        "district_transaction_counts": district_rows,
+        "province_price_summary": province_price_summary,
         "amount_unit": "10,000 KRW",
         "area_unit": "m²",
         "output_csv": str(output),

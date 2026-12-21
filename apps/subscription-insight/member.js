@@ -303,7 +303,7 @@
       const transactions = Array.isArray(payload.transactions) ? payload.transactions : [];
       const totalCount = Number(payload.matchedTransactionCount) ||
         (Array.isArray(payload.rows) ? payload.rows.reduce((sum, row) => sum + (Number(row.count) || 0), 0) : 0);
-      const summary = appendWatchlistText(results, "p", "watchlist-transaction-summary",
+      appendWatchlistText(results, "p", "watchlist-transaction-summary",
         isEnglish
           ? "Matched transactions in the last 12 months: " + totalCount + " (showing up to " + transactions.length + ")."
           : "최근 12개월 단지명 일치 거래 " + totalCount.toLocaleString("ko-KR") + "건 · 아래 최근 거래 최대 " + transactions.length + "건");

@@ -40,7 +40,7 @@ export default async function handler(req, res) {
       const ordinal = value => Number(value.slice(0, 4)) * 12 + Number(value.slice(4, 6));
       const months = ordinal(endMonth) - ordinal(startMonth) + 1;
       if (months < 1 || months > 252) return json(res, 400, { error: "BACKFILL_RANGE_LIMIT_252_MONTHS" });
-      inputs = { dataset, start_month: startMonth, end_month: endMonth, auto_continue: String(req.body?.autoContinue !== false) };
+      inputs = { dataset, start_month: startMonth, end_month: endMonth, auto_continue: req.body?.autoContinue !== false };
     } else {
       const month = String(req.body?.month || "").trim();
       if (kind !== "reb" && month && !/^\d{4}(0[1-9]|1[0-2])$/.test(month)) return json(res, 400, { error: "INVALID_MONTH" });

@@ -50,5 +50,28 @@ document.querySelectorAll("[data-dataset]").forEach(button=>button.addEventListe
  }catch(err){say($("dispatch-message"),err.message||"작업을 접수하지 못했습니다.","error")}
  finally{button.disabled=false;}
 }));
+function monthNumber(value){
+ const match=String(value||"").match(/^(\\d{4})-(0[1-9]|1[0-2])$/);
+ return match?Number(match[1])*12+Number(match[2])-1:null;
+}
+document.querySelectorAll("[data-backfill]").forEach(button=>button.addEventListener("click",async()=>{
+ if(!session||button.disabled)return;
+ const start=$("archive-start-month").value,end=$("archive-end-month").value;
+ const first=monthNumber(start),last=monthNumber(end);
+ if(first===null||last===null||last<first){say($("backfill-message"),"시작 월과 종료 월을 올바르게 선택해 주세요.","error");return;}
+ if(last-first+1>3){say($("backfill-message"),"한 번에 최대 3개월까지만 적재할 수 있어요.","error");return;}
+ const dataset=button.dataset.backfill;
+ const startMonth=start.replace("-",""),endMonth=end.replace("-","");
+ const label=dataset==="sale"?"매매":"전월세";
+ if(!confirm(label+" "+start+"부터 "+end+"까지 과거 자료를 수집해 아카이브에 저장할까요?"))return;
+ button.disabled=true;say($("backfill-message"),label+" 과거 자료 수집 작업을 접수하고 있습니다.");
+ try{
+  const r=await fetch("/api/admin-dispatch",{method:"POST",headers:{"Content-Type":"application/json",Authorization:"Bearer "+session.access_token},body:JSON.stringify({dataset:dataset+"-history",startMonth,endMonth}),cache:"no-store"});
+  const d=await r.json().catch(()=>({}));
+  if(!r.ok)throw new Error(d.error==="ADMIN_DISPATCH_NOT_CONFIGURED"?"서버에 GitHub Actions 토큰 설정이 필요합니다.":d.error||"과거 자료 적재 요청 실패");
+  say($("backfill-message"),label+" "+start+"~"+end+" 자료 적재 요청이 접수됐어. 실행 완료 후 R2 아카이브에 월별 파일이 저장돼.","success");
+ }catch(err){say($("backfill-message"),err.message||"과거 자료 적재 요청을 접수하지 못했습니다.","error")}
+ finally{button.disabled=false;}
+}));
 init();
 })();

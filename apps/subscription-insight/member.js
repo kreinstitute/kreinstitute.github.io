@@ -240,7 +240,7 @@
   }
 
   function normalizeRegionName(value) {
-    return String(value || "").normalize("NFKC").toLocaleLowerCase("ko-KR").replace(/[\\s\\u00a0]/g, "");
+    return String(value || "").normalize("NFKC").toLocaleLowerCase("ko-KR").replace(/[\s\u00a0]/g, "");
   }
 
   function resolveLawdCode(regionName, rows) {

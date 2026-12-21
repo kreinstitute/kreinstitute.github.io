@@ -73,11 +73,12 @@ jobs:
         env:
           MONTH: ${{ steps.month.outputs.value }}
         run: |
-          mkdir -p journal/data/molit
+          mkdir -p journal/data/molit/monthly
           cp build/molit/processed/summary.json journal/data/molit/latest-summary.json
+          cp build/molit/processed/summary.json "journal/data/molit/monthly/${MONTH}-summary.json"
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add journal/data/molit/latest-summary.json
+          git add journal/data/molit/latest-summary.json "journal/data/molit/monthly/${MONTH}-summary.json"
           if ! git diff --cached --quiet; then
             git commit -m "Publish MOLIT monthly aggregate summary"
             for attempt in 1 2 3; do

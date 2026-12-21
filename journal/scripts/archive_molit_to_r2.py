@@ -84,6 +84,7 @@ def main():
     parser.add_argument("--month", required=True, help="Contract month YYYYMM")
     parser.add_argument("--csv", type=Path, required=True)
     parser.add_argument("--summary", type=Path, required=True)
+    parser.add_argument("--dry-run", action="store_true", help="Validate files and print planned object keys without uploading")
     args = parser.parse_args()
     if len(args.month) != 6 or not args.month.isdigit() or not 1 <= int(args.month[4:]) <= 12:
         raise SystemExit("ERROR: --month must be a valid YYYYMM")
@@ -120,6 +121,21 @@ def main():
         "object_key": f"molit/{args.dataset}/{args.month[:4]}/{args.month}.csv.gz",
         "summary_object_key": f"molit/{args.dataset}/{args.month[:4]}/{args.month}-summary.json",
     }
+    if args.dry_run:
+        print(json.dumps({
+            "dry_run": True,
+            "dataset": args.dataset,
+            "month": args.month,
+            "transaction_count": transaction_count,
+            "csv_bytes": len(raw_csv),
+            "csv_gzip_bytes": len(compressed),
+            "objects": [
+                f"molit/{args.dataset}/{args.month[:4]}/{args.month}.csv.gz",
+                f"molit/{args.dataset}/{args.month[:4]}/{args.month}-summary.json",
+                f"molit/{args.dataset}/{args.month[:4]}/{args.month}-manifest.json"
+            ]
+        }, ensure_ascii=False))
+        return
     account_id = os.environ.get("R2_ACCOUNT_ID", "").strip()
     bucket = os.environ.get("R2_BUCKET", "").strip()
     access_key = os.environ.get("R2_ACCESS_KEY_ID", "").strip()

@@ -42,7 +42,7 @@ jobs:
         uses: actions/setup-python@v5
         with:
           python-version: "3.12"
-      - name: Validate month range (maximum 3 months per run)
+      - name: Validate total range and select next 3-month batch
         id: range
         env:
           START_MONTH: ${{ inputs.start_month }}

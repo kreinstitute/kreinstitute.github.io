@@ -39,8 +39,8 @@ export default async function handler(req, res) {
       if (!validMonth(startMonth) || !validMonth(endMonth)) return json(res, 400, { error: "INVALID_MONTH_RANGE" });
       const ordinal = value => Number(value.slice(0, 4)) * 12 + Number(value.slice(4, 6));
       const months = ordinal(endMonth) - ordinal(startMonth) + 1;
-      if (months < 1 || months > 3) return json(res, 400, { error: "BACKFILL_LIMIT_3_MONTHS" });
-      inputs = { dataset, start_month: startMonth, end_month: endMonth };
+      if (months < 1 || months > 252) return json(res, 400, { error: "BACKFILL_RANGE_LIMIT_252_MONTHS" });
+      inputs = { dataset, start_month: startMonth, end_month: endMonth, auto_continue: String(req.body?.autoContinue !== false) };
     } else {
       const month = String(req.body?.month || "").trim();
       if (kind !== "reb" && month && !/^\d{4}(0[1-9]|1[0-2])$/.test(month)) return json(res, 400, { error: "INVALID_MONTH" });

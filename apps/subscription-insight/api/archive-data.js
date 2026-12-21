@@ -40,8 +40,7 @@ export default async function handler(req,res){
     if(response.status===404)return json(res,404,{error:"ARCHIVE_MONTH_NOT_FOUND",dataset,month});
     if(!response.ok){console.error("R2 archive download failed:",response.status);return json(res,502,{error:"ARCHIVE_DOWNLOAD_FAILED"});}
     const body=Buffer.from(await response.arrayBuffer());
-    res.setHeader("Content-Type","text/csv; charset=utf-8");
-    res.setHeader("Content-Encoding","gzip");
+    res.setHeader("Content-Type","application/gzip");
     res.setHeader("Content-Disposition",'attachment; filename="krei-'+dataset+'-'+month+'.csv.gz"');
     res.setHeader("Content-Length",String(body.length));
     res.setHeader("X-Archive-Month",month);

@@ -52,7 +52,7 @@ export default async function handler(req, res) {
       headers: { Authorization: "Bearer " + githubToken, Accept: "application/vnd.github+json", "X-GitHub-Api-Version": "2022-11-28", "Content-Type": "application/json" },
       body: JSON.stringify({ ref: "main", inputs })
     });
-    if (response.status !== 204) {
+    if (!response.ok) {
       const detail = await response.text();
       console.error("KREI workflow dispatch failed:", response.status, detail.slice(0, 500));
       return json(res, 502, { error: "WORKFLOW_DISPATCH_FAILED", status: response.status });

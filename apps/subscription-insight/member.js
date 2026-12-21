@@ -213,6 +213,142 @@
     }
   }
 
+
+  function setWatchlistStatus(text, kind = "") {
+    const el = byId("watchlist-status");
+    if (!el) return;
+    el.textContent = text;
+    el.dataset.kind = kind;
+  }
+
+  function watchlistCard(item, type) {
+    const card = document.createElement("article");
+    card.className = "watchlist-item";
+    const title = document.createElement("strong");
+    title.textContent = item.name;
+    const subtitle = document.createElement("span");
+    subtitle.textContent = type === "apartment"
+      ? (item.region || "") + (item.address ? " · " + item.address : "")
+      : (item.region || "");
+    card.append(title, subtitle);
+    if (item.memo) {
+      const memo = document.createElement("p");
+      memo.textContent = item.memo;
+      card.append(memo);
+    }
+    const remove = document.createElement("button");
+    remove.type = "button";
+    remove.className = "watchlist-remove";
+    remove.textContent = isEnglish ? "Remove" : "삭제";
+    remove.addEventListener("click", () => removeWatchlistItem(item.id));
+    card.append(remove);
+    return card;
+  }
+
+  async function loadWatchlist() {
+    if (!client || !currentUser) return;
+    const apartmentList = byId("watch-apartment-list");
+    const regionList = byId("watch-region-list");
+    if (!apartmentList || !regionList) return;
+    apartmentList.replaceChildren();
+    regionList.replaceChildren();
+    setWatchlistStatus(isEnglish ? "Loading your watchlist..." : "관심 목록을 불러오고 있습니다.");
+    try {
+      const { data, error } = await client.from("member_watchlist")
+        .select("id,item_type,name,region,address,memo,created_at")
+        .eq("user_id", currentUser.id)
+        .order("created_at", { ascending: false })
+        .limit(100);
+      if (error) throw error;
+      const apartments = (data || []).filter(item => item.item_type === "apartment");
+      const regions = (data || []).filter(item => item.item_type === "region");
+      const emptyApartment = document.createElement("p");
+      emptyApartment.className = "watchlist-empty";
+      emptyApartment.textContent = isEnglish ? "No saved apartments yet." : "저장한 아파트가 없습니다.";
+      const emptyRegion = document.createElement("p");
+      emptyRegion.className = "watchlist-empty";
+      emptyRegion.textContent = isEnglish ? "No saved regions yet." : "저장한 지역이 없습니다.";
+      if (!apartments.length) apartmentList.append(emptyApartment);
+      else apartments.forEach(item => apartmentList.append(watchlistCard(item, "apartment")));
+      if (!regions.length) regionList.append(emptyRegion);
+      else regions.forEach(item => regionList.append(watchlistCard(item, "region")));
+      const count = (data || []).length;
+      byId("watchlist-count").textContent = isEnglish ? String(count) : count + "개";
+      setWatchlistStatus(isEnglish ? "Your watchlist is up to date." : "관심 목록을 불러왔습니다.", "success");
+    } catch (error) {
+      console.error("KREI watchlist load failed:", error);
+      const text = /member_watchlist|relation .* does not exist/i.test(error.message || "")
+        ? (isEnglish ? "Watchlist database setup is required. Please run the SQL file in the repository's Supabase folder." : "관심 목록 데이터베이스 설정이 필요합니다. 저장소의 Supabase SQL 파일을 실행해 주세요.")
+        : (isEnglish ? "Could not load your watchlist. Check your account permissions and try again." : "관심 목록을 불러오지 못했습니다. 계정 권한을 확인해 주세요.");
+      setWatchlistStatus(text, "error");
+    }
+  }
+
+  async function addWatchlistItem(item) {
+    if (!client || !currentUser) return setWatchlistStatus(isEnglish ? "Please sign in first." : "먼저 로그인해 주세요.", "error");
+    try {
+      const { error } = await client.from("member_watchlist").insert({
+        user_id: currentUser.id,
+        item_type: item.item_type,
+        name: item.name,
+        region: item.region,
+        address: item.address || null,
+        memo: item.memo || null
+      });
+      if (error) {
+        if (error.code === "23505") throw new Error("DUPLICATE_WATCHLIST_ITEM");
+        throw error;
+      }
+      setWatchlistStatus(isEnglish ? "Saved to your watchlist." : "관심 목록에 저장했습니다.", "success");
+      await loadWatchlist();
+      return true;
+    } catch (error) {
+      console.error("KREI watchlist save failed:", error);
+      setWatchlistStatus(error.message === "DUPLICATE_WATCHLIST_ITEM"
+        ? (isEnglish ? "This item is already in your watchlist." : "이미 관심 목록에 등록된 항목입니다.")
+        : (isEnglish ? "Could not save this item. The watchlist database may not be configured yet." : "저장하지 못했습니다. 관심 목록 데이터베이스 설정을 확인해 주세요."), "error");
+      return false;
+    }
+  }
+
+  async function removeWatchlistItem(id) {
+    if (!client || !currentUser || !id) return;
+    try {
+      const { error } = await client.from("member_watchlist").delete().eq("id", id).eq("user_id", currentUser.id);
+      if (error) throw error;
+      await loadWatchlist();
+      setWatchlistStatus(isEnglish ? "Removed from your watchlist." : "관심 목록에서 삭제했습니다.", "success");
+    } catch (error) {
+      console.error("KREI watchlist delete failed:", error);
+      setWatchlistStatus(isEnglish ? "Could not remove this item." : "삭제하지 못했습니다. 다시 시도해 주세요.", "error");
+    }
+  }
+
+  function initializeWatchlistForms() {
+    const apartmentForm = byId("watch-apartment-form");
+    const regionForm = byId("watch-region-form");
+    if (!apartmentForm || !regionForm) return;
+    apartmentForm.addEventListener("submit", event => {
+      event.preventDefault();
+      addWatchlistItem({
+        item_type: "apartment",
+        name: byId("watch-apartment-name").value.trim(),
+        region: byId("watch-apartment-region").value.trim(),
+        address: byId("watch-apartment-address").value.trim(),
+        memo: byId("watch-apartment-memo").value.trim()
+      }).then(saved => { if (saved) apartmentForm.reset(); });
+    });
+    regionForm.addEventListener("submit", event => {
+      event.preventDefault();
+      addWatchlistItem({
+        item_type: "region",
+        name: byId("watch-region-district").value.trim(),
+        region: byId("watch-region-province").value.trim() + " " + byId("watch-region-district").value.trim(),
+        memo: byId("watch-region-memo").value.trim()
+      }).then(saved => { if (saved) regionForm.reset(); });
+    });
+  }
+
   async function renderSession(session) {
     currentUser = session?.user || null;
     const signedIn = Boolean(currentUser);
@@ -224,6 +360,12 @@
 
     if (!signedIn) {
       currentTier = "associate";
+      const apartmentList = byId("watch-apartment-list");
+      const regionList = byId("watch-region-list");
+      if (apartmentList) apartmentList.replaceChildren();
+      if (regionList) regionList.replaceChildren();
+      if (byId("watchlist-count")) byId("watchlist-count").textContent = "0";
+      setWatchlistStatus(isEnglish ? "Sign in to view and manage your watchlist." : "로그인하면 관심 목록을 확인하고 관리할 수 있습니다.");
       setDataStatus("로그인하면 저장 기능을 사용할 수 있습니다.");
       return;
     }
@@ -233,6 +375,7 @@
     byId("member-account-email").textContent = currentUser.email || "";
     await refreshTier();
     await refreshProfileStatus();
+    await loadWatchlist();
     setMessage("로그인되었습니다. 내 청약정보 영역에서 저장 또는 불러오기를 이용하세요.", "success");
     setDataStatus("로그인 완료 · 저장된 정보가 있으면 불러오기를 눌러 확인하세요.", "success");
   }
@@ -543,5 +686,6 @@
   if (saveButton) saveButton.addEventListener("click", saveProfile);
   if (loadButton) loadButton.addEventListener("click", loadProfile);
 
+  initializeWatchlistForms();
   initialize();
 })();

@@ -56,6 +56,31 @@
      <a class="button secondary member-dashboard-link" href="./index.html#notices">Explore Notices</a>
     </div>
    </div>
+   <section class="member-watchlist" aria-labelledby="watchlist-title">
+    <div class="member-watchlist-heading"><div><h4 id="watchlist-title">Watchlist: Apartments & Regions</h4><p>Save apartment complexes and regions to build your personal property watchlist.</p></div><span id="watchlist-count">0</span></div>
+    <div class="watchlist-forms">
+     <form id="watch-apartment-form" class="watchlist-form">
+      <h5>Add an Apartment</h5>
+      <label>Apartment / Complex<input id="watch-apartment-name" type="text" maxlength="100" placeholder="e.g. Mapo Raemian Prugio" required></label>
+      <label>Region<input id="watch-apartment-region" type="text" maxlength="100" placeholder="e.g. Mapo-gu, Seoul" required></label>
+      <label>Address (optional)<input id="watch-apartment-address" type="text" maxlength="200" placeholder="Street or lot address"></label>
+      <label>Note (optional)<input id="watch-apartment-memo" type="text" maxlength="300" placeholder="Unit size, purchase review, etc."></label>
+      <button class="button member-submit" type="submit">Save Apartment</button>
+     </form>
+     <form id="watch-region-form" class="watchlist-form">
+      <h5>Add a Region</h5>
+      <label>Province / City<input id="watch-region-province" type="text" maxlength="60" placeholder="e.g. Gyeonggi-do" required></label>
+      <label>City / District<input id="watch-region-district" type="text" maxlength="80" placeholder="e.g. Seongnam-si Bundang-gu" required></label>
+      <label>Note (optional)<input id="watch-region-memo" type="text" maxlength="300" placeholder="Reason for interest, target price, etc."></label>
+      <button class="button member-submit" type="submit">Save Region</button>
+     </form>
+    </div>
+    <div class="watchlist-results">
+     <div><h5>My Apartments</h5><div id="watch-apartment-list" class="watchlist-list"><p class="watchlist-empty">No saved apartments yet.</p></div></div>
+     <div><h5>My Regions</h5><div id="watch-region-list" class="watchlist-list"><p class="watchlist-empty">No saved regions yet.</p></div></div>
+    </div>
+    <p class="watchlist-status" id="watchlist-status" role="status" aria-live="polite">Sign in to save your personal watchlist.</p>
+   </section>
    <div class="member-account-actions"><button class="button secondary" id="member-logout" type="button">Sign Out</button><button class="member-delete-button" id="member-delete-account" type="button">Delete Account</button></div>
   </div>
   <p class="member-message" id="member-message" role="status" aria-live="polite">Checking the membership service connection.</p>

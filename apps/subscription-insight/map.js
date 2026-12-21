@@ -7,6 +7,8 @@
   const MAX_COMPLEX_MARKERS = 15;
   let map = null, markers = [], infoWindow = null, ready = false, regionCodesPromise = null;
   const geocodeCache = new Map();
+  const complexDetailCache = new Map();
+  let activeInfoRequest = 0;
 
   function setStatus(message, kind) { status.textContent = message; status.dataset.kind = kind || ""; }
   function escapeHtml(value) {
@@ -46,7 +48,73 @@
     const fallback=candidates.filter((entry)=>normalize(entry.region_name).endsWith(normalize(district)));
     return fallback.length===1?fallback[0]:null;
   }
-  function showInfo(marker, content) { naver.maps.Event.addListener(marker,"click",()=>{infoWindow.setContent(content);infoWindow.open(map,marker);}); }
+  function showInfo(marker, content) {
+    naver.maps.Event.addListener(marker,"click",()=>{
+      activeInfoRequest++;
+      infoWindow.setContent(content);
+      infoWindow.open(map,marker);
+    });
+  }
+  function fetchComplexDetail(complex, regionCode, regionName) {
+    const cacheKey=[regionCode,normalize(complex.name),normalize(complex.umdName),normalize(complex.jibun)].join("|");
+    if(complexDetailCache.has(cacheKey))return complexDetailCache.get(cacheKey);
+    const params=new URLSearchParams({
+      market:"sale-detail",
+      lawdCode:regionCode,
+      months:"12",
+      regionName,
+      aptName:complex.name,
+      umdName:complex.umdName,
+      jibun:complex.jibun
+    });
+    const request=fetch("/api/market-insight?"+params.toString(),{cache:"no-store"})
+      .then(async(response)=>{
+        const payload=await response.json();
+        if(!response.ok)throw new Error(payload.message||"단지별 거래내역을 불러오지 못했습니다.");
+        return payload;
+      });
+    complexDetailCache.set(cacheKey,request);
+    request.catch(()=>complexDetailCache.delete(cacheKey));
+    return request;
+  }
+  function renderComplexDetail(complex,payload) {
+    const stats=payload.apartmentStats||{};
+    const rows=payload.rows||[];
+    const available=rows.filter((row)=>row.count>0&&row.medianPricePerSqm!=null);
+    const maxPrice=Math.max(1,...available.map((row)=>Number(row.medianPricePerSqm)||0));
+    const trend=available.length?available.map((row)=>{
+      const width=Math.max(3,Math.min(100,Math.round(Number(row.medianPricePerSqm)/maxPrice*100)));
+      return '<div class="krei-detail-trend-row"><span>'+escapeHtml(row.month)+'</span><div class="krei-detail-trend-track"><i style="width:'+width+'%"></i></div><b>'+escapeHtml(formatUnitPrice(row.medianPricePerSqm))+'</b><small>'+row.count+'건</small></div>';
+    }).join(""):'<p class="krei-detail-empty">최근 12개월 월별 가격 표본이 충분하지 않습니다.</p>';
+    const transactions=(payload.transactions||[]).slice(0,6);
+    const transactionList=transactions.length?transactions.map((tx)=>
+      '<div class="krei-detail-transaction"><span>'+escapeHtml(tx.dealDate)+'</span><b>'+escapeHtml(formatPrice(tx.amount))+'</b><small>전용 '+escapeHtml(String(tx.area))+'㎡ · '+escapeHtml(String(tx.floor||"-"))+'층</small></div>'
+    ).join(""):'<p class="krei-detail-empty">조회된 거래내역이 없습니다.</p>';
+    const lowest=stats.lowestPricePerSqm,highest=stats.highestPricePerSqm;
+    const range=lowest&&highest
+      ?'<div class="krei-detail-range"><span>최저 '+escapeHtml(formatUnitPrice(lowest.unitPricePerSqm))+'</span><span>최고 '+escapeHtml(formatUnitPrice(highest.unitPricePerSqm))+'</span></div>':"";
+    const coverage=payload.dataCoverage?.complete===false
+      ?'<p class="krei-detail-warning">일부 월은 국토부 API 조회 한도에 도달해 거래가 누락됐을 수 있습니다.</p>':"";
+    return '<div class="krei-complex-detail"><div class="krei-detail-title"><b>'+escapeHtml(complex.name)+'</b><span>'+escapeHtml(complex.address)+'</span></div>'+
+      '<div class="krei-detail-kpis"><div><small>최근 12개월 조회 거래</small><strong>'+Number(stats.count||0).toLocaleString("ko-KR")+'건</strong></div><div><small>㎡당 중위 단가</small><strong>'+escapeHtml(formatUnitPrice(stats.medianPricePerSqm))+'</strong></div></div>'+
+      range+'<h4>월별 실거래 단가 흐름</h4><div class="krei-detail-trend">'+trend+'</div>'+
+      '<h4>최근 거래 내역</h4><div class="krei-detail-transactions">'+transactionList+'</div>'+coverage+
+      '<p class="krei-detail-footnote">단지명·읍면동·지번이 모두 일치하는 신고자료 기준. 취소 거래 제외. 월별 중위 단가는 전용면적 기준이며 공식 시세지수나 감정평가액이 아닙니다.</p></div>';
+  }
+  function showComplexInfo(complex,marker,regionCode,regionName) {
+    naver.maps.Event.addListener(marker,"click",()=>{
+      const requestId=++activeInfoRequest;
+      infoWindow.setContent('<div class="krei-complex-loading"><b>'+escapeHtml(complex.name)+'</b><span>최근 12개월 실거래 상세를 조회하고 있습니다…</span></div>');
+      infoWindow.open(map,marker);
+      fetchComplexDetail(complex,regionCode,regionName).then((payload)=>{
+        if(requestId!==activeInfoRequest)return;
+        infoWindow.setContent(renderComplexDetail(complex,payload));
+      }).catch((error)=>{
+        if(requestId!==activeInfoRequest)return;
+        infoWindow.setContent('<div class="krei-complex-loading"><b>'+escapeHtml(complex.name)+'</b><span class="krei-detail-warning">'+escapeHtml(error.message||"상세자료 조회에 실패했습니다.")+'</span></div>');
+      });
+    });
+  }
   function selectPlace(item,index) {
     map.setCenter(new naver.maps.LatLng(Number(item.y),Number(item.x))); map.setZoom(16);
     if(markers[index])naver.maps.Event.trigger(markers[index],"click");
@@ -170,13 +238,8 @@
           const position=new naver.maps.LatLng(Number(geo.y),Number(geo.x));bounds.extend(position);
           const markerContent='<div class="krei-price-marker"><b>'+escapeHtml(formatPrice(complex.latest.amount))+'</b><span>'+escapeHtml(complex.name)+'</span></div>';
           const marker=new naver.maps.Marker({map,position,title:complex.name+" · "+formatPrice(complex.latest.amount),icon:{content:markerContent,anchor:new naver.maps.Point(46,38)}});
-          const latest=complex.latest;
-          const info='<div class="krei-map-info krei-complex-info"><b>'+escapeHtml(complex.name)+'</b>'+
-            '<span>최근 거래 '+escapeHtml(latest.dealDate)+' · '+escapeHtml(formatPrice(latest.amount))+'</span>'+
-            '<span>전용 '+escapeHtml(String(latest.area))+'㎡ · '+escapeHtml(String(latest.floor||"-"))+'층</span>'+
-            '<span>조회 '+complex.count+'건 · 중위 단가 '+escapeHtml(formatUnitPrice(complex.medianUnitPrice))+'</span>'+
-            '<small>지번 주소 좌표이며 단지 중심과 다를 수 있습니다.</small></div>';
-          showInfo(marker,info);complex.marker=marker;markers.push(marker);located++;
+          showComplexInfo(complex,marker,code,regionName);
+          complex.marker=marker;markers.push(marker);located++;
         }
       }
       const visible=complexes.filter((complex)=>complex.marker);

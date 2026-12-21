@@ -79,10 +79,10 @@ export default async function handler(req,res){
   if(!key)return send(res,503,{error:"MOLIT_NOT_CONFIGURED",keyName:config.key,message:config.key+" 환경변수가 설정되지 않았습니다."});
   const singleCode=String(req.query.lawdCode||"");
   const codes=String(req.query.lawdCodes||singleCode).split(",").map(x=>x.trim()).filter(Boolean);
-  const months=Number(req.query.months||12);const regionName=String(req.query.regionName||"").slice(0,100);const apartmentName=String(req.query.aptName||"").trim().slice(0,100);const normalizedApartmentName=normalizeApartmentName(apartmentName);
+  const months=Number(req.query.months||12);const regionName=String(req.query.regionName||"").slice(0,100);const apartmentName=String(req.query.aptName||"").trim().slice(0,100);const normalizedApartmentName=normalizeApartmentName(apartmentName);const apartmentUmdName=String(req.query.umdName||"").trim().slice(0,80);const normalizedUmdName=normalizeApartmentName(apartmentUmdName);const apartmentJibun=String(req.query.jibun||"").trim().slice(0,40);const normalizedJibun=normalizeApartmentName(apartmentJibun);
   if(!codes.length||codes.length>60||codes.some(code=>!/^[0-9]{5}$/.test(code)))return send(res,400,{error:"INVALID_REGION",message:"지역코드는 5자리 시군구 코드 1~60개여야 합니다."});
   if(apartmentName&&market!=="sale-detail")return send(res,400,{error:"INVALID_APARTMENT_FILTER",message:"아파트 단지명 필터는 sale-detail 조회에서만 사용할 수 있습니다."});
-  if(req.query.aptName!==undefined&&!normalizedApartmentName)return send(res,400,{error:"INVALID_APARTMENT_NAME",message:"조회할 아파트 단지명을 입력해 주세요."});
+  if(req.query.aptName!==undefined&&!normalizedApartmentName)return send(res,400,{error:"INVALID_APARTMENT_NAME",message:"조회할 아파트 단지명을 입력해 주세요."});if((apartmentUmdName||apartmentJibun)&&!normalizedApartmentName)return send(res,400,{error:"INVALID_APARTMENT_FILTER",message:"읍면동·지번 필터에는 아파트 단지명도 필요합니다."});
   if(![6,12,24].includes(months))return send(res,400,{error:"INVALID_PERIOD",message:"조회기간은 6, 12, 24개월 중 하나여야 합니다."});
   const requestedTaskCount=codes.length*months;
   const MAX_REGION_MONTH_REQUESTS=300;
@@ -112,7 +112,7 @@ export default async function handler(req,res){
       const fetchedCount=monthResults.reduce((sum,rows)=>sum+(rows.coverage?.fetchedCount||0),0);
       return {month:ym.slice(0,4)+"-"+ym.slice(4,6),totalCount,fetchedCount,truncated:monthResults.some(rows=>rows.coverage?.truncated)};
     });
-    const grouped=normalizedApartmentName?rawGrouped.map(rows=>rows.filter(row=>normalizeApartmentName(row.aptName)===normalizedApartmentName)):rawGrouped;
+    const grouped=normalizedApartmentName?rawGrouped.map(rows=>rows.filter(row=>normalizeApartmentName(row.aptName)===normalizedApartmentName&&(!normalizedUmdName||normalizeApartmentName(row.umdName)===normalizedUmdName)&&(!normalizedJibun||normalizeApartmentName(row.jibun)===normalizedJibun))):rawGrouped;
     const base=requested.map((ym,i)=>{
       const tx=grouped[i]||[];
       if(kind==="rent"){
@@ -143,7 +143,7 @@ export default async function handler(req,res){
         });
       });
     }
-    const payload={region:{code:codes.length===1?codes[0]:null,codes,name:regionName},market,periodMonths:months,source:{name:config.source,url:config.sourceUrl,unit:kind==="rent"?"만원":"만원/㎡"},method:normalizedApartmentName?"단지명 완전 일치 거래만 집계(공백 제외), 계약 취소 거래 제외":kind==="rent"?"월별 전월세 계약 건수, 보증금 및 월세 중위값":"월별 계약 건수 및 신고금액/전용면적의 중위값",fetchedAt:new Date().toISOString(),rows};
+    const payload={region:{code:codes.length===1?codes[0]:null,codes,name:regionName},market,periodMonths:months,source:{name:config.source,url:config.sourceUrl,unit:kind==="rent"?"만원":"만원/㎡"},method:normalizedApartmentName?"단지명"+(normalizedUmdName?", 읍면동":"")+(normalizedJibun?", 지번":"")+" 완전 일치 거래만 집계(공백 제외), 계약 취소 거래 제외":kind==="rent"?"월별 전월세 계약 건수, 보증금 및 월세 중위값":"월별 계약 건수 및 신고금액/전용면적의 중위값",fetchedAt:new Date().toISOString(),rows};
     payload.dataCoverage={
       complete:!dataCoverage.some(row=>row.truncated),
       truncatedMonths:dataCoverage.filter(row=>row.truncated),

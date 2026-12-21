@@ -41,9 +41,20 @@ journal/issues/YYYY-MM/
 - 전월세 최신 요약: `molit-rent/latest-summary.json`
 - 전월세 월별 스냅샷: `molit-rent/monthly/YYYYMM-summary.json`
 
-월별 스냅샷은 전국 시군구별 수집 상태·거래 건수와 시도별 집계 등 경량 요약 통계를 보존합니다. 원본 XML 및 정규화 CSV는 Git 저장소에 무제한 누적하지 않고 GitHub Actions artifact(30일 보관)에 별도 보관합니다. 월별 스냅샷은 동일 월 재수집 시 최신 원자료 기준으로 갱신됩니다.
+월별 요약은 GitHub Pages에서 최신 현황과 시군구 집계를 표시하기 위한 경량 파일입니다. 상세 거래 CSV는 Git 저장소에 누적하지 않고 Cloudflare R2의 비공개 버킷에 gzip 압축으로 장기 보관합니다. R2 환경변수가 설정되지 않은 동안에는 GitHub Actions artifact만 30일 보관되므로 장기 아카이브가 생성되지 않습니다.
 
-초기 아카이브 기준월: 202611. 이후 매월 자동 수집 workflow가 새 월의 스냅샷을 추가합니다.
+R2 객체 경로:
+- 매매 CSV: `molit/sale/YYYY/YYYYMM.csv.gz`
+- 매매 요약·검증 manifest: `molit/sale/YYYY/YYYYMM-summary.json`, `YYYYMM-manifest.json`
+- 전월세 CSV/요약/manifest: `molit/rent/YYYY/` 아래 동일 규칙
+
+월별 자동수집은 검증이 끝난 CSV를 R2로 업로드하도록 구성합니다. 과거자료 backfill은 `.github/workflows/backfill-molit-apartment-history.yml`에서 매매 또는 전월세를 선택해 최대 3개월 범위씩 실행합니다. 실패 지역이 있는 월은 정규화 스크립트가 완전 자료로 표시하지 않으며, R2 업로더는 실패 지역이 0인 요약만 저장합니다.
+
+보관 자료의 공개 조회는 Vercel API `/api/archive-list`와 `/api/archive-data`를 거치며, R2 자격증명은 서버/GitHub Actions secrets에만 저장합니다. 브라우저에서 R2 비밀키를 사용하지 않습니다. 매매·전월세 페이지에서 보관월을 선택해 월별 CSV.gz를 받을 수 있습니다.
+
+주의: 과거 backfill은 현재 공식 시군구 코드 목록을 기준으로 실행합니다. 과거 행정구역 통폐합·법정동/시군구 코드 변경으로 오래된 자료가 누락될 가능성이 있으므로, 연도별 수집 완료 후 지역 코드 이력과 월별 expected district coverage를 추가 검증해야 합니다. 따라서 2006년 이후 전 기간이 이미 완전 수집됐다고 간주해서는 안 됩니다.
+
+초기 공개 요약 기준월: 202611. R2가 설정된 이후 매월 자동 수집분과 수동 backfill 자료가 별도 월별 객체로 누적됩니다.
 
 ## 월별 가격 통계 필드
 

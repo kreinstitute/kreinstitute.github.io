@@ -302,7 +302,7 @@
     const rentRows=Array.isArray(rentPayload?.rows)?rentPayload.rows:[];
     const availableRentMonths=rentRows.filter(row=>row.count>0);
     const rentTrend=availableRentMonths.length?availableRentMonths.map(row=>
-      '<div class="krei-rent-trend-row"><span>'+escapeHtml(row.month)+'</span><b>전세 '+Number(row.jeonseCount||0)+'건</b><b>월세 '+Number(row.monthlyCount||0)+'건</b><small>보증금 중위 '+escapeHtml(formatPrice(row.medianDeposit))+' · 월세 중위 '+escapeHtml(formatPrice(row.medianMonthlyRent))+'</small></div>'
+      '<div class="krei-rent-trend-row"><span>'+escapeHtml(row.month)+'</span><b>전세 '+Number(row.jeonseCount||0)+'건</b><b>월세 '+Number(row.monthlyCount||0)+'건</b><small>보증금 중위 '+escapeHtml(formatPrice(row.medianJeonseDeposit))+" / 월세보증금 "+escapeHtml(formatPrice(row.medianMonthlyDeposit))+' · 월세 중위 '+escapeHtml(formatPrice(row.medianMonthlyRent))+'</small></div>'
     ).join(""):'<p class="krei-detail-empty">최근 12개월 매칭 전월세 신고자료가 없습니다.</p>';
     const rentTransactions=(rentPayload?.transactions||[]).slice(0,4);
     const rentTransactionList=rentTransactions.length?rentTransactions.map(tx=>{

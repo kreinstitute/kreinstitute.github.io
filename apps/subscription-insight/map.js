@@ -6,10 +6,12 @@
   const searchButton = byId("map-search-button");
   const status = byId("map-status");
   const resultsBox = byId("map-results");
+  const marketPanel = byId("map-market-panel");
   let map = null;
   let markers = [];
   let infoWindow = null;
   let ready = false;
+  let regionCodesPromise = null;
 
   function setStatus(message, kind) {
     status.textContent = message;
@@ -20,9 +22,38 @@
       "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"
     })[char]);
   }
+  function normalize(value) {
+    return String(value || "").normalize("NFKC").replace(/[\s\u00a0]/g, "").toLowerCase();
+  }
   function clearMarkers() {
     markers.forEach((marker) => marker.setMap(null));
     markers = [];
+  }
+  async function getRegionCodes() {
+    if (!regionCodesPromise) {
+      regionCodesPromise = fetch("./region-codes.json", { cache: "force-cache" }).then((response) => {
+        if (!response.ok) throw new Error("지역코드 목록을 불러오지 못했습니다.");
+        return response.json();
+      });
+    }
+    return regionCodesPromise;
+  }
+  async function resolveRegion(item) {
+    const address = item.roadAddress || item.address || item.jibunAddress || "";
+    const addressKey = normalize(address);
+    const elements = (item.addressElements || []).map((element) => element.longName || "").filter(Boolean);
+    const elementKey = normalize(elements.join(" "));
+    const candidates = await getRegionCodes();
+    const matches = candidates.filter((entry) => {
+      const regionKey = normalize(entry.region_name);
+      return addressKey.includes(regionKey) || elementKey.includes(regionKey);
+    }).sort((a, b) => normalize(b.region_name).length - normalize(a.region_name).length);
+    if (matches.length) return matches[0];
+    const district = elements.find((name) => /[시군구]$/.test(name));
+    if (!district) return null;
+    const districtKey = normalize(district);
+    const fallback = candidates.filter((entry) => normalize(entry.region_name).endsWith(districtKey));
+    return fallback.length === 1 ? fallback[0] : null;
   }
   function selectPlace(item, index) {
     const position = new naver.maps.LatLng(Number(item.y), Number(item.x));
@@ -31,21 +62,60 @@
     const marker = markers[index];
     if (marker) naver.maps.Event.trigger(marker, "click");
   }
+  async function showRegionalTransactions(item, button) {
+    button.disabled = true;
+    button.textContent = "거래자료 조회 중…";
+    marketPanel.hidden = false;
+    marketPanel.innerHTML = '<p class="map-market-loading">해당 지역의 최근 6개월 실거래 자료를 조회하고 있습니다.</p>';
+    try {
+      const region = await resolveRegion(item);
+      if (!region) throw new Error("검색 주소에서 공식 시·군·구 코드를 찾지 못했습니다. 도로명 또는 지번 주소를 더 구체적으로 검색해 주세요.");
+      const params = new URLSearchParams({
+        market: "sale",
+        lawdCode: region.lawd_cd,
+        months: "6",
+        regionName: region.region_name
+      });
+      const response = await fetch("/api/market-insight?" + params.toString(), { cache: "no-store" });
+      const payload = await response.json();
+      if (!response.ok) throw new Error(payload.message || "실거래 자료를 불러오지 못했습니다.");
+      const rows = payload.rows || [];
+      const format = (value) => value == null ? "자료 없음" : Math.round(value).toLocaleString("ko-KR") + "만원/㎡";
+      const months = rows.map((row) => '<div class="map-market-month"><span>' + escapeHtml(row.month) + '</span><b>' + escapeHtml(String(row.count)) + '건</b><strong>' + escapeHtml(format(row.medianPricePerSqm)) + '</strong></div>').join("");
+      const latest = rows.slice().reverse().find((row) => row.count > 0);
+      const coverageWarning = payload.dataCoverage?.complete === false
+        ? '<p class="map-market-warning">일부 월의 자료가 조회 한도에 도달했습니다. 해당 월 수치는 일부 표본일 수 있습니다.</p>'
+        : "";
+      marketPanel.innerHTML =
+        '<div class="map-market-heading"><div><span>REGIONAL TRANSACTION SNAPSHOT</span><h3>' + escapeHtml(region.region_name) + '</h3></div><button type="button" class="map-market-close" aria-label="닫기">×</button></div>' +
+        '<p class="map-market-summary">' + (latest ? '최근 거래월 ' + escapeHtml(latest.month) + ' · ' + latest.count.toLocaleString("ko-KR") + '건 · 중위 단가 ' + escapeHtml(format(latest.medianPricePerSqm) ) : "최근 6개월 조회된 매매 거래가 없습니다.") + '</p>' +
+        '<div class="map-market-months">' + months + '</div>' + coverageWarning +
+        '<p class="map-market-source">출처: 국토교통부 아파트 매매 실거래가 자료 · 월별 중위 단가(거래금액 ÷ 전용면적). 공식 시세지수나 개별 단지 평가가격이 아닙니다.</p>';
+      marketPanel.querySelector(".map-market-close").addEventListener("click", () => { marketPanel.hidden = true; });
+    } catch (error) {
+      marketPanel.innerHTML = '<div class="map-market-heading"><h3>지역 실거래 자료</h3><button type="button" class="map-market-close" aria-label="닫기">×</button></div><p class="map-market-error">' + escapeHtml(error.message || "조회에 실패했습니다.") + '</p>';
+      marketPanel.querySelector(".map-market-close").addEventListener("click", () => { marketPanel.hidden = true; });
+    } finally {
+      button.disabled = false;
+      button.textContent = "이 지역 실거래 흐름 보기";
+    }
+  }
   function renderResults(items) {
     resultsBox.replaceChildren();
     items.forEach((item, index) => {
       const address = item.roadAddress || item.address || item.jibunAddress || "주소 정보 없음";
       const name = item.title ? item.title.replace(/<[^>]*>/g, "") : address;
-      const card = document.createElement("button");
-      card.type = "button";
+      const card = document.createElement("article");
       card.className = "map-result-card";
-      card.innerHTML = '<strong>' + escapeHtml(name) + '</strong><span>' + escapeHtml(address) + '</span><small>지도에서 위치 보기 →</small>';
-      card.addEventListener("click", () => selectPlace(item, index));
+      card.innerHTML = '<strong>' + escapeHtml(name) + '</strong><span>' + escapeHtml(address) + '</span><div class="map-result-actions"><button type="button" class="map-result-select">지도에서 위치 보기</button><button type="button" class="map-result-market">이 지역 실거래 흐름 보기</button></div>';
+      card.querySelector(".map-result-select").addEventListener("click", () => selectPlace(item, index));
+      card.querySelector(".map-result-market").addEventListener("click", (event) => showRegionalTransactions(item, event.currentTarget));
       resultsBox.append(card);
     });
   }
   function addResults(items) {
     clearMarkers();
+    marketPanel.hidden = true;
     if (!items.length) {
       resultsBox.innerHTML = '<div class="map-empty">검색 결과가 없습니다. 단지명 대신 도로명 또는 지번 주소로 검색해 보세요.</div>';
       setStatus("검색 결과가 없습니다.", "error");
@@ -73,7 +143,7 @@
     } else {
       map.fitBounds(bounds, { top: 70, right: 50, bottom: 70, left: 50 });
     }
-    setStatus(items.length + "개의 위치를 찾았습니다. 결과를 선택해 지도에서 확인하세요.", "success");
+    setStatus(items.length + "개의 위치를 찾았습니다. 위치 또는 지역 실거래 흐름을 선택하세요.", "success");
   }
   function searchAddress(query) {
     if (!ready || !query.trim()) return;

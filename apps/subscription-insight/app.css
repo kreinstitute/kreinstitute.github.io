@@ -460,3 +460,22 @@
 .krei-rent-trend-row>span{color:#6f7d86}
 .krei-rent-trend-row>b{text-align:right;color:#405467;font-size:8px}
 .krei-rent-trend-row>small{grid-column:1/-1;color:#87929a;font-size:7px;line-height:1.45;text-align:right}
+
+
+/* Apartment investment and rental cash-flow calculator */
+.krei-roi-calculator{display:grid;gap:8px;padding:10px;border:1px solid #d9ceb8;border-radius:5px;background:#fbfaf6}
+.krei-roi-heading{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.krei-roi-heading h4{margin:0;color:#14283f;font-size:11px}
+.krei-roi-heading span{color:#9a8359;font-size:7px;font-weight:700;letter-spacing:.4px}
+.krei-roi-inputs{display:grid;grid-template-columns:1fr 1fr;gap:7px}
+.krei-roi-inputs label{display:grid;gap:4px;color:#697680;font-size:8px;font-weight:700}
+.krei-roi-inputs input,.krei-roi-inputs select{width:100%;min-width:0;box-sizing:border-box;padding:7px 6px;border:1px solid #dfe3e1;border-radius:3px;background:#fff;color:#24384a;font:9px "Noto Sans KR",sans-serif}
+.krei-roi-results{display:grid;grid-template-columns:1fr 1fr;gap:5px}
+.krei-roi-results>div{display:grid;gap:3px;padding:7px;background:#fff;border:1px solid #e8e8e2}
+.krei-roi-results small{color:#77838c;font-size:7px}
+.krei-roi-results strong{color:#14283f;font-size:10px;overflow-wrap:anywhere}
+.krei-roi-results>div:nth-child(5),.krei-roi-results>div:nth-child(6){background:#f4f6f4}
+.krei-roi-note,.krei-roi-footnote{margin:0;font-size:7px;line-height:1.55}
+.krei-roi-note{padding:7px;background:#f2f4f1;color:#435b4d}
+.krei-roi-footnote{color:#87929a}
+@media(max-width:640px){.krei-roi-inputs{gap:6px}.krei-roi-inputs input,.krei-roi-inputs select{font-size:8px}.krei-roi-results strong{font-size:9px}}

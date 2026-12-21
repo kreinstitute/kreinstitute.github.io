@@ -556,7 +556,7 @@
   }
   let priceSignalMetric="sale";
   let priceSignalRowsByMetric={sale:[],deposit:[],rent:[]};
-  let priceSignalHistoryComplete=false;
+  let priceSignalCompleteByMetric={sale:false,deposit:false,rent:false};
   const priceMetricFields={
     sale:{value:"median_price_per_sqm_10k_krw",count:"price_sample_count",unit:english?"KRW 10k / sq. m":"만원/㎡",label:english?"Sale price / sq. m":"매매 ㎡당 가격"},
     deposit:{value:"median_deposit_10k_krw",count:"deposit_sample_count",unit:english?"KRW 10k":"만원",label:english?"Rental deposit":"전월세 보증금"},
@@ -592,8 +592,8 @@
     if(!body||!summary)return;
     const field=priceMetricFields[priceSignalMetric];
     if(!rows.length){
-      summary.textContent=priceSignalHistoryComplete?(english?"No regions currently meet the price-sample thresholds and movement filter.":"현재 표본 기준과 변동 기준을 충족하는 지역이 없습니다."):(english?"Insufficient monthly price archives or samples. Four consecutive monthly summaries are required.":"월별 가격 이력 또는 표본이 부족합니다. 최근 월과 직전 3개월의 가격 자료가 필요합니다.");
-      body.innerHTML='<tr><td colspan="5" class="table-empty">'+(priceSignalHistoryComplete?(english?"No qualifying price signals.":"조건을 충족하는 가격 신호가 없습니다."):(english?"Waiting for four monthly price summaries.":"4개월 가격 요약자료 누적을 기다리고 있습니다."))+'</td></tr>';
+      summary.textContent=priceSignalCompleteByMetric[priceSignalMetric]?(english?"No regions currently meet the price-sample thresholds and movement filter.":"현재 표본 기준과 변동 기준을 충족하는 지역이 없습니다."):(english?"Insufficient monthly price archives or samples. Four consecutive monthly summaries are required.":"월별 가격 이력 또는 표본이 부족합니다. 최근 월과 직전 3개월의 가격 자료가 필요합니다.");
+      body.innerHTML='<tr><td colspan="5" class="table-empty">'+(priceSignalCompleteByMetric[priceSignalMetric]?(english?"No qualifying price signals.":"조건을 충족하는 가격 신호가 없습니다."):(english?"Waiting for four monthly price summaries.":"4개월 가격 요약자료 누적을 기다리고 있습니다."))+'</td></tr>';
       return;
     }
     summary.textContent=(english?"Showing regions with at least 10 samples in each month and a movement of at least ±10% versus the prior month or three-month baseline. Metric: ":"매월 표본 10건 이상이며 전월 또는 직전 3개월 평균 대비 ±10% 이상 변동한 지역입니다. 지표: ")+field.label;
@@ -610,8 +610,8 @@
     priceSignalRowsByMetric.sale=results[0].rows;
     priceSignalRowsByMetric.deposit=results[1].rows;
     priceSignalRowsByMetric.rent=results[2].rows;
-    priceSignalHistoryComplete=results.every(function(result){return result.complete;});
-    document.getElementById("price-signal-note").textContent=priceSignalHistoryComplete
+    priceSignalCompleteByMetric={sale:results[0].complete,deposit:results[1].complete,rent:results[2].complete};
+    document.getElementById("price-signal-note").textContent=priceSignalCompleteByMetric[priceSignalMetric]
       ?(english?"At least 10 samples are required in each of four months. The three-month baseline is the simple average of monthly medians; transaction mix affects results. This is not an official price index.":"최근 월과 직전 3개월 각각 표본 10건 이상인 지역만 표시합니다. 3개월 기준은 월별 중위값의 단순 평균이며 거래 구성에 영향을 받습니다. 공식 가격지수가 아닙니다.")
       :(english?"Four consecutive monthly price summaries are required.":"4개월 연속 가격 요약자료가 확보되어야 비교할 수 있습니다.");
     renderPriceSignals();

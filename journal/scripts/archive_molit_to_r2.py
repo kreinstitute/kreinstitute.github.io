@@ -144,7 +144,7 @@ def main():
         raise SystemExit("ERROR: set R2_ACCOUNT_ID, R2_BUCKET, R2_ACCESS_KEY_ID, and R2_SECRET_ACCESS_KEY")
     prefix = f"molit/{args.dataset}/{args.month[:4]}/{args.month}"
     objects = [
-        (f"{prefix}.csv.gz", compressed, "text/csv; charset=utf-8", "gzip"),
+        (f"{prefix}.csv.gz", compressed, "application/gzip", None),
         (f"{prefix}-summary.json", args.summary.read_bytes(), "application/json; charset=utf-8", None),
         (f"{prefix}-manifest.json", (json.dumps(manifest, ensure_ascii=False, indent=2) + "\n").encode("utf-8"), "application/json; charset=utf-8", None),
     ]

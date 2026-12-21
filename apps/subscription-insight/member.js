@@ -391,6 +391,12 @@
       catch (_) { throw new Error(isEnglish ? "The market service returned an unreadable response." : "지역시장 서비스에서 올바른 응답을 받지 못했습니다."); }
       if (!response.ok) throw new Error(payload.message || (isEnglish ? "Could not retrieve regional market data." : "지역시장 데이터를 조회하지 못했습니다."));
       results.replaceChildren();
+      if (payload.dataCoverage && payload.dataCoverage.complete === false) {
+        const months = (payload.dataCoverage.truncatedMonths || []).map(row => row.month).join(", ");
+        appendWatchlistText(results, "p", "watchlist-data-warning", isEnglish
+          ? "Partial source data: the API page limit was reached in " + months + ". Transaction counts and median prices may be understated."
+          : "일부 자료 누락 가능성: " + months + "은 국토부 API 페이지 한도에 도달했습니다. 해당 월의 거래 건수와 중위가격이 실제보다 적게 집계됐을 수 있습니다.");
+      }
 
       const rows = Array.isArray(payload.rows) ? payload.rows.slice(-6).reverse() : [];
       const latest = (payload.rows || []).slice().reverse().find(row => row.count > 0);
@@ -494,6 +500,12 @@
       const totalCount = Number(payload.matchedTransactionCount) ||
         (Array.isArray(payload.rows) ? payload.rows.reduce((sum, row) => sum + (Number(row.count) || 0), 0) : 0);
       const displayedTransactions = Math.min(transactions.length, 10);
+      if (payload.dataCoverage && payload.dataCoverage.complete === false) {
+        const months = (payload.dataCoverage.truncatedMonths || []).map(row => row.month).join(", ");
+        appendWatchlistText(results, "p", "watchlist-data-warning", isEnglish
+          ? "Partial source data: the API page limit was reached in " + months + ". Apartment and regional statistics may be incomplete."
+          : "일부 자료 누락 가능성: " + months + "은 국토부 API 페이지 한도에 도달했습니다. 단지·지역 가격 통계가 일부 거래만 반영했을 수 있습니다.");
+      }
       appendWatchlistText(results, "p", "watchlist-transaction-summary",
         isEnglish
           ? "Matched transactions in the last 12 months: " + totalCount + " (showing the latest " + displayedTransactions + ")."

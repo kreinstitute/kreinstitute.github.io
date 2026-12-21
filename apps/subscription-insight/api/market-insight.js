@@ -47,14 +47,21 @@ async function getMonth(config,key,code,ym,kind){
   const rc=tag(xml,"resultCode");
   if(rc&&rc!=="000"&&rc!=="00"){const err=new Error(tag(xml,"resultMsg")||"공공데이터 API 응답 오류");err.code=/SERVICE_ACCESS_DENIED|SERVICE_KEY|PERMISSION_DENIED/.test(xml)?"MOLIT_API_DENIED":"MOLIT_API_ERROR";throw err;}
   const parse=kind==="rent"?parseRentItem:parseSaleItem;
-  const first=itemsFrom(xml).map(parse).filter(row=>!row.cancelled&&(kind==="rent"?(row.area>0&&row.deposit>=0&&row.monthlyRent>=0):(row.amount>0&&row.area>0)));
-  const total=Number(tag(xml,"totalCount"))||first.length;const all=first.slice();const pages=Math.min(5,Math.ceil(total/1000));
+  const firstItems=itemsFrom(xml);
+  const first=firstItems.map(parse).filter(row=>!row.cancelled&&(kind==="rent"?(row.area>0&&row.deposit>=0&&row.monthlyRent>=0):(row.amount>0&&row.area>0)));
+  const total=Number(tag(xml,"totalCount"))||firstItems.length;
+  const all=first.slice();
+  let fetchedRecordCount=firstItems.length;
+  const pages=Math.min(5,Math.ceil(total/1000));
   for(let p=2;p<=pages;p++){
     const q=new URLSearchParams({serviceKey:key,LAWD_CD:code,DEAL_YMD:ym,pageNo:String(p),numOfRows:"1000"});
     const more=await fetch(config.url+"?"+q.toString(),{headers:{Accept:"application/xml,text/xml,*/*"},signal:AbortSignal.timeout(20000)});
     const moreXml=await more.text();if(!more.ok)throw new Error("국토교통부 API 페이지 조회 오류");
-    all.push.apply(all,itemsFrom(moreXml).map(parse).filter(row=>!row.cancelled&&(kind==="rent"?(row.area>0&&row.deposit>=0&&row.monthlyRent>=0):(row.amount>0&&row.area>0))));
+    const moreItems=itemsFrom(moreXml);
+    fetchedRecordCount+=moreItems.length;
+    all.push.apply(all,moreItems.map(parse).filter(row=>!row.cancelled&&(kind==="rent"?(row.area>0&&row.deposit>=0&&row.monthlyRent>=0):(row.amount>0&&row.area>0))));
   }
+  all.coverage={totalCount:total,fetchedCount:fetchedRecordCount,truncated:fetchedRecordCount<total,pagesFetched:pages};
   return all;
 }
 async function limitedMap(items,limit,worker){const results=new Array(items.length);let next=0;async function run(){while(true){const i=next++;if(i>=items.length)return;results[i]=await worker(items[i]);}}await Promise.all(Array.from({length:Math.min(limit,items.length)},run));return results;}
@@ -99,6 +106,12 @@ export default async function handler(req,res){
     const tasks=[];requested.forEach(ym=>codes.forEach(code=>tasks.push({ym,code})));
     const fetched=await limitedMap(tasks,10,item=>getMonth(config,key,item.code,item.ym,kind));
     const rawGrouped=requested.map(ym=>fetched.filter((rows,i)=>tasks[i].ym===ym).flat());
+    const dataCoverage=requested.map(ym=>{
+      const monthResults=fetched.filter((rows,i)=>tasks[i].ym===ym);
+      const totalCount=monthResults.reduce((sum,rows)=>sum+(rows.coverage?.totalCount||0),0);
+      const fetchedCount=monthResults.reduce((sum,rows)=>sum+(rows.coverage?.fetchedCount||0),0);
+      return {month:ym.slice(0,4)+"-"+ym.slice(4,6),totalCount,fetchedCount,truncated:monthResults.some(rows=>rows.coverage?.truncated)};
+    });
     const grouped=normalizedApartmentName?rawGrouped.map(rows=>rows.filter(row=>normalizeApartmentName(row.aptName)===normalizedApartmentName)):rawGrouped;
     const base=requested.map((ym,i)=>{
       const tx=grouped[i]||[];
@@ -131,6 +144,12 @@ export default async function handler(req,res){
       });
     }
     const payload={region:{code:codes.length===1?codes[0]:null,codes,name:regionName},market,periodMonths:months,source:{name:config.source,url:config.sourceUrl,unit:kind==="rent"?"만원":"만원/㎡"},method:normalizedApartmentName?"단지명 완전 일치 거래만 집계(공백 제외), 계약 취소 거래 제외":kind==="rent"?"월별 전월세 계약 건수, 보증금 및 월세 중위값":"월별 계약 건수 및 신고금액/전용면적의 중위값",fetchedAt:new Date().toISOString(),rows};
+    payload.dataCoverage={
+      complete:!dataCoverage.some(row=>row.truncated),
+      truncatedMonths:dataCoverage.filter(row=>row.truncated),
+      pageLimitPerRegionMonth:5,
+      pageSize:1000
+    };
     if(normalizedApartmentName){
       const matched=grouped.flat();
       const withUnitPrice=matched.map(x=>Object.assign({},x,{unitPricePerSqm:x.amount/x.area}));

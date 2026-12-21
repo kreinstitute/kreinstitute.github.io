@@ -214,7 +214,7 @@
   async function populateHeatmapProvince() {
     try {
       const rows=await getRegionCodes();
-      const provinces=Array.from(new Set(rows.map(row=>String(row.region_name||"").split(/\\s+/)[0]).filter(Boolean))).sort((a,b)=>a.localeCompare(b,"ko"));
+      const provinces=Array.from(new Set(rows.map(row=>String(row.region_name||"").split(/\s+/)[0]).filter(Boolean))).sort((a,b)=>a.localeCompare(b,"ko"));
       const fragment=document.createDocumentFragment();
       provinces.forEach(name=>{
         const option=document.createElement("option");option.value=name;option.textContent=name;fragment.append(option);
@@ -473,7 +473,7 @@
     setStatus(province+" 아파트 가격 분포를 분석하고 있습니다.");
     try {
       const allRegions=await getRegionCodes();
-      const selected=allRegions.filter(row=>String(row.region_name||"").split(/\\s+/)[0]===province);
+      const selected=allRegions.filter(row=>String(row.region_name||"").split(/\s+/)[0]===province);
       if(!selected.length)throw new Error("선택한 시·도의 행정구역 코드가 없습니다.");
       const batches=[];
       for(let i=0;i<selected.length;i+=50)batches.push(selected.slice(i,i+50));

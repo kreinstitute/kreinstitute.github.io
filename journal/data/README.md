@@ -48,7 +48,7 @@ R2 객체 경로:
 - 매매 요약·검증 manifest: `molit/sale/YYYY/YYYYMM-summary.json`, `YYYYMM-manifest.json`
 - 전월세 CSV/요약/manifest: `molit/rent/YYYY/` 아래 동일 규칙
 
-월별 자동수집은 검증이 끝난 CSV를 R2로 업로드하도록 구성합니다. 과거자료 backfill은 `.github/workflows/backfill-molit-apartment-history.yml`에서 매매 또는 전월세를 선택해 최대 3개월 범위씩 실행합니다. 실패 지역이 있는 월은 정규화 스크립트가 완전 자료로 표시하지 않으며, R2 업로더는 실패 지역이 0인 요약만 저장합니다.
+월별 자동수집은 검증이 끝난 CSV를 R2로 업로드하도록 구성합니다. 과거자료 backfill은 `.github/workflows/backfill-molit-apartment-history.yml`에서 매매 또는 전월세 및 전체 기간을 선택해 3개월씩 자동 연속 실행합니다. 최대 252개월(21년) 범위까지 요청할 수 있고, 매 3개월 구간의 수집·검증·R2 업로드가 성공해야 다음 구간을 예약합니다. 실패 지역이 있는 월은 정규화 스크립트가 완전 자료로 표시하지 않으며, R2 업로더는 실패 지역이 0인 요약만 저장합니다.
 
 보관 자료의 공개 조회는 Vercel API `/api/archive-list`와 `/api/archive-data`를 거치며, R2 자격증명은 서버/GitHub Actions secrets에만 저장합니다. 브라우저에서 R2 비밀키를 사용하지 않습니다. 매매·전월세 페이지에서 보관월을 선택해 월별 CSV.gz를 받을 수 있습니다.
 

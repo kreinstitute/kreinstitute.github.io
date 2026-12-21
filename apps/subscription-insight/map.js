@@ -323,6 +323,7 @@
     });
   }
   async function showRegionalTransactions(item,button) {
+    const originalButtonText=button.textContent||"이 지역 실거래 흐름 보기";
     button.disabled=true; button.textContent="거래자료 조회 중…"; marketPanel.hidden=false;
     marketPanel.innerHTML='<p class="map-market-loading">해당 지역의 최근 6개월 실거래 자료를 조회하고 있습니다.</p>';
     try {
@@ -343,7 +344,7 @@
     } catch(error) {
       marketPanel.innerHTML='<div class="map-market-heading"><h3>지역 실거래 자료</h3><button type="button" class="map-market-close" aria-label="닫기">×</button></div><p class="map-market-error">'+escapeHtml(error.message||"조회에 실패했습니다.")+'</p>';
       marketPanel.querySelector(".map-market-close").addEventListener("click",()=>{marketPanel.hidden=true;});
-    } finally {button.disabled=false;button.textContent="이 지역 실거래 흐름 보기";}
+    } finally {button.disabled=false;button.textContent=originalButtonText;}
   }
   function renderSearchResults(items) {
     resultsBox.replaceChildren();

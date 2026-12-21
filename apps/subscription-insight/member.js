@@ -183,6 +183,36 @@
       : "무료 준회원 계정입니다. 내 청약 조건과 가점·자금 정보를 저장하고 불러올 수 있습니다.";
   }
 
+  async function refreshProfileStatus() {
+    const state = byId("member-profile-state");
+    const updated = byId("member-profile-updated");
+    const tier = byId("member-dashboard-tier");
+    if (tier) tier.textContent = currentTier === "regular" ? (isEnglish ? "Full Member" : "정회원") : (isEnglish ? "Associate" : "준회원");
+    if (!client || !currentUser || !state || !updated) return;
+    state.textContent = isEnglish ? "Checking" : "확인 중";
+    try {
+      const { data, error } = await client.from("member_profiles")
+        .select("updated_at")
+        .eq("user_id", currentUser.id)
+        .maybeSingle();
+      if (error) throw error;
+      if (!data) {
+        state.textContent = isEnglish ? "Not saved yet" : "아직 저장 전";
+        updated.textContent = isEnglish ? "Enter your details and save them on the profile page." : "청약정보 페이지에서 조건을 입력하고 저장해 주세요.";
+        return;
+      }
+      state.textContent = isEnglish ? "Saved" : "저장 완료";
+      const date = data.updated_at ? new Date(data.updated_at) : null;
+      updated.textContent = date && !Number.isNaN(date.getTime())
+        ? (isEnglish ? "Last saved: " : "마지막 저장: ") + date.toLocaleString(isEnglish ? "en-US" : "ko-KR")
+        : (isEnglish ? "Your profile is stored in your account." : "회원 계정에 청약 프로필이 저장되어 있습니다.");
+    } catch (error) {
+      console.warn("KREI profile status lookup failed:", error);
+      state.textContent = isEnglish ? "Unavailable" : "확인 불가";
+      updated.textContent = isEnglish ? "Profile storage settings may need checking." : "프로필 저장 설정을 확인해 주세요.";
+    }
+  }
+
   async function renderSession(session) {
     currentUser = session?.user || null;
     const signedIn = Boolean(currentUser);
@@ -202,6 +232,7 @@
     byId("member-account-name").textContent = displayName + (isEnglish ? "" : "님");
     byId("member-account-email").textContent = currentUser.email || "";
     await refreshTier();
+    await refreshProfileStatus();
     setMessage("로그인되었습니다. 내 청약정보 영역에서 저장 또는 불러오기를 이용하세요.", "success");
     setDataStatus("로그인 완료 · 저장된 정보가 있으면 불러오기를 눌러 확인하세요.", "success");
   }

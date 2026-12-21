@@ -60,6 +60,9 @@ document.querySelectorAll("[data-backfill]").forEach(button=>button.addEventList
  const first=monthNumber(start),last=monthNumber(end);
  if(first===null||last===null||last<first){say($("backfill-message"),"시작 월과 종료 월을 올바르게 선택해 주세요.","error");return;}
  if(last-first+1>252){say($("backfill-message"),"한 번에 최대 21년(252개월) 범위까지 요청할 수 있어요.","error");return;}
+ const today=new Date();const previousMonth=new Date(today.getFullYear(),today.getMonth(),1);previousMonth.setMonth(previousMonth.getMonth()-1);
+ const latestCompleted=previousMonth.getFullYear()*12+previousMonth.getMonth();
+ if(last>latestCompleted){say($("backfill-message"),"완료된 계약월까지만 수집할 수 있어요. 최신 대상월은 "+previousMonth.getFullYear()+"-"+String(previousMonth.getMonth()+1).padStart(2,"0")+"입니다.","error");return;}
  const dataset=button.dataset.backfill;
  const startMonth=start.replace("-",""),endMonth=end.replace("-","");
  const label=dataset==="sale"?"매매":"전월세";

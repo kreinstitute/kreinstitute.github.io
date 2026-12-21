@@ -30,6 +30,7 @@ function numeric(value){return Number(String(value||"").replace(/,/g,"").replace
 function median(values){const a=values.filter(Number.isFinite).sort((x,y)=>x-y);if(!a.length)return null;const m=Math.floor(a.length/2);return a.length%2?a[m]:(a[m-1]+a[m])/2;}
 function change(current,previous){if(!Number.isFinite(current)||!Number.isFinite(previous)||previous===0)return null;return Math.round((current-previous)/previous*10000)/100;}
 function monthList(count){const now=new Date();const latest=new Date(Date.UTC(now.getUTCFullYear(),now.getUTCMonth()-1,1));const result=[];for(let i=count-1;i>=0;i--){const d=new Date(Date.UTC(latest.getUTCFullYear(),latest.getUTCMonth()-i,1));result.push(String(d.getUTCFullYear())+String(d.getUTCMonth()+1).padStart(2,"0"));}return result;}
+function normalizeApartmentName(value){return String(value||"").normalize("NFKC").toLocaleLowerCase("ko-KR").replace(/[\\s\\u00a0]/g,"");}
 function parseSaleItem(item){
   const amount=numeric(tag(item,"dealAmount"));const area=numeric(tag(item,"excluUseAr"));
   return {amount,area,cancelled:Boolean(tag(item,"cdealType")),aptName:tag(item,"aptNm"),year:tag(item,"dealYear"),month:tag(item,"dealMonth"),day:tag(item,"dealDay"),floor:tag(item,"floor"),buildYear:tag(item,"buildYear"),umdName:tag(item,"umdNm"),jibun:tag(item,"jibun"),dealType:tag(item,"dealingGbn"),registeredAt:tag(item,"rgstDate"),dong:tag(item,"aptDong")};
@@ -71,8 +72,10 @@ export default async function handler(req,res){
   if(!key)return send(res,503,{error:"MOLIT_NOT_CONFIGURED",keyName:config.key,message:config.key+" 환경변수가 설정되지 않았습니다."});
   const singleCode=String(req.query.lawdCode||"");
   const codes=String(req.query.lawdCodes||singleCode).split(",").map(x=>x.trim()).filter(Boolean);
-  const months=Number(req.query.months||12);const regionName=String(req.query.regionName||"").slice(0,100);
+  const months=Number(req.query.months||12);const regionName=String(req.query.regionName||"").slice(0,100);const apartmentName=String(req.query.aptName||"").trim().slice(0,100);const normalizedApartmentName=normalizeApartmentName(apartmentName);
   if(!codes.length||codes.length>60||codes.some(code=>!/^[0-9]{5}$/.test(code)))return send(res,400,{error:"INVALID_REGION",message:"지역코드는 5자리 시군구 코드 1~60개여야 합니다."});
+  if(apartmentName&&market!=="sale-detail")return send(res,400,{error:"INVALID_APARTMENT_FILTER",message:"아파트 단지명 필터는 sale-detail 조회에서만 사용할 수 있습니다."});
+  if(req.query.aptName!==undefined&&!normalizedApartmentName)return send(res,400,{error:"INVALID_APARTMENT_NAME",message:"조회할 아파트 단지명을 입력해 주세요."});
   if(![6,12,24].includes(months))return send(res,400,{error:"INVALID_PERIOD",message:"조회기간은 6, 12, 24개월 중 하나여야 합니다."});
   const requestedTaskCount=codes.length*months;
   const MAX_REGION_MONTH_REQUESTS=300;
@@ -95,7 +98,8 @@ export default async function handler(req,res){
     const requested=monthList(months);const kind=market==="rent"?"rent":"sale";
     const tasks=[];requested.forEach(ym=>codes.forEach(code=>tasks.push({ym,code})));
     const fetched=await limitedMap(tasks,10,item=>getMonth(config,key,item.code,item.ym,kind));
-    const grouped=requested.map(ym=>fetched.filter((rows,i)=>tasks[i].ym===ym).flat());
+    const rawGrouped=requested.map(ym=>fetched.filter((rows,i)=>tasks[i].ym===ym).flat());
+    const grouped=normalizedApartmentName?rawGrouped.map(rows=>rows.filter(row=>normalizeApartmentName(row.aptName)===normalizedApartmentName)):rawGrouped;
     const base=requested.map((ym,i)=>{
       const tx=grouped[i]||[];
       if(kind==="rent"){
@@ -110,10 +114,13 @@ export default async function handler(req,res){
       if(kind==="rent")return Object.assign({},r,{volumeChangePct:prev?change(r.count,prev.count):null,depositChangePct:prev&&r.medianDeposit!=null&&prev.medianDeposit!=null?change(r.medianDeposit,prev.medianDeposit):null,rentChangePct:prev&&r.medianMonthlyRent!=null&&prev.medianMonthlyRent!=null?change(r.medianMonthlyRent,prev.medianMonthlyRent):null});
       return Object.assign({},r,{volumeChangePct:prev?change(r.count,prev.count):null,priceChangePct:prev&&r.medianPricePerSqm!=null&&prev.medianPricePerSqm!=null?change(r.medianPricePerSqm,prev.medianPricePerSqm):null});
     });
-    const payload={region:{code:codes.length===1?codes[0]:null,codes,name:regionName},market,periodMonths:months,source:{name:config.source,url:config.sourceUrl,unit:kind==="rent"?"만원":"만원/㎡"},method:kind==="rent"?"월별 전월세 계약 건수, 보증금 및 월세 중위값":"월별 계약 건수 및 신고금액/전용면적의 중위값",fetchedAt:new Date().toISOString(),rows};
+    const payload={region:{code:codes.length===1?codes[0]:null,codes,name:regionName},market,periodMonths:months,source:{name:config.source,url:config.sourceUrl,unit:kind==="rent"?"만원":"만원/㎡"},method:normalizedApartmentName?"단지명 완전 일치 거래만 집계(공백 제외), 계약 취소 거래 제외":kind==="rent"?"월별 전월세 계약 건수, 보증금 및 월세 중위값":"월별 계약 건수 및 신고금액/전용면적의 중위값",fetchedAt:new Date().toISOString(),rows};
+    if(normalizedApartmentName)payload.matchedApartmentName=apartmentName;
     if(market==="sale-detail"){
-      const transactions=grouped.flat().sort((a,b)=>(b.year+b.month+b.day).localeCompare(a.year+a.month+a.day)).slice(0,300).map(x=>({aptName:x.aptName,contractMonth:x.year+"-"+String(x.month).padStart(2,"0"),dealDate:x.year+"-"+String(x.month).padStart(2,"0")+"-"+String(x.day).padStart(2,"0"),amount:x.amount,area:x.area,floor:x.floor,buildYear:x.buildYear,umdName:x.umdName,jibun:x.jibun,dealType:x.dealType,registeredAt:x.registeredAt,dong:x.dong}));
-      payload.transactions=transactions;payload.transactionLimit=300;
+      const transactionLimit=normalizedApartmentName?100:300;
+      const transactions=grouped.flat().sort((a,b)=>(b.year+String(b.month).padStart(2,"0")+String(b.day).padStart(2,"0")).localeCompare(a.year+String(a.month).padStart(2,"0")+String(a.day).padStart(2,"0"))).slice(0,transactionLimit).map(x=>({aptName:x.aptName,contractMonth:x.year+"-"+String(x.month).padStart(2,"0"),dealDate:x.year+"-"+String(x.month).padStart(2,"0")+"-"+String(x.day).padStart(2,"0"),amount:x.amount,area:x.area,floor:x.floor,buildYear:x.buildYear,umdName:x.umdName,jibun:x.jibun,dealType:x.dealType,registeredAt:x.registeredAt,dong:x.dong}));
+      payload.transactions=transactions;payload.transactionLimit=transactionLimit;
+      if(normalizedApartmentName)payload.matchedTransactionCount=grouped.flat().length;
     }
     res.setHeader("Cache-Control","public, s-maxage=21600, stale-while-revalidate=86400");
     return send(res,200,payload);

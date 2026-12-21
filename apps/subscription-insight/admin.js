@@ -51,7 +51,7 @@ document.querySelectorAll("[data-dataset]").forEach(button=>button.addEventListe
  finally{button.disabled=false;}
 }));
 function monthNumber(value){
- const match=String(value||"").match(/^(\\d{4})-(0[1-9]|1[0-2])$/);
+ const match=String(value||"").match(/^(\d{4})-(0[1-9]|1[0-2])$/);
  return match?Number(match[1])*12+Number(match[2])-1:null;
 }
 document.querySelectorAll("[data-backfill]").forEach(button=>button.addEventListener("click",async()=>{

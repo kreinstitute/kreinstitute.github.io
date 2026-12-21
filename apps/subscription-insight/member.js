@@ -108,6 +108,58 @@
     if (saveButton) saveButton.disabled = !enabled;
     if (loadButton) loadButton.disabled = !enabled;
   }
+  
+  function safeNextUrl() {
+    const candidate = new URLSearchParams(window.location.search).get("next");
+    if (!candidate || candidate.startsWith("//")) return null;
+    try {
+      const target = new URL(candidate, window.location.origin);
+      if (target.origin !== window.location.origin) return null;
+      if (target.pathname === window.location.pathname) return null;
+      return target.href;
+    } catch (_) {
+      return null;
+    }
+  }
+
+  async function signInWithProvider(provider) {
+    if (!client) return setMessage("회원 인증 연결을 확인하고 있습니다. 잠시 후 다시 시도해 주세요.", "error");
+    const button = document.querySelector('[data-provider="' + provider + '"]');
+    if (button) button.disabled = true;
+    setMessage("소셜 로그인 페이지로 이동합니다.");
+    try {
+      const { error } = await client.auth.signInWithOAuth({
+        provider: provider === "naver" ? "custom:naver" : provider,
+        options: {
+          redirectTo: window.location.origin + window.location.pathname + window.location.search
+        }
+      });
+      if (error) throw error;
+    } catch (error) {
+      console.error("KREI social sign-in failed:", provider, error);
+      setMessage("소셜 로그인을 시작하지 못했습니다. 공급자 설정과 Redirect URL을 확인해 주세요.", "error");
+      if (button) button.disabled = false;
+    }
+  }
+
+  function configureSocialButtons(config) {
+    const wrap = byId("member-social-login");
+    if (!wrap) return;
+    const providers = {
+      google: config.googleEnabled === true,
+      naver: config.naverEnabled === true,
+      kakao: config.kakaoEnabled === true
+    };
+    Object.entries(providers).forEach(([provider, enabled]) => {
+      const button = wrap.querySelector('[data-provider="' + provider + '"]');
+      if (button) {
+        button.hidden = !enabled;
+        button.addEventListener("click", () => signInWithProvider(provider));
+      }
+    });
+    wrap.dataset.available = Object.values(providers).some(Boolean) ? "true" : "false";
+    wrap.hidden = wrap.dataset.available !== "true" || Boolean(currentUser);
+  }
 
   async function refreshTier() {
     if (!client || !currentUser) return;
@@ -136,6 +188,8 @@
     const signedIn = Boolean(currentUser);
     authForms.hidden = signedIn;
     accountPanel.hidden = !signedIn;
+    const socialLogin = byId("member-social-login");
+    if (socialLogin) socialLogin.hidden = signedIn || socialLogin.dataset.available !== "true";
     setDataButtonsEnabled(signedIn);
 
     if (!signedIn) {
@@ -252,6 +306,8 @@
         return;
       }
 
+      configureSocialButtons(config);
+
       const signupForm = byId("member-signup-form");
       if (signupForm) signupForm.hidden = config.signupEnabled !== true;
       if (config.signupEnabled !== true) {
@@ -268,6 +324,13 @@
       });
 
       client.auth.onAuthStateChange((event, session) => {
+        if (event === "SIGNED_IN") {
+          const nextUrl = safeNextUrl();
+          if (nextUrl) {
+            window.location.replace(nextUrl);
+            return;
+          }
+        }
         if (event === "PASSWORD_RECOVERY") {
           currentUser = session?.user || null;
           authForms.hidden = true;

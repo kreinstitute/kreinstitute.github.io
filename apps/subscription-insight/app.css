@@ -215,3 +215,16 @@
 .member-account-actions{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
 .member-delete-button{border:0;background:transparent;color:#a04d43;font:10px "Noto Sans KR",sans-serif;text-decoration:underline;cursor:pointer;padding:8px 0}
 .member-delete-button:disabled{opacity:.55;cursor:wait}
+
+
+/* Optional social sign-in providers; buttons remain hidden until enabled by deployment config. */
+.member-social-login{margin:0 0 14px;padding:16px;background:#fff;border:1px solid var(--line)}
+.member-social-caption{margin:0 0 10px;color:var(--navy);font-size:11px;font-weight:800;letter-spacing:.04em}
+.member-social-buttons{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.member-social-button{min-height:42px;padding:9px 8px;border:1px solid #dce1e1;border-radius:3px;background:#fff;color:#24384a;font:600 11px "Noto Sans KR",sans-serif;cursor:pointer}
+.member-social-button:hover{border-color:#b8a06a}
+.member-social-button:disabled{opacity:.55;cursor:wait}
+.member-social-button.naver{background:#03c75a;border-color:#03c75a;color:#fff}
+.member-social-button.kakao{background:#fee500;border-color:#fee500;color:#191919}
+.member-social-note{margin:10px 0 0;color:#7a8790;font-size:9px;line-height:1.6}
+@media(max-width:560px){.member-social-buttons{grid-template-columns:1fr}.member-social-button{min-height:40px}}

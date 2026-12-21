@@ -256,7 +256,7 @@
   async function loadNationwideSnapshots(){
     const note=document.getElementById("snapshot-note");
     try{
-      const base="../journal/data/";
+      const base="/journal/data/";
       const responses=await Promise.all([
         fetch(base+"molit/latest-summary.json",{cache:"no-store"}),
         fetch(base+"molit-rent/latest-summary.json",{cache:"no-store"})

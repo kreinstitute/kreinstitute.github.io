@@ -284,3 +284,27 @@
 .watchlist-transaction-error{margin:0;color:#a33b35}
 .watchlist-transaction-loading{margin:0;color:#697586}
 @media(max-width:640px){.watchlist-transaction-button{width:100%}.watchlist-transaction-results{font-size:.78rem}}
+
+
+/* Watchlist regional monitoring and price comparison */
+.watchlist-comparison-panel{display:grid;gap:5px;padding:10px 12px;border:1px solid rgba(191,157,92,.35);border-radius:7px;background:#fbfaf7}
+.watchlist-comparison-panel strong,.watchlist-region-summary{color:#24364a;font-weight:700}
+.watchlist-comparison-panel p,.watchlist-region-summary{margin:0;font-size:.82rem;line-height:1.55}
+.watchlist-price-extremes{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.watchlist-price-extreme{display:grid;gap:4px;padding:9px 10px;border:1px solid #e5e8e8;border-radius:6px;background:#fff}
+.watchlist-price-extreme strong{color:#24364a;font-size:.8rem}
+.watchlist-price-extreme span{color:#667480;font-size:.76rem;line-height:1.5}
+.watchlist-region-months{display:grid;gap:8px}
+.watchlist-region-month{display:grid;grid-template-columns:75px 1fr minmax(110px,1.2fr);align-items:center;gap:8px;font-size:.78rem}
+.watchlist-region-month-label{display:grid;gap:2px}
+.watchlist-region-month-label strong{color:#24364a}
+.watchlist-region-month-label span,.watchlist-region-month small{color:#667480;font-size:.74rem}
+.watchlist-volume-track{height:7px;border-radius:99px;background:#edf0f1;overflow:hidden}
+.watchlist-volume-bar{height:100%;border-radius:99px;background:#b99b63}
+.watchlist-region-month small{text-align:right;line-height:1.4}
+.watchlist-region-summary{padding:8px 10px;border-radius:6px;background:#f7f8fa}
+@media(max-width:560px){
+  .watchlist-price-extremes{grid-template-columns:1fr}
+  .watchlist-region-month{grid-template-columns:68px 1fr;gap:6px}
+  .watchlist-region-month small{grid-column:2;text-align:left}
+}

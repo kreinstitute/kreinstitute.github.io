@@ -25,6 +25,8 @@ jobs:
           node-version: "22"
       - name: Check member script syntax
         run: node --check apps/subscription-insight/member.js
+      - name: Check map script syntax
+        run: node --check apps/subscription-insight/map.js
       - name: Check API module syntax
         run: node --input-type=module --check < apps/subscription-insight/api/market-insight.js
       - name: Validate district code JSON

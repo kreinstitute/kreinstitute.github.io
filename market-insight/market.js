@@ -505,6 +505,7 @@
     }finally{document.getElementById("refresh-button").disabled=false;}
   }
   let signalMarket="sale";
+  let signalHistoryComplete=false;
   let signalRowsByMarket={sale:[],rent:[]};
   function monthOffset(month,offset){
     const year=Number(month.slice(0,4)),m=Number(month.slice(4,6))-1+offset;
@@ -517,9 +518,9 @@
     const prior=await Promise.all(priorMonths.map(async function(month){
       try{const response=await fetch("/journal/data/"+root+"/monthly/"+month+"-summary.json",{cache:"no-store"});if(!response.ok)return null;return await response.json();}catch(e){return null;}
     }));
-    if(prior.some(function(item){return !item;}))return {rows:[],months:priorMonths,complete:false};
-    const maps=prior.map(function(item){return new Map((item.district_transaction_counts||[]).filter(function(d){return d.status==="collected";}).map(function(d){return [d.lawd_cd,Number(d.transaction_rows)||0];}));});
-    const latestMap=new Map((latest.district_transaction_counts||[]).filter(function(d){return d.status==="collected";}).map(function(d){return [d.lawd_cd,d];}));
+    if(prior.some(function(item,index){return !item||item.contract_month!==priorMonths[index];}))return {rows:[],months:priorMonths,complete:false};
+    const maps=prior.map(function(item){return new Map((item.district_transaction_counts||[]).filter(function(d){return d.status!=="failed";}).map(function(d){return [d.lawd_cd,Number(d.transaction_rows)||0];}));});
+    const latestMap=new Map((latest.district_transaction_counts||[]).filter(function(d){return d.status!=="failed";}).map(function(d){return [d.lawd_cd,d];}));
     const previousMap=maps[0];
     const rows=[];
     latestMap.forEach(function(current,code){
@@ -542,8 +543,8 @@
     const summary=document.getElementById("signal-summary");
     if(!body||!summary)return;
     if(!rows.length){
+      summary.textContent=signalHistoryComplete?(english?"No districts currently meet the signal thresholds.":"현재 기준을 충족하는 지역이 없습니다."):(english?"Insufficient archive history. Three preceding monthly summaries are required.":"월별 누적 이력이 부족합니다. 직전 3개월 자료가 쌓인 뒤 분석할 수 있습니다.");
       body.innerHTML='<tr><td colspan="5" class="table-empty">'+(english?"No qualifying signals yet. Three complete prior months are required.":"조건을 충족하는 신호가 없습니다. 직전 3개월의 월별 자료가 모두 필요합니다.")+'</td></tr>';
-      summary.textContent=english?"No districts currently meet the signal thresholds.":"현재 기준을 충족하는 지역이 없습니다.";
       return;
     }
     summary.textContent=english?"Showing up to 12 districts with at least ±30% movement versus both the previous month and the three-month average (minimum baseline: 10 transactions).":"전월 및 이전 3개월 평균 대비 모두 ±30% 이상 변동한 지역 중 최대 12곳입니다. 기준 거래량은 월평균 10건 이상입니다.";
@@ -559,6 +560,7 @@
     signalRowsByMarket.sale=results[0].rows;
     signalRowsByMarket.rent=results[1].rows;
     const complete=results.every(function(result){return result.complete;});
+    signalHistoryComplete=complete;
     document.getElementById("signal-note").textContent=complete
       ?(english?"A signal requires at least ±30% movement versus both the previous month and the prior three-month average, with a baseline of at least 10 transactions per month. Volume does not indicate price direction.":"신호 기준: 전월 및 직전 3개월 평균 대비 모두 ±30% 이상 변동, 직전 3개월 월평균 10건 이상. 거래량 변화는 가격 방향을 의미하지 않습니다.")
       :(english?"Insufficient monthly archive history. Signals will activate after three preceding monthly summaries are available.":"월별 누적 이력이 부족합니다. 직전 3개월 요약자료가 모두 쌓이면 신호 분석이 활성화됩니다.");
@@ -591,7 +593,6 @@
           return "<li><span class='rank-number'>"+(index+1)+"</span><span class='rank-name'>"+label+"</span><strong>"+value+(english?"":"건")+"</strong></li>";
         }).join("")||"<li>"+safe(text.tableEmpty)+"</li>";
       }
-      renderRanking("snapshot-sale-regions",sale.province_transaction_counts);
       renderRanking("snapshot-sale-regions",sale.province_transaction_counts);
       renderRanking("snapshot-rent-regions",rent.province_transaction_counts);
       await prepareMonthlySignals(sale,rent);

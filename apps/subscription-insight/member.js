@@ -27,6 +27,7 @@
   let client = null;
   let currentUser = null;
   let currentTier = "associate";
+  let lawdCodesPromise = null;
 
   if (!authForms || !accountPanel) {
     // Main insight page: keep signup/login on member.html while preserving
@@ -221,6 +222,145 @@
     el.dataset.kind = kind;
   }
 
+
+  async function getLawdCodes() {
+    if (!lawdCodesPromise) {
+      lawdCodesPromise = fetch("./region-codes.json", { cache: "force-cache" })
+        .then(response => {
+          if (!response.ok) throw new Error("지역 코드 목록을 불러오지 못했습니다.");
+          return response.json();
+        })
+        .then(rows => Array.isArray(rows) ? rows : [])
+        .catch(error => {
+          lawdCodesPromise = null;
+          throw error;
+        });
+    }
+    return lawdCodesPromise;
+  }
+
+  function normalizeRegionName(value) {
+    return String(value || "").normalize("NFKC").toLocaleLowerCase("ko-KR").replace(/[\\s\\u00a0]/g, "");
+  }
+
+  function resolveLawdCode(regionName, rows) {
+    const target = normalizeRegionName(regionName);
+    if (!target) return null;
+    const exact = rows.find(row => normalizeRegionName(row.region_name) === target);
+    if (exact) return exact;
+    const partial = rows.filter(row => normalizeRegionName(row.region_name).endsWith(target));
+    return partial.length === 1 ? partial[0] : null;
+  }
+
+  function formatManWon(value) {
+    const amount = Math.round(Number(value) || 0);
+    const eok = Math.floor(amount / 10000);
+    const remainder = amount % 10000;
+    if (eok) return eok + "억" + (remainder ? " " + remainder.toLocaleString("ko-KR") + "만원" : "");
+    return amount.toLocaleString("ko-KR") + "만원";
+  }
+
+  function appendWatchlistText(parent, tagName, className, text) {
+    const element = document.createElement(tagName);
+    if (className) element.className = className;
+    element.textContent = text;
+    parent.append(element);
+    return element;
+  }
+
+  async function loadApartmentTransactions(item, results, trigger) {
+    if (trigger.dataset.loading === "true") return;
+    trigger.dataset.loading = "true";
+    trigger.disabled = true;
+    results.replaceChildren();
+    appendWatchlistText(results, "p", "watchlist-transaction-loading",
+      isEnglish ? "Loading official transaction records..." : "국토교통부 실거래 내역을 조회하고 있습니다.");
+    try {
+      const districts = await getLawdCodes();
+      const district = resolveLawdCode(item.region, districts);
+      if (!district) {
+        throw new Error(isEnglish
+          ? "Select the official city/district name from the region suggestions when saving this apartment."
+          : "지역은 등록 시 공식 시·군·구 명칭을 선택해야 합니다. 예: 서울특별시 마포구");
+      }
+      const params = new URLSearchParams({
+        market: "sale-detail",
+        lawdCode: district.lawd_cd,
+        regionName: item.region || district.region_name,
+        aptName: item.name,
+        months: "12"
+      });
+      const response = await fetch("/api/market-insight?" + params.toString(), {
+        headers: { Accept: "application/json" },
+        cache: "no-store"
+      });
+      let payload;
+      try { payload = await response.json(); }
+      catch (_) { throw new Error(isEnglish ? "The transaction service returned an unreadable response." : "실거래 조회 서비스에서 올바른 응답을 받지 못했습니다."); }
+      if (!response.ok) throw new Error(payload.message || (isEnglish ? "Could not retrieve transactions." : "실거래 내역을 조회하지 못했습니다."));
+      results.replaceChildren();
+
+      const transactions = Array.isArray(payload.transactions) ? payload.transactions : [];
+      const totalCount = Number(payload.matchedTransactionCount) ||
+        (Array.isArray(payload.rows) ? payload.rows.reduce((sum, row) => sum + (Number(row.count) || 0), 0) : 0);
+      const summary = appendWatchlistText(results, "p", "watchlist-transaction-summary",
+        isEnglish
+          ? "Matched transactions in the last 12 months: " + totalCount + " (showing up to " + transactions.length + ")."
+          : "최근 12개월 단지명 일치 거래 " + totalCount.toLocaleString("ko-KR") + "건 · 아래 최근 거래 최대 " + transactions.length + "건");
+      if (!transactions.length) {
+        appendWatchlistText(results, "p", "watchlist-empty", isEnglish
+          ? "No exact-name transaction records were found in the selected district for the last 12 months. Check the complex name or address."
+          : "최근 12개월 동안 해당 지역에서 단지명이 정확히 일치하는 매매 신고 내역을 찾지 못했습니다. 단지명과 지역을 확인해 주세요.");
+      } else {
+        const monthRows = (payload.rows || []).filter(row => Number(row.count) > 0).slice(-6).reverse();
+        if (monthRows.length) {
+          const monthly = document.createElement("div");
+          monthly.className = "watchlist-monthly-summary";
+          appendWatchlistText(monthly, "strong", "", isEnglish ? "Recent monthly trend" : "최근 월별 거래 흐름");
+          const list = document.createElement("ul");
+          monthRows.forEach(row => {
+            const price = row.medianPricePerSqm == null
+              ? (isEnglish ? "Price n/a" : "가격 표본 없음")
+              : Math.round(Number(row.medianPricePerSqm) * 10) / 10 + (isEnglish ? " 10k KRW/㎡" : "만원/㎡");
+            const amount = row.medianDealAmount == null ? "" : " · " + formatManWon(row.medianDealAmount);
+            appendWatchlistText(list, "li", "", row.month + " · " + row.count + (isEnglish ? " deals" : "건") + " · " + price + amount);
+          });
+          monthly.append(list);
+          results.append(monthly);
+        }
+        const list = document.createElement("ul");
+        list.className = "watchlist-transactions-list";
+        transactions.slice(0, 10).forEach(tx => {
+          const area = Number(tx.area) ? Number(tx.area).toFixed(2) + "㎡" : "";
+          const floor = tx.floor ? tx.floor + (isEnglish ? "F" : "층") : "";
+          const location = [tx.umdName, tx.jibun].filter(Boolean).join(" ");
+          const details = [area, floor, location].filter(Boolean).join(" · ");
+          appendWatchlistText(list, "li", "", tx.dealDate + " · " + formatManWon(tx.amount) + (details ? " · " + details : ""));
+        });
+        results.append(list);
+      }
+      const source = document.createElement("a");
+      source.href = "https://www.data.go.kr/data/15126468/openapi.do";
+      source.target = "_blank";
+      source.rel = "noopener noreferrer";
+      source.textContent = isEnglish ? "Source: Ministry of Land actual transaction API" : "출처: 국토교통부 아파트 매매 실거래가 상세 자료";
+      results.append(source);
+      appendWatchlistText(results, "small", "watchlist-transaction-note", isEnglish
+        ? "Based on reported contract month; canceled contracts are excluded. Transaction prices are reported prices, not asking prices or an appraisal."
+        : "계약월 기준 신고자료이며 취소 거래는 제외했습니다. 실거래 신고가격으로 호가나 감정평가액이 아닙니다.");
+      setWatchlistStatus(isEnglish ? "Transaction lookup completed." : "실거래 조회를 완료했습니다.", "success");
+    } catch (error) {
+      console.error("KREI apartment transaction lookup failed:", error);
+      results.replaceChildren();
+      appendWatchlistText(results, "p", "watchlist-transaction-error", error.message ||
+        (isEnglish ? "Could not retrieve transaction records." : "실거래 내역을 조회하지 못했습니다."));
+      setWatchlistStatus(error.message || (isEnglish ? "Transaction lookup failed." : "실거래 조회에 실패했습니다."), "error");
+    } finally {
+      trigger.dataset.loading = "false";
+      trigger.disabled = false;
+    }
+  }
+
   function watchlistCard(item, type) {
     const card = document.createElement("article");
     card.className = "watchlist-item";
@@ -231,6 +371,16 @@
       ? (item.region || "") + (item.address ? " · " + item.address : "")
       : (item.region || "");
     card.append(title, subtitle);
+    if (type === "apartment") {
+      const lookup = document.createElement("button");
+      lookup.type = "button";
+      lookup.className = "watchlist-transaction-button";
+      lookup.textContent = isEnglish ? "View recent transactions" : "최근 실거래 조회";
+      const results = document.createElement("div");
+      results.className = "watchlist-transaction-results";
+      lookup.addEventListener("click", () => loadApartmentTransactions(item, results, lookup));
+      card.append(lookup, results);
+    }
     if (item.memo) {
       const memo = document.createElement("p");
       memo.textContent = item.memo;
@@ -328,6 +478,17 @@
     const apartmentForm = byId("watch-apartment-form");
     const regionForm = byId("watch-region-form");
     if (!apartmentForm || !regionForm) return;
+    const regionOptions = byId("watch-apartment-region-options");
+    if (regionOptions) {
+      getLawdCodes().then(rows => {
+        regionOptions.replaceChildren();
+        rows.forEach(row => {
+          const option = document.createElement("option");
+          option.value = row.region_name;
+          regionOptions.append(option);
+        });
+      }).catch(error => console.warn("KREI district suggestions unavailable:", error));
+    }
     apartmentForm.addEventListener("submit", event => {
       event.preventDefault();
       addWatchlistItem({

@@ -266,3 +266,21 @@
 .watchlist-status[data-kind="success"]{color:#3c7654}
 .watchlist-status[data-kind="error"]{color:#a04d43}
 @media(max-width:560px){.watchlist-forms,.watchlist-results{grid-template-columns:1fr}}
+
+
+/* Watchlist apartment transaction lookup */
+.watchlist-transaction-button{display:inline-flex;align-items:center;justify-content:center;align-self:flex-start;margin-top:10px;padding:8px 12px;border:1px solid rgba(191,157,92,.65);border-radius:7px;background:#f7f3ea;color:#24364a;font:inherit;font-size:.82rem;font-weight:700;cursor:pointer}
+.watchlist-transaction-button:disabled{opacity:.6;cursor:wait}
+.watchlist-transaction-results{display:grid;gap:8px;margin-top:10px;font-size:.82rem;line-height:1.55}
+.watchlist-transaction-results:empty{display:none}
+.watchlist-transaction-summary{margin:0;color:#24364a;font-weight:700}
+.watchlist-monthly-summary{padding:9px 11px;border-radius:7px;background:#f7f8fa}
+.watchlist-monthly-summary strong{display:block;margin-bottom:4px;color:#24364a}
+.watchlist-monthly-summary ul,.watchlist-transactions-list{margin:0;padding-left:18px}
+.watchlist-monthly-summary li,.watchlist-transactions-list li{margin:3px 0}
+.watchlist-transactions-list{padding:8px 0 4px 18px;border-top:1px solid #e8e8e8}
+.watchlist-transaction-results a{color:#85652b;font-weight:700;text-decoration:underline}
+.watchlist-transaction-note{color:#697586}
+.watchlist-transaction-error{margin:0;color:#a33b35}
+.watchlist-transaction-loading{margin:0;color:#697586}
+@media(max-width:640px){.watchlist-transaction-button{width:100%}.watchlist-transaction-results{font-size:.78rem}}

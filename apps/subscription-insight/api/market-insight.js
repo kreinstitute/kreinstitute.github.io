@@ -74,6 +74,23 @@ export default async function handler(req,res){
   const months=Number(req.query.months||12);const regionName=String(req.query.regionName||"").slice(0,100);
   if(!codes.length||codes.length>60||codes.some(code=>!/^[0-9]{5}$/.test(code)))return send(res,400,{error:"INVALID_REGION",message:"지역코드는 5자리 시군구 코드 1~60개여야 합니다."});
   if(![6,12,24].includes(months))return send(res,400,{error:"INVALID_PERIOD",message:"조회기간은 6, 12, 24개월 중 하나여야 합니다."});
+  const requestedTaskCount=codes.length*months;
+  const MAX_REGION_MONTH_REQUESTS=300;
+  if(requestedTaskCount>MAX_REGION_MONTH_REQUESTS){
+    const maxMonths=Math.floor(MAX_REGION_MONTH_REQUESTS/codes.length);
+    const suggestedMonths=[24,12,6].find(value=>value<=maxMonths)||null;
+    return send(res,400,{
+      error:"QUERY_TOO_LARGE",
+      message:suggestedMonths
+        ?"선택한 지역과 기간의 조회량이 많습니다. 조회 기간을 "+suggestedMonths+"개월 이하로 줄이거나 지역 범위를 좁혀 주세요."
+        :"선택한 지역이 너무 많습니다. 시·군 단위로 범위를 좁혀 주세요.",
+      requestedRegionCount:codes.length,
+      requestedMonths:months,
+      requestedRegionMonthCount:requestedTaskCount,
+      maxRegionMonthCount:MAX_REGION_MONTH_REQUESTS,
+      suggestedMonths
+    });
+  }
   try{
     const requested=monthList(months);const kind=market==="rent"?"rent":"sale";
     const tasks=[];requested.forEach(ym=>codes.forEach(code=>tasks.push({ym,code})));

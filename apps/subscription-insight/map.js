@@ -245,26 +245,28 @@
   function fetchComplexDetail(complex, regionCode, regionName) {
     const cacheKey=[regionCode,normalize(complex.name),normalize(complex.umdName),normalize(complex.jibun)].join("|");
     if(complexDetailCache.has(cacheKey))return complexDetailCache.get(cacheKey);
-    const params=new URLSearchParams({
-      market:"sale-detail",
-      lawdCode:regionCode,
-      months:"12",
-      regionName,
-      aptName:complex.name,
-      umdName:complex.umdName,
-      jibun:complex.jibun
-    });
-    const request=fetch("/api/market-insight?"+params.toString(),{cache:"no-store"})
-      .then(async(response)=>{
-        const payload=await response.json();
-        if(!response.ok)throw new Error(payload.message||"단지별 거래내역을 불러오지 못했습니다.");
-        return payload;
-      });
+    const common={lawdCode:regionCode,months:"12",regionName,aptName:complex.name,umdName:complex.umdName,jibun:complex.jibun};
+    const saleParams=new URLSearchParams(Object.assign({market:"sale-detail"},common));
+    const rentParams=new URLSearchParams(Object.assign({market:"rent"},common));
+    const load=async params=>{
+      const response=await fetch("/api/market-insight?"+params.toString(),{cache:"no-store"});
+      const payload=await response.json();
+      if(!response.ok)throw new Error(payload.message||"거래자료를 불러오지 못했습니다.");
+      return payload;
+    };
+    const request=Promise.all([
+      load(saleParams),
+      load(rentParams).then(payload=>({payload,error:null})).catch(error=>({payload:null,error}))
+    ]).then(([sale,rentResult])=>({
+      sale,
+      rent:rentResult.payload,
+      rentError:rentResult.error
+    }));
     complexDetailCache.set(cacheKey,request);
     request.catch(()=>complexDetailCache.delete(cacheKey));
     return request;
   }
-  function renderComplexDetail(complex,payload) {
+  function renderComplexDetail(complex,payload,rentPayload,rentError) {
     const stats=payload.apartmentStats||{};
     const rows=payload.rows||[];
     const available=rows.filter((row)=>row.count>0&&row.medianPricePerSqm!=null);
@@ -274,11 +276,47 @@
       return '<div class="krei-detail-trend-row"><span>'+escapeHtml(row.month)+'</span><div class="krei-detail-trend-track"><i style="width:'+width+'%"></i></div><b>'+escapeHtml(formatUnitPrice(row.medianPricePerSqm))+'</b><small>'+row.count+'건</small></div>';
     }).join(""):'<p class="krei-detail-empty">최근 12개월 월별 가격 표본이 충분하지 않습니다.</p>';
     const areaStats=Array.isArray(payload.areaStats)?payload.areaStats:[];
-    const areaComparison=areaStats.length
-      ?'<h4>전용면적별 실거래 비교</h4><div class="krei-area-comparison">'+areaStats.map(row=>
-        '<div class="krei-area-row"><b>'+escapeHtml(row.areaLabel||("전용 "+row.areaKey+"㎡"))+'</b><span>'+Number(row.transactionCount||0).toLocaleString("ko-KR")+'건</span><strong>'+escapeHtml(formatPrice(row.medianDealAmount))+'</strong><small>'+escapeHtml(formatUnitPrice(row.medianPricePerSqm))+'</small></div>'
-      ).join("")+'</div><p class="krei-detail-area-note">전용면적을 1㎡ 단위로 반올림해 묶은 최근 12개월 신고 거래 중위값입니다. 완전히 동일한 평형·동·층·향 비교는 아닙니다.</p>'
-      :'<h4>전용면적별 실거래 비교</h4><p class="krei-detail-empty">면적별로 비교할 수 있는 거래 표본이 없습니다.</p>';
+    const rentAreaStats=Array.isArray(rentPayload?.rentAreaStats)?rentPayload.rentAreaStats:[];
+    const saleByArea=new Map(areaStats.map(row=>[row.areaKey,row]));
+    const rentByArea=new Map(rentAreaStats.map(row=>[row.areaKey,row]));
+    const areaKeys=Array.from(new Set([...saleByArea.keys(),...rentByArea.keys()])).sort((a,b)=>a-b);
+    const tenureComparison=areaKeys.length
+      ?'<h4>평형별 매매·전세·월세 비교</h4><div class="krei-tenure-comparison">'+areaKeys.map(areaKey=>{
+        const sale=saleByArea.get(areaKey),rent=rentByArea.get(areaKey);
+        const salePrice=sale?.medianDealAmount;
+        const jeonseDeposit=rent?.jeonseMedianDeposit;
+        const jeonseRatio=salePrice>0&&jeonseDeposit!=null?(jeonseDeposit/salePrice*100):null;
+        const saleText=sale?formatPrice(salePrice)+" · "+sale.transactionCount+"건":"자료 없음";
+        const jeonseText=rent?.jeonseCount?formatPrice(jeonseDeposit)+" · "+rent.jeonseCount+"건":"자료 없음";
+        const monthlyText=rent?.monthlyCount
+          ?formatPrice(rent.monthlyMedianDeposit)+" / "+formatPrice(rent.monthlyMedianRent)+"월 · "+rent.monthlyCount+"건"
+          :"자료 없음";
+        return '<article class="krei-tenure-area"><div class="krei-tenure-heading"><b>전용 '+areaKey+'㎡</b><span>매매·전월세 계약 신고 기준</span></div>'+
+          '<div class="krei-tenure-row"><span>매매 중위가</span><strong>'+escapeHtml(saleText)+'</strong></div>'+
+          '<div class="krei-tenure-row"><span>전세 보증금</span><strong>'+escapeHtml(jeonseText)+'</strong></div>'+
+          '<div class="krei-tenure-row"><span>전세가율</span><strong>'+(jeonseRatio==null?"비교 자료 부족":jeonseRatio.toFixed(1)+"%")+'</strong></div>'+
+          '<div class="krei-tenure-row"><span>월세 보증금 / 월세</span><strong>'+escapeHtml(monthlyText)+'</strong></div></article>';
+      }).join("")+'</div><p class="krei-detail-area-note">전용면적을 1㎡ 단위로 반올림한 최근 12개월 신고자료의 중위값입니다. 전세가율은 같은 면적 구간의 매매·전세 중위값을 나눈 참고치로, 동일 세대의 담보가치나 보증금 안전성을 뜻하지 않습니다.</p>'
+      :'<h4>평형별 매매·전세·월세 비교</h4><p class="krei-detail-empty">비교할 거래 표본이 없습니다.</p>';
+    const rentStats=rentPayload?.rentStats||{};
+    const rentRows=Array.isArray(rentPayload?.rows)?rentPayload.rows:[];
+    const availableRentMonths=rentRows.filter(row=>row.count>0);
+    const rentTrend=availableRentMonths.length?availableRentMonths.map(row=>
+      '<div class="krei-rent-trend-row"><span>'+escapeHtml(row.month)+'</span><b>전세 '+Number(row.jeonseCount||0)+'건</b><b>월세 '+Number(row.monthlyCount||0)+'건</b><small>보증금 중위 '+escapeHtml(formatPrice(row.medianJeonseDeposit))+" / 월세보증금 "+escapeHtml(formatPrice(row.medianMonthlyDeposit))+' · 월세 중위 '+escapeHtml(formatPrice(row.medianMonthlyRent))+'</small></div>'
+    ).join(""):'<p class="krei-detail-empty">최근 12개월 매칭 전월세 신고자료가 없습니다.</p>';
+    const rentTransactions=(rentPayload?.transactions||[]).slice(0,4);
+    const rentTransactionList=rentTransactions.length?rentTransactions.map(tx=>{
+      const isJeonse=Number(tx.monthlyRent)===0;
+      const amountText=isJeonse?"전세 "+formatPrice(tx.deposit):"월세 "+formatPrice(tx.deposit)+" / "+formatPrice(tx.monthlyRent);
+      const contractExtra=[tx.contractType,tx.contractTerm,tx.useRRRight==="Y"?"갱신요구권 사용":""].filter(Boolean).join(" · ");
+      return '<div class="krei-detail-transaction"><span>'+escapeHtml(tx.dealDate)+'</span><b>'+escapeHtml(amountText)+'</b><small>전용 '+escapeHtml(String(tx.area))+'㎡ · '+escapeHtml(String(tx.floor||"-"))+'층'+(contractExtra?" · "+escapeHtml(contractExtra):"")+'</small></div>';
+    }).join(""):'<p class="krei-detail-empty">표시할 전월세 거래내역이 없습니다.</p>';
+    const rentNotice=rentError
+      ?'<p class="krei-detail-warning">전월세 자료를 불러오지 못했습니다. 전월세 API 이용 신청 및 MOLIT_RENT_SERVICE_KEY 설정을 확인해 주세요. ('+escapeHtml(rentError.message||"조회 오류")+')</p>'
+      :(rentPayload?.dataCoverage?.complete===false?'<p class="krei-detail-warning">일부 월은 전월세 API 조회 한도에 도달해 거래가 누락됐을 수 있습니다.</p>':"");
+    const rentSummary=rentPayload
+      ?'<div class="krei-rent-kpis"><div><small>전세 신고</small><strong>'+Number(rentStats.jeonseCount||0).toLocaleString("ko-KR")+'건</strong><span>'+escapeHtml(formatPrice(rentStats.medianJeonseDeposit))+'</span></div><div><small>월세 신고</small><strong>'+Number(rentStats.monthlyCount||0).toLocaleString("ko-KR")+'건</strong><span>'+escapeHtml(formatPrice(rentStats.medianMonthlyRent))+' / 월</span></div></div>'
+      :'<p class="krei-detail-empty">전월세 통계를 표시할 수 없습니다.</p>';
     const transactions=(payload.transactions||[]).slice(0,6);
     const transactionList=transactions.length?transactions.map((tx)=>
       '<div class="krei-detail-transaction"><span>'+escapeHtml(tx.dealDate)+'</span><b>'+escapeHtml(formatPrice(tx.amount))+'</b><small>전용 '+escapeHtml(String(tx.area))+'㎡ · '+escapeHtml(String(tx.floor||"-"))+'층</small></div>'
@@ -290,9 +328,12 @@
       ?'<p class="krei-detail-warning">일부 월은 국토부 API 조회 한도에 도달해 거래가 누락됐을 수 있습니다.</p>':"";
     return '<div class="krei-complex-detail"><div class="krei-detail-title"><b>'+escapeHtml(complex.name)+'</b><span>'+escapeHtml(complex.address)+'</span></div>'+
       '<div class="krei-detail-kpis"><div><small>최근 12개월 조회 거래</small><strong>'+Number(stats.count||0).toLocaleString("ko-KR")+'건</strong></div><div><small>㎡당 중위 단가</small><strong>'+escapeHtml(formatUnitPrice(stats.medianPricePerSqm))+'</strong></div></div>'+
-      range+areaComparison+'<h4>월별 실거래 단가 흐름</h4><div class="krei-detail-trend">'+trend+'</div>'+
-      '<h4>최근 거래 내역</h4><div class="krei-detail-transactions">'+transactionList+'</div>'+coverage+
-      '<p class="krei-detail-footnote">단지명·읍면동·지번이 모두 일치하는 신고자료 기준. 취소 거래 제외. 월별 중위 단가는 전용면적 기준이며 공식 시세지수나 감정평가액이 아닙니다.</p></div>';
+      range+tenureComparison+'<h4>월별 매매 단가 흐름</h4><div class="krei-detail-trend">'+trend+'</div>'+
+      '<h4>최근 매매 거래</h4><div class="krei-detail-transactions">'+transactionList+'</div>'+coverage+
+      '<h4>최근 12개월 전월세 현황</h4>'+rentSummary+
+      '<h4>월별 전월세 흐름</h4><div class="krei-rent-trend">'+rentTrend+'</div>'+
+      '<h4>최근 전월세 거래</h4><div class="krei-detail-transactions">'+rentTransactionList+'</div>'+rentNotice+
+      '<p class="krei-detail-footnote">매매·전월세 신고자료는 같은 단지명·읍면동·지번으로 매칭한 최근 12개월 자료입니다. 면적 구간은 1㎡ 단위 반올림이며, 전세가율은 동일 면적 구간 중위값의 단순 비교입니다. 시세·감정평가·보증금 반환 가능성을 보장하지 않습니다.</p></div>';
   }
   function showComplexInfo(complex,marker,regionCode,regionName) {
     naver.maps.Event.addListener(marker,"click",()=>{
@@ -301,7 +342,7 @@
       infoWindow.open(map,marker);
       fetchComplexDetail(complex,regionCode,regionName).then((payload)=>{
         if(requestId!==activeInfoRequest)return;
-        infoWindow.setContent(renderComplexDetail(complex,payload));
+        infoWindow.setContent(renderComplexDetail(complex,payload.sale,payload.rent,payload.rentError));
       }).catch((error)=>{
         if(requestId!==activeInfoRequest)return;
         infoWindow.setContent('<div class="krei-complex-loading"><b>'+escapeHtml(complex.name)+'</b><span class="krei-detail-warning">'+escapeHtml(error.message||"상세자료 조회에 실패했습니다.")+'</span></div>');

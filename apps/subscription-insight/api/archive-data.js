@@ -31,7 +31,7 @@ export default async function handler(req,res){
   if(req.method==="OPTIONS"){res.setHeader("Access-Control-Allow-Methods","GET, OPTIONS");return res.status(204).end();}
   if(req.method!=="GET"){res.setHeader("Allow","GET, OPTIONS");return json(res,405,{error:"METHOD_NOT_ALLOWED"});}
   const dataset=String(req.query.dataset||""),month=String(req.query.month||"");
-  if(!["sale","rent"].includes(dataset)||!/^\\d{4}(0[1-9]|1[0-2])$/.test(month)||Number(month.slice(0,4))<2006)
+  if(!["sale","rent"].includes(dataset)||!/^[0-9]{4}(0[1-9]|1[0-2])$/.test(month)||Number(month.slice(0,4))<2006)
     return json(res,400,{error:"INVALID_ARCHIVE_REQUEST"});
   const config=r2Config();if(!config)return json(res,503,{error:"ARCHIVE_NOT_CONFIGURED"});
   const key="molit/"+dataset+"/"+month.slice(0,4)+"/"+month+".csv.gz";

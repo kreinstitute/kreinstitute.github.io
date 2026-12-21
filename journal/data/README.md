@@ -33,3 +33,14 @@ journal/issues/YYYY-MM/
 4. 지표 정의나 산출방법이 바뀌면 시계열 단절 가능성을 표시합니다.
 5. 누락값을 0으로 대체하지 않습니다.
 6. 모든 공개 차트에는 출처와 기준 시점을 표기합니다.
+
+## 국토교통부 아파트 실거래가 월별 요약 아카이브
+
+- 매매 최신 요약: `molit/latest-summary.json`
+- 매매 월별 스냅샷: `molit/monthly/YYYYMM-summary.json`
+- 전월세 최신 요약: `molit-rent/latest-summary.json`
+- 전월세 월별 스냅샷: `molit-rent/monthly/YYYYMM-summary.json`
+
+월별 스냅샷은 전국 시군구별 수집 상태·거래 건수와 시도별 집계 등 경량 요약 통계를 보존합니다. 원본 XML 및 정규화 CSV는 Git 저장소에 무제한 누적하지 않고 GitHub Actions artifact(30일 보관)에 별도 보관합니다. 월별 스냅샷은 동일 월 재수집 시 최신 원자료 기준으로 갱신됩니다.
+
+초기 아카이브 기준월: 202611. 이후 매월 자동 수집 workflow가 새 월의 스냅샷을 추가합니다.

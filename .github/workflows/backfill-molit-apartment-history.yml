@@ -48,7 +48,7 @@ jobs:
           from pathlib import Path
           start, end = os.environ["START_MONTH"].strip(), os.environ["END_MONTH"].strip()
           def parse(value):
-              if not re.fullmatch(r"\\d{6}", value):
+              if not re.fullmatch(r"\d{6}", value):
                   raise SystemExit("Month must use YYYYMM.")
               year, month = int(value[:4]), int(value[4:])
               if year < 2006 or year > date.today().year or not 1 <= month <= 12:
@@ -64,7 +64,7 @@ jobs:
           for value in range(first, last + 1):
               year, month0 = divmod(value, 12)
               months.append(f"{year:04d}{month0 + 1:02d}")
-          Path("/tmp/krei-months.txt").write_text("\\n".join(months) + "\\n")
+          Path("/tmp/krei-months.txt").write_text("\n".join(months) + "\n")
           print("Validated months:", ", ".join(months))
           PY
           echo "dataset=${{ inputs.dataset }}" >> "$GITHUB_OUTPUT"

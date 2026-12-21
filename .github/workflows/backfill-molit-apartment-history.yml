@@ -152,7 +152,7 @@ jobs:
             --header "Content-Type: application/json" \
             --data "$payload" \
             "https://api.github.com/repos/kreinstitute/kreinstitute.github.io/actions/workflows/backfill-molit-apartment-history.yml/dispatches")"
-          if [[ "$status" != "204" ]]; then
+          if [[ "$status" != "200" && "$status" != "204" ]]; then
             echo "::error::Could not queue the next historical batch (HTTP $status)."
             cat /tmp/dispatch-response.json
             exit 1

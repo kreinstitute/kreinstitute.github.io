@@ -1,0 +1,53 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="theme-color" content="#14283f">
+  <meta name="description" content="KREI 부동산 지도 - 지도에서 아파트와 관심 지역을 탐색합니다.">
+  <title>부동산 지도 | KREI</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;600;700;800&family=Playfair+Display:wght@600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="./app.css">
+  <script defer src="./map.js"></script>
+</head>
+<body class="map-page">
+  <div class="topline"></div>
+  <header class="header map-header">
+    <a class="brand" href="./"><span class="mark">K<span>R</span>I</span><span><b>부동산 지도</b><small>KREI REAL ESTATE MAP</small></span></a>
+    <nav><a href="./">청약 인사이트</a><a href="https://kreinstitute.github.io/">연구회 홈</a></nav>
+    <a class="pill header-member-link" href="./member.html">회원 서비스</a>
+  </header>
+  <main class="map-main">
+    <section class="map-intro">
+      <p class="eyebrow">KREI LOCATION INTELLIGENCE</p>
+      <h1>지도로 찾고,<br><em>데이터로 판단하다.</em></h1>
+      <p>주소나 아파트 단지를 검색해 지도에서 위치를 확인하세요.<br>향후 실거래가·지역 분석·관심 단지 기능을 연결하는 KREI 지도 서비스의 첫 단계입니다.</p>
+    </section>
+    <section class="map-workspace" aria-label="부동산 지도 탐색">
+      <aside class="map-sidebar">
+        <div class="map-search-heading"><div><span>01 / LOCATION SEARCH</span><h2>장소·아파트 찾기</h2></div><span class="map-beta">BETA</span></div>
+        <form id="map-search-form" class="map-search-form">
+          <label for="map-query">아파트명 또는 도로명·지번 주소</label>
+          <div class="map-search-row"><input id="map-query" type="search" maxlength="160" placeholder="예: 마포래미안푸르지오 또는 서울 마포구 월드컵로" autocomplete="off" required><button type="submit" id="map-search-button">검색</button></div>
+        </form>
+        <p id="map-status" class="map-status" role="status" aria-live="polite">지도를 준비하고 있습니다.</p>
+        <div id="map-results" class="map-results"><div class="map-empty">검색어를 입력하면 지도에서 위치를 확인할 수 있습니다.</div></div>
+        <div class="map-legend"><b>지도 사용 안내</b><p>검색 결과는 네이버 지도 주소 검색 결과입니다. 아파트 단지명과 주소 표기가 다르면 정확한 도로명·지번 주소로 다시 검색해 주세요.</p></div>
+      </aside>
+      <div class="map-canvas-wrap">
+        <div id="krei-map" class="map-canvas" role="application" aria-label="네이버 지도"></div>
+        <div class="map-attribution">Map data © NAVER</div>
+      </div>
+    </section>
+    <section class="map-next">
+      <p class="eyebrow">NEXT DEVELOPMENT</p><h2>지도 위에 KREI 데이터를 더합니다.</h2>
+      <div class="map-next-grid">
+        <article><span>02</span><b>아파트 단지 핀</b><p>전국 아파트 단지 위치와 단지별 기본정보 표시</p></article>
+        <article><span>03</span><b>실거래가 오버레이</b><p>최근 거래가격·평당가·거래량을 지도에서 비교</p></article>
+        <article><span>04</span><b>나의 관심 단지</b><p>회원 관심 아파트를 지도에 모아 투자 관찰목록으로 관리</p></article>
+      </div>
+    </section>
+  </main>
+  <footer><div class="footer-brand"><span class="mark">K<span>R</span>I</span><b>한국부동산투자연구회</b></div><small>© KREI · KOREA REAL ESTATE INVESTMENT RESEARCH INSTITUTE</small></footer>
+</body>
+</html>

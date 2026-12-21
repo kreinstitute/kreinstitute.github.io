@@ -31,7 +31,7 @@ $("admin-login-form").addEventListener("submit",async e=>{
  const email=$("admin-email").value.trim().toLowerCase();
  if(email!=="loveducks1@gmail.com"){say(loginMessage,"허용되지 않은 관리자 이메일입니다.","error");return;}
  say(loginMessage,"로그인 링크를 발송하고 있습니다.");
- try{const {error}=await supabase.auth.signInWithOtp({email,options:{emailRedirectTo:location.origin+"/admin.html"}});if(error)throw error;say(loginMessage,"로그인 링크를 발송했어. 이메일을 확인하고 링크를 열어줘.","success");}
+ try{const {error}=await supabase.auth.signInWithOtp({email,options:{shouldCreateUser:false,emailRedirectTo:location.origin+"/admin.html"}});if(error)throw error;say(loginMessage,"로그인 링크를 발송했어. 이메일을 확인하고 링크를 열어줘.","success");}
  catch(err){say(loginMessage,"로그인 링크 발송 실패: "+(err.message||"인증 설정을 확인해 주세요."),"error")}
 });
 $("admin-logout").addEventListener("click",async()=>{await supabase?.auth.signOut();session=null;showAdmin(false);say(loginMessage,"로그아웃했습니다.")});

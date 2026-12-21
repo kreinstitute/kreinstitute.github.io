@@ -302,6 +302,8 @@
       .sort((a,b)=>b.transactionCount-a.transactionCount||a.areaKey-b.areaKey);
     if(!usable.length) return '<section class="krei-roi-calculator"><h4>투자금·임대 현금흐름 계산기</h4><p class="krei-detail-empty">계산에 사용할 동일 면적의 매매·전월세 신고 표본이 아직 없습니다.</p></section>';
     const first=usable[0],defaultMode=first.jeonseCount>0?"jeonse":"monthly";
+    const hasAnyJeonse=usable.some(row=>row.jeonseCount>0&&row.jeonseDeposit>0);
+    const hasAnyMonthly=usable.some(row=>row.monthlyCount>0&&row.monthlyRent>0);
     const options=usable.map(row=>{
       const hasJeonse=row.jeonseCount>0&&row.jeonseDeposit>0;
       const hasMonthly=row.monthlyCount>0&&row.monthlyRent>0;
@@ -323,7 +325,7 @@
       :"대출 원리금 중 이자만 반영했습니다. 세금·공실·수선비·원금상환은 별도 입력 또는 별도 검토가 필요합니다.";
     return '<section class="krei-roi-calculator" data-roi-calculator><div class="krei-roi-heading"><h4>투자금·임대 현금흐름 계산기</h4><span>간편 시뮬레이션</span></div>'+
       '<div class="krei-roi-inputs"><label>전용면적<select data-roi-area>'+options+'</select></label>'+
-      '<label>임대 방식<select data-roi-mode><option value="jeonse"'+(defaultMode==="jeonse"?" selected":"")+(first.jeonseCount>0?"":" disabled")+'>전세</option><option value="monthly"'+(defaultMode==="monthly"?" selected":"")+(first.monthlyCount>0?"":" disabled")+'>월세</option></select></label>'+
+      '<label>임대 방식<select data-roi-mode><option value="jeonse"'+(defaultMode==="jeonse"?" selected":"")+(hasAnyJeonse?"":" disabled")+'>전세</option><option value="monthly"'+(defaultMode==="monthly"?" selected":"")+(hasAnyMonthly?"":" disabled")+'>월세</option></select></label>'+
       '<label>대출비율 (%)<input type="number" data-roi-ltv min="0" max="90" step="1" value="50" inputmode="decimal"></label>'+
       '<label>연 대출금리 (%)<input type="number" data-roi-rate min="0" max="30" step="0.1" value="4.0" inputmode="decimal"></label>'+
       '<label>취득·중개·수리비 (만원)<input type="number" data-roi-cost min="0" step="100" value="0" inputmode="numeric"></label>'+
@@ -333,7 +335,7 @@
       output("필요 자기자본",equityText)+output("월 순현금흐름",monthlyCash)+
       output("자기자본 현금수익률(연)",yieldText)+output("매매가 하락 여력",bufferText)+'</div>'+
       '<p class="krei-roi-note" data-roi-note>'+escapeHtml(note)+'</p>'+
-      '<p class="krei-roi-footnote">단위: 만원. 최근 12개월 동일 면적 구간의 신고 중위값을 사용합니다. 전세·월세 보증금은 반환 의무가 있는 부채 성격의 자금이며, 이 계산은 이를 투입자금 차감으로 단순 반영합니다. 실제 대출 가능액·세금·거래비용·수익을 보장하지 않습니다.</p></section>';
+      '<p class="krei-roi-footnote">초기 가정: 대출비율 50%, 연이율 4.0% (수정 가능). 단위: 만원. 최근 12개월 동일 면적 구간의 신고 중위값을 사용합니다. 전세·월세 보증금은 반환 의무가 있는 부채 성격의 자금이며, 이 계산은 이를 투입자금 차감으로 단순 반영합니다. 실제 대출 가능액·세금·거래비용·수익을 보장하지 않습니다.</p></section>';
   }
   function updateInvestmentCalculator(root) {
     const areaSelect=root.querySelector("[data-roi-area]"),option=areaSelect?.selectedOptions?.[0];
@@ -341,7 +343,16 @@
     const data={price:Number(option.dataset.price),jeonseDeposit:Number(option.dataset.jeonseDeposit),
       jeonseCount:Number(option.dataset.jeonseCount),monthlyDeposit:Number(option.dataset.monthlyDeposit),
       monthlyRent:Number(option.dataset.monthlyRent),monthlyCount:Number(option.dataset.monthlyCount)};
-    const params={mode:root.querySelector("[data-roi-mode]")?.value||"jeonse",
+    const modeSelect=root.querySelector("[data-roi-mode]");
+    const hasJeonse=data.jeonseCount>0&&data.jeonseDeposit>0;
+    const hasMonthly=data.monthlyCount>0&&data.monthlyRent>0;
+    const jeonseOption=modeSelect?.querySelector('option[value="jeonse"]');
+    const monthlyOption=modeSelect?.querySelector('option[value="monthly"]');
+    if(jeonseOption)jeonseOption.disabled=!hasJeonse;
+    if(monthlyOption)monthlyOption.disabled=!hasMonthly;
+    if(modeSelect&&modeSelect.value==="jeonse"&&!hasJeonse&&hasMonthly)modeSelect.value="monthly";
+    if(modeSelect&&modeSelect.value==="monthly"&&!hasMonthly&&hasJeonse)modeSelect.value="jeonse";
+    const params={mode:modeSelect?.value||"jeonse",
       ltv:root.querySelector("[data-roi-ltv]")?.value,rate:root.querySelector("[data-roi-rate]")?.value,
       cost:root.querySelector("[data-roi-cost]")?.value,expense:root.querySelector("[data-roi-expense]")?.value};
     const result=calculateInvestmentMetrics(data,params);

@@ -225,7 +225,7 @@
 
   async function getLawdCodes() {
     if (!lawdCodesPromise) {
-      lawdCodesPromise = fetch("./region-codes.json", { cache: "force-cache" })
+      lawdCodesPromise = fetch("/region-codes.json", { cache: "force-cache" })
         .then(response => {
           if (!response.ok) throw new Error("지역 코드 목록을 불러오지 못했습니다.");
           return response.json();
@@ -371,6 +371,11 @@
       ? (item.region || "") + (item.address ? " · " + item.address : "")
       : (item.region || "");
     card.append(title, subtitle);
+    if (item.memo) {
+      const memo = document.createElement("p");
+      memo.textContent = item.memo;
+      card.append(memo);
+    }
     if (type === "apartment") {
       const lookup = document.createElement("button");
       lookup.type = "button";
@@ -380,11 +385,6 @@
       results.className = "watchlist-transaction-results";
       lookup.addEventListener("click", () => loadApartmentTransactions(item, results, lookup));
       card.append(lookup, results);
-    }
-    if (item.memo) {
-      const memo = document.createElement("p");
-      memo.textContent = item.memo;
-      card.append(memo);
     }
     const remove = document.createElement("button");
     remove.type = "button";

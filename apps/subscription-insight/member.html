@@ -56,6 +56,31 @@
      <a class="button secondary member-dashboard-link" href="./index.html#notices">청약공고 살펴보기</a>
     </div>
    </div>
+   <section class="member-watchlist" aria-labelledby="watchlist-title">
+    <div class="member-watchlist-heading"><div><h4 id="watchlist-title">관심 아파트·지역</h4><p>관심 단지와 지역을 저장해 나만의 부동산 관찰 목록을 만들어 보세요.</p></div><span id="watchlist-count">0개</span></div>
+    <div class="watchlist-forms">
+     <form id="watch-apartment-form" class="watchlist-form">
+      <h5>관심 아파트 등록</h5>
+      <label>아파트·단지명<input id="watch-apartment-name" type="text" maxlength="100" placeholder="예: 마포래미안푸르지오" required></label>
+      <label>지역<input id="watch-apartment-region" type="text" maxlength="100" placeholder="예: 서울특별시 마포구" required></label>
+      <label>주소 (선택)<input id="watch-apartment-address" type="text" maxlength="200" placeholder="도로명 또는 지번 주소"></label>
+      <label>메모 (선택)<input id="watch-apartment-memo" type="text" maxlength="300" placeholder="관심 평형, 매수 검토 등"></label>
+      <button class="button member-submit" type="submit">아파트 저장</button>
+     </form>
+     <form id="watch-region-form" class="watchlist-form">
+      <h5>관심 지역 등록</h5>
+      <label>시·도<input id="watch-region-province" type="text" maxlength="60" placeholder="예: 경기도" required></label>
+      <label>시·군·구<input id="watch-region-district" type="text" maxlength="80" placeholder="예: 성남시 분당구" required></label>
+      <label>메모 (선택)<input id="watch-region-memo" type="text" maxlength="300" placeholder="관심 이유, 목표 매매가 등"></label>
+      <button class="button member-submit" type="submit">지역 저장</button>
+     </form>
+    </div>
+    <div class="watchlist-results">
+     <div><h5>내 관심 아파트</h5><div id="watch-apartment-list" class="watchlist-list"><p class="watchlist-empty">저장한 아파트가 없습니다.</p></div></div>
+     <div><h5>내 관심 지역</h5><div id="watch-region-list" class="watchlist-list"><p class="watchlist-empty">저장한 지역이 없습니다.</p></div></div>
+    </div>
+    <p class="watchlist-status" id="watchlist-status" role="status" aria-live="polite">로그인한 회원만 관심 목록을 저장할 수 있습니다.</p>
+   </section>
    <div class="member-account-actions"><button class="button secondary" id="member-logout" type="button">로그아웃</button><button class="member-delete-button" id="member-delete-account" type="button">회원 탈퇴 및 계정 삭제</button></div>
   </div>
   <p class="member-message" id="member-message" role="status" aria-live="polite">회원 기능 연결을 확인하고 있습니다.</p>

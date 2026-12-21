@@ -554,6 +554,68 @@
       return "<tr><td>"+safe(row.name)+"</td><td>"+number(row.count)+(english?"":"건")+"</td><td class='"+(row.mom>=0?"positive":"negative")+"'>"+(row.mom>0?"+":"")+row.mom.toFixed(1)+"%</td><td class='"+(row.vsAvg>=0?"positive":"negative")+"'>"+(row.vsAvg>0?"+":"")+row.vsAvg.toFixed(1)+"%</td><td><span class='signal-pill "+(positive?"up":"down")+"'>"+label+"</span></td></tr>";
     }).join("");
   }
+  let priceSignalMetric="sale";
+  let priceSignalRowsByMetric={sale:[],deposit:[],rent:[]};
+  let priceSignalHistoryComplete=false;
+  const priceMetricFields={
+    sale:{value:"median_price_per_sqm_10k_krw",count:"price_sample_count",unit:english?"KRW 10k / sq. m":"만원/㎡",label:english?"Sale price / sq. m":"매매 ㎡당 가격"},
+    deposit:{value:"median_deposit_10k_krw",count:"deposit_sample_count",unit:english?"KRW 10k":"만원",label:english?"Rental deposit":"전월세 보증금"},
+    rent:{value:"median_monthly_rent_10k_krw",count:"monthly_rent_sample_count",unit:english?"KRW 10k / month":"만원/월",label:english?"Monthly rent":"월세금액"}
+  };
+  async function loadMonthlyPriceSignalSet(metric,latest){
+    const kind=metric==="sale"?"sale":"rent",root=kind==="sale"?"molit":"molit-rent";
+    const field=priceMetricFields[metric],priorMonths=[-1,-2,-3].map(function(offset){return monthOffset(latest.contract_month,offset);});
+    const prior=await Promise.all(priorMonths.map(async function(month){
+      try{const response=await fetch("/journal/data/"+root+"/monthly/"+month+"-summary.json",{cache:"no-store"});if(!response.ok)return null;return await response.json();}catch(e){return null;}
+    }));
+    if(prior.some(function(item,index){return !item||item.contract_month!==priorMonths[index];}))return {rows:[],complete:false};
+    const snapshots=[latest].concat(prior);
+    const maps=snapshots.map(function(item){return new Map((item.district_transaction_counts||[]).filter(function(d){return d.status!=="failed";}).map(function(d){return [d.lawd_cd,d];}));});
+    const rows=[];
+    maps[0].forEach(function(current,code){
+      const entries=maps.map(function(map){return map.get(code);});
+      if(entries.some(function(item){return !item;}))return;
+      const values=entries.map(function(item){return Number(item[field.value]);});
+      const counts=entries.map(function(item){return Number(item[field.count])||0;});
+      if(values.some(function(value){return !Number.isFinite(value)||value<=0;})||counts.some(function(count){return count<10;}))return;
+      const baseline=(values[1]+values[2]+values[3])/3;
+      const mom=(values[0]-values[1])/values[1]*100;
+      const vsAvg=(values[0]-baseline)/baseline*100;
+      if(Math.abs(mom)<10&&Math.abs(vsAvg)<10)return;
+      rows.push({name:current.region_name,value:values[0],samples:counts[0],mom:mom,vsAvg:vsAvg,unit:field.unit});
+    });
+    rows.sort(function(a,b){return Math.abs(b.vsAvg)-Math.abs(a.vsAvg);});
+    return {rows:rows.slice(0,12),complete:true};
+  }
+  function renderPriceSignals(){
+    const rows=priceSignalRowsByMetric[priceSignalMetric]||[],body=document.getElementById("price-signal-rows"),summary=document.getElementById("price-signal-summary");
+    if(!body||!summary)return;
+    const field=priceMetricFields[priceSignalMetric];
+    if(!rows.length){
+      summary.textContent=priceSignalHistoryComplete?(english?"No regions currently meet the price-sample thresholds and movement filter.":"현재 표본 기준과 변동 기준을 충족하는 지역이 없습니다."):(english?"Insufficient monthly price archives or samples. Four consecutive monthly summaries are required.":"월별 가격 이력 또는 표본이 부족합니다. 최근 월과 직전 3개월의 가격 자료가 필요합니다.");
+      body.innerHTML='<tr><td colspan="5" class="table-empty">'+(priceSignalHistoryComplete?(english?"No qualifying price signals.":"조건을 충족하는 가격 신호가 없습니다."):(english?"Waiting for four monthly price summaries.":"4개월 가격 요약자료 누적을 기다리고 있습니다."))+'</td></tr>';
+      return;
+    }
+    summary.textContent=(english?"Showing regions with at least 10 samples in each month and a movement of at least ±10% versus the prior month or three-month baseline. Metric: ":"매월 표본 10건 이상이며 전월 또는 직전 3개월 평균 대비 ±10% 이상 변동한 지역입니다. 지표: ")+field.label;
+    body.innerHTML=rows.map(function(row){
+      return "<tr><td>"+safe(row.name)+"</td><td>"+number(row.value,1)+" "+safe(row.unit)+"</td><td>"+number(row.samples)+"</td><td class='"+changeClass(row.mom)+"'>"+pct(row.mom)+"</td><td class='"+changeClass(row.vsAvg)+"'>"+pct(row.vsAvg)+"</td></tr>";
+    }).join("");
+  }
+  async function prepareMonthlyPriceSignals(sale,rent){
+    const results=await Promise.all([
+      loadMonthlyPriceSignalSet("sale",sale),
+      loadMonthlyPriceSignalSet("deposit",rent),
+      loadMonthlyPriceSignalSet("rent",rent)
+    ]);
+    priceSignalRowsByMetric.sale=results[0].rows;
+    priceSignalRowsByMetric.deposit=results[1].rows;
+    priceSignalRowsByMetric.rent=results[2].rows;
+    priceSignalHistoryComplete=results.every(function(result){return result.complete;});
+    document.getElementById("price-signal-note").textContent=priceSignalHistoryComplete
+      ?(english?"At least 10 samples are required in each of four months. The three-month baseline is the simple average of monthly medians; transaction mix affects results. This is not an official price index.":"최근 월과 직전 3개월 각각 표본 10건 이상인 지역만 표시합니다. 3개월 기준은 월별 중위값의 단순 평균이며 거래 구성에 영향을 받습니다. 공식 가격지수가 아닙니다.")
+      :(english?"Four consecutive monthly price summaries are required.":"4개월 연속 가격 요약자료가 확보되어야 비교할 수 있습니다.");
+    renderPriceSignals();
+  }
   async function prepareMonthlySignals(sale,rent){
     document.getElementById("signal-month").textContent=(english?"Reference month · ":"기준월 · ")+sale.contract_month;
     const results=await Promise.all([loadMonthlySignalSet("sale",sale),loadMonthlySignalSet("rent",rent)]);
@@ -565,6 +627,7 @@
       ?(english?"A signal requires at least ±30% movement versus both the previous month and the prior three-month average, with a baseline of at least 10 transactions per month. Volume does not indicate price direction.":"신호 기준: 전월 및 직전 3개월 평균 대비 모두 ±30% 이상 변동, 직전 3개월 월평균 10건 이상. 거래량 변화는 가격 방향을 의미하지 않습니다.")
       :(english?"Insufficient monthly archive history. Signals will activate after three preceding monthly summaries are available.":"월별 누적 이력이 부족합니다. 직전 3개월 요약자료가 모두 쌓이면 신호 분석이 활성화됩니다.");
     renderMonthlySignals();
+    await prepareMonthlyPriceSignals(sale,rent);
   }
   async function loadNationwideSnapshots(){
     const note=document.getElementById("snapshot-note");
@@ -613,5 +676,6 @@
   periodSelect.addEventListener("change",load);
   document.querySelectorAll(".chart-tab").forEach(function(button){button.addEventListener("click",function(){activeMetric=button.dataset.metric;document.querySelectorAll(".chart-tab").forEach(function(b){b.classList.toggle("active",b===button);b.setAttribute("aria-pressed",String(b===button));});renderChart();});});
   document.querySelectorAll(".signal-tab").forEach(function(button){button.addEventListener("click",function(){signalMarket=button.dataset.signalMarket;document.querySelectorAll(".signal-tab").forEach(function(item){item.classList.toggle("active",item===button);item.setAttribute("aria-pressed",String(item===button));});renderMonthlySignals();});});
+  document.querySelectorAll(".price-signal-tab").forEach(function(button){button.addEventListener("click",function(){priceSignalMetric=button.dataset.priceMetric;document.querySelectorAll(".price-signal-tab").forEach(function(item){item.classList.toggle("active",item===button);item.setAttribute("aria-pressed",String(item===button));});renderPriceSignals();});});
   configureLabels();resetKpis();loadNationwideSnapshots();load();
 })();

@@ -40,7 +40,7 @@ function parseRentItem(item){
 }
 async function getMonth(config,key,code,ym,kind){
   const params=new URLSearchParams({serviceKey:key,LAWD_CD:code,DEAL_YMD:ym,pageNo:"1",numOfRows:"1000"});
-  const response=await fetch(config.url+"?"+params.toString(),{headers:{Accept:"application/xml,text/xml,*/*"}});
+  const response=await fetch(config.url+"?"+params.toString(),{headers:{Accept:"application/xml,text/xml,*/*"},signal:AbortSignal.timeout(20000)});
   const xml=await response.text();
   if(!response.ok){const err=new Error("국토교통부 API HTTP 오류 ("+response.status+")");err.code="MOLIT_API_ERROR";throw err;}
   const rc=tag(xml,"resultCode");
@@ -50,7 +50,7 @@ async function getMonth(config,key,code,ym,kind){
   const total=Number(tag(xml,"totalCount"))||first.length;const all=first.slice();const pages=Math.min(5,Math.ceil(total/1000));
   for(let p=2;p<=pages;p++){
     const q=new URLSearchParams({serviceKey:key,LAWD_CD:code,DEAL_YMD:ym,pageNo:String(p),numOfRows:"1000"});
-    const more=await fetch(config.url+"?"+q.toString(),{headers:{Accept:"application/xml,text/xml,*/*"}});
+    const more=await fetch(config.url+"?"+q.toString(),{headers:{Accept:"application/xml,text/xml,*/*"},signal:AbortSignal.timeout(20000)});
     const moreXml=await more.text();if(!more.ok)throw new Error("국토교통부 API 페이지 조회 오류");
     all.push.apply(all,itemsFrom(moreXml).map(parse).filter(row=>!row.cancelled&&(kind==="rent"?(row.area>0&&row.deposit>=0&&row.monthlyRent>=0):(row.amount>0&&row.area>0))));
   }
@@ -94,7 +94,7 @@ export default async function handler(req,res){
   try{
     const requested=monthList(months);const kind=market==="rent"?"rent":"sale";
     const tasks=[];requested.forEach(ym=>codes.forEach(code=>tasks.push({ym,code})));
-    const fetched=await limitedMap(tasks,5,item=>getMonth(config,key,item.code,item.ym,kind));
+    const fetched=await limitedMap(tasks,10,item=>getMonth(config,key,item.code,item.ym,kind));
     const grouped=requested.map(ym=>fetched.filter((rows,i)=>tasks[i].ym===ym).flat());
     const base=requested.map((ym,i)=>{
       const tx=grouped[i]||[];

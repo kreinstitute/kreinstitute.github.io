@@ -303,10 +303,11 @@
       const transactions = Array.isArray(payload.transactions) ? payload.transactions : [];
       const totalCount = Number(payload.matchedTransactionCount) ||
         (Array.isArray(payload.rows) ? payload.rows.reduce((sum, row) => sum + (Number(row.count) || 0), 0) : 0);
+      const displayedTransactions = Math.min(transactions.length, 10);
       appendWatchlistText(results, "p", "watchlist-transaction-summary",
         isEnglish
-          ? "Matched transactions in the last 12 months: " + totalCount + " (showing up to " + transactions.length + ")."
-          : "최근 12개월 단지명 일치 거래 " + totalCount.toLocaleString("ko-KR") + "건 · 아래 최근 거래 최대 " + transactions.length + "건");
+          ? "Matched transactions in the last 12 months: " + totalCount + " (showing the latest " + displayedTransactions + ")."
+          : "최근 12개월 단지명 일치 거래 " + totalCount.toLocaleString("ko-KR") + "건 · 최근 거래 " + displayedTransactions + "건 표시");
       if (!transactions.length) {
         appendWatchlistText(results, "p", "watchlist-empty", isEnglish
           ? "No exact-name transaction records were found in the selected district for the last 12 months. Check the complex name or address."
@@ -437,6 +438,12 @@
   async function addWatchlistItem(item) {
     if (!client || !currentUser) return setWatchlistStatus(isEnglish ? "Please sign in first." : "먼저 로그인해 주세요.", "error");
     try {
+      if (item.item_type === "apartment") {
+        const districts = await getLawdCodes();
+        const district = resolveLawdCode(item.region, districts);
+        if (!district) throw new Error("INVALID_WATCHLIST_REGION");
+        item = Object.assign({}, item, { region: district.region_name });
+      }
       const { error } = await client.from("member_watchlist").insert({
         user_id: currentUser.id,
         item_type: item.item_type,
@@ -454,9 +461,12 @@
       return true;
     } catch (error) {
       console.error("KREI watchlist save failed:", error);
-      setWatchlistStatus(error.message === "DUPLICATE_WATCHLIST_ITEM"
+      const statusText = error.message === "DUPLICATE_WATCHLIST_ITEM"
         ? (isEnglish ? "This item is already in your watchlist." : "이미 관심 목록에 등록된 항목입니다.")
-        : (isEnglish ? "Could not save this item. The watchlist database may not be configured yet." : "저장하지 못했습니다. 관심 목록 데이터베이스 설정을 확인해 주세요."), "error");
+        : error.message === "INVALID_WATCHLIST_REGION"
+          ? (isEnglish ? "Choose an official city/district name from the region suggestions." : "지역은 자동완성 목록의 공식 시·군·구 명칭 중에서 선택해 주세요.")
+          : (isEnglish ? "Could not save this item. The watchlist database may not be configured yet." : "저장하지 못했습니다. 관심 목록 데이터베이스 설정을 확인해 주세요.");
+      setWatchlistStatus(statusText, "error");
       return false;
     }
   }

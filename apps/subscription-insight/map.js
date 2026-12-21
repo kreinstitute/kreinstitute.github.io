@@ -35,8 +35,8 @@
       currentMember=data.session?.user||null;
       watchlistButton.disabled=!currentMember;
       setWatchlistStatus(currentMember
-        ?"로그인된 회원의 관심 아파트를 불러올 수 있습니다."
-        :"관심 아파트를 보려면 준회원 로그인이 필요합니다.");
+        ?"로그인된 회원의 관심 아파트·지역을 불러올 수 있습니다."
+        :"관심 아파트·지역을 보려면 준회원 로그인이 필요합니다.");
       memberClient.auth.onAuthStateChange((_event,session)=>{
         currentMember=session?.user||null;
         watchlistButton.disabled=!currentMember;
@@ -52,7 +52,7 @@
   }
   async function loadWatchlistPins() {
     if(!memberClient||!currentMember) {
-      setWatchlistStatus("관심 아파트를 보려면 먼저 로그인해 주세요.","error");
+      setWatchlistStatus("관심 아파트·지역을 보려면 먼저 로그인해 주세요.","error");
       return;
     }
     if(!ready) {
@@ -63,13 +63,12 @@
     watchlistButton.textContent="관심목록 불러오는 중…";
     clearMarkers();
     marketPanel.hidden=true;
-    resultsBox.innerHTML='<div class="map-empty">회원 관심목록을 불러오고 주소 위치를 확인하고 있습니다.</div>';
-    setStatus("나의 관심 아파트를 불러오고 있습니다.");
+    resultsBox.innerHTML='<div class="map-empty">회원 관심목록과 주소 위치를 확인하고 있습니다.</div>';
+    setStatus("나의 관심 아파트와 지역을 불러오고 있습니다.");
     try {
       const {data,error}=await memberClient.from("member_watchlist")
         .select("id,item_type,name,region,address,memo,created_at")
         .eq("user_id",currentMember.id)
-        .eq("item_type","apartment")
         .order("created_at",{ascending:false})
         .limit(100);
       if(error) {
@@ -77,76 +76,106 @@
           throw new Error("관심목록 DB 설정이 필요합니다. 저장소의 supabase/watchlist.sql을 Supabase에서 실행해 주세요.");
         throw error;
       }
-      const apartments=data||[];
-      if(!apartments.length) {
-        resultsBox.innerHTML='<div class="map-empty">저장된 관심 아파트가 없습니다. 회원 페이지에서 관심 단지를 먼저 등록해 주세요.</div>';
-        setWatchlistStatus("저장된 관심 아파트가 없습니다.");
-        setStatus("표시할 관심 아파트가 없습니다.");
+      const items=data||[];
+      const apartments=items.filter(item=>item.item_type==="apartment");
+      const regions=items.filter(item=>item.item_type==="region");
+      if(!items.length) {
+        resultsBox.innerHTML='<div class="map-empty">저장된 관심 아파트·지역이 없습니다. 회원 페이지에서 먼저 등록해 주세요.</div>';
+        setWatchlistStatus("저장된 관심 아파트·지역이 없습니다.");
+        setStatus("표시할 관심목록이 없습니다.");
         return;
       }
       const bounds=new naver.maps.LatLngBounds();
       const rendered=[];
-      let missingAddress=0,notFound=0;
-      for(const item of apartments) {
-        if(!item.address) {
+      let apartmentLocated=0,regionLocated=0,missingAddress=0,apartmentNotFound=0,regionNotFound=0;
+      for(const item of items) {
+        const isRegion=item.item_type==="region";
+        if(!isRegion&&!item.address) {
           missingAddress++;
           rendered.push({item,marker:null,reason:"주소 미등록"});
           continue;
         }
-        const query=[item.region,item.address].filter(Boolean).join(" ");
+        const query=isRegion?item.name:[item.region,item.address].filter(Boolean).join(" ");
         const geo=await geocodeAddress(query);
         if(!geo||!Number.isFinite(Number(geo.x))||!Number.isFinite(Number(geo.y))) {
-          notFound++;
-          rendered.push({item,marker:null,reason:"주소 좌표 검색 실패"});
+          if(isRegion)regionNotFound++;else apartmentNotFound++;
+          rendered.push({item,marker:null,reason:isRegion?"지역 대표 위치 검색 실패":"주소 좌표 검색 실패"});
           continue;
         }
         const position=new naver.maps.LatLng(Number(geo.y),Number(geo.x));
         bounds.extend(position);
-        const markerContent='<div class="krei-watchlist-marker"><b>★ 관심</b><span>'+escapeHtml(item.name)+'</span></div>';
+        const markerClass=isRegion?"krei-region-watchlist-marker":"krei-watchlist-marker";
+        const label=isRegion?"관심 지역":"관심 아파트";
+        const markerContent='<div class="'+markerClass+'"><b>★ '+label+'</b><span>'+escapeHtml(item.name)+'</span></div>';
         const marker=new naver.maps.Marker({
-          map,position,title:"관심 아파트 · "+item.name,
+          map,position,title:label+" · "+item.name,
           icon:{content:markerContent,anchor:new naver.maps.Point(42,34)}
         });
+        const locationText=isRegion
+          ?'<small>시·군·구의 대표 위치입니다. 행정구역 경계와 정확히 일치하지 않습니다.</small>'
+          :'<small>회원 관심목록에 저장된 주소 위치입니다.</small>';
         const info='<div class="krei-map-info krei-watchlist-info"><b>'+escapeHtml(item.name)+'</b>'+
-          '<span>'+escapeHtml(item.region||"")+'</span><span>'+escapeHtml(item.address)+'</span>'+
+          '<span>'+escapeHtml(item.region||"")+'</span>'+
+          (item.address?'<span>'+escapeHtml(item.address)+'</span>':"")+
           (item.memo?'<small>'+escapeHtml(item.memo)+'</small>':"")+
-          '<small>회원 관심목록에 저장된 주소 위치입니다.</small></div>';
+          locationText+'</div>';
         showInfo(marker,info);
         markers.push(marker);
         rendered.push({item,marker,reason:""});
+        if(isRegion)regionLocated++;else apartmentLocated++;
       }
       resultsBox.replaceChildren();
       rendered.forEach(({item,marker,reason})=>{
+        const isRegion=item.item_type==="region";
         const card=document.createElement("article");
         card.className="map-result-card map-watchlist-card";
         const title=document.createElement("strong");title.textContent=item.name;card.append(title);
-        const address=document.createElement("span");address.textContent=[item.region,item.address].filter(Boolean).join(" ");card.append(address);
+        const subtitle=document.createElement("span");
+        subtitle.textContent=isRegion?"관심 지역 · "+(item.region||item.name):[item.region,item.address].filter(Boolean).join(" ");
+        card.append(subtitle);
         if(item.memo){const memo=document.createElement("small");memo.textContent=item.memo;card.append(memo);}
         if(marker) {
-          const focus=document.createElement("button");focus.type="button";focus.className="map-watchlist-focus";focus.textContent="지도에서 위치 보기";
-          focus.addEventListener("click",()=>{map.setCenter(marker.getPosition());map.setZoom(17);naver.maps.Event.trigger(marker,"click");});
+          const focus=document.createElement("button");
+          focus.type="button";focus.className="map-watchlist-focus";
+          focus.textContent=isRegion?"지도에서 대표 위치 보기":"지도에서 위치 보기";
+          focus.addEventListener("click",()=>{map.setCenter(marker.getPosition());map.setZoom(isRegion?12:17);naver.maps.Event.trigger(marker,"click");});
           card.append(focus);
         } else {
-          const note=document.createElement("small");note.className="map-watchlist-missing";note.textContent=reason+" · 회원 페이지에서 주소를 추가해 주세요.";card.append(note);
+          const note=document.createElement("small");note.className="map-watchlist-missing";
+          note.textContent=reason+(isRegion?" · 지역명을 확인해 주세요.":" · 회원 페이지에서 주소를 추가해 주세요.");
+          card.append(note);
+        }
+        if(isRegion) {
+          const marketButton=document.createElement("button");
+          marketButton.type="button";marketButton.className="map-watchlist-market";
+          marketButton.textContent="지역 실거래 흐름 보기";
+          marketButton.addEventListener("click",()=>showRegionalTransactions({address:item.name},marketButton));
+          card.append(marketButton);
         }
         resultsBox.append(card);
       });
-      const located=rendered.filter((row)=>row.marker).length;
-      if(located===1){map.setCenter(bounds.getCenter());map.setZoom(16);}
-      else if(located>1)map.fitBounds(bounds,{top:90,right:90,bottom:90,left:90});
-      setWatchlistStatus(apartments.length+"개 중 "+located+"개를 지도에 표시했습니다."+
-        (missingAddress?" 주소 미등록 "+missingAddress+"개.":"")+
-        (notFound?" 좌표 검색 실패 "+notFound+"개.":""),
-        located?"success":"error");
-      setStatus("회원 관심 아파트 "+located+"개를 지도에 표시했습니다.",located?"success":"error");
+      const located=apartmentLocated+regionLocated;
+      if(located===1) {
+        const onlyRegion=regionLocated===1;
+        map.setCenter(bounds.getCenter());map.setZoom(onlyRegion?12:16);
+      } else if(located>1) {
+        map.fitBounds(bounds,{top:90,right:90,bottom:90,left:90});
+      }
+      const summary="아파트 "+apartmentLocated+"/"+apartments.length+"개 · 지역 "+regionLocated+"/"+regions.length+"개를 지도에 표시했습니다.";
+      const warnings=[];
+      if(missingAddress)warnings.push("주소 미등록 아파트 "+missingAddress+"개");
+      if(apartmentNotFound)warnings.push("아파트 좌표 검색 실패 "+apartmentNotFound+"개");
+      if(regionNotFound)warnings.push("지역 대표 위치 검색 실패 "+regionNotFound+"개");
+      setWatchlistStatus(summary+(warnings.length?" "+warnings.join(" · ")+".":""),located?"success":"error");
+      setStatus(summary,located?"success":"error");
     } catch(error) {
       console.error("KREI map watchlist load failed:",error);
-      resultsBox.innerHTML='<div class="map-empty">'+escapeHtml(error.message||"관심 아파트를 불러오지 못했습니다.")+'</div>';
-      setWatchlistStatus(error.message||"관심 아파트를 불러오지 못했습니다.","error");
-      setStatus("관심 아파트를 지도에 표시하지 못했습니다.","error");
+      resultsBox.innerHTML='<div class="map-empty">'+escapeHtml(error.message||"관심목록을 불러오지 못했습니다.")+'</div>';
+      setWatchlistStatus(error.message||"관심목록을 불러오지 못했습니다.","error");
+      setStatus("관심목록을 지도에 표시하지 못했습니다.","error");
     } finally {
       watchlistButton.disabled=!currentMember;
-      watchlistButton.textContent="관심 아파트 지도에 표시";
+      watchlistButton.textContent="관심목록 지도에 표시";
     }
   }
   function escapeHtml(value) {

@@ -1,16 +1,16 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
-  <url><loc>https://kreinstitute.github.io/</loc><changefreq>weekly</changefreq><priority>1.0</priority></url>
-  <url><loc>https://kreinstitute.github.io/en/</loc><changefreq>weekly</changefreq><priority>0.8</priority></url>
-  <url><loc>https://kreinstitute.github.io/journal/</loc><changefreq>monthly</changefreq><priority>0.9</priority></url>
-  <url><loc>https://kreinstitute.github.io/journal/en/</loc><changefreq>monthly</changefreq><priority>0.7</priority></url>
-  <url><loc>https://kreinstitute.github.io/journal/market-data.html</loc><changefreq>monthly</changefreq><priority>0.7</priority></url>
-  <url><loc>https://kreinstitute.github.io/journal/rent-data.html</loc><changefreq>monthly</changefreq><priority>0.7</priority></url>
-  <url><loc>https://kreinstitute.github.io/journal/price-indices.html</loc><changefreq>monthly</changefreq><priority>0.7</priority></url>
-  <url><loc>https://kreinstitute.github.io/journal/data-sources.html</loc><changefreq>monthly</changefreq><priority>0.6</priority></url>
-  <url><loc>https://kreinstitute.github.io/journal/data-pipeline.html</loc><changefreq>monthly</changefreq><priority>0.6</priority></url>
-  <url><loc>https://kreinstitute.github.io/journal/issues/2026-12/</loc><changefreq>yearly</changefreq><priority>0.8</priority></url>
-  <url><loc>https://kreinstitute.github.io/journal/issues/2027-01/</loc><changefreq>yearly</changefreq><priority>0.8</priority></url>
-  <url><loc>https://kreinstitute.github.io/market-insight/</loc><changefreq>weekly</changefreq><priority>0.9</priority></url>
-  <url><loc>https://kreinstitute.github.io/market-insight/en/</loc><changefreq>weekly</changefreq><priority>0.7</priority></url>
+  <url><loc>https://kreinstitute.github.io/</loc><lastmod>2026-12-21</lastmod><changefreq>weekly</changefreq><priority>1.0</priority></url>
+  <url><loc>https://kreinstitute.github.io/en/</loc><lastmod>2026-12-21</lastmod><changefreq>weekly</changefreq><priority>0.8</priority></url>
+  <url><loc>https://kreinstitute.github.io/journal/</loc><lastmod>2026-12-21</lastmod><changefreq>monthly</changefreq><priority>0.9</priority></url>
+  <url><loc>https://kreinstitute.github.io/journal/en/</loc><lastmod>2026-12-21</lastmod><changefreq>monthly</changefreq><priority>0.7</priority></url>
+  <url><loc>https://kreinstitute.github.io/journal/market-data.html</loc><lastmod>2026-12-21</lastmod><changefreq>monthly</changefreq><priority>0.7</priority></url>
+  <url><loc>https://kreinstitute.github.io/journal/rent-data.html</loc><lastmod>2026-12-21</lastmod><changefreq>monthly</changefreq><priority>0.7</priority></url>
+  <url><loc>https://kreinstitute.github.io/journal/price-indices.html</loc><lastmod>2026-12-21</lastmod><changefreq>monthly</changefreq><priority>0.7</priority></url>
+  <url><loc>https://kreinstitute.github.io/journal/data-sources.html</loc><lastmod>2026-12-21</lastmod><changefreq>monthly</changefreq><priority>0.6</priority></url>
+  <url><loc>https://kreinstitute.github.io/journal/data-pipeline.html</loc><lastmod>2026-12-21</lastmod><changefreq>monthly</changefreq><priority>0.6</priority></url>
+  <url><loc>https://kreinstitute.github.io/journal/issues/2026-12/</loc><lastmod>2026-12-21</lastmod><changefreq>yearly</changefreq><priority>0.8</priority></url>
+  <url><loc>https://kreinstitute.github.io/journal/issues/2027-01/</loc><lastmod>2026-12-21</lastmod><changefreq>yearly</changefreq><priority>0.8</priority></url>
+  <url><loc>https://kreinstitute.github.io/market-insight/</loc><lastmod>2026-12-21</lastmod><changefreq>weekly</changefreq><priority>0.9</priority></url>
+  <url><loc>https://kreinstitute.github.io/market-insight/en/</loc><lastmod>2026-12-21</lastmod><changefreq>weekly</changefreq><priority>0.7</priority></url>
 </urlset>

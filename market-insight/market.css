@@ -52,3 +52,12 @@
 .signal-pill.up{background:#fbefeb;color:#a6533c}
 .signal-pill.down{background:#edf4f8;color:#477b9b}
 @media(max-width:720px){.signal-panel{padding:18px 16px;margin-bottom:27px}.signal-panel .snapshot-heading{flex-direction:column;gap:10px}.signal-panel h2{font-size:19px}}
+
+.price-signal-block{border-top:1px solid #edf0f2;margin-top:24px;padding-top:22px}
+.price-signal-heading{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.price-signal-heading h3{font-size:14px;color:#26394c;margin:0}
+.price-signal-heading span{font-size:10px;color:#87919c}
+.price-signal-tab{border:1px solid #e5e8ec;border-radius:20px;background:#fff;color:#687584;padding:8px 14px;font-size:11px;cursor:pointer}
+.price-signal-tab.active{background:#b18c51;border-color:#b18c51;color:#fff}
+.price-signal-table{min-width:680px}
+@media(max-width:720px){.price-signal-heading{align-items:flex-start;flex-direction:column;gap:6px}.price-signal-tab{padding:8px 10px;font-size:10px}}

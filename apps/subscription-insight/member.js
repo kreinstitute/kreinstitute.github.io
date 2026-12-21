@@ -349,7 +349,9 @@
         const r = pair.region;
         const apartmentPrice = a.medianPricePerSqm == null ? "—" : Number(a.medianPricePerSqm).toLocaleString("ko-KR", {maximumFractionDigits:1});
         const regionPrice = !r || r.medianPricePerSqm == null ? "—" : Number(r.medianPricePerSqm).toLocaleString("ko-KR", {maximumFractionDigits:1});
-        const premium = r && r.medianPricePerSqm ? formatRate((Number(a.medianPricePerSqm) / Number(r.medianPricePerSqm) - 1) * 100) : "—";
+        const premium = r && a.medianPricePerSqm != null && r.medianPricePerSqm != null && Number(r.medianPricePerSqm) > 0
+          ? formatRate((Number(a.medianPricePerSqm) / Number(r.medianPricePerSqm) - 1) * 100)
+          : "—";
         appendWatchlistText(list, "li", "", a.month + " · " +
           (isEnglish ? a.count + " apt deals" : "단지 " + a.count + "건") +
           " · " + (isEnglish ? "apt " : "단지 ") + apartmentPrice +
@@ -370,7 +372,7 @@
       isEnglish ? "Loading regional market indicators..." : "지역별 거래량과 가격 흐름을 조회하고 있습니다.");
     try {
       const districts = await getLawdCodes();
-      const district = resolveLawdCode(item.region || item.name, districts);
+      const district = resolveLawdCode(item.region, districts) || resolveLawdCode(item.name, districts);
       if (!district) throw new Error(isEnglish
         ? "The saved region does not match an official city/district code."
         : "등록된 지역을 공식 시·군·구 코드와 연결하지 못했습니다. 지역명을 확인해 주세요.");
@@ -618,11 +620,14 @@
   async function addWatchlistItem(item) {
     if (!client || !currentUser) return setWatchlistStatus(isEnglish ? "Please sign in first." : "먼저 로그인해 주세요.", "error");
     try {
-      if (item.item_type === "apartment") {
+      if (item.item_type === "apartment" || item.item_type === "region") {
         const districts = await getLawdCodes();
-        const district = resolveLawdCode(item.region, districts);
+        const district = resolveLawdCode(item.region, districts) || resolveLawdCode(item.name, districts);
         if (!district) throw new Error("INVALID_WATCHLIST_REGION");
-        item = Object.assign({}, item, { region: district.region_name });
+        item = Object.assign({}, item, {
+          region: district.region_name,
+          name: item.item_type === "region" ? district.region_name : item.name
+        });
       }
       const { error } = await client.from("member_watchlist").insert({
         user_id: currentUser.id,
@@ -669,13 +674,16 @@
     const regionForm = byId("watch-region-form");
     if (!apartmentForm || !regionForm) return;
     const regionOptions = byId("watch-apartment-region-options");
-    if (regionOptions) {
+    const watchRegionOptions = byId("watch-region-options");
+    if (regionOptions || watchRegionOptions) {
       getLawdCodes().then(rows => {
-        regionOptions.replaceChildren();
-        rows.forEach(row => {
-          const option = document.createElement("option");
-          option.value = row.region_name;
-          regionOptions.append(option);
+        [regionOptions, watchRegionOptions].filter(Boolean).forEach(list => {
+          list.replaceChildren();
+          rows.forEach(row => {
+            const option = document.createElement("option");
+            option.value = row.region_name;
+            list.append(option);
+          });
         });
       }).catch(error => console.warn("KREI district suggestions unavailable:", error));
     }
@@ -691,12 +699,25 @@
     });
     regionForm.addEventListener("submit", event => {
       event.preventDefault();
-      addWatchlistItem({
-        item_type: "region",
-        name: byId("watch-region-district").value.trim(),
-        region: byId("watch-region-province").value.trim() + " " + byId("watch-region-district").value.trim(),
-        memo: byId("watch-region-memo").value.trim()
-      }).then(saved => { if (saved) regionForm.reset(); });
+      const province = byId("watch-region-province").value.trim();
+      const districtName = byId("watch-region-district").value.trim();
+      const combined = [province, districtName].filter(Boolean).join(" ");
+      getLawdCodes().then(rows => {
+        const district = resolveLawdCode(districtName, rows) || resolveLawdCode(combined, rows);
+        if (!district) {
+          setWatchlistStatus(isEnglish
+            ? "Choose an official city/district from the suggestions."
+            : "자동완성 목록에서 공식 시·군·구 명칭을 선택해 주세요.", "error");
+          return false;
+        }
+        return addWatchlistItem({
+          item_type: "region",
+          name: district.region_name,
+          region: district.region_name,
+          memo: byId("watch-region-memo").value.trim()
+        });
+      }).then(saved => { if (saved) regionForm.reset(); })
+        .catch(error => setWatchlistStatus(error.message || (isEnglish ? "Could not validate the selected region." : "지역을 확인하지 못했습니다."), "error"));
     });
   }
 

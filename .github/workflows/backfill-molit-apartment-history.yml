@@ -139,7 +139,7 @@ jobs:
                   "dataset": os.environ["DATASET"],
                   "start_month": os.environ["NEXT_MONTH"],
                   "end_month": os.environ["END_MONTH"],
-                  "auto_continue": "true"
+                  "auto_continue": True
               }
           }))
           PY

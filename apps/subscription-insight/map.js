@@ -5,9 +5,11 @@
   const status = byId("map-status"), resultsBox = byId("map-results"), marketPanel = byId("map-market-panel");
   const regionSelect = byId("map-apartment-region"), loadApartmentButton = byId("load-apartment-markers");
   const watchlistButton = byId("load-watchlist-apartments"), watchlistStatus = byId("map-watchlist-status");
+  const heatmapProvinceSelect=byId("heatmap-province"),heatmapButton=byId("load-region-heatmap"),heatmapLegend=byId("map-heatmap-legend");
   const MAX_COMPLEX_MARKERS = 15;
   let map = null, markers = [], infoWindow = null, ready = false, regionCodesPromise = null;
   let memberClient = null, currentMember = null;
+  let heatmapCircles=[];
   const geocodeCache = new Map();
   const complexDetailCache = new Map();
   let activeInfoRequest = 0;
@@ -182,7 +184,12 @@
     return String(value || "").replace(/[&<>"']/g, (char) => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"})[char]);
   }
   function normalize(value) { return String(value || "").normalize("NFKC").replace(/[\s\u00a0]/g, "").toLowerCase(); }
-  function clearMarkers() { markers.forEach((marker) => marker.setMap(null)); markers = []; }
+  function clearHeatmapCircles() {
+    heatmapCircles.forEach(circle=>circle.setMap(null));
+    heatmapCircles=[];
+    if(heatmapLegend)heatmapLegend.hidden=true;
+  }
+  function clearMarkers() { markers.forEach((marker) => marker.setMap(null)); markers = []; clearHeatmapCircles(); }
   function formatPrice(amount) {
     const value = Number(amount);
     if (!Number.isFinite(value) || value <= 0) return "가격 자료 없음";
@@ -203,6 +210,19 @@
       rows.forEach((row) => { const option=document.createElement("option"); option.value=row.lawd_cd; option.textContent=row.region_name; fragment.append(option); });
       regionSelect.append(fragment);
     } catch (error) { console.error(error); setStatus("지역 목록을 불러오지 못했습니다. 페이지를 새로고침해 주세요.","error"); }
+  }
+  async function populateHeatmapProvince() {
+    try {
+      const rows=await getRegionCodes();
+      const provinces=Array.from(new Set(rows.map(row=>String(row.region_name||"").split(/\\s+/)[0]).filter(Boolean))).sort((a,b)=>a.localeCompare(b,"ko"));
+      const fragment=document.createDocumentFragment();
+      provinces.forEach(name=>{
+        const option=document.createElement("option");option.value=name;option.textContent=name;fragment.append(option);
+      });
+      heatmapProvinceSelect.append(fragment);
+    } catch(error) {
+      console.error("KREI heatmap region list failed:",error);
+    }
   }
   async function resolveRegion(item) {
     const address=item.roadAddress||item.address||item.jibunAddress||"", addressKey=normalize(address);
@@ -253,6 +273,12 @@
       const width=Math.max(3,Math.min(100,Math.round(Number(row.medianPricePerSqm)/maxPrice*100)));
       return '<div class="krei-detail-trend-row"><span>'+escapeHtml(row.month)+'</span><div class="krei-detail-trend-track"><i style="width:'+width+'%"></i></div><b>'+escapeHtml(formatUnitPrice(row.medianPricePerSqm))+'</b><small>'+row.count+'건</small></div>';
     }).join(""):'<p class="krei-detail-empty">최근 12개월 월별 가격 표본이 충분하지 않습니다.</p>';
+    const areaStats=Array.isArray(payload.areaStats)?payload.areaStats:[];
+    const areaComparison=areaStats.length
+      ?'<h4>전용면적별 실거래 비교</h4><div class="krei-area-comparison">'+areaStats.map(row=>
+        '<div class="krei-area-row"><b>'+escapeHtml(row.areaLabel||("전용 "+row.areaKey+"㎡"))+'</b><span>'+Number(row.transactionCount||0).toLocaleString("ko-KR")+'건</span><strong>'+escapeHtml(formatPrice(row.medianDealAmount))+'</strong><small>'+escapeHtml(formatUnitPrice(row.medianPricePerSqm))+'</small></div>'
+      ).join("")+'</div><p class="krei-detail-area-note">전용면적을 1㎡ 단위로 반올림해 묶은 최근 12개월 신고 거래 중위값입니다. 완전히 동일한 평형·동·층·향 비교는 아닙니다.</p>'
+      :'<h4>전용면적별 실거래 비교</h4><p class="krei-detail-empty">면적별로 비교할 수 있는 거래 표본이 없습니다.</p>';
     const transactions=(payload.transactions||[]).slice(0,6);
     const transactionList=transactions.length?transactions.map((tx)=>
       '<div class="krei-detail-transaction"><span>'+escapeHtml(tx.dealDate)+'</span><b>'+escapeHtml(formatPrice(tx.amount))+'</b><small>전용 '+escapeHtml(String(tx.area))+'㎡ · '+escapeHtml(String(tx.floor||"-"))+'층</small></div>'
@@ -264,7 +290,7 @@
       ?'<p class="krei-detail-warning">일부 월은 국토부 API 조회 한도에 도달해 거래가 누락됐을 수 있습니다.</p>':"";
     return '<div class="krei-complex-detail"><div class="krei-detail-title"><b>'+escapeHtml(complex.name)+'</b><span>'+escapeHtml(complex.address)+'</span></div>'+
       '<div class="krei-detail-kpis"><div><small>최근 12개월 조회 거래</small><strong>'+Number(stats.count||0).toLocaleString("ko-KR")+'건</strong></div><div><small>㎡당 중위 단가</small><strong>'+escapeHtml(formatUnitPrice(stats.medianPricePerSqm))+'</strong></div></div>'+
-      range+'<h4>월별 실거래 단가 흐름</h4><div class="krei-detail-trend">'+trend+'</div>'+
+      range+areaComparison+'<h4>월별 실거래 단가 흐름</h4><div class="krei-detail-trend">'+trend+'</div>'+
       '<h4>최근 거래 내역</h4><div class="krei-detail-transactions">'+transactionList+'</div>'+coverage+
       '<p class="krei-detail-footnote">단지명·읍면동·지번이 모두 일치하는 신고자료 기준. 취소 거래 제외. 월별 중위 단가는 전용면적 기준이며 공식 시세지수나 감정평가액이 아닙니다.</p></div>';
   }

@@ -51,8 +51,9 @@ jobs:
               if not re.fullmatch(r"\d{6}", value):
                   raise SystemExit("Month must use YYYYMM.")
               year, month = int(value[:4]), int(value[4:])
-              if year < 2006 or year > date.today().year or not 1 <= month <= 12:
-                  raise SystemExit("Month is outside the supported input range (200601 to current year).")
+              today = date.today()
+              if year < 2006 or not 1 <= month <= 12 or (year, month) > (today.year, today.month):
+                  raise SystemExit("Month is outside the supported input range (200601 to current month).")
               return year * 12 + month - 1
           first, last = parse(start), parse(end)
           if last < first:

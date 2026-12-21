@@ -253,6 +253,42 @@
       currentData=null;resetKpis();status("error",text.unavailable);emptyChart(text.unavailable,text.missing);
     }finally{document.getElementById("refresh-button").disabled=false;}
   }
+  async function loadNationwideSnapshots(){
+    const note=document.getElementById("snapshot-note");
+    try{
+      const base="../journal/data/";
+      const responses=await Promise.all([
+        fetch(base+"molit/latest-summary.json",{cache:"no-store"}),
+        fetch(base+"molit-rent/latest-summary.json",{cache:"no-store"})
+      ]);
+      if(responses.some(function(r){return !r.ok;}))throw new Error("snapshot files unavailable");
+      const summaries=await Promise.all(responses.map(function(r){return r.json();}));
+      const sale=summaries[0],rent=summaries[1];
+      const fmt=function(v){return number(v,0);};
+      document.getElementById("snapshot-sale-count").textContent=fmt(sale.transaction_count)+"건";
+      document.getElementById("snapshot-rent-count").textContent=fmt(rent.transaction_count)+"건";
+      document.getElementById("snapshot-sale-month").textContent=sale.contract_month+" 기준";
+      document.getElementById("snapshot-rent-month").textContent=rent.contract_month+" 기준";
+      document.getElementById("snapshot-sale-coverage").textContent=fmt(sale.districts_with_transactions)+"/"+fmt(sale.expected_district_count);
+      document.getElementById("snapshot-rent-coverage").textContent=fmt(rent.districts_with_transactions)+"/"+fmt(rent.expected_district_count);
+      document.getElementById("snapshot-month").textContent=(english?"Latest month · ":"최신 기준월 · ")+sale.contract_month;
+      function renderRanking(id,counts){
+        const target=document.getElementById(id);
+        const items=Object.entries(counts||{}).sort(function(a,b){return b[1]-a[1];}).slice(0,5);
+        target.innerHTML=items.map(function(item,index){
+          const label=safe(item[0]),value=fmt(item[1]);
+          return "<li><span class='rank-number'>"+(index+1)+"</span><span class='rank-name'>"+label+"</span><strong>"+value+(english?"":"건")+"</strong></li>";
+        }).join("")||"<li>"+safe(text.tableEmpty)+"</li>";
+      }
+      renderRanking("snapshot-sale-regions",sale.province_transaction_counts);
+      renderRanking("snapshot-rent-regions",rent.province_transaction_counts);
+      note.textContent=english
+        ?"Monthly nationwide collection summary. The regional trend below is queried separately from the MOLIT transaction API."
+        :"전국 요약은 저장된 월별 수집 결과입니다. 아래 지역별 가격·거래량 추이는 선택한 지역의 국토교통부 API를 별도로 조회합니다. 수집 실패 지역은 매매 "+fmt(sale.districts_failed)+"곳, 전월세 "+fmt(rent.districts_failed)+"곳입니다.";
+    }catch(error){
+      note.textContent=english?"Nationwide summary files could not be loaded.":"전국 요약 데이터를 불러오지 못했습니다. 잠시 후 새로고침해 주세요.";
+    }
+  }
   fillRegions();
   document.getElementById("year").textContent=new Date().getFullYear();
   document.getElementById("refresh-button").addEventListener("click",load);
@@ -262,5 +298,5 @@
   districtSelect.addEventListener("change",syncRegionAndLoad);
   periodSelect.addEventListener("change",load);
   document.querySelectorAll(".chart-tab").forEach(function(button){button.addEventListener("click",function(){activeMetric=button.dataset.metric;document.querySelectorAll(".chart-tab").forEach(function(b){b.classList.toggle("active",b===button);b.setAttribute("aria-pressed",String(b===button));});renderChart();});});
-  configureLabels();resetKpis();load();
+  configureLabels();resetKpis();loadNationwideSnapshots();load();
 })();

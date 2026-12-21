@@ -38,5 +38,7 @@ jobs:
         run: node --check apps/subscription-insight/admin.js
       - name: Compile R2 archive uploader
         run: python -m py_compile journal/scripts/archive_molit_to_r2.py
+      - name: Test R2 archive packaging (offline)
+        run: python journal/tests/test_archive_molit_to_r2.py
       - name: Validate district code JSON
         run: node -e "JSON.parse(require('fs').readFileSync('apps/subscription-insight/region-codes.json', 'utf8'))"

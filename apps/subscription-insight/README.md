@@ -174,3 +174,16 @@ where user_id = '회원의-auth-user-uuid';
 - 국토교통부 API는 시·군·구·계약월 조합마다 페이지당 최대 1,000건, KREI 서버는 현재 최대 5페이지를 조회합니다.
 - 전체 신고 건수(`totalCount`)가 조회한 원천 건수보다 많으면 해당 월을 일부 누락 가능 월로 기록하고, 관심 아파트·지역 화면에 경고를 표시합니다.
 - 이 경우 해당 월의 거래량과 중위가격은 전체 신고자료가 아닌 조회된 일부 표본 기준일 수 있습니다. 완전한 자료라고 간주하지 않도록 경고를 유지합니다.
+
+
+
+## KREI 부동산 지도 (초기 버전)
+
+- `map.html`에서 네이버 지도 JavaScript API v3 지도를 표시합니다.
+- 주소 또는 아파트 단지명 검색은 네이버 Maps Geocoder 서브모듈을 사용하며 검색 결과를 지도 마커와 목록으로 표시합니다.
+- 지도 검색은 네이버의 주소 검색 결과이며, 아직 전국 아파트 단지 전체 핀·실거래가 오버레이·회원 관심목록 연동은 다음 단계입니다.
+- Vercel 환경변수 `NAVER_MAPS_CLIENT_ID`에 네이버 클라우드 플랫폼 Maps 애플리케이션의 Client ID를 등록해야 합니다. Client ID는 브라우저 지도 SDK 초기화에 사용되는 공개 식별자이며 Client Secret을 프런트엔드나 GitHub에 넣지 않습니다.
+- 네이버 클라우드 플랫폼에서 Maps JavaScript API와 Geocoding을 활성화하고, 웹 서비스 URL 허용 목록에 실제 서비스 도메인(`krei-subscription-insight.vercel.app`)을 등록해야 합니다.
+- API 설정은 `/api/map-config`에서 제공하며, 키가 미설정된 경우 지도 대신 설정 안내를 표시합니다.
+- Geocoder 검색은 네이버의 Geocoding 일일 허용량을 사용하므로 반복 자동검색을 실행하지 않으며 사용자가 검색 버튼을 눌렀을 때만 호출합니다.
+- 공식 문서: https://navermaps.github.io/maps.js.ncp/docs/tutorial-Geocoder-Geocoding.html

@@ -1,0 +1,54 @@
+(() => {
+"use strict";
+const $=id=>document.getElementById(id);
+const loginPanel=$("login-panel"),dashboard=$("dashboard"),loginMessage=$("login-message"),configMessage=$("admin-config-message");
+let supabase=null,session=null,adminEmail="";
+function say(el,text,kind=""){el.textContent=text;el.className="admin-message"+(kind?" "+kind:"");}
+async function verify(token){
+ const r=await fetch("/api/admin-status",{headers:{Authorization:"Bearer "+token},cache:"no-store"});
+ const d=await r.json().catch(()=>({}));
+ if(!r.ok||!d.authorized)throw new Error(d.error==="ADMIN_FORBIDDEN"?"이 계정은 관리자 권한이 없습니다.":"관리자 인증을 확인하지 못했습니다.");
+ return d;
+}
+function showAdmin(ok,email=""){
+ loginPanel.classList.toggle("admin-hidden",ok);dashboard.classList.toggle("admin-hidden",!ok);
+ $("admin-email-label").textContent=email;
+}
+async function init(){
+ try{
+  const r=await fetch("/api/member-config",{cache:"no-store"}),cfg=await r.json();
+  if(!r.ok||!cfg.enabled||!window.supabase?.createClient)throw new Error("Supabase 인증 설정이 준비되지 않았습니다.");
+  supabase=window.supabase.createClient(cfg.url,cfg.anonKey,{auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:true}});
+  const {data,error}=await supabase.auth.getSession();if(error)throw error;session=data.session;
+  if(session){const a=await verify(session.access_token);adminEmail=a.email;showAdmin(true,a.email)}
+  else showAdmin(false);
+  supabase.auth.onAuthStateChange(async(_event,next)=>{session=next; if(!next){showAdmin(false);return;}try{const a=await verify(next.access_token);adminEmail=a.email;showAdmin(true,a.email)}catch(e){await supabase.auth.signOut();showAdmin(false);say(loginMessage,e.message,"error")}});
+  configMessage.textContent="관리자 인증 서비스 연결 완료.";
+ }catch(e){say(configMessage,e.message,"error")}
+}
+$("admin-login-form").addEventListener("submit",async e=>{
+ e.preventDefault();if(!supabase)return;
+ const email=$("admin-email").value.trim().toLowerCase();
+ if(email!=="loveducks1@gmail.com"){say(loginMessage,"허용되지 않은 관리자 이메일입니다.","error");return;}
+ say(loginMessage,"로그인 링크를 발송하고 있습니다.");
+ try{const {error}=await supabase.auth.signInWithOtp({email,options:{shouldCreateUser:false,emailRedirectTo:location.origin+"/admin.html"}});if(error)throw error;say(loginMessage,"로그인 링크를 발송했어. 이메일을 확인하고 링크를 열어줘.","success");}
+ catch(err){say(loginMessage,"로그인 링크 발송 실패: "+(err.message||"인증 설정을 확인해 주세요."),"error")}
+});
+$("admin-logout").addEventListener("click",async()=>{await supabase?.auth.signOut();session=null;showAdmin(false);say(loginMessage,"로그아웃했습니다.")});
+document.querySelectorAll("[data-dataset]").forEach(button=>button.addEventListener("click",async()=>{
+ if(!session||button.disabled)return;
+ const dataset=button.dataset.dataset,month=$("collection-month").value.replace("-","");
+ if(dataset!=="reb"&&month&&!/^\d{6}$/.test(month)){say($("dispatch-message"),"계약년월을 확인해 주세요.","error");return;}
+ const label={sale:"매매",rent:"전월세",reb:"가격지수"}[dataset];
+ if(!confirm(label+" 수집 작업을 실행할까요?"))return;
+ button.disabled=true;say($("dispatch-message"),label+" 수집 작업을 접수하고 있습니다.");
+ try{
+  const r=await fetch("/api/admin-dispatch",{method:"POST",headers:{"Content-Type":"application/json",Authorization:"Bearer "+session.access_token},body:JSON.stringify({dataset,month}),cache:"no-store"});
+  const d=await r.json().catch(()=>({}));
+  if(!r.ok)throw new Error(d.error==="ADMIN_DISPATCH_NOT_CONFIGURED"?"서버에 GitHub Actions 토큰 설정이 필요합니다.":d.error||"작업 접수 실패");
+  say($("dispatch-message"),label+" 수집 실행 요청이 접수됐어. 완료 여부는 GitHub Actions 실행 결과에서 확인해야 해.","success");
+ }catch(err){say($("dispatch-message"),err.message||"작업을 접수하지 못했습니다.","error")}
+ finally{button.disabled=false;}
+}));
+init();
+})();

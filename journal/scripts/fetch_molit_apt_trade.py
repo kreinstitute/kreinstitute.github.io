@@ -5,7 +5,7 @@ from concurrent.futures import ThreadPoolExecutor, as_completed
 from http.client import RemoteDisconnected
 from pathlib import Path
 ENDPOINT="https://apis.data.go.kr/1613000/RTMSDataSvcAptTrade/getRTMSDataSvcAptTrade"
-MAX_ATTEMPTS=3
+MAX_ATTEMPTS=5
 
 def read_codes(path):
     codes=[]

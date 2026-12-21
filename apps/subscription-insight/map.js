@@ -4,13 +4,151 @@
   const form = byId("map-search-form"), queryInput = byId("map-query"), searchButton = byId("map-search-button");
   const status = byId("map-status"), resultsBox = byId("map-results"), marketPanel = byId("map-market-panel");
   const regionSelect = byId("map-apartment-region"), loadApartmentButton = byId("load-apartment-markers");
+  const watchlistButton = byId("load-watchlist-apartments"), watchlistStatus = byId("map-watchlist-status");
   const MAX_COMPLEX_MARKERS = 15;
   let map = null, markers = [], infoWindow = null, ready = false, regionCodesPromise = null;
+  let memberClient = null, currentMember = null;
   const geocodeCache = new Map();
   const complexDetailCache = new Map();
   let activeInfoRequest = 0;
 
   function setStatus(message, kind) { status.textContent = message; status.dataset.kind = kind || ""; }
+
+  function setWatchlistStatus(message,kind) {
+    watchlistStatus.textContent=message;
+    watchlistStatus.dataset.kind=kind||"";
+  }
+  async function initializeMemberSession() {
+    try {
+      const response=await fetch("/api/member-config",{cache:"no-store"});
+      const config=await response.json();
+      if(!response.ok||!config.enabled||!window.supabase?.createClient) {
+        setWatchlistStatus(config.message||"회원 기능 설정 후 관심목록을 이용할 수 있습니다.","error");
+        watchlistButton.disabled=true;
+        return;
+      }
+      memberClient=window.supabase.createClient(config.url,config.anonKey,{
+        auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:true}
+      });
+      const {data,error}=await memberClient.auth.getSession();
+      if(error)throw error;
+      currentMember=data.session?.user||null;
+      watchlistButton.disabled=!currentMember;
+      setWatchlistStatus(currentMember
+        ?"로그인된 회원의 관심 아파트를 불러올 수 있습니다."
+        :"관심 아파트를 보려면 준회원 로그인이 필요합니다.");
+      memberClient.auth.onAuthStateChange((_event,session)=>{
+        currentMember=session?.user||null;
+        watchlistButton.disabled=!currentMember;
+        setWatchlistStatus(currentMember
+          ?"로그인된 회원의 관심 아파트를 불러올 수 있습니다."
+          :"관심 아파트를 보려면 준회원 로그인이 필요합니다.");
+      });
+    } catch(error) {
+      console.error("KREI map member session initialization failed:",error);
+      setWatchlistStatus("회원 로그인 정보를 확인하지 못했습니다. 다시 접속해 주세요.","error");
+      watchlistButton.disabled=true;
+    }
+  }
+  async function loadWatchlistPins() {
+    if(!memberClient||!currentMember) {
+      setWatchlistStatus("관심 아파트를 보려면 먼저 로그인해 주세요.","error");
+      return;
+    }
+    if(!ready) {
+      setWatchlistStatus("네이버 지도가 준비된 뒤 다시 시도해 주세요.","error");
+      return;
+    }
+    watchlistButton.disabled=true;
+    watchlistButton.textContent="관심목록 불러오는 중…";
+    clearMarkers();
+    marketPanel.hidden=true;
+    resultsBox.innerHTML='<div class="map-empty">회원 관심목록을 불러오고 주소 위치를 확인하고 있습니다.</div>';
+    setStatus("나의 관심 아파트를 불러오고 있습니다.");
+    try {
+      const {data,error}=await memberClient.from("member_watchlist")
+        .select("id,item_type,name,region,address,memo,created_at")
+        .eq("user_id",currentMember.id)
+        .eq("item_type","apartment")
+        .order("created_at",{ascending:false})
+        .limit(100);
+      if(error) {
+        if(error.code==="42P01"||/member_watchlist|relation .* does not exist/i.test(error.message||""))
+          throw new Error("관심목록 DB 설정이 필요합니다. 저장소의 supabase/watchlist.sql을 Supabase에서 실행해 주세요.");
+        throw error;
+      }
+      const apartments=data||[];
+      if(!apartments.length) {
+        resultsBox.innerHTML='<div class="map-empty">저장된 관심 아파트가 없습니다. 회원 페이지에서 관심 단지를 먼저 등록해 주세요.</div>';
+        setWatchlistStatus("저장된 관심 아파트가 없습니다.");
+        setStatus("표시할 관심 아파트가 없습니다.");
+        return;
+      }
+      const bounds=new naver.maps.LatLngBounds();
+      const rendered=[];
+      let missingAddress=0,notFound=0;
+      for(const item of apartments) {
+        if(!item.address) {
+          missingAddress++;
+          rendered.push({item,marker:null,reason:"주소 미등록"});
+          continue;
+        }
+        const query=[item.region,item.address].filter(Boolean).join(" ");
+        const geo=await geocodeAddress(query);
+        if(!geo||!Number.isFinite(Number(geo.x))||!Number.isFinite(Number(geo.y))) {
+          notFound++;
+          rendered.push({item,marker:null,reason:"주소 좌표 검색 실패"});
+          continue;
+        }
+        const position=new naver.maps.LatLng(Number(geo.y),Number(geo.x));
+        bounds.extend(position);
+        const markerContent='<div class="krei-watchlist-marker"><b>★ 관심</b><span>'+escapeHtml(item.name)+'</span></div>';
+        const marker=new naver.maps.Marker({
+          map,position,title:"관심 아파트 · "+item.name,
+          icon:{content:markerContent,anchor:new naver.maps.Point(42,34)}
+        });
+        const info='<div class="krei-map-info krei-watchlist-info"><b>'+escapeHtml(item.name)+'</b>'+
+          '<span>'+escapeHtml(item.region||"")+'</span><span>'+escapeHtml(item.address)+'</span>'+
+          (item.memo?'<small>'+escapeHtml(item.memo)+'</small>':"")+
+          '<small>회원 관심목록에 저장된 주소 위치입니다.</small></div>';
+        showInfo(marker,info);
+        markers.push(marker);
+        rendered.push({item,marker,reason:""});
+      }
+      resultsBox.replaceChildren();
+      rendered.forEach(({item,marker,reason})=>{
+        const card=document.createElement("article");
+        card.className="map-result-card map-watchlist-card";
+        const title=document.createElement("strong");title.textContent=item.name;card.append(title);
+        const address=document.createElement("span");address.textContent=[item.region,item.address].filter(Boolean).join(" ");card.append(address);
+        if(item.memo){const memo=document.createElement("small");memo.textContent=item.memo;card.append(memo);}
+        if(marker) {
+          const focus=document.createElement("button");focus.type="button";focus.className="map-watchlist-focus";focus.textContent="지도에서 위치 보기";
+          focus.addEventListener("click",()=>{map.setCenter(marker.getPosition());map.setZoom(17);naver.maps.Event.trigger(marker,"click");});
+          card.append(focus);
+        } else {
+          const note=document.createElement("small");note.className="map-watchlist-missing";note.textContent=reason+" · 회원 페이지에서 주소를 추가해 주세요.";card.append(note);
+        }
+        resultsBox.append(card);
+      });
+      const located=rendered.filter((row)=>row.marker).length;
+      if(located===1){map.setCenter(bounds.getCenter());map.setZoom(16);}
+      else if(located>1)map.fitBounds(bounds,{top:90,right:90,bottom:90,left:90});
+      setWatchlistStatus(apartments.length+"개 중 "+located+"개를 지도에 표시했습니다."+
+        (missingAddress?" 주소 미등록 "+missingAddress+"개.":"")+
+        (notFound?" 좌표 검색 실패 "+notFound+"개.":""),
+        located?"success":"error");
+      setStatus("회원 관심 아파트 "+located+"개를 지도에 표시했습니다.",located?"success":"error");
+    } catch(error) {
+      console.error("KREI map watchlist load failed:",error);
+      resultsBox.innerHTML='<div class="map-empty">'+escapeHtml(error.message||"관심 아파트를 불러오지 못했습니다.")+'</div>';
+      setWatchlistStatus(error.message||"관심 아파트를 불러오지 못했습니다.","error");
+      setStatus("관심 아파트를 지도에 표시하지 못했습니다.","error");
+    } finally {
+      watchlistButton.disabled=!currentMember;
+      watchlistButton.textContent="관심 아파트 지도에 표시";
+    }
+  }
   function escapeHtml(value) {
     return String(value || "").replace(/[&<>"']/g, (char) => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"})[char]);
   }
@@ -259,7 +397,7 @@
   }
   async function initialize() {
     try {
-      await populateRegionSelect();
+      await Promise.all([populateRegionSelect(),initializeMemberSession()]);
       const response=await fetch("/api/map-config",{cache:"no-store"}),config=await response.json();
       if(!response.ok||!config.enabled||!config.clientId){
         setStatus("네이버 지도 API 설정이 아직 필요합니다. 운영자가 Vercel에 NAVER_MAPS_CLIENT_ID를 등록하면 지도가 열립니다.","error");
@@ -279,5 +417,6 @@
   }
   form.addEventListener("submit",(event)=>{event.preventDefault();searchAddress(queryInput.value);});
   loadApartmentButton.addEventListener("click",loadApartmentMarkers);
+  watchlistButton.addEventListener("click",loadWatchlistPins);
   initialize();
 })();

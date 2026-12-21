@@ -157,7 +157,8 @@
         button.addEventListener("click", () => signInWithProvider(provider));
       }
     });
-    wrap.hidden = !Object.values(providers).some(Boolean);
+    wrap.dataset.available = Object.values(providers).some(Boolean) ? "true" : "false";
+    wrap.hidden = wrap.dataset.available !== "true" || Boolean(currentUser);
   }
 
   async function refreshTier() {
@@ -187,6 +188,8 @@
     const signedIn = Boolean(currentUser);
     authForms.hidden = signedIn;
     accountPanel.hidden = !signedIn;
+    const socialLogin = byId("member-social-login");
+    if (socialLogin) socialLogin.hidden = signedIn || socialLogin.dataset.available !== "true";
     setDataButtonsEnabled(signedIn);
 
     if (!signedIn) {

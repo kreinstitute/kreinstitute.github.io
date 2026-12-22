@@ -3,8 +3,8 @@
   "dataset": "아파트 전월세 실거래가 자료",
   "source_url": "https://www.data.go.kr/data/15126474/openapi.do",
   "contract_month": "202611",
-  "generated_at_utc": "2026-12-22T00:36:14+00:00",
-  "generated_at_kst": "2026-12-22T09:36:14+09:00",
+  "generated_at_utc": "2026-12-22T02:55:41+00:00",
+  "generated_at_kst": "2026-12-22T11:55:41+09:00",
   "expected_district_count": 270,
   "districts_with_transactions": 241,
   "districts_without_transaction_records": 29,
@@ -47,7 +47,11 @@
       "deposit_sample_count": 141,
       "median_deposit_10k_krw": 27000,
       "monthly_rent_sample_count": 94,
-      "median_monthly_rent_10k_krw": 95.0
+      "median_monthly_rent_10k_krw": 95.0,
+      "deposit_per_sqm_sample_count": 141,
+      "median_deposit_per_sqm_10k_krw": 435.93,
+      "monthly_rent_per_sqm_sample_count": 94,
+      "median_monthly_rent_per_sqm_10k_krw": 2.4
     },
     {
       "lawd_cd": "11140",
@@ -57,7 +61,11 @@
       "deposit_sample_count": 221,
       "median_deposit_10k_krw": 26985,
       "monthly_rent_sample_count": 123,
-      "median_monthly_rent_10k_krw": 140
+      "median_monthly_rent_10k_krw": 140,
+      "deposit_per_sqm_sample_count": 221,
+      "median_deposit_per_sqm_10k_krw": 666.99,
+      "monthly_rent_per_sqm_sample_count": 123,
+      "median_monthly_rent_per_sqm_10k_krw": 2.9
     },
     {
       "lawd_cd": "11170",
@@ -67,7 +75,11 @@
       "deposit_sample_count": 719,
       "median_deposit_10k_krw": 23800,
       "monthly_rent_sample_count": 541,
-      "median_monthly_rent_10k_krw": 86
+      "median_monthly_rent_10k_krw": 86,
+      "deposit_per_sqm_sample_count": 719,
+      "median_deposit_per_sqm_10k_krw": 502.42,
+      "monthly_rent_per_sqm_sample_count": 541,
+      "median_monthly_rent_per_sqm_10k_krw": 1.89
     },
     {
       "lawd_cd": "11200",
@@ -77,7 +89,11 @@
       "deposit_sample_count": 567,
       "median_deposit_10k_krw": 58000,
       "monthly_rent_sample_count": 272,
-      "median_monthly_rent_10k_krw": 156.5
+      "median_monthly_rent_10k_krw": 156.5,
+      "deposit_per_sqm_sample_count": 567,
+      "median_deposit_per_sqm_10k_krw": 783.02,
+      "monthly_rent_per_sqm_sample_count": 272,
+      "median_monthly_rent_per_sqm_10k_krw": 2.28
     },
     {
       "lawd_cd": "11215",
@@ -87,7 +103,11 @@
       "deposit_sample_count": 320,
       "median_deposit_10k_krw": 56850.0,
       "monthly_rent_sample_count": 157,
-      "median_monthly_rent_10k_krw": 110
+      "median_monthly_rent_10k_krw": 110,
+      "deposit_per_sqm_sample_count": 320,
+      "median_deposit_per_sqm_10k_krw": 762.67,
+      "monthly_rent_per_sqm_sample_count": 157,
+      "median_monthly_rent_per_sqm_10k_krw": 2.28
     },
     {
       "lawd_cd": "11230",
@@ -97,7 +117,11 @@
       "deposit_sample_count": 598,
       "median_deposit_10k_krw": 40000.0,
       "monthly_rent_sample_count": 274,
-      "median_monthly_rent_10k_krw": 75.0
+      "median_monthly_rent_10k_krw": 75.0,
+      "deposit_per_sqm_sample_count": 598,
+      "median_deposit_per_sqm_10k_krw": 672.89,
+      "monthly_rent_per_sqm_sample_count": 274,
+      "median_monthly_rent_per_sqm_10k_krw": 1.61
     },
     {
       "lawd_cd": "11260",
@@ -107,7 +131,11 @@
       "deposit_sample_count": 375,
       "median_deposit_10k_krw": 15326,
       "monthly_rent_sample_count": 246,
-      "median_monthly_rent_10k_krw": 30.0
+      "median_monthly_rent_10k_krw": 30.0,
+      "deposit_per_sqm_sample_count": 375,
+      "median_deposit_per_sqm_10k_krw": 336.49,
+      "monthly_rent_per_sqm_sample_count": 246,
+      "median_monthly_rent_per_sqm_10k_krw": 1.02
     },
     {
       "lawd_cd": "11290",
@@ -117,7 +145,11 @@
       "deposit_sample_count": 542,
       "median_deposit_10k_krw": 45000.0,
       "monthly_rent_sample_count": 264,
-      "median_monthly_rent_10k_krw": 110.0
+      "median_monthly_rent_10k_krw": 110.0,
+      "deposit_per_sqm_sample_count": 542,
+      "median_deposit_per_sqm_10k_krw": 658.99,
+      "monthly_rent_per_sqm_sample_count": 264,
+      "median_monthly_rent_per_sqm_10k_krw": 1.81
     },
     {
       "lawd_cd": "11305",
@@ -127,7 +159,11 @@
       "deposit_sample_count": 192,
       "median_deposit_10k_krw": 36750.0,
       "monthly_rent_sample_count": 86,
-      "median_monthly_rent_10k_krw": 97.5
+      "median_monthly_rent_10k_krw": 97.5,
+      "deposit_per_sqm_sample_count": 192,
+      "median_deposit_per_sqm_10k_krw": 500.53,
+      "monthly_rent_per_sqm_sample_count": 86,
+      "median_monthly_rent_per_sqm_10k_krw": 2.03
     },
     {
       "lawd_cd": "11320",
@@ -137,7 +173,11 @@
       "deposit_sample_count": 333,
       "median_deposit_10k_krw": 23000,
       "monthly_rent_sample_count": 168,
-      "median_monthly_rent_10k_krw": 80.0
+      "median_monthly_rent_10k_krw": 80.0,
+      "deposit_per_sqm_sample_count": 333,
+      "median_deposit_per_sqm_10k_krw": 399.78,
+      "monthly_rent_per_sqm_sample_count": 168,
+      "median_monthly_rent_per_sqm_10k_krw": 1.65
     },
     {
       "lawd_cd": "11350",
@@ -147,7 +187,11 @@
       "deposit_sample_count": 1141,
       "median_deposit_10k_krw": 22000,
       "monthly_rent_sample_count": 565,
-      "median_monthly_rent_10k_krw": 80
+      "median_monthly_rent_10k_krw": 80,
+      "deposit_per_sqm_sample_count": 1141,
+      "median_deposit_per_sqm_10k_krw": 432.83,
+      "monthly_rent_per_sqm_sample_count": 565,
+      "median_monthly_rent_per_sqm_10k_krw": 1.55
     },
     {
       "lawd_cd": "11380",
@@ -157,7 +201,11 @@
       "deposit_sample_count": 609,
       "median_deposit_10k_krw": 43368,
       "monthly_rent_sample_count": 226,
-      "median_monthly_rent_10k_krw": 65.0
+      "median_monthly_rent_10k_krw": 65.0,
+      "deposit_per_sqm_sample_count": 609,
+      "median_deposit_per_sqm_10k_krw": 553.25,
+      "monthly_rent_per_sqm_sample_count": 226,
+      "median_monthly_rent_per_sqm_10k_krw": 1.57
     },
     {
       "lawd_cd": "11410",
@@ -167,7 +215,11 @@
       "deposit_sample_count": 500,
       "median_deposit_10k_krw": 42999.0,
       "monthly_rent_sample_count": 253,
-      "median_monthly_rent_10k_krw": 100
+      "median_monthly_rent_10k_krw": 100,
+      "deposit_per_sqm_sample_count": 500,
+      "median_deposit_per_sqm_10k_krw": 596.9,
+      "monthly_rent_per_sqm_sample_count": 253,
+      "median_monthly_rent_per_sqm_10k_krw": 2.08
     },
     {
       "lawd_cd": "11440",
@@ -177,7 +229,11 @@
       "deposit_sample_count": 810,
       "median_deposit_10k_krw": 38377.5,
       "monthly_rent_sample_count": 476,
-      "median_monthly_rent_10k_krw": 89.5
+      "median_monthly_rent_10k_krw": 89.5,
+      "deposit_per_sqm_sample_count": 810,
+      "median_deposit_per_sqm_10k_krw": 590.0,
+      "monthly_rent_per_sqm_sample_count": 476,
+      "median_monthly_rent_per_sqm_10k_krw": 2.16
     },
     {
       "lawd_cd": "11470",
@@ -187,7 +243,11 @@
       "deposit_sample_count": 794,
       "median_deposit_10k_krw": 48000.0,
       "monthly_rent_sample_count": 326,
-      "median_monthly_rent_10k_krw": 100.0
+      "median_monthly_rent_10k_krw": 100.0,
+      "deposit_per_sqm_sample_count": 794,
+      "median_deposit_per_sqm_10k_krw": 682.88,
+      "monthly_rent_per_sqm_sample_count": 326,
+      "median_monthly_rent_per_sqm_10k_krw": 1.4
     },
     {
       "lawd_cd": "11500",
@@ -197,7 +257,11 @@
       "deposit_sample_count": 1220,
       "median_deposit_10k_krw": 24075.0,
       "monthly_rent_sample_count": 681,
-      "median_monthly_rent_10k_krw": 35
+      "median_monthly_rent_10k_krw": 35,
+      "deposit_per_sqm_sample_count": 1220,
+      "median_deposit_per_sqm_10k_krw": 480.73,
+      "monthly_rent_per_sqm_sample_count": 681,
+      "median_monthly_rent_per_sqm_10k_krw": 0.84
     },
     {
       "lawd_cd": "11530",
@@ -207,7 +271,11 @@
       "deposit_sample_count": 621,
       "median_deposit_10k_krw": 20000,
       "monthly_rent_sample_count": 383,
-      "median_monthly_rent_10k_krw": 45
+      "median_monthly_rent_10k_krw": 45,
+      "deposit_per_sqm_sample_count": 621,
+      "median_deposit_per_sqm_10k_krw": 352.78,
+      "monthly_rent_per_sqm_sample_count": 383,
+      "median_monthly_rent_per_sqm_10k_krw": 1.17
     },
     {
       "lawd_cd": "11545",
@@ -217,7 +285,11 @@
       "deposit_sample_count": 176,
       "median_deposit_10k_krw": 24000.0,
       "monthly_rent_sample_count": 91,
-      "median_monthly_rent_10k_krw": 57
+      "median_monthly_rent_10k_krw": 57,
+      "deposit_per_sqm_sample_count": 176,
+      "median_deposit_per_sqm_10k_krw": 473.6,
+      "monthly_rent_per_sqm_sample_count": 91,
+      "median_monthly_rent_per_sqm_10k_krw": 1.52
     },
     {
       "lawd_cd": "11560",
@@ -227,7 +299,11 @@
       "deposit_sample_count": 621,
       "median_deposit_10k_krw": 44100,
       "monthly_rent_sample_count": 312,
-      "median_monthly_rent_10k_krw": 75.5
+      "median_monthly_rent_10k_krw": 75.5,
+      "deposit_per_sqm_sample_count": 621,
+      "median_deposit_per_sqm_10k_krw": 698.73,
+      "monthly_rent_per_sqm_sample_count": 312,
+      "median_monthly_rent_per_sqm_10k_krw": 1.67
     },
     {
       "lawd_cd": "11590",
@@ -237,7 +313,11 @@
       "deposit_sample_count": 571,
       "median_deposit_10k_krw": 50000,
       "monthly_rent_sample_count": 300,
-      "median_monthly_rent_10k_krw": 75.0
+      "median_monthly_rent_10k_krw": 75.0,
+      "deposit_per_sqm_sample_count": 571,
+      "median_deposit_per_sqm_10k_krw": 698.56,
+      "monthly_rent_per_sqm_sample_count": 300,
+      "median_monthly_rent_per_sqm_10k_krw": 1.78
     },
     {
       "lawd_cd": "11620",
@@ -247,7 +327,11 @@
       "deposit_sample_count": 437,
       "median_deposit_10k_krw": 25000,
       "monthly_rent_sample_count": 275,
-      "median_monthly_rent_10k_krw": 73
+      "median_monthly_rent_10k_krw": 73,
+      "deposit_per_sqm_sample_count": 437,
+      "median_deposit_per_sqm_10k_krw": 432.64,
+      "monthly_rent_per_sqm_sample_count": 275,
+      "median_monthly_rent_per_sqm_10k_krw": 1.87
     },
     {
       "lawd_cd": "11650",
@@ -257,7 +341,11 @@
       "deposit_sample_count": 982,
       "median_deposit_10k_krw": 69633.0,
       "monthly_rent_sample_count": 518,
-      "median_monthly_rent_10k_krw": 140.0
+      "median_monthly_rent_10k_krw": 140.0,
+      "deposit_per_sqm_sample_count": 982,
+      "median_deposit_per_sqm_10k_krw": 824.6,
+      "monthly_rent_per_sqm_sample_count": 518,
+      "median_monthly_rent_per_sqm_10k_krw": 2.01
     },
     {
       "lawd_cd": "11680",
@@ -267,7 +355,11 @@
       "deposit_sample_count": 1319,
       "median_deposit_10k_krw": 61698,
       "monthly_rent_sample_count": 734,
-      "median_monthly_rent_10k_krw": 150.0
+      "median_monthly_rent_10k_krw": 150.0,
+      "deposit_per_sqm_sample_count": 1319,
+      "median_deposit_per_sqm_10k_krw": 874.59,
+      "monthly_rent_per_sqm_sample_count": 734,
+      "median_monthly_rent_per_sqm_10k_krw": 2.42
     },
     {
       "lawd_cd": "11710",
@@ -277,7 +369,11 @@
       "deposit_sample_count": 1453,
       "median_deposit_10k_krw": 63000,
       "monthly_rent_sample_count": 706,
-      "median_monthly_rent_10k_krw": 140.0
+      "median_monthly_rent_10k_krw": 140.0,
+      "deposit_per_sqm_sample_count": 1453,
+      "median_deposit_per_sqm_10k_krw": 824.69,
+      "monthly_rent_per_sqm_sample_count": 706,
+      "median_monthly_rent_per_sqm_10k_krw": 1.91
     },
     {
       "lawd_cd": "11740",
@@ -287,7 +383,11 @@
       "deposit_sample_count": 1171,
       "median_deposit_10k_krw": 54000,
       "monthly_rent_sample_count": 511,
-      "median_monthly_rent_10k_krw": 100
+      "median_monthly_rent_10k_krw": 100,
+      "deposit_per_sqm_sample_count": 1171,
+      "median_deposit_per_sqm_10k_krw": 754.72,
+      "monthly_rent_per_sqm_sample_count": 511,
+      "median_monthly_rent_per_sqm_10k_krw": 1.88
     },
     {
       "lawd_cd": "12110",
@@ -297,7 +397,11 @@
       "deposit_sample_count": 261,
       "median_deposit_10k_krw": 2813,
       "monthly_rent_sample_count": 154,
-      "median_monthly_rent_10k_krw": 18.0
+      "median_monthly_rent_10k_krw": 18.0,
+      "deposit_per_sqm_sample_count": 261,
+      "median_deposit_per_sqm_10k_krw": 76.88,
+      "monthly_rent_per_sqm_sample_count": 154,
+      "median_monthly_rent_per_sqm_10k_krw": 0.53
     },
     {
       "lawd_cd": "12130",
@@ -307,7 +411,11 @@
       "deposit_sample_count": 837,
       "median_deposit_10k_krw": 18033,
       "monthly_rent_sample_count": 539,
-      "median_monthly_rent_10k_krw": 2
+      "median_monthly_rent_10k_krw": 2,
+      "deposit_per_sqm_sample_count": 837,
+      "median_deposit_per_sqm_10k_krw": 289.43,
+      "monthly_rent_per_sqm_sample_count": 539,
+      "median_monthly_rent_per_sqm_10k_krw": 0.02
     },
     {
       "lawd_cd": "12150",
@@ -317,7 +425,11 @@
       "deposit_sample_count": 528,
       "median_deposit_10k_krw": 10000.0,
       "monthly_rent_sample_count": 147,
-      "median_monthly_rent_10k_krw": 45
+      "median_monthly_rent_10k_krw": 45,
+      "deposit_per_sqm_sample_count": 528,
+      "median_deposit_per_sqm_10k_krw": 161.24,
+      "monthly_rent_per_sqm_sample_count": 147,
+      "median_monthly_rent_per_sqm_10k_krw": 1.0
     },
     {
       "lawd_cd": "12170",
@@ -327,7 +439,11 @@
       "deposit_sample_count": 247,
       "median_deposit_10k_krw": 10881,
       "monthly_rent_sample_count": 150,
-      "median_monthly_rent_10k_krw": 19.0
+      "median_monthly_rent_10k_krw": 19.0,
+      "deposit_per_sqm_sample_count": 247,
+      "median_deposit_per_sqm_10k_krw": 128.04,
+      "monthly_rent_per_sqm_sample_count": 150,
+      "median_monthly_rent_per_sqm_10k_krw": 0.31
     },
     {
       "lawd_cd": "12190",
@@ -337,7 +453,11 @@
       "deposit_sample_count": 434,
       "median_deposit_10k_krw": 21000.0,
       "monthly_rent_sample_count": 334,
-      "median_monthly_rent_10k_krw": 10.0
+      "median_monthly_rent_10k_krw": 10.0,
+      "deposit_per_sqm_sample_count": 434,
+      "median_deposit_per_sqm_10k_krw": 247.22,
+      "monthly_rent_per_sqm_sample_count": 334,
+      "median_monthly_rent_per_sqm_10k_krw": 0.12
     },
     {
       "lawd_cd": "12210",
@@ -347,7 +467,11 @@
       "deposit_sample_count": 108,
       "median_deposit_10k_krw": 14150.0,
       "monthly_rent_sample_count": 55,
-      "median_monthly_rent_10k_krw": 55
+      "median_monthly_rent_10k_krw": 55,
+      "deposit_per_sqm_sample_count": 108,
+      "median_deposit_per_sqm_10k_krw": 262.56,
+      "monthly_rent_per_sqm_sample_count": 55,
+      "median_monthly_rent_per_sqm_10k_krw": 1.18
     },
     {
       "lawd_cd": "12240",
@@ -357,7 +481,11 @@
       "deposit_sample_count": 280,
       "median_deposit_10k_krw": 7000.0,
       "monthly_rent_sample_count": 159,
-      "median_monthly_rent_10k_krw": 58
+      "median_monthly_rent_10k_krw": 58,
+      "deposit_per_sqm_sample_count": 280,
+      "median_deposit_per_sqm_10k_krw": 105.55,
+      "monthly_rent_per_sqm_sample_count": 159,
+      "median_monthly_rent_per_sqm_10k_krw": 1.09
     },
     {
       "lawd_cd": "12270",
@@ -367,7 +495,11 @@
       "deposit_sample_count": 273,
       "median_deposit_10k_krw": 10000,
       "monthly_rent_sample_count": 142,
-      "median_monthly_rent_10k_krw": 50.0
+      "median_monthly_rent_10k_krw": 50.0,
+      "deposit_per_sqm_sample_count": 273,
+      "median_deposit_per_sqm_10k_krw": 151.54,
+      "monthly_rent_per_sqm_sample_count": 142,
+      "median_monthly_rent_per_sqm_10k_krw": 0.83
     },
     {
       "lawd_cd": "12300",
@@ -377,7 +509,11 @@
       "deposit_sample_count": 475,
       "median_deposit_10k_krw": 7000,
       "monthly_rent_sample_count": 268,
-      "median_monthly_rent_10k_krw": 50.0
+      "median_monthly_rent_10k_krw": 50.0,
+      "deposit_per_sqm_sample_count": 475,
+      "median_deposit_per_sqm_10k_krw": 125.31,
+      "monthly_rent_per_sqm_sample_count": 268,
+      "median_monthly_rent_per_sqm_10k_krw": 0.9
     },
     {
       "lawd_cd": "12330",
@@ -387,7 +523,11 @@
       "deposit_sample_count": 530,
       "median_deposit_10k_krw": 5489.0,
       "monthly_rent_sample_count": 297,
-      "median_monthly_rent_10k_krw": 45
+      "median_monthly_rent_10k_krw": 45,
+      "deposit_per_sqm_sample_count": 530,
+      "median_deposit_per_sqm_10k_krw": 107.59,
+      "monthly_rent_per_sqm_sample_count": 297,
+      "median_monthly_rent_per_sqm_10k_krw": 0.84
     },
     {
       "lawd_cd": "12710",
@@ -397,7 +537,11 @@
       "deposit_sample_count": 4,
       "median_deposit_10k_krw": 16000.0,
       "monthly_rent_sample_count": 1,
-      "median_monthly_rent_10k_krw": 40
+      "median_monthly_rent_10k_krw": 40,
+      "deposit_per_sqm_sample_count": 4,
+      "median_deposit_per_sqm_10k_krw": 217.83,
+      "monthly_rent_per_sqm_sample_count": 1,
+      "median_monthly_rent_per_sqm_10k_krw": 0.68
     },
     {
       "lawd_cd": "12720",
@@ -407,7 +551,11 @@
       "deposit_sample_count": 3,
       "median_deposit_10k_krw": 5000,
       "monthly_rent_sample_count": 2,
-      "median_monthly_rent_10k_krw": 30.0
+      "median_monthly_rent_10k_krw": 30.0,
+      "deposit_per_sqm_sample_count": 3,
+      "median_deposit_per_sqm_10k_krw": 64.51,
+      "monthly_rent_per_sqm_sample_count": 2,
+      "median_monthly_rent_per_sqm_10k_krw": 0.39
     },
     {
       "lawd_cd": "12730",
@@ -417,7 +565,11 @@
       "deposit_sample_count": 3,
       "median_deposit_10k_krw": 4000,
       "monthly_rent_sample_count": 1,
-      "median_monthly_rent_10k_krw": 58
+      "median_monthly_rent_10k_krw": 58,
+      "deposit_per_sqm_sample_count": 3,
+      "median_deposit_per_sqm_10k_krw": 66.83,
+      "monthly_rent_per_sqm_sample_count": 1,
+      "median_monthly_rent_per_sqm_10k_krw": 0.77
     },
     {
       "lawd_cd": "12740",
@@ -427,7 +579,11 @@
       "deposit_sample_count": 20,
       "median_deposit_10k_krw": 3123.0,
       "monthly_rent_sample_count": 17,
-      "median_monthly_rent_10k_krw": 15
+      "median_monthly_rent_10k_krw": 15,
+      "deposit_per_sqm_sample_count": 20,
+      "median_deposit_per_sqm_10k_krw": 92.76,
+      "monthly_rent_per_sqm_sample_count": 17,
+      "median_monthly_rent_per_sqm_10k_krw": 0.47
     },
     {
       "lawd_cd": "12750",
@@ -437,7 +593,11 @@
       "deposit_sample_count": 7,
       "median_deposit_10k_krw": 17545,
       "monthly_rent_sample_count": 3,
-      "median_monthly_rent_10k_krw": 12
+      "median_monthly_rent_10k_krw": 12,
+      "deposit_per_sqm_sample_count": 7,
+      "median_deposit_per_sqm_10k_krw": 226.1,
+      "monthly_rent_per_sqm_sample_count": 3,
+      "median_monthly_rent_per_sqm_10k_krw": 0.33
     },
     {
       "lawd_cd": "12760",
@@ -447,7 +607,11 @@
       "deposit_sample_count": 576,
       "median_deposit_10k_krw": 14066.0,
       "monthly_rent_sample_count": 77,
-      "median_monthly_rent_10k_krw": 42
+      "median_monthly_rent_10k_krw": 42,
+      "deposit_per_sqm_sample_count": 576,
+      "median_deposit_per_sqm_10k_krw": 197.5,
+      "monthly_rent_per_sqm_sample_count": 77,
+      "median_monthly_rent_per_sqm_10k_krw": 0.66
     },
     {
       "lawd_cd": "12770",
@@ -457,7 +621,11 @@
       "deposit_sample_count": 6,
       "median_deposit_10k_krw": 1250.0,
       "monthly_rent_sample_count": 4,
-      "median_monthly_rent_10k_krw": 50.0
+      "median_monthly_rent_10k_krw": 50.0,
+      "deposit_per_sqm_sample_count": 6,
+      "median_deposit_per_sqm_10k_krw": 16.64,
+      "monthly_rent_per_sqm_sample_count": 4,
+      "median_monthly_rent_per_sqm_10k_krw": 0.86
     },
     {
       "lawd_cd": "12780",
@@ -467,7 +635,11 @@
       "deposit_sample_count": 0,
       "median_deposit_10k_krw": null,
       "monthly_rent_sample_count": 0,
-      "median_monthly_rent_10k_krw": null
+      "median_monthly_rent_10k_krw": null,
+      "deposit_per_sqm_sample_count": 0,
+      "median_deposit_per_sqm_10k_krw": null,
+      "monthly_rent_per_sqm_sample_count": 0,
+      "median_monthly_rent_per_sqm_10k_krw": null
     },
     {
       "lawd_cd": "12790",
@@ -477,7 +649,11 @@
       "deposit_sample_count": 6,
       "median_deposit_10k_krw": 1500.0,
       "monthly_rent_sample_count": 6,
-      "median_monthly_rent_10k_krw": 28.0
+      "median_monthly_rent_10k_krw": 28.0,
+      "deposit_per_sqm_sample_count": 6,
+      "median_deposit_per_sqm_10k_krw": 30.04,
+      "monthly_rent_per_sqm_sample_count": 6,
+      "median_monthly_rent_per_sqm_10k_krw": 0.61
     },
     {
       "lawd_cd": "12800",
@@ -487,7 +663,11 @@
       "deposit_sample_count": 28,
       "median_deposit_10k_krw": 7900.0,
       "monthly_rent_sample_count": 6,
-      "median_monthly_rent_10k_krw": 10.0
+      "median_monthly_rent_10k_krw": 10.0,
+      "deposit_per_sqm_sample_count": 28,
+      "median_deposit_per_sqm_10k_krw": 132.81,
+      "monthly_rent_per_sqm_sample_count": 6,
+      "median_monthly_rent_per_sqm_10k_krw": 0.28
     },
     {
       "lawd_cd": "12810",
@@ -497,7 +677,11 @@
       "deposit_sample_count": 52,
       "median_deposit_10k_krw": 6783.5,
       "monthly_rent_sample_count": 30,
-      "median_monthly_rent_10k_krw": 14.5
+      "median_monthly_rent_10k_krw": 14.5,
+      "deposit_per_sqm_sample_count": 52,
+      "median_deposit_per_sqm_10k_krw": 114.73,
+      "monthly_rent_per_sqm_sample_count": 30,
+      "median_monthly_rent_per_sqm_10k_krw": 0.3
     },
     {
       "lawd_cd": "12820",
@@ -507,7 +691,11 @@
       "deposit_sample_count": 21,
       "median_deposit_10k_krw": 26700,
       "monthly_rent_sample_count": 1,
-      "median_monthly_rent_10k_krw": 8
+      "median_monthly_rent_10k_krw": 8,
+      "deposit_per_sqm_sample_count": 21,
+      "median_deposit_per_sqm_10k_krw": 318.09,
+      "monthly_rent_per_sqm_sample_count": 1,
+      "median_monthly_rent_per_sqm_10k_krw": 0.24
     },
     {
       "lawd_cd": "12830",
@@ -517,7 +705,11 @@
       "deposit_sample_count": 2,
       "median_deposit_10k_krw": 2524.5,
       "monthly_rent_sample_count": 2,
-      "median_monthly_rent_10k_krw": 10.5
+      "median_monthly_rent_10k_krw": 10.5,
+      "deposit_per_sqm_sample_count": 2,
+      "median_deposit_per_sqm_10k_krw": 63.24,
+      "monthly_rent_per_sqm_sample_count": 2,
+      "median_monthly_rent_per_sqm_10k_krw": 0.25
     },
     {
       "lawd_cd": "12840",
@@ -527,7 +719,11 @@
       "deposit_sample_count": 24,
       "median_deposit_10k_krw": 22000.0,
       "monthly_rent_sample_count": 6,
-      "median_monthly_rent_10k_krw": 28.5
+      "median_monthly_rent_10k_krw": 28.5,
+      "deposit_per_sqm_sample_count": 24,
+      "median_deposit_per_sqm_10k_krw": 283.98,
+      "monthly_rent_per_sqm_sample_count": 6,
+      "median_monthly_rent_per_sqm_10k_krw": 0.7
     },
     {
       "lawd_cd": "12850",
@@ -537,7 +733,11 @@
       "deposit_sample_count": 3,
       "median_deposit_10k_krw": 4500,
       "monthly_rent_sample_count": 2,
-      "median_monthly_rent_10k_krw": 54.0
+      "median_monthly_rent_10k_krw": 54.0,
+      "deposit_per_sqm_sample_count": 3,
+      "median_deposit_per_sqm_10k_krw": 91.94,
+      "monthly_rent_per_sqm_sample_count": 2,
+      "median_monthly_rent_per_sqm_10k_krw": 0.71
     },
     {
       "lawd_cd": "12860",
@@ -547,7 +747,11 @@
       "deposit_sample_count": 0,
       "median_deposit_10k_krw": null,
       "monthly_rent_sample_count": 0,
-      "median_monthly_rent_10k_krw": null
+      "median_monthly_rent_10k_krw": null,
+      "deposit_per_sqm_sample_count": 0,
+      "median_deposit_per_sqm_10k_krw": null,
+      "monthly_rent_per_sqm_sample_count": 0,
+      "median_monthly_rent_per_sqm_10k_krw": null
     },
     {
       "lawd_cd": "12870",
@@ -557,7 +761,11 @@
       "deposit_sample_count": 0,
       "median_deposit_10k_krw": null,
       "monthly_rent_sample_count": 0,
-      "median_monthly_rent_10k_krw": null
+      "median_monthly_rent_10k_krw": null,
+      "deposit_per_sqm_sample_count": 0,
+      "median_deposit_per_sqm_10k_krw": null,
+      "monthly_rent_per_sqm_sample_count": 0,
+      "median_monthly_rent_per_sqm_10k_krw": null
     },
     {
       "lawd_cd": "26110",
@@ -567,7 +775,11 @@
       "deposit_sample_count": 10,
       "median_deposit_10k_krw": 7050.0,
       "monthly_rent_sample_count": 5,
-      "median_monthly_rent_10k_krw": 50
+      "median_monthly_rent_10k_krw": 50,
+      "deposit_per_sqm_sample_count": 10,
+      "median_deposit_per_sqm_10k_krw": 106.62,
+      "monthly_rent_per_sqm_sample_count": 5,
+      "median_monthly_rent_per_sqm_10k_krw": 1.58
     },
     {
       "lawd_cd": "26140",
@@ -577,7 +789,11 @@
       "deposit_sample_count": 92,
       "median_deposit_10k_krw": 18500.0,
       "monthly_rent_sample_count": 49,
-      "median_monthly_rent_10k_krw": 70
+      "median_monthly_rent_10k_krw": 70,
+      "deposit_per_sqm_sample_count": 92,
+      "median_deposit_per_sqm_10k_krw": 229.43,
+      "monthly_rent_per_sqm_sample_count": 49,
+      "median_monthly_rent_per_sqm_10k_krw": 1.09
     },
     {
       "lawd_cd": "26170",
@@ -587,7 +803,11 @@
       "deposit_sample_count": 75,
       "median_deposit_10k_krw": 10000,
       "monthly_rent_sample_count": 42,
-      "median_monthly_rent_10k_krw": 100.0
+      "median_monthly_rent_10k_krw": 100.0,
+      "deposit_per_sqm_sample_count": 75,
+      "median_deposit_per_sqm_10k_krw": 133.52,
+      "monthly_rent_per_sqm_sample_count": 42,
+      "median_monthly_rent_per_sqm_10k_krw": 1.75
     },
     {
       "lawd_cd": "26200",
@@ -597,7 +817,11 @@
       "deposit_sample_count": 82,
       "median_deposit_10k_krw": 5250.0,
       "monthly_rent_sample_count": 45,
-      "median_monthly_rent_10k_krw": 45
+      "median_monthly_rent_10k_krw": 45,
+      "deposit_per_sqm_sample_count": 82,
+      "median_deposit_per_sqm_10k_krw": 100.04,
+      "monthly_rent_per_sqm_sample_count": 45,
+      "median_monthly_rent_per_sqm_10k_krw": 0.86
     },
     {
       "lawd_cd": "26230",
@@ -607,7 +831,11 @@
       "deposit_sample_count": 656,
       "median_deposit_10k_krw": 17650.0,
       "monthly_rent_sample_count": 281,
-      "median_monthly_rent_10k_krw": 45
+      "median_monthly_rent_10k_krw": 45,
+      "deposit_per_sqm_sample_count": 656,
+      "median_deposit_per_sqm_10k_krw": 321.59,
+      "monthly_rent_per_sqm_sample_count": 281,
+      "median_monthly_rent_per_sqm_10k_krw": 1.17
     },
     {
       "lawd_cd": "26260",
@@ -617,7 +845,11 @@
       "deposit_sample_count": 344,
       "median_deposit_10k_krw": 22000.0,
       "monthly_rent_sample_count": 151,
-      "median_monthly_rent_10k_krw": 75
+      "median_monthly_rent_10k_krw": 75,
+      "deposit_per_sqm_sample_count": 344,
+      "median_deposit_per_sqm_10k_krw": 299.31,
+      "monthly_rent_per_sqm_sample_count": 151,
+      "median_monthly_rent_per_sqm_10k_krw": 1.25
     },
     {
       "lawd_cd": "26290",
@@ -627,7 +859,11 @@
       "deposit_sample_count": 282,
       "median_deposit_10k_krw": 15517.5,
       "monthly_rent_sample_count": 143,
-      "median_monthly_rent_10k_krw": 80
+      "median_monthly_rent_10k_krw": 80,
+      "deposit_per_sqm_sample_count": 282,
+      "median_deposit_per_sqm_10k_krw": 249.46,
+      "monthly_rent_per_sqm_sample_count": 143,
+      "median_monthly_rent_per_sqm_10k_krw": 1.37
     },
     {
       "lawd_cd": "26320",
@@ -637,7 +873,11 @@
       "deposit_sample_count": 241,
       "median_deposit_10k_krw": 14609,
       "monthly_rent_sample_count": 114,
-      "median_monthly_rent_10k_krw": 45.0
+      "median_monthly_rent_10k_krw": 45.0,
+      "deposit_per_sqm_sample_count": 241,
+      "median_deposit_per_sqm_10k_krw": 203.18,
+      "monthly_rent_per_sqm_sample_count": 114,
+      "median_monthly_rent_per_sqm_10k_krw": 0.81
     },
     {
       "lawd_cd": "26350",
@@ -647,7 +887,11 @@
       "deposit_sample_count": 562,
       "median_deposit_10k_krw": 18900.0,
       "monthly_rent_sample_count": 281,
-      "median_monthly_rent_10k_krw": 95
+      "median_monthly_rent_10k_krw": 95,
+      "deposit_per_sqm_sample_count": 562,
+      "median_deposit_per_sqm_10k_krw": 235.18,
+      "monthly_rent_per_sqm_sample_count": 281,
+      "median_monthly_rent_per_sqm_10k_krw": 1.42
     },
     {
       "lawd_cd": "26380",
@@ -657,7 +901,11 @@
       "deposit_sample_count": 226,
       "median_deposit_10k_krw": 8000.0,
       "monthly_rent_sample_count": 131,
-      "median_monthly_rent_10k_krw": 45
+      "median_monthly_rent_10k_krw": 45,
+      "deposit_per_sqm_sample_count": 226,
+      "median_deposit_per_sqm_10k_krw": 122.6,
+      "monthly_rent_per_sqm_sample_count": 131,
+      "median_monthly_rent_per_sqm_10k_krw": 0.84
     },
     {
       "lawd_cd": "26410",
@@ -667,7 +915,11 @@
       "deposit_sample_count": 149,
       "median_deposit_10k_krw": 12950,
       "monthly_rent_sample_count": 70,
-      "median_monthly_rent_10k_krw": 55.0
+      "median_monthly_rent_10k_krw": 55.0,
+      "deposit_per_sqm_sample_count": 149,
+      "median_deposit_per_sqm_10k_krw": 186.43,
+      "monthly_rent_per_sqm_sample_count": 70,
+      "median_monthly_rent_per_sqm_10k_krw": 1.1
     },
     {
       "lawd_cd": "26440",
@@ -677,7 +929,11 @@
       "deposit_sample_count": 742,
       "median_deposit_10k_krw": 15230.0,
       "monthly_rent_sample_count": 543,
-      "median_monthly_rent_10k_krw": 9
+      "median_monthly_rent_10k_krw": 9,
+      "deposit_per_sqm_sample_count": 742,
+      "median_deposit_per_sqm_10k_krw": 210.28,
+      "monthly_rent_per_sqm_sample_count": 543,
+      "median_monthly_rent_per_sqm_10k_krw": 0.15
     },
     {
       "lawd_cd": "26470",
@@ -687,7 +943,11 @@
       "deposit_sample_count": 212,
       "median_deposit_10k_krw": 15900.0,
       "monthly_rent_sample_count": 109,
-      "median_monthly_rent_10k_krw": 65
+      "median_monthly_rent_10k_krw": 65,
+      "deposit_per_sqm_sample_count": 212,
+      "median_deposit_per_sqm_10k_krw": 274.81,
+      "monthly_rent_per_sqm_sample_count": 109,
+      "median_monthly_rent_per_sqm_10k_krw": 1.29
     },
     {
       "lawd_cd": "26500",
@@ -697,7 +957,11 @@
       "deposit_sample_count": 212,
       "median_deposit_10k_krw": 10000.0,
       "monthly_rent_sample_count": 114,
-      "median_monthly_rent_10k_krw": 60.0
+      "median_monthly_rent_10k_krw": 60.0,
+      "deposit_per_sqm_sample_count": 212,
+      "median_deposit_per_sqm_10k_krw": 161.93,
+      "monthly_rent_per_sqm_sample_count": 114,
+      "median_monthly_rent_per_sqm_10k_krw": 1.34
     },
     {
       "lawd_cd": "26530",
@@ -707,7 +971,11 @@
       "deposit_sample_count": 184,
       "median_deposit_10k_krw": 5281.0,
       "monthly_rent_sample_count": 118,
-      "median_monthly_rent_10k_krw": 42.0
+      "median_monthly_rent_10k_krw": 42.0,
+      "deposit_per_sqm_sample_count": 184,
+      "median_deposit_per_sqm_10k_krw": 103.0,
+      "monthly_rent_per_sqm_sample_count": 118,
+      "median_monthly_rent_per_sqm_10k_krw": 0.83
     },
     {
       "lawd_cd": "26710",
@@ -717,7 +985,11 @@
       "deposit_sample_count": 244,
       "median_deposit_10k_krw": 5000.0,
       "monthly_rent_sample_count": 154,
-      "median_monthly_rent_10k_krw": 45.5
+      "median_monthly_rent_10k_krw": 45.5,
+      "deposit_per_sqm_sample_count": 244,
+      "median_deposit_per_sqm_10k_krw": 88.78,
+      "monthly_rent_per_sqm_sample_count": 154,
+      "median_monthly_rent_per_sqm_10k_krw": 0.77
     },
     {
       "lawd_cd": "27110",
@@ -727,7 +999,11 @@
       "deposit_sample_count": 178,
       "median_deposit_10k_krw": 7000.0,
       "monthly_rent_sample_count": 99,
-      "median_monthly_rent_10k_krw": 105
+      "median_monthly_rent_10k_krw": 105,
+      "deposit_per_sqm_sample_count": 178,
+      "median_deposit_per_sqm_10k_krw": 147.55,
+      "monthly_rent_per_sqm_sample_count": 99,
+      "median_monthly_rent_per_sqm_10k_krw": 1.51
     },
     {
       "lawd_cd": "27140",
@@ -737,7 +1013,11 @@
       "deposit_sample_count": 465,
       "median_deposit_10k_krw": 5000,
       "monthly_rent_sample_count": 290,
-      "median_monthly_rent_10k_krw": 45.0
+      "median_monthly_rent_10k_krw": 45.0,
+      "deposit_per_sqm_sample_count": 465,
+      "median_deposit_per_sqm_10k_krw": 83.82,
+      "monthly_rent_per_sqm_sample_count": 290,
+      "median_monthly_rent_per_sqm_10k_krw": 0.75
     },
     {
       "lawd_cd": "27170",
@@ -747,7 +1027,11 @@
       "deposit_sample_count": 65,
       "median_deposit_10k_krw": 4000,
       "monthly_rent_sample_count": 35,
-      "median_monthly_rent_10k_krw": 85
+      "median_monthly_rent_10k_krw": 85,
+      "deposit_per_sqm_sample_count": 65,
+      "median_deposit_per_sqm_10k_krw": 67.29,
+      "monthly_rent_per_sqm_sample_count": 35,
+      "median_monthly_rent_per_sqm_10k_krw": 0.89
     },
     {
       "lawd_cd": "27200",
@@ -757,7 +1041,11 @@
       "deposit_sample_count": 162,
       "median_deposit_10k_krw": 3000.0,
       "monthly_rent_sample_count": 111,
-      "median_monthly_rent_10k_krw": 125
+      "median_monthly_rent_10k_krw": 125,
+      "deposit_per_sqm_sample_count": 162,
+      "median_deposit_per_sqm_10k_krw": 25.02,
+      "monthly_rent_per_sqm_sample_count": 111,
+      "median_monthly_rent_per_sqm_10k_krw": 1.08
     },
     {
       "lawd_cd": "27230",
@@ -767,7 +1055,11 @@
       "deposit_sample_count": 481,
       "median_deposit_10k_krw": 2679,
       "monthly_rent_sample_count": 367,
-      "median_monthly_rent_10k_krw": 19
+      "median_monthly_rent_10k_krw": 19,
+      "deposit_per_sqm_sample_count": 481,
+      "median_deposit_per_sqm_10k_krw": 78.21,
+      "monthly_rent_per_sqm_sample_count": 367,
+      "median_monthly_rent_per_sqm_10k_krw": 0.48
     },
     {
       "lawd_cd": "27260",
@@ -777,7 +1069,11 @@
       "deposit_sample_count": 537,
       "median_deposit_10k_krw": 18000,
       "monthly_rent_sample_count": 234,
-      "median_monthly_rent_10k_krw": 100.0
+      "median_monthly_rent_10k_krw": 100.0,
+      "deposit_per_sqm_sample_count": 537,
+      "median_deposit_per_sqm_10k_krw": 235.57,
+      "monthly_rent_per_sqm_sample_count": 234,
+      "median_monthly_rent_per_sqm_10k_krw": 1.25
     },
     {
       "lawd_cd": "27290",
@@ -787,7 +1083,11 @@
       "deposit_sample_count": 479,
       "median_deposit_10k_krw": 13000,
       "monthly_rent_sample_count": 212,
-      "median_monthly_rent_10k_krw": 75.0
+      "median_monthly_rent_10k_krw": 75.0,
+      "deposit_per_sqm_sample_count": 479,
+      "median_deposit_per_sqm_10k_krw": 181.16,
+      "monthly_rent_per_sqm_sample_count": 212,
+      "median_monthly_rent_per_sqm_10k_krw": 0.94
     },
     {
       "lawd_cd": "27710",
@@ -797,7 +1097,11 @@
       "deposit_sample_count": 282,
       "median_deposit_10k_krw": 2000.0,
       "monthly_rent_sample_count": 206,
-      "median_monthly_rent_10k_krw": 50.0
+      "median_monthly_rent_10k_krw": 50.0,
+      "deposit_per_sqm_sample_count": 282,
+      "median_deposit_per_sqm_10k_krw": 50.89,
+      "monthly_rent_per_sqm_sample_count": 206,
+      "median_monthly_rent_per_sqm_10k_krw": 0.83
     },
     {
       "lawd_cd": "27720",
@@ -807,7 +1111,11 @@
       "deposit_sample_count": 2,
       "median_deposit_10k_krw": 3477.5,
       "monthly_rent_sample_count": 2,
-      "median_monthly_rent_10k_krw": 35.5
+      "median_monthly_rent_10k_krw": 35.5,
+      "deposit_per_sqm_sample_count": 2,
+      "median_deposit_per_sqm_10k_krw": 60.79,
+      "monthly_rent_per_sqm_sample_count": 2,
+      "median_monthly_rent_per_sqm_10k_krw": 0.62
     },
     {
       "lawd_cd": "28125",
@@ -817,7 +1125,11 @@
       "deposit_sample_count": 101,
       "median_deposit_10k_krw": 10500,
       "monthly_rent_sample_count": 62,
-      "median_monthly_rent_10k_krw": 59.0
+      "median_monthly_rent_10k_krw": 59.0,
+      "deposit_per_sqm_sample_count": 101,
+      "median_deposit_per_sqm_10k_krw": 176.16,
+      "monthly_rent_per_sqm_sample_count": 62,
+      "median_monthly_rent_per_sqm_10k_krw": 0.86
     },
     {
       "lawd_cd": "28155",
@@ -827,7 +1139,11 @@
       "deposit_sample_count": 296,
       "median_deposit_10k_krw": 18200.0,
       "monthly_rent_sample_count": 143,
-      "median_monthly_rent_10k_krw": 110
+      "median_monthly_rent_10k_krw": 110,
+      "deposit_per_sqm_sample_count": 296,
+      "median_deposit_per_sqm_10k_krw": 253.07,
+      "monthly_rent_per_sqm_sample_count": 143,
+      "median_monthly_rent_per_sqm_10k_krw": 1.48
     },
     {
       "lawd_cd": "28177",
@@ -837,7 +1153,11 @@
       "deposit_sample_count": 345,
       "median_deposit_10k_krw": 11000,
       "monthly_rent_sample_count": 183,
-      "median_monthly_rent_10k_krw": 50
+      "median_monthly_rent_10k_krw": 50,
+      "deposit_per_sqm_sample_count": 345,
+      "median_deposit_per_sqm_10k_krw": 168.23,
+      "monthly_rent_per_sqm_sample_count": 183,
+      "median_monthly_rent_per_sqm_10k_krw": 1.0
     },
     {
       "lawd_cd": "28185",
@@ -847,7 +1167,11 @@
       "deposit_sample_count": 937,
       "median_deposit_10k_krw": 22000,
       "monthly_rent_sample_count": 396,
-      "median_monthly_rent_10k_krw": 150.0
+      "median_monthly_rent_10k_krw": 150.0,
+      "deposit_per_sqm_sample_count": 937,
+      "median_deposit_per_sqm_10k_krw": 333.42,
+      "monthly_rent_per_sqm_sample_count": 396,
+      "median_monthly_rent_per_sqm_10k_krw": 1.87
     },
     {
       "lawd_cd": "28200",
@@ -857,7 +1181,11 @@
       "deposit_sample_count": 552,
       "median_deposit_10k_krw": 7000.0,
       "monthly_rent_sample_count": 340,
-      "median_monthly_rent_10k_krw": 38.0
+      "median_monthly_rent_10k_krw": 38.0,
+      "deposit_per_sqm_sample_count": 552,
+      "median_deposit_per_sqm_10k_krw": 158.01,
+      "monthly_rent_per_sqm_sample_count": 340,
+      "median_monthly_rent_per_sqm_10k_krw": 0.91
     },
     {
       "lawd_cd": "28237",
@@ -867,7 +1195,11 @@
       "deposit_sample_count": 586,
       "median_deposit_10k_krw": 16000.0,
       "monthly_rent_sample_count": 259,
-      "median_monthly_rent_10k_krw": 65
+      "median_monthly_rent_10k_krw": 65,
+      "deposit_per_sqm_sample_count": 586,
+      "median_deposit_per_sqm_10k_krw": 314.08,
+      "monthly_rent_per_sqm_sample_count": 259,
+      "median_monthly_rent_per_sqm_10k_krw": 1.34
     },
     {
       "lawd_cd": "28245",
@@ -877,7 +1209,11 @@
       "deposit_sample_count": 320,
       "median_deposit_10k_krw": 9000.0,
       "monthly_rent_sample_count": 148,
-      "median_monthly_rent_10k_krw": 57.0
+      "median_monthly_rent_10k_krw": 57.0,
+      "deposit_per_sqm_sample_count": 320,
+      "median_deposit_per_sqm_10k_krw": 210.85,
+      "monthly_rent_per_sqm_sample_count": 148,
+      "median_monthly_rent_per_sqm_10k_krw": 1.19
     },
     {
       "lawd_cd": "28275",
@@ -887,7 +1223,11 @@
       "deposit_sample_count": 449,
       "median_deposit_10k_krw": 22000,
       "monthly_rent_sample_count": 179,
-      "median_monthly_rent_10k_krw": 100
+      "median_monthly_rent_10k_krw": 100,
+      "deposit_per_sqm_sample_count": 449,
+      "median_deposit_per_sqm_10k_krw": 292.12,
+      "monthly_rent_per_sqm_sample_count": 179,
+      "median_monthly_rent_per_sqm_10k_krw": 1.37
     },
     {
       "lawd_cd": "28290",
@@ -897,7 +1237,11 @@
       "deposit_sample_count": 591,
       "median_deposit_10k_krw": 20000,
       "monthly_rent_sample_count": 279,
-      "median_monthly_rent_10k_krw": 100
+      "median_monthly_rent_10k_krw": 100,
+      "deposit_per_sqm_sample_count": 591,
+      "median_deposit_per_sqm_10k_krw": 263.28,
+      "monthly_rent_per_sqm_sample_count": 279,
+      "median_monthly_rent_per_sqm_10k_krw": 1.29
     },
     {
       "lawd_cd": "28710",
@@ -907,7 +1251,11 @@
       "deposit_sample_count": 28,
       "median_deposit_10k_krw": 2750.0,
       "monthly_rent_sample_count": 18,
-      "median_monthly_rent_10k_krw": 63.5
+      "median_monthly_rent_10k_krw": 63.5,
+      "deposit_per_sqm_sample_count": 28,
+      "median_deposit_per_sqm_10k_krw": 35.17,
+      "monthly_rent_per_sqm_sample_count": 18,
+      "median_monthly_rent_per_sqm_10k_krw": 1.18
     },
     {
       "lawd_cd": "28720",
@@ -917,7 +1265,11 @@
       "deposit_sample_count": 0,
       "median_deposit_10k_krw": null,
       "monthly_rent_sample_count": 0,
-      "median_monthly_rent_10k_krw": null
+      "median_monthly_rent_10k_krw": null,
+      "deposit_per_sqm_sample_count": 0,
+      "median_deposit_per_sqm_10k_krw": null,
+      "monthly_rent_per_sqm_sample_count": 0,
+      "median_monthly_rent_per_sqm_10k_krw": null
     },
     {
       "lawd_cd": "30110",
@@ -927,7 +1279,11 @@
       "deposit_sample_count": 209,
       "median_deposit_10k_krw": 12000,
       "monthly_rent_sample_count": 105,
-      "median_monthly_rent_10k_krw": 50
+      "median_monthly_rent_10k_krw": 50,
+      "deposit_per_sqm_sample_count": 209,
+      "median_deposit_per_sqm_10k_krw": 190.48,
+      "monthly_rent_per_sqm_sample_count": 105,
+      "median_monthly_rent_per_sqm_10k_krw": 0.97
     },
     {
       "lawd_cd": "30140",
@@ -937,7 +1293,11 @@
       "deposit_sample_count": 210,
       "median_deposit_10k_krw": 13550.0,
       "monthly_rent_sample_count": 105,
-      "median_monthly_rent_10k_krw": 50
+      "median_monthly_rent_10k_krw": 50,
+      "deposit_per_sqm_sample_count": 210,
+      "median_deposit_per_sqm_10k_krw": 189.4,
+      "monthly_rent_per_sqm_sample_count": 105,
+      "median_monthly_rent_per_sqm_10k_krw": 0.94
     },
     {
       "lawd_cd": "30170",
@@ -947,7 +1307,11 @@
       "deposit_sample_count": 683,
       "median_deposit_10k_krw": 13000,
       "monthly_rent_sample_count": 336,
-      "median_monthly_rent_10k_krw": 60.0
+      "median_monthly_rent_10k_krw": 60.0,
+      "deposit_per_sqm_sample_count": 683,
+      "median_deposit_per_sqm_10k_krw": 215.33,
+      "monthly_rent_per_sqm_sample_count": 336,
+      "median_monthly_rent_per_sqm_10k_krw": 1.2
     },
     {
       "lawd_cd": "30200",
@@ -957,7 +1321,11 @@
       "deposit_sample_count": 631,
       "median_deposit_10k_krw": 10000,
       "monthly_rent_sample_count": 367,
-      "median_monthly_rent_10k_krw": 45
+      "median_monthly_rent_10k_krw": 45,
+      "deposit_per_sqm_sample_count": 631,
+      "median_deposit_per_sqm_10k_krw": 188.8,
+      "monthly_rent_per_sqm_sample_count": 367,
+      "median_monthly_rent_per_sqm_10k_krw": 1.18
     },
     {
       "lawd_cd": "30230",
@@ -967,7 +1335,11 @@
       "deposit_sample_count": 151,
       "median_deposit_10k_krw": 5000,
       "monthly_rent_sample_count": 91,
-      "median_monthly_rent_10k_krw": 26
+      "median_monthly_rent_10k_krw": 26,
+      "deposit_per_sqm_sample_count": 151,
+      "median_deposit_per_sqm_10k_krw": 105.04,
+      "monthly_rent_per_sqm_sample_count": 91,
+      "median_monthly_rent_per_sqm_10k_krw": 0.5
     },
     {
       "lawd_cd": "31110",
@@ -977,7 +1349,11 @@
       "deposit_sample_count": 123,
       "median_deposit_10k_krw": 19000,
       "monthly_rent_sample_count": 51,
-      "median_monthly_rent_10k_krw": 50
+      "median_monthly_rent_10k_krw": 50,
+      "deposit_per_sqm_sample_count": 123,
+      "median_deposit_per_sqm_10k_krw": 250.98,
+      "monthly_rent_per_sqm_sample_count": 51,
+      "median_monthly_rent_per_sqm_10k_krw": 0.95
     },
     {
       "lawd_cd": "31140",
@@ -987,7 +1363,11 @@
       "deposit_sample_count": 240,
       "median_deposit_10k_krw": 13000.0,
       "monthly_rent_sample_count": 111,
-      "median_monthly_rent_10k_krw": 70
+      "median_monthly_rent_10k_krw": 70,
+      "deposit_per_sqm_sample_count": 240,
+      "median_deposit_per_sqm_10k_krw": 217.77,
+      "monthly_rent_per_sqm_sample_count": 111,
+      "median_monthly_rent_per_sqm_10k_krw": 1.41
     },
     {
       "lawd_cd": "31170",
@@ -997,7 +1377,11 @@
       "deposit_sample_count": 125,
       "median_deposit_10k_krw": 3000,
       "monthly_rent_sample_count": 81,
-      "median_monthly_rent_10k_krw": 55
+      "median_monthly_rent_10k_krw": 55,
+      "deposit_per_sqm_sample_count": 125,
+      "median_deposit_per_sqm_10k_krw": 42.35,
+      "monthly_rent_per_sqm_sample_count": 81,
+      "median_monthly_rent_per_sqm_10k_krw": 0.95
     },
     {
       "lawd_cd": "31200",
@@ -1007,7 +1391,11 @@
       "deposit_sample_count": 248,
       "median_deposit_10k_krw": 12050.0,
       "monthly_rent_sample_count": 113,
-      "median_monthly_rent_10k_krw": 47
+      "median_monthly_rent_10k_krw": 47,
+      "deposit_per_sqm_sample_count": 248,
+      "median_deposit_per_sqm_10k_krw": 200.24,
+      "monthly_rent_per_sqm_sample_count": 113,
+      "median_monthly_rent_per_sqm_10k_krw": 0.85
     },
     {
       "lawd_cd": "31710",
@@ -1017,7 +1405,11 @@
       "deposit_sample_count": 175,
       "median_deposit_10k_krw": 6000,
       "monthly_rent_sample_count": 99,
-      "median_monthly_rent_10k_krw": 55
+      "median_monthly_rent_10k_krw": 55,
+      "deposit_per_sqm_sample_count": 175,
+      "median_deposit_per_sqm_10k_krw": 94.44,
+      "monthly_rent_per_sqm_sample_count": 99,
+      "median_monthly_rent_per_sqm_10k_krw": 1.0
     },
     {
       "lawd_cd": "36000",
@@ -1027,7 +1419,11 @@
       "deposit_sample_count": 0,
       "median_deposit_10k_krw": null,
       "monthly_rent_sample_count": 0,
-      "median_monthly_rent_10k_krw": null
+      "median_monthly_rent_10k_krw": null,
+      "deposit_per_sqm_sample_count": 0,
+      "median_deposit_per_sqm_10k_krw": null,
+      "monthly_rent_per_sqm_sample_count": 0,
+      "median_monthly_rent_per_sqm_10k_krw": null
     },
     {
       "lawd_cd": "36110",
@@ -1037,7 +1433,11 @@
       "deposit_sample_count": 1877,
       "median_deposit_10k_krw": 6492,
       "monthly_rent_sample_count": 1084,
-      "median_monthly_rent_10k_krw": 34.5
+      "median_monthly_rent_10k_krw": 34.5,
+      "deposit_per_sqm_sample_count": 1877,
+      "median_deposit_per_sqm_10k_krw": 117.77,
+      "monthly_rent_per_sqm_sample_count": 1084,
+      "median_monthly_rent_per_sqm_10k_krw": 0.63
     },
     {
       "lawd_cd": "41110",
@@ -1047,7 +1447,11 @@
       "deposit_sample_count": 0,
       "median_deposit_10k_krw": null,
       "monthly_rent_sample_count": 0,
-      "median_monthly_rent_10k_krw": null
+      "median_monthly_rent_10k_krw": null,
+      "deposit_per_sqm_sample_count": 0,
+      "median_deposit_per_sqm_10k_krw": null,
+      "monthly_rent_per_sqm_sample_count": 0,
+      "median_monthly_rent_per_sqm_10k_krw": null
     },
     {
       "lawd_cd": "41111",
@@ -1057,7 +1461,11 @@
       "deposit_sample_count": 290,
       "median_deposit_10k_krw": 28000.0,
       "monthly_rent_sample_count": 116,
-      "median_monthly_rent_10k_krw": 90.0
+      "median_monthly_rent_10k_krw": 90.0,
+      "deposit_per_sqm_sample_count": 290,
+      "median_deposit_per_sqm_10k_krw": 393.22,
+      "monthly_rent_per_sqm_sample_count": 116,
+      "median_monthly_rent_per_sqm_10k_krw": 1.5
     },
     {
       "lawd_cd": "41113",
@@ -1067,7 +1475,11 @@
       "deposit_sample_count": 501,
       "median_deposit_10k_krw": 15780,
       "monthly_rent_sample_count": 274,
-      "median_monthly_rent_10k_krw": 66.5
+      "median_monthly_rent_10k_krw": 66.5,
+      "deposit_per_sqm_sample_count": 501,
+      "median_deposit_per_sqm_10k_krw": 240.75,
+      "monthly_rent_per_sqm_sample_count": 274,
+      "median_monthly_rent_per_sqm_10k_krw": 1.13
     },
     {
       "lawd_cd": "41115",
@@ -1077,7 +1489,11 @@
       "deposit_sample_count": 333,
       "median_deposit_10k_krw": 21000,
       "monthly_rent_sample_count": 162,
-      "median_monthly_rent_10k_krw": 68.0
+      "median_monthly_rent_10k_krw": 68.0,
+      "deposit_per_sqm_sample_count": 333,
+      "median_deposit_per_sqm_10k_krw": 411.79,
+      "monthly_rent_per_sqm_sample_count": 162,
+      "median_monthly_rent_per_sqm_10k_krw": 1.99
     },
     {
       "lawd_cd": "41117",
@@ -1087,7 +1503,11 @@
       "deposit_sample_count": 716,
       "median_deposit_10k_krw": 30000.0,
       "monthly_rent_sample_count": 348,
-      "median_monthly_rent_10k_krw": 90.0
+      "median_monthly_rent_10k_krw": 90.0,
+      "deposit_per_sqm_sample_count": 716,
+      "median_deposit_per_sqm_10k_krw": 435.77,
+      "monthly_rent_per_sqm_sample_count": 348,
+      "median_monthly_rent_per_sqm_10k_krw": 1.5
     },
     {
       "lawd_cd": "41130",
@@ -1097,7 +1517,11 @@
       "deposit_sample_count": 0,
       "median_deposit_10k_krw": null,
       "monthly_rent_sample_count": 0,
-      "median_monthly_rent_10k_krw": null
+      "median_monthly_rent_10k_krw": null,
+      "deposit_per_sqm_sample_count": 0,
+      "median_deposit_per_sqm_10k_krw": null,
+      "monthly_rent_per_sqm_sample_count": 0,
+      "median_monthly_rent_per_sqm_10k_krw": null
     },
     {
       "lawd_cd": "41131",
@@ -1107,7 +1531,11 @@
       "deposit_sample_count": 374,
       "median_deposit_10k_krw": 31369.5,
       "monthly_rent_sample_count": 233,
-      "median_monthly_rent_10k_krw": 50
+      "median_monthly_rent_10k_krw": 50,
+      "deposit_per_sqm_sample_count": 374,
+      "median_deposit_per_sqm_10k_krw": 486.16,
+      "monthly_rent_per_sqm_sample_count": 233,
+      "median_monthly_rent_per_sqm_10k_krw": 1.04
     },
     {
       "lawd_cd": "41133",
@@ -1117,7 +1545,11 @@
       "deposit_sample_count": 289,
       "median_deposit_10k_krw": 35000,
       "monthly_rent_sample_count": 151,
-      "median_monthly_rent_10k_krw": 75
+      "median_monthly_rent_10k_krw": 75,
+      "deposit_per_sqm_sample_count": 289,
+      "median_deposit_per_sqm_10k_krw": 541.75,
+      "monthly_rent_per_sqm_sample_count": 151,
+      "median_monthly_rent_per_sqm_10k_krw": 1.2
     },
     {
       "lawd_cd": "41135",
@@ -1127,7 +1559,11 @@
       "deposit_sample_count": 1138,
       "median_deposit_10k_krw": 46000.0,
       "monthly_rent_sample_count": 523,
-      "median_monthly_rent_10k_krw": 105
+      "median_monthly_rent_10k_krw": 105,
+      "deposit_per_sqm_sample_count": 1138,
+      "median_deposit_per_sqm_10k_krw": 693.7,
+      "monthly_rent_per_sqm_sample_count": 523,
+      "median_monthly_rent_per_sqm_10k_krw": 1.44
     },
     {
       "lawd_cd": "41150",
@@ -1137,7 +1573,11 @@
       "deposit_sample_count": 737,
       "median_deposit_10k_krw": 9731,
       "monthly_rent_sample_count": 417,
-      "median_monthly_rent_10k_krw": 55
+      "median_monthly_rent_10k_krw": 55,
+      "deposit_per_sqm_sample_count": 737,
+      "median_deposit_per_sqm_10k_krw": 200.45,
+      "monthly_rent_per_sqm_sample_count": 417,
+      "median_monthly_rent_per_sqm_10k_krw": 1.24
     },
     {
       "lawd_cd": "41170",
@@ -1147,7 +1587,11 @@
       "deposit_sample_count": 0,
       "median_deposit_10k_krw": null,
       "monthly_rent_sample_count": 0,
-      "median_monthly_rent_10k_krw": null
+      "median_monthly_rent_10k_krw": null,
+      "deposit_per_sqm_sample_count": 0,
+      "median_deposit_per_sqm_10k_krw": null,
+      "monthly_rent_per_sqm_sample_count": 0,
+      "median_monthly_rent_per_sqm_10k_krw": null
     },
     {
       "lawd_cd": "41171",
@@ -1157,7 +1601,11 @@
       "deposit_sample_count": 319,
       "median_deposit_10k_krw": 36750,
       "monthly_rent_sample_count": 104,
-      "median_monthly_rent_10k_krw": 95.0
+      "median_monthly_rent_10k_krw": 95.0,
+      "deposit_per_sqm_sample_count": 319,
+      "median_deposit_per_sqm_10k_krw": 550.22,
+      "monthly_rent_per_sqm_sample_count": 104,
+      "median_monthly_rent_per_sqm_10k_krw": 1.59
     },
     {
       "lawd_cd": "41173",
@@ -1167,7 +1615,11 @@
       "deposit_sample_count": 819,
       "median_deposit_10k_krw": 35000,
       "monthly_rent_sample_count": 328,
-      "median_monthly_rent_10k_krw": 90.0
+      "median_monthly_rent_10k_krw": 90.0,
+      "deposit_per_sqm_sample_count": 819,
+      "median_deposit_per_sqm_10k_krw": 560.0,
+      "monthly_rent_per_sqm_sample_count": 328,
+      "median_monthly_rent_per_sqm_10k_krw": 1.77
     },
     {
       "lawd_cd": "41190",
@@ -1177,7 +1629,11 @@
       "deposit_sample_count": 0,
       "median_deposit_10k_krw": null,
       "monthly_rent_sample_count": 0,
-      "median_monthly_rent_10k_krw": null
+      "median_monthly_rent_10k_krw": null,
+      "deposit_per_sqm_sample_count": 0,
+      "median_deposit_per_sqm_10k_krw": null,
+      "monthly_rent_per_sqm_sample_count": 0,
+      "median_monthly_rent_per_sqm_10k_krw": null
     },
     {
       "lawd_cd": "41192",
@@ -1187,7 +1643,11 @@
       "deposit_sample_count": 513,
       "median_deposit_10k_krw": 20000,
       "monthly_rent_sample_count": 231,
-      "median_monthly_rent_10k_krw": 65
+      "median_monthly_rent_10k_krw": 65,
+      "deposit_per_sqm_sample_count": 513,
+      "median_deposit_per_sqm_10k_krw": 384.4,
+      "monthly_rent_per_sqm_sample_count": 231,
+      "median_monthly_rent_per_sqm_10k_krw": 1.55
     },
     {
       "lawd_cd": "41194",
@@ -1197,7 +1657,11 @@
       "deposit_sample_count": 223,
       "median_deposit_10k_krw": 17000,
       "monthly_rent_sample_count": 116,
-      "median_monthly_rent_10k_krw": 37.0
+      "median_monthly_rent_10k_krw": 37.0,
+      "deposit_per_sqm_sample_count": 223,
+      "median_deposit_per_sqm_10k_krw": 295.62,
+      "monthly_rent_per_sqm_sample_count": 116,
+      "median_monthly_rent_per_sqm_10k_krw": 0.8
     },
     {
       "lawd_cd": "41196",
@@ -1207,7 +1671,11 @@
       "deposit_sample_count": 145,
       "median_deposit_10k_krw": 5434,
       "monthly_rent_sample_count": 92,
-      "median_monthly_rent_10k_krw": 23.0
+      "median_monthly_rent_10k_krw": 23.0,
+      "deposit_per_sqm_sample_count": 145,
+      "median_deposit_per_sqm_10k_krw": 196.48,
+      "monthly_rent_per_sqm_sample_count": 92,
+      "median_monthly_rent_per_sqm_10k_krw": 0.84
     },
     {
       "lawd_cd": "41210",
@@ -1217,7 +1685,11 @@
       "deposit_sample_count": 568,
       "median_deposit_10k_krw": 33000.0,
       "monthly_rent_sample_count": 222,
-      "median_monthly_rent_10k_krw": 90.0
+      "median_monthly_rent_10k_krw": 90.0,
+      "deposit_per_sqm_sample_count": 568,
+      "median_deposit_per_sqm_10k_krw": 546.21,
+      "monthly_rent_per_sqm_sample_count": 222,
+      "median_monthly_rent_per_sqm_10k_krw": 1.83
     },
     {
       "lawd_cd": "41220",
@@ -1227,7 +1699,11 @@
       "deposit_sample_count": 1623,
       "median_deposit_10k_krw": 4468,
       "monthly_rent_sample_count": 1009,
-      "median_monthly_rent_10k_krw": 60
+      "median_monthly_rent_10k_krw": 60,
+      "deposit_per_sqm_sample_count": 1623,
+      "median_deposit_per_sqm_10k_krw": 109.08,
+      "monthly_rent_per_sqm_sample_count": 1009,
+      "median_monthly_rent_per_sqm_10k_krw": 1.33
     },
     {
       "lawd_cd": "41250",
@@ -1237,7 +1713,11 @@
       "deposit_sample_count": 103,
       "median_deposit_10k_krw": 4400,
       "monthly_rent_sample_count": 61,
-      "median_monthly_rent_10k_krw": 45
+      "median_monthly_rent_10k_krw": 45,
+      "deposit_per_sqm_sample_count": 103,
+      "median_deposit_per_sqm_10k_krw": 58.87,
+      "monthly_rent_per_sqm_sample_count": 61,
+      "median_monthly_rent_per_sqm_10k_krw": 0.83
     },
     {
       "lawd_cd": "41270",
@@ -1247,7 +1727,11 @@
       "deposit_sample_count": 0,
       "median_deposit_10k_krw": null,
       "monthly_rent_sample_count": 0,
-      "median_monthly_rent_10k_krw": null
+      "median_monthly_rent_10k_krw": null,
+      "deposit_per_sqm_sample_count": 0,
+      "median_deposit_per_sqm_10k_krw": null,
+      "monthly_rent_per_sqm_sample_count": 0,
+      "median_monthly_rent_per_sqm_10k_krw": null
     },
     {
       "lawd_cd": "41271",
@@ -1257,7 +1741,11 @@
       "deposit_sample_count": 217,
       "median_deposit_10k_krw": 18000,
       "monthly_rent_sample_count": 89,
-      "median_monthly_rent_10k_krw": 70
+      "median_monthly_rent_10k_krw": 70,
+      "deposit_per_sqm_sample_count": 217,
+      "median_deposit_per_sqm_10k_krw": 294.83,
+      "monthly_rent_per_sqm_sample_count": 89,
+      "median_monthly_rent_per_sqm_10k_krw": 1.27
     },
     {
       "lawd_cd": "41273",
@@ -1267,7 +1755,11 @@
       "deposit_sample_count": 369,
       "median_deposit_10k_krw": 16200,
       "monthly_rent_sample_count": 162,
-      "median_monthly_rent_10k_krw": 70.0
+      "median_monthly_rent_10k_krw": 70.0,
+      "deposit_per_sqm_sample_count": 369,
+      "median_deposit_per_sqm_10k_krw": 312.46,
+      "monthly_rent_per_sqm_sample_count": 162,
+      "median_monthly_rent_per_sqm_10k_krw": 1.41
     },
     {
       "lawd_cd": "41280",
@@ -1277,7 +1769,11 @@
       "deposit_sample_count": 0,
       "median_deposit_10k_krw": null,
       "monthly_rent_sample_count": 0,
-      "median_monthly_rent_10k_krw": null
+      "median_monthly_rent_10k_krw": null,
+      "deposit_per_sqm_sample_count": 0,
+      "median_deposit_per_sqm_10k_krw": null,
+      "monthly_rent_per_sqm_sample_count": 0,
+      "median_monthly_rent_per_sqm_10k_krw": null
     },
     {
       "lawd_cd": "41281",
@@ -1287,7 +1783,11 @@
       "deposit_sample_count": 1123,
       "median_deposit_10k_krw": 11000,
       "monthly_rent_sample_count": 683,
-      "median_monthly_rent_10k_krw": 26
+      "median_monthly_rent_10k_krw": 26,
+      "deposit_per_sqm_sample_count": 1123,
+      "median_deposit_per_sqm_10k_krw": 235.36,
+      "monthly_rent_per_sqm_sample_count": 683,
+      "median_monthly_rent_per_sqm_10k_krw": 0.66
     },
     {
       "lawd_cd": "41285",
@@ -1297,7 +1797,11 @@
       "deposit_sample_count": 407,
       "median_deposit_10k_krw": 21250,
       "monthly_rent_sample_count": 182,
-      "median_monthly_rent_10k_krw": 80.0
+      "median_monthly_rent_10k_krw": 80.0,
+      "deposit_per_sqm_sample_count": 407,
+      "median_deposit_per_sqm_10k_krw": 343.42,
+      "monthly_rent_per_sqm_sample_count": 182,
+      "median_monthly_rent_per_sqm_10k_krw": 1.01
     },
     {
       "lawd_cd": "41287",
@@ -1307,7 +1811,11 @@
       "deposit_sample_count": 562,
       "median_deposit_10k_krw": 26125.0,
       "monthly_rent_sample_count": 173,
-      "median_monthly_rent_10k_krw": 100
+      "median_monthly_rent_10k_krw": 100,
+      "deposit_per_sqm_sample_count": 562,
+      "median_deposit_per_sqm_10k_krw": 375.07,
+      "monthly_rent_per_sqm_sample_count": 173,
+      "median_monthly_rent_per_sqm_10k_krw": 1.54
     },
     {
       "lawd_cd": "41290",
@@ -1317,7 +1825,11 @@
       "deposit_sample_count": 184,
       "median_deposit_10k_krw": 81950.0,
       "monthly_rent_sample_count": 78,
-      "median_monthly_rent_10k_krw": 110.0
+      "median_monthly_rent_10k_krw": 110.0,
+      "deposit_per_sqm_sample_count": 184,
+      "median_deposit_per_sqm_10k_krw": 1079.16,
+      "monthly_rent_per_sqm_sample_count": 78,
+      "median_monthly_rent_per_sqm_10k_krw": 1.33
     },
     {
       "lawd_cd": "41310",
@@ -1327,7 +1839,11 @@
       "deposit_sample_count": 299,
       "median_deposit_10k_krw": 30894,
       "monthly_rent_sample_count": 137,
-      "median_monthly_rent_10k_krw": 75
+      "median_monthly_rent_10k_krw": 75,
+      "deposit_per_sqm_sample_count": 299,
+      "median_deposit_per_sqm_10k_krw": 505.68,
+      "monthly_rent_per_sqm_sample_count": 137,
+      "median_monthly_rent_per_sqm_10k_krw": 1.31
     },
     {
       "lawd_cd": "41360",
@@ -1337,7 +1853,11 @@
       "deposit_sample_count": 1443,
       "median_deposit_10k_krw": 15218,
       "monthly_rent_sample_count": 801,
-      "median_monthly_rent_10k_krw": 29
+      "median_monthly_rent_10k_krw": 29,
+      "deposit_per_sqm_sample_count": 1443,
+      "median_deposit_per_sqm_10k_krw": 234.61,
+      "monthly_rent_per_sqm_sample_count": 801,
+      "median_monthly_rent_per_sqm_10k_krw": 0.69
     },
     {
       "lawd_cd": "41370",
@@ -1347,7 +1867,11 @@
       "deposit_sample_count": 528,
       "median_deposit_10k_krw": 4000.0,
       "monthly_rent_sample_count": 365,
-      "median_monthly_rent_10k_krw": 22
+      "median_monthly_rent_10k_krw": 22,
+      "deposit_per_sqm_sample_count": 528,
+      "median_deposit_per_sqm_10k_krw": 111.16,
+      "monthly_rent_per_sqm_sample_count": 365,
+      "median_monthly_rent_per_sqm_10k_krw": 0.52
     },
     {
       "lawd_cd": "41390",
@@ -1357,7 +1881,11 @@
       "deposit_sample_count": 758,
       "median_deposit_10k_krw": 13578.0,
       "monthly_rent_sample_count": 382,
-      "median_monthly_rent_10k_krw": 68.0
+      "median_monthly_rent_10k_krw": 68.0,
+      "deposit_per_sqm_sample_count": 758,
+      "median_deposit_per_sqm_10k_krw": 232.07,
+      "monthly_rent_per_sqm_sample_count": 382,
+      "median_monthly_rent_per_sqm_10k_krw": 1.18
     },
     {
       "lawd_cd": "41410",
@@ -1367,7 +1895,11 @@
       "deposit_sample_count": 427,
       "median_deposit_10k_krw": 20000,
       "monthly_rent_sample_count": 160,
-      "median_monthly_rent_10k_krw": 70.0
+      "median_monthly_rent_10k_krw": 70.0,
+      "deposit_per_sqm_sample_count": 427,
+      "median_deposit_per_sqm_10k_krw": 409.76,
+      "monthly_rent_per_sqm_sample_count": 160,
+      "median_monthly_rent_per_sqm_10k_krw": 1.41
     },
     {
       "lawd_cd": "41430",
@@ -1377,7 +1909,11 @@
       "deposit_sample_count": 290,
       "median_deposit_10k_krw": 19160.0,
       "monthly_rent_sample_count": 170,
-      "median_monthly_rent_10k_krw": 28.0
+      "median_monthly_rent_10k_krw": 28.0,
+      "deposit_per_sqm_sample_count": 290,
+      "median_deposit_per_sqm_10k_krw": 275.37,
+      "monthly_rent_per_sqm_sample_count": 170,
+      "median_monthly_rent_per_sqm_10k_krw": 0.68
     },
     {
       "lawd_cd": "41450",
@@ -1387,7 +1923,11 @@
       "deposit_sample_count": 788,
       "median_deposit_10k_krw": 45000.0,
       "monthly_rent_sample_count": 365,
-      "median_monthly_rent_10k_krw": 80
+      "median_monthly_rent_10k_krw": 80,
+      "deposit_per_sqm_sample_count": 788,
+      "median_deposit_per_sqm_10k_krw": 589.14,
+      "monthly_rent_per_sqm_sample_count": 365,
+      "median_monthly_rent_per_sqm_10k_krw": 1.09
     },
     {
       "lawd_cd": "41460",
@@ -1397,7 +1937,11 @@
       "deposit_sample_count": 0,
       "median_deposit_10k_krw": null,
       "monthly_rent_sample_count": 0,
-      "median_monthly_rent_10k_krw": null
+      "median_monthly_rent_10k_krw": null,
+      "deposit_per_sqm_sample_count": 0,
+      "median_deposit_per_sqm_10k_krw": null,
+      "monthly_rent_per_sqm_sample_count": 0,
+      "median_monthly_rent_per_sqm_10k_krw": null
     },
     {
       "lawd_cd": "41461",
@@ -1407,7 +1951,11 @@
       "deposit_sample_count": 391,
       "median_deposit_10k_krw": 10000,
       "monthly_rent_sample_count": 208,
-      "median_monthly_rent_10k_krw": 126.0
+      "median_monthly_rent_10k_krw": 126.0,
+      "deposit_per_sqm_sample_count": 391,
+      "median_deposit_per_sqm_10k_krw": 176.79,
+      "monthly_rent_per_sqm_sample_count": 208,
+      "median_monthly_rent_per_sqm_10k_krw": 1.92
     },
     {
       "lawd_cd": "41463",
@@ -1417,7 +1965,11 @@
       "deposit_sample_count": 713,
       "median_deposit_10k_krw": 30400,
       "monthly_rent_sample_count": 317,
-      "median_monthly_rent_10k_krw": 80
+      "median_monthly_rent_10k_krw": 80,
+      "deposit_per_sqm_sample_count": 713,
+      "median_deposit_per_sqm_10k_krw": 373.96,
+      "monthly_rent_per_sqm_sample_count": 317,
+      "median_monthly_rent_per_sqm_10k_krw": 1.0
     },
     {
       "lawd_cd": "41465",
@@ -1427,7 +1979,11 @@
       "deposit_sample_count": 789,
       "median_deposit_10k_krw": 47200,
       "monthly_rent_sample_count": 348,
-      "median_monthly_rent_10k_krw": 125.5
+      "median_monthly_rent_10k_krw": 125.5,
+      "deposit_per_sqm_sample_count": 789,
+      "median_deposit_per_sqm_10k_krw": 535.19,
+      "monthly_rent_per_sqm_sample_count": 348,
+      "median_monthly_rent_per_sqm_10k_krw": 1.76
     },
     {
       "lawd_cd": "41480",
@@ -1437,7 +1993,11 @@
       "deposit_sample_count": 1096,
       "median_deposit_10k_krw": 5000.0,
       "monthly_rent_sample_count": 708,
-      "median_monthly_rent_10k_krw": 26.0
+      "median_monthly_rent_10k_krw": 26.0,
+      "deposit_per_sqm_sample_count": 1096,
+      "median_deposit_per_sqm_10k_krw": 114.75,
+      "monthly_rent_per_sqm_sample_count": 708,
+      "median_monthly_rent_per_sqm_10k_krw": 0.6
     },
     {
       "lawd_cd": "41500",
@@ -1447,7 +2007,11 @@
       "deposit_sample_count": 425,
       "median_deposit_10k_krw": 3473,
       "monthly_rent_sample_count": 264,
-      "median_monthly_rent_10k_krw": 40.0
+      "median_monthly_rent_10k_krw": 40.0,
+      "deposit_per_sqm_sample_count": 425,
+      "median_deposit_per_sqm_10k_krw": 55.25,
+      "monthly_rent_per_sqm_sample_count": 264,
+      "median_monthly_rent_per_sqm_10k_krw": 0.82
     },
     {
       "lawd_cd": "41550",
@@ -1457,7 +2021,11 @@
       "deposit_sample_count": 413,
       "median_deposit_10k_krw": 2000,
       "monthly_rent_sample_count": 299,
-      "median_monthly_rent_10k_krw": 60
+      "median_monthly_rent_10k_krw": 60,
+      "deposit_per_sqm_sample_count": 413,
+      "median_deposit_per_sqm_10k_krw": 33.36,
+      "monthly_rent_per_sqm_sample_count": 299,
+      "median_monthly_rent_per_sqm_10k_krw": 1.17
     },
     {
       "lawd_cd": "41570",
@@ -1467,7 +2035,11 @@
       "deposit_sample_count": 866,
       "median_deposit_10k_krw": 15921.0,
       "monthly_rent_sample_count": 487,
-      "median_monthly_rent_10k_krw": 33
+      "median_monthly_rent_10k_krw": 33,
+      "deposit_per_sqm_sample_count": 866,
+      "median_deposit_per_sqm_10k_krw": 193.35,
+      "monthly_rent_per_sqm_sample_count": 487,
+      "median_monthly_rent_per_sqm_10k_krw": 0.54
     },
     {
       "lawd_cd": "41590",
@@ -1477,7 +2049,11 @@
       "deposit_sample_count": 0,
       "median_deposit_10k_krw": null,
       "monthly_rent_sample_count": 0,
-      "median_monthly_rent_10k_krw": null
+      "median_monthly_rent_10k_krw": null,
+      "deposit_per_sqm_sample_count": 0,
+      "median_deposit_per_sqm_10k_krw": null,
+      "monthly_rent_per_sqm_sample_count": 0,
+      "median_monthly_rent_per_sqm_10k_krw": null
     },
     {
       "lawd_cd": "41591",
@@ -1487,7 +2063,11 @@
       "deposit_sample_count": 849,
       "median_deposit_10k_krw": 4732,
       "monthly_rent_sample_count": 567,
-      "median_monthly_rent_10k_krw": 21
+      "median_monthly_rent_10k_krw": 21,
+      "deposit_per_sqm_sample_count": 849,
+      "median_deposit_per_sqm_10k_krw": 107.45,
+      "monthly_rent_per_sqm_sample_count": 567,
+      "median_monthly_rent_per_sqm_10k_krw": 0.45
     },
     {
       "lawd_cd": "41593",
@@ -1497,7 +2077,11 @@
       "deposit_sample_count": 592,
       "median_deposit_10k_krw": 4883.0,
       "monthly_rent_sample_count": 516,
-      "median_monthly_rent_10k_krw": 23.0
+      "median_monthly_rent_10k_krw": 23.0,
+      "deposit_per_sqm_sample_count": 592,
+      "median_deposit_per_sqm_10k_krw": 116.52,
+      "monthly_rent_per_sqm_sample_count": 516,
+      "median_monthly_rent_per_sqm_10k_krw": 0.59
     },
     {
       "lawd_cd": "41595",
@@ -1507,7 +2091,11 @@
       "deposit_sample_count": 263,
       "median_deposit_10k_krw": 21000,
       "monthly_rent_sample_count": 136,
-      "median_monthly_rent_10k_krw": 75.0
+      "median_monthly_rent_10k_krw": 75.0,
+      "deposit_per_sqm_sample_count": 263,
+      "median_deposit_per_sqm_10k_krw": 306.35,
+      "monthly_rent_per_sqm_sample_count": 136,
+      "median_monthly_rent_per_sqm_10k_krw": 1.16
     },
     {
       "lawd_cd": "41597",
@@ -1517,7 +2105,11 @@
       "deposit_sample_count": 1355,
       "median_deposit_10k_krw": 16795,
       "monthly_rent_sample_count": 815,
-      "median_monthly_rent_10k_krw": 30
+      "median_monthly_rent_10k_krw": 30,
+      "deposit_per_sqm_sample_count": 1355,
+      "median_deposit_per_sqm_10k_krw": 221.55,
+      "monthly_rent_per_sqm_sample_count": 815,
+      "median_monthly_rent_per_sqm_10k_krw": 0.65
     },
     {
       "lawd_cd": "41610",
@@ -1527,7 +2119,11 @@
       "deposit_sample_count": 330,
       "median_deposit_10k_krw": 25000.0,
       "monthly_rent_sample_count": 151,
-      "median_monthly_rent_10k_krw": 115
+      "median_monthly_rent_10k_krw": 115,
+      "deposit_per_sqm_sample_count": 330,
+      "median_deposit_per_sqm_10k_krw": 290.29,
+      "monthly_rent_per_sqm_sample_count": 151,
+      "median_monthly_rent_per_sqm_10k_krw": 1.5
     },
     {
       "lawd_cd": "41630",
@@ -1537,7 +2133,11 @@
       "deposit_sample_count": 672,
       "median_deposit_10k_krw": 5000.0,
       "monthly_rent_sample_count": 436,
-      "median_monthly_rent_10k_krw": 37.0
+      "median_monthly_rent_10k_krw": 37.0,
+      "deposit_per_sqm_sample_count": 672,
+      "median_deposit_per_sqm_10k_krw": 110.15,
+      "monthly_rent_per_sqm_sample_count": 436,
+      "median_monthly_rent_per_sqm_10k_krw": 0.63
     },
     {
       "lawd_cd": "41650",
@@ -1547,7 +2147,11 @@
       "deposit_sample_count": 72,
       "median_deposit_10k_krw": 5000.0,
       "monthly_rent_sample_count": 40,
-      "median_monthly_rent_10k_krw": 60.0
+      "median_monthly_rent_10k_krw": 60.0,
+      "deposit_per_sqm_sample_count": 72,
+      "median_deposit_per_sqm_10k_krw": 56.64,
+      "monthly_rent_per_sqm_sample_count": 40,
+      "median_monthly_rent_per_sqm_10k_krw": 1.0
     },
     {
       "lawd_cd": "41670",
@@ -1557,7 +2161,11 @@
       "deposit_sample_count": 67,
       "median_deposit_10k_krw": 5300,
       "monthly_rent_sample_count": 39,
-      "median_monthly_rent_10k_krw": 47
+      "median_monthly_rent_10k_krw": 47,
+      "deposit_per_sqm_sample_count": 67,
+      "median_deposit_per_sqm_10k_krw": 102.14,
+      "monthly_rent_per_sqm_sample_count": 39,
+      "median_monthly_rent_per_sqm_10k_krw": 1.12
     },
     {
       "lawd_cd": "41800",
@@ -1567,7 +2175,11 @@
       "deposit_sample_count": 24,
       "median_deposit_10k_krw": 1750.0,
       "monthly_rent_sample_count": 15,
-      "median_monthly_rent_10k_krw": 50
+      "median_monthly_rent_10k_krw": 50,
+      "deposit_per_sqm_sample_count": 24,
+      "median_deposit_per_sqm_10k_krw": 29.01,
+      "monthly_rent_per_sqm_sample_count": 15,
+      "median_monthly_rent_per_sqm_10k_krw": 0.87
     },
     {
       "lawd_cd": "41820",
@@ -1577,7 +2189,11 @@
       "deposit_sample_count": 29,
       "median_deposit_10k_krw": 3000,
       "monthly_rent_sample_count": 16,
-      "median_monthly_rent_10k_krw": 73.0
+      "median_monthly_rent_10k_krw": 73.0,
+      "deposit_per_sqm_sample_count": 29,
+      "median_deposit_per_sqm_10k_krw": 42.46,
+      "monthly_rent_per_sqm_sample_count": 16,
+      "median_monthly_rent_per_sqm_10k_krw": 0.94
     },
     {
       "lawd_cd": "41830",
@@ -1587,7 +2203,11 @@
       "deposit_sample_count": 49,
       "median_deposit_10k_krw": 21000,
       "monthly_rent_sample_count": 21,
-      "median_monthly_rent_10k_krw": 94
+      "median_monthly_rent_10k_krw": 94,
+      "deposit_per_sqm_sample_count": 49,
+      "median_deposit_per_sqm_10k_krw": 245.9,
+      "monthly_rent_per_sqm_sample_count": 21,
+      "median_monthly_rent_per_sqm_10k_krw": 1.28
     },
     {
       "lawd_cd": "43110",
@@ -1597,7 +2217,11 @@
       "deposit_sample_count": 0,
       "median_deposit_10k_krw": null,
       "monthly_rent_sample_count": 0,
-      "median_monthly_rent_10k_krw": null
+      "median_monthly_rent_10k_krw": null,
+      "deposit_per_sqm_sample_count": 0,
+      "median_deposit_per_sqm_10k_krw": null,
+      "monthly_rent_per_sqm_sample_count": 0,
+      "median_monthly_rent_per_sqm_10k_krw": null
     },
     {
       "lawd_cd": "43111",
@@ -1607,7 +2231,11 @@
       "deposit_sample_count": 355,
       "median_deposit_10k_krw": 2657,
       "monthly_rent_sample_count": 283,
-      "median_monthly_rent_10k_krw": 18
+      "median_monthly_rent_10k_krw": 18,
+      "deposit_per_sqm_sample_count": 355,
+      "median_deposit_per_sqm_10k_krw": 90.26,
+      "monthly_rent_per_sqm_sample_count": 283,
+      "median_monthly_rent_per_sqm_10k_krw": 0.55
     },
     {
       "lawd_cd": "43112",
@@ -1617,7 +2245,11 @@
       "deposit_sample_count": 240,
       "median_deposit_10k_krw": 3896.5,
       "monthly_rent_sample_count": 154,
-      "median_monthly_rent_10k_krw": 35.5
+      "median_monthly_rent_10k_krw": 35.5,
+      "deposit_per_sqm_sample_count": 240,
+      "median_deposit_per_sqm_10k_krw": 81.61,
+      "monthly_rent_per_sqm_sample_count": 154,
+      "median_monthly_rent_per_sqm_10k_krw": 0.81
     },
     {
       "lawd_cd": "43113",
@@ -1627,7 +2259,11 @@
       "deposit_sample_count": 524,
       "median_deposit_10k_krw": 20000.0,
       "monthly_rent_sample_count": 193,
-      "median_monthly_rent_10k_krw": 60
+      "median_monthly_rent_10k_krw": 60,
+      "deposit_per_sqm_sample_count": 524,
+      "median_deposit_per_sqm_10k_krw": 287.83,
+      "monthly_rent_per_sqm_sample_count": 193,
+      "median_monthly_rent_per_sqm_10k_krw": 1.47
     },
     {
       "lawd_cd": "43114",
@@ -1637,7 +2273,11 @@
       "deposit_sample_count": 272,
       "median_deposit_10k_krw": 12357.0,
       "monthly_rent_sample_count": 177,
-      "median_monthly_rent_10k_krw": 30
+      "median_monthly_rent_10k_krw": 30,
+      "deposit_per_sqm_sample_count": 272,
+      "median_deposit_per_sqm_10k_krw": 199.73,
+      "monthly_rent_per_sqm_sample_count": 177,
+      "median_monthly_rent_per_sqm_10k_krw": 0.5
     },
     {
       "lawd_cd": "43130",
@@ -1647,7 +2287,11 @@
       "deposit_sample_count": 233,
       "median_deposit_10k_krw": 2000,
       "monthly_rent_sample_count": 160,
-      "median_monthly_rent_10k_krw": 39.0
+      "median_monthly_rent_10k_krw": 39.0,
+      "deposit_per_sqm_sample_count": 233,
+      "median_deposit_per_sqm_10k_krw": 67.06,
+      "monthly_rent_per_sqm_sample_count": 160,
+      "median_monthly_rent_per_sqm_10k_krw": 0.82
     },
     {
       "lawd_cd": "43150",
@@ -1657,7 +2301,11 @@
       "deposit_sample_count": 71,
       "median_deposit_10k_krw": 1000,
       "monthly_rent_sample_count": 55,
-      "median_monthly_rent_10k_krw": 40
+      "median_monthly_rent_10k_krw": 40,
+      "deposit_per_sqm_sample_count": 71,
+      "median_deposit_per_sqm_10k_krw": 26.77,
+      "monthly_rent_per_sqm_sample_count": 55,
+      "median_monthly_rent_per_sqm_10k_krw": 0.84
     },
     {
       "lawd_cd": "43720",
@@ -1667,7 +2315,11 @@
       "deposit_sample_count": 1,
       "median_deposit_10k_krw": 8000,
       "monthly_rent_sample_count": 0,
-      "median_monthly_rent_10k_krw": null
+      "median_monthly_rent_10k_krw": null,
+      "deposit_per_sqm_sample_count": 1,
+      "median_deposit_per_sqm_10k_krw": 94.99,
+      "monthly_rent_per_sqm_sample_count": 0,
+      "median_monthly_rent_per_sqm_10k_krw": null
     },
     {
       "lawd_cd": "43730",
@@ -1677,7 +2329,11 @@
       "deposit_sample_count": 7,
       "median_deposit_10k_krw": 2000,
       "monthly_rent_sample_count": 6,
-      "median_monthly_rent_10k_krw": 42.5
+      "median_monthly_rent_10k_krw": 42.5,
+      "deposit_per_sqm_sample_count": 7,
+      "median_deposit_per_sqm_10k_krw": 40.31,
+      "monthly_rent_per_sqm_sample_count": 6,
+      "median_monthly_rent_per_sqm_10k_krw": 0.75
     },
     {
       "lawd_cd": "43740",
@@ -1687,7 +2343,11 @@
       "deposit_sample_count": 6,
       "median_deposit_10k_krw": 1850.0,
       "monthly_rent_sample_count": 5,
-      "median_monthly_rent_10k_krw": 12
+      "median_monthly_rent_10k_krw": 12,
+      "deposit_per_sqm_sample_count": 6,
+      "median_deposit_per_sqm_10k_krw": 37.59,
+      "monthly_rent_per_sqm_sample_count": 5,
+      "median_monthly_rent_per_sqm_10k_krw": 0.29
     },
     {
       "lawd_cd": "43745",
@@ -1697,7 +2357,11 @@
       "deposit_sample_count": 21,
       "median_deposit_10k_krw": 2000,
       "monthly_rent_sample_count": 14,
-      "median_monthly_rent_10k_krw": 45.0
+      "median_monthly_rent_10k_krw": 45.0,
+      "deposit_per_sqm_sample_count": 21,
+      "median_deposit_per_sqm_10k_krw": 38.91,
+      "monthly_rent_per_sqm_sample_count": 14,
+      "median_monthly_rent_per_sqm_10k_krw": 0.77
     },
     {
       "lawd_cd": "43750",
@@ -1707,7 +2371,11 @@
       "deposit_sample_count": 150,
       "median_deposit_10k_krw": 8754.0,
       "monthly_rent_sample_count": 113,
-      "median_monthly_rent_10k_krw": 25
+      "median_monthly_rent_10k_krw": 25,
+      "deposit_per_sqm_sample_count": 150,
+      "median_deposit_per_sqm_10k_krw": 112.68,
+      "monthly_rent_per_sqm_sample_count": 113,
+      "median_monthly_rent_per_sqm_10k_krw": 0.31
     },
     {
       "lawd_cd": "43760",
@@ -1717,7 +2385,11 @@
       "deposit_sample_count": 1,
       "median_deposit_10k_krw": 500,
       "monthly_rent_sample_count": 1,
-      "median_monthly_rent_10k_krw": 35
+      "median_monthly_rent_10k_krw": 35,
+      "deposit_per_sqm_sample_count": 1,
+      "median_deposit_per_sqm_10k_krw": 12.56,
+      "monthly_rent_per_sqm_sample_count": 1,
+      "median_monthly_rent_per_sqm_10k_krw": 0.88
     },
     {
       "lawd_cd": "43770",
@@ -1727,7 +2399,11 @@
       "deposit_sample_count": 81,
       "median_deposit_10k_krw": 12600,
       "monthly_rent_sample_count": 29,
-      "median_monthly_rent_10k_krw": 35
+      "median_monthly_rent_10k_krw": 35,
+      "deposit_per_sqm_sample_count": 81,
+      "median_deposit_per_sqm_10k_krw": 150.0,
+      "monthly_rent_per_sqm_sample_count": 29,
+      "median_monthly_rent_per_sqm_10k_krw": 0.63
     },
     {
       "lawd_cd": "43800",
@@ -1737,7 +2413,11 @@
       "deposit_sample_count": 2,
       "median_deposit_10k_krw": 2700.0,
       "monthly_rent_sample_count": 1,
-      "median_monthly_rent_10k_krw": 40
+      "median_monthly_rent_10k_krw": 40,
+      "deposit_per_sqm_sample_count": 2,
+      "median_deposit_per_sqm_10k_krw": 56.19,
+      "monthly_rent_per_sqm_sample_count": 1,
+      "median_monthly_rent_per_sqm_10k_krw": 0.67
     },
     {
       "lawd_cd": "44130",
@@ -1747,7 +2427,11 @@
       "deposit_sample_count": 0,
       "median_deposit_10k_krw": null,
       "monthly_rent_sample_count": 0,
-      "median_monthly_rent_10k_krw": null
+      "median_monthly_rent_10k_krw": null,
+      "deposit_per_sqm_sample_count": 0,
+      "median_deposit_per_sqm_10k_krw": null,
+      "monthly_rent_per_sqm_sample_count": 0,
+      "median_monthly_rent_per_sqm_10k_krw": null
     },
     {
       "lawd_cd": "44131",
@@ -1757,7 +2441,11 @@
       "deposit_sample_count": 383,
       "median_deposit_10k_krw": 2000,
       "monthly_rent_sample_count": 262,
-      "median_monthly_rent_10k_krw": 45.0
+      "median_monthly_rent_10k_krw": 45.0,
+      "deposit_per_sqm_sample_count": 383,
+      "median_deposit_per_sqm_10k_krw": 34.04,
+      "monthly_rent_per_sqm_sample_count": 262,
+      "median_monthly_rent_per_sqm_10k_krw": 1.0
     },
     {
       "lawd_cd": "44133",
@@ -1767,7 +2455,11 @@
       "deposit_sample_count": 789,
       "median_deposit_10k_krw": 3000,
       "monthly_rent_sample_count": 521,
-      "median_monthly_rent_10k_krw": 45
+      "median_monthly_rent_10k_krw": 45,
+      "deposit_per_sqm_sample_count": 789,
+      "median_deposit_per_sqm_10k_krw": 70.28,
+      "monthly_rent_per_sqm_sample_count": 521,
+      "median_monthly_rent_per_sqm_10k_krw": 1.09
     },
     {
       "lawd_cd": "44150",
@@ -1777,7 +2469,11 @@
       "deposit_sample_count": 79,
       "median_deposit_10k_krw": 3159,
       "monthly_rent_sample_count": 45,
-      "median_monthly_rent_10k_krw": 45
+      "median_monthly_rent_10k_krw": 45,
+      "deposit_per_sqm_sample_count": 79,
+      "median_deposit_per_sqm_10k_krw": 119.58,
+      "monthly_rent_per_sqm_sample_count": 45,
+      "median_monthly_rent_per_sqm_10k_krw": 0.96
     },
     {
       "lawd_cd": "44180",
@@ -1787,7 +2483,11 @@
       "deposit_sample_count": 372,
       "median_deposit_10k_krw": 18247.0,
       "monthly_rent_sample_count": 58,
-      "median_monthly_rent_10k_krw": 17.0
+      "median_monthly_rent_10k_krw": 17.0,
+      "deposit_per_sqm_sample_count": 372,
+      "median_deposit_per_sqm_10k_krw": 227.13,
+      "monthly_rent_per_sqm_sample_count": 58,
+      "median_monthly_rent_per_sqm_10k_krw": 0.33
     },
     {
       "lawd_cd": "44200",
@@ -1797,7 +2497,11 @@
       "deposit_sample_count": 871,
       "median_deposit_10k_krw": 3738,
       "monthly_rent_sample_count": 602,
-      "median_monthly_rent_10k_krw": 40.0
+      "median_monthly_rent_10k_krw": 40.0,
+      "deposit_per_sqm_sample_count": 871,
+      "median_deposit_per_sqm_10k_krw": 84.07,
+      "monthly_rent_per_sqm_sample_count": 602,
+      "median_monthly_rent_per_sqm_10k_krw": 0.88
     },
     {
       "lawd_cd": "44210",
@@ -1807,7 +2511,11 @@
       "deposit_sample_count": 168,
       "median_deposit_10k_krw": 9000.0,
       "monthly_rent_sample_count": 111,
-      "median_monthly_rent_10k_krw": 38
+      "median_monthly_rent_10k_krw": 38,
+      "deposit_per_sqm_sample_count": 168,
+      "median_deposit_per_sqm_10k_krw": 137.76,
+      "monthly_rent_per_sqm_sample_count": 111,
+      "median_monthly_rent_per_sqm_10k_krw": 0.67
     },
     {
       "lawd_cd": "44230",
@@ -1817,7 +2525,11 @@
       "deposit_sample_count": 89,
       "median_deposit_10k_krw": 2633,
       "monthly_rent_sample_count": 64,
-      "median_monthly_rent_10k_krw": 30.0
+      "median_monthly_rent_10k_krw": 30.0,
+      "deposit_per_sqm_sample_count": 89,
+      "median_deposit_per_sqm_10k_krw": 35.3,
+      "monthly_rent_per_sqm_sample_count": 64,
+      "median_monthly_rent_per_sqm_10k_krw": 0.49
     },
     {
       "lawd_cd": "44250",
@@ -1827,7 +2539,11 @@
       "deposit_sample_count": 76,
       "median_deposit_10k_krw": 2000.0,
       "monthly_rent_sample_count": 50,
-      "median_monthly_rent_10k_krw": 46.0
+      "median_monthly_rent_10k_krw": 46.0,
+      "deposit_per_sqm_sample_count": 76,
+      "median_deposit_per_sqm_10k_krw": 30.05,
+      "monthly_rent_per_sqm_sample_count": 50,
+      "median_monthly_rent_per_sqm_10k_krw": 1.09
     },
     {
       "lawd_cd": "44270",
@@ -1837,7 +2553,11 @@
       "deposit_sample_count": 686,
       "median_deposit_10k_krw": 19749.0,
       "monthly_rent_sample_count": 613,
-      "median_monthly_rent_10k_krw": 6
+      "median_monthly_rent_10k_krw": 6,
+      "deposit_per_sqm_sample_count": 686,
+      "median_deposit_per_sqm_10k_krw": 309.52,
+      "monthly_rent_per_sqm_sample_count": 613,
+      "median_monthly_rent_per_sqm_10k_krw": 0.07
     },
     {
       "lawd_cd": "44710",
@@ -1847,7 +2567,11 @@
       "deposit_sample_count": 8,
       "median_deposit_10k_krw": 2541.0,
       "monthly_rent_sample_count": 5,
-      "median_monthly_rent_10k_krw": 17
+      "median_monthly_rent_10k_krw": 17,
+      "deposit_per_sqm_sample_count": 8,
+      "median_deposit_per_sqm_10k_krw": 47.28,
+      "monthly_rent_per_sqm_sample_count": 5,
+      "median_monthly_rent_per_sqm_10k_krw": 0.36
     },
     {
       "lawd_cd": "44760",
@@ -1857,7 +2581,11 @@
       "deposit_sample_count": 2,
       "median_deposit_10k_krw": 13000.0,
       "monthly_rent_sample_count": 0,
-      "median_monthly_rent_10k_krw": null
+      "median_monthly_rent_10k_krw": null,
+      "deposit_per_sqm_sample_count": 2,
+      "median_deposit_per_sqm_10k_krw": 214.22,
+      "monthly_rent_per_sqm_sample_count": 0,
+      "median_monthly_rent_per_sqm_10k_krw": null
     },
     {
       "lawd_cd": "44770",
@@ -1867,7 +2595,11 @@
       "deposit_sample_count": 23,
       "median_deposit_10k_krw": 1430,
       "monthly_rent_sample_count": 22,
-      "median_monthly_rent_10k_krw": 15.0
+      "median_monthly_rent_10k_krw": 15.0,
+      "deposit_per_sqm_sample_count": 23,
+      "median_deposit_per_sqm_10k_krw": 36.08,
+      "monthly_rent_per_sqm_sample_count": 22,
+      "median_monthly_rent_per_sqm_10k_krw": 0.47
     },
     {
       "lawd_cd": "44790",
@@ -1877,7 +2609,11 @@
       "deposit_sample_count": 1,
       "median_deposit_10k_krw": 300,
       "monthly_rent_sample_count": 1,
-      "median_monthly_rent_10k_krw": 40
+      "median_monthly_rent_10k_krw": 40,
+      "deposit_per_sqm_sample_count": 1,
+      "median_deposit_per_sqm_10k_krw": 18.76,
+      "monthly_rent_per_sqm_sample_count": 1,
+      "median_monthly_rent_per_sqm_10k_krw": 2.5
     },
     {
       "lawd_cd": "44800",
@@ -1887,7 +2623,11 @@
       "deposit_sample_count": 133,
       "median_deposit_10k_krw": 6444,
       "monthly_rent_sample_count": 93,
-      "median_monthly_rent_10k_krw": 13
+      "median_monthly_rent_10k_krw": 13,
+      "deposit_per_sqm_sample_count": 133,
+      "median_deposit_per_sqm_10k_krw": 136.11,
+      "monthly_rent_per_sqm_sample_count": 93,
+      "median_monthly_rent_per_sqm_10k_krw": 0.27
     },
     {
       "lawd_cd": "44810",
@@ -1897,7 +2637,11 @@
       "deposit_sample_count": 37,
       "median_deposit_10k_krw": 5000,
       "monthly_rent_sample_count": 18,
-      "median_monthly_rent_10k_krw": 59.0
+      "median_monthly_rent_10k_krw": 59.0,
+      "deposit_per_sqm_sample_count": 37,
+      "median_deposit_per_sqm_10k_krw": 76.92,
+      "monthly_rent_per_sqm_sample_count": 18,
+      "median_monthly_rent_per_sqm_10k_krw": 0.88
     },
     {
       "lawd_cd": "44825",
@@ -1907,7 +2651,11 @@
       "deposit_sample_count": 4,
       "median_deposit_10k_krw": 1559.5,
       "monthly_rent_sample_count": 3,
-      "median_monthly_rent_10k_krw": 6
+      "median_monthly_rent_10k_krw": 6,
+      "deposit_per_sqm_sample_count": 4,
+      "median_deposit_per_sqm_10k_krw": 36.42,
+      "monthly_rent_per_sqm_sample_count": 3,
+      "median_monthly_rent_per_sqm_10k_krw": 0.2
     },
     {
       "lawd_cd": "47110",
@@ -1917,7 +2665,11 @@
       "deposit_sample_count": 0,
       "median_deposit_10k_krw": null,
       "monthly_rent_sample_count": 0,
-      "median_monthly_rent_10k_krw": null
+      "median_monthly_rent_10k_krw": null,
+      "deposit_per_sqm_sample_count": 0,
+      "median_deposit_per_sqm_10k_krw": null,
+      "monthly_rent_per_sqm_sample_count": 0,
+      "median_monthly_rent_per_sqm_10k_krw": null
     },
     {
       "lawd_cd": "47111",
@@ -1927,7 +2679,11 @@
       "deposit_sample_count": 249,
       "median_deposit_10k_krw": 9631,
       "monthly_rent_sample_count": 138,
-      "median_monthly_rent_10k_krw": 18.5
+      "median_monthly_rent_10k_krw": 18.5,
+      "deposit_per_sqm_sample_count": 249,
+      "median_deposit_per_sqm_10k_krw": 138.1,
+      "monthly_rent_per_sqm_sample_count": 138,
+      "median_monthly_rent_per_sqm_10k_krw": 0.48
     },
     {
       "lawd_cd": "47113",
@@ -1937,7 +2693,11 @@
       "deposit_sample_count": 378,
       "median_deposit_10k_krw": 3000.0,
       "monthly_rent_sample_count": 216,
-      "median_monthly_rent_10k_krw": 44.5
+      "median_monthly_rent_10k_krw": 44.5,
+      "deposit_per_sqm_sample_count": 378,
+      "median_deposit_per_sqm_10k_krw": 57.24,
+      "monthly_rent_per_sqm_sample_count": 216,
+      "median_monthly_rent_per_sqm_10k_krw": 0.71
     },
     {
       "lawd_cd": "47130",
@@ -1947,7 +2707,11 @@
       "deposit_sample_count": 253,
       "median_deposit_10k_krw": 7552,
       "monthly_rent_sample_count": 98,
-      "median_monthly_rent_10k_krw": 50.0
+      "median_monthly_rent_10k_krw": 50.0,
+      "deposit_per_sqm_sample_count": 253,
+      "median_deposit_per_sqm_10k_krw": 119.33,
+      "monthly_rent_per_sqm_sample_count": 98,
+      "median_monthly_rent_per_sqm_10k_krw": 0.9
     },
     {
       "lawd_cd": "47150",
@@ -1957,7 +2721,11 @@
       "deposit_sample_count": 96,
       "median_deposit_10k_krw": 2579.0,
       "monthly_rent_sample_count": 68,
-      "median_monthly_rent_10k_krw": 40.0
+      "median_monthly_rent_10k_krw": 40.0,
+      "deposit_per_sqm_sample_count": 96,
+      "median_deposit_per_sqm_10k_krw": 53.11,
+      "monthly_rent_per_sqm_sample_count": 68,
+      "median_monthly_rent_per_sqm_10k_krw": 0.72
     },
     {
       "lawd_cd": "47170",
@@ -1967,7 +2735,11 @@
       "deposit_sample_count": 61,
       "median_deposit_10k_krw": 3932,
       "monthly_rent_sample_count": 39,
-      "median_monthly_rent_10k_krw": 40
+      "median_monthly_rent_10k_krw": 40,
+      "deposit_per_sqm_sample_count": 61,
+      "median_deposit_per_sqm_10k_krw": 53.35,
+      "monthly_rent_per_sqm_sample_count": 39,
+      "median_monthly_rent_per_sqm_10k_krw": 0.82
     },
     {
       "lawd_cd": "47190",
@@ -1977,7 +2749,11 @@
       "deposit_sample_count": 283,
       "median_deposit_10k_krw": 6000,
       "monthly_rent_sample_count": 136,
-      "median_monthly_rent_10k_krw": 47.5
+      "median_monthly_rent_10k_krw": 47.5,
+      "deposit_per_sqm_sample_count": 283,
+      "median_deposit_per_sqm_10k_krw": 108.82,
+      "monthly_rent_per_sqm_sample_count": 136,
+      "median_monthly_rent_per_sqm_10k_krw": 0.8
     },
     {
       "lawd_cd": "47210",
@@ -1987,7 +2763,11 @@
       "deposit_sample_count": 86,
       "median_deposit_10k_krw": 17402.0,
       "monthly_rent_sample_count": 15,
-      "median_monthly_rent_10k_krw": 50
+      "median_monthly_rent_10k_krw": 50,
+      "deposit_per_sqm_sample_count": 86,
+      "median_deposit_per_sqm_10k_krw": 204.75,
+      "monthly_rent_per_sqm_sample_count": 15,
+      "median_monthly_rent_per_sqm_10k_krw": 0.83
     },
     {
       "lawd_cd": "47230",
@@ -1997,7 +2777,11 @@
       "deposit_sample_count": 19,
       "median_deposit_10k_krw": 1000,
       "monthly_rent_sample_count": 17,
-      "median_monthly_rent_10k_krw": 45
+      "median_monthly_rent_10k_krw": 45,
+      "deposit_per_sqm_sample_count": 19,
+      "median_deposit_per_sqm_10k_krw": 16.69,
+      "monthly_rent_per_sqm_sample_count": 17,
+      "median_monthly_rent_per_sqm_10k_krw": 0.75
     },
     {
       "lawd_cd": "47250",
@@ -2007,7 +2791,11 @@
       "deposit_sample_count": 13,
       "median_deposit_10k_krw": 500,
       "monthly_rent_sample_count": 13,
-      "median_monthly_rent_10k_krw": 40
+      "median_monthly_rent_10k_krw": 40,
+      "deposit_per_sqm_sample_count": 13,
+      "median_deposit_per_sqm_10k_krw": 12.6,
+      "monthly_rent_per_sqm_sample_count": 13,
+      "median_monthly_rent_per_sqm_10k_krw": 0.88
     },
     {
       "lawd_cd": "47280",
@@ -2017,7 +2805,11 @@
       "deposit_sample_count": 5,
       "median_deposit_10k_krw": 500,
       "monthly_rent_sample_count": 3,
-      "median_monthly_rent_10k_krw": 50
+      "median_monthly_rent_10k_krw": 50,
+      "deposit_per_sqm_sample_count": 5,
+      "median_deposit_per_sqm_10k_krw": 12.36,
+      "monthly_rent_per_sqm_sample_count": 3,
+      "median_monthly_rent_per_sqm_10k_krw": 1.24
     },
     {
       "lawd_cd": "47290",
@@ -2027,7 +2819,11 @@
       "deposit_sample_count": 441,
       "median_deposit_10k_krw": 5700,
       "monthly_rent_sample_count": 352,
-      "median_monthly_rent_10k_krw": 29.0
+      "median_monthly_rent_10k_krw": 29.0,
+      "deposit_per_sqm_sample_count": 441,
+      "median_deposit_per_sqm_10k_krw": 67.3,
+      "monthly_rent_per_sqm_sample_count": 352,
+      "median_monthly_rent_per_sqm_10k_krw": 0.34
     },
     {
       "lawd_cd": "47730",
@@ -2037,7 +2833,11 @@
       "deposit_sample_count": 2,
       "median_deposit_10k_krw": 8870.0,
       "monthly_rent_sample_count": 1,
-      "median_monthly_rent_10k_krw": 12
+      "median_monthly_rent_10k_krw": 12,
+      "deposit_per_sqm_sample_count": 2,
+      "median_deposit_per_sqm_10k_krw": 113.32,
+      "monthly_rent_per_sqm_sample_count": 1,
+      "median_monthly_rent_per_sqm_10k_krw": 0.26
     },
     {
       "lawd_cd": "47750",
@@ -2047,7 +2847,11 @@
       "deposit_sample_count": 0,
       "median_deposit_10k_krw": null,
       "monthly_rent_sample_count": 0,
-      "median_monthly_rent_10k_krw": null
+      "median_monthly_rent_10k_krw": null,
+      "deposit_per_sqm_sample_count": 0,
+      "median_deposit_per_sqm_10k_krw": null,
+      "monthly_rent_per_sqm_sample_count": 0,
+      "median_monthly_rent_per_sqm_10k_krw": null
     },
     {
       "lawd_cd": "47760",
@@ -2057,7 +2861,11 @@
       "deposit_sample_count": 0,
       "median_deposit_10k_krw": null,
       "monthly_rent_sample_count": 0,
-      "median_monthly_rent_10k_krw": null
+      "median_monthly_rent_10k_krw": null,
+      "deposit_per_sqm_sample_count": 0,
+      "median_deposit_per_sqm_10k_krw": null,
+      "monthly_rent_per_sqm_sample_count": 0,
+      "median_monthly_rent_per_sqm_10k_krw": null
     },
     {
       "lawd_cd": "47770",
@@ -2067,7 +2875,11 @@
       "deposit_sample_count": 0,
       "median_deposit_10k_krw": null,
       "monthly_rent_sample_count": 0,
-      "median_monthly_rent_10k_krw": null
+      "median_monthly_rent_10k_krw": null,
+      "deposit_per_sqm_sample_count": 0,
+      "median_deposit_per_sqm_10k_krw": null,
+      "monthly_rent_per_sqm_sample_count": 0,
+      "median_monthly_rent_per_sqm_10k_krw": null
     },
     {
       "lawd_cd": "47820",
@@ -2077,7 +2889,11 @@
       "deposit_sample_count": 2,
       "median_deposit_10k_krw": 300.0,
       "monthly_rent_sample_count": 2,
-      "median_monthly_rent_10k_krw": 30.0
+      "median_monthly_rent_10k_krw": 30.0,
+      "deposit_per_sqm_sample_count": 2,
+      "median_deposit_per_sqm_10k_krw": 5.53,
+      "monthly_rent_per_sqm_sample_count": 2,
+      "median_monthly_rent_per_sqm_10k_krw": 0.62
     },
     {
       "lawd_cd": "47830",
@@ -2087,7 +2903,11 @@
       "deposit_sample_count": 5,
       "median_deposit_10k_krw": 4402,
       "monthly_rent_sample_count": 4,
-      "median_monthly_rent_10k_krw": 18.0
+      "median_monthly_rent_10k_krw": 18.0,
+      "deposit_per_sqm_sample_count": 5,
+      "median_deposit_per_sqm_10k_krw": 73.56,
+      "monthly_rent_per_sqm_sample_count": 4,
+      "median_monthly_rent_per_sqm_10k_krw": 0.35
     },
     {
       "lawd_cd": "47840",
@@ -2097,7 +2917,11 @@
       "deposit_sample_count": 0,
       "median_deposit_10k_krw": null,
       "monthly_rent_sample_count": 0,
-      "median_monthly_rent_10k_krw": null
+      "median_monthly_rent_10k_krw": null,
+      "deposit_per_sqm_sample_count": 0,
+      "median_deposit_per_sqm_10k_krw": null,
+      "monthly_rent_per_sqm_sample_count": 0,
+      "median_monthly_rent_per_sqm_10k_krw": null
     },
     {
       "lawd_cd": "47850",
@@ -2107,7 +2931,11 @@
       "deposit_sample_count": 32,
       "median_deposit_10k_krw": 1522.5,
       "monthly_rent_sample_count": 24,
-      "median_monthly_rent_10k_krw": 32.5
+      "median_monthly_rent_10k_krw": 32.5,
+      "deposit_per_sqm_sample_count": 32,
+      "median_deposit_per_sqm_10k_krw": 24.88,
+      "monthly_rent_per_sqm_sample_count": 24,
+      "median_monthly_rent_per_sqm_10k_krw": 0.61
     },
     {
       "lawd_cd": "47900",
@@ -2117,7 +2945,11 @@
       "deposit_sample_count": 18,
       "median_deposit_10k_krw": 21500.0,
       "monthly_rent_sample_count": 6,
-      "median_monthly_rent_10k_krw": 100.0
+      "median_monthly_rent_10k_krw": 100.0,
+      "deposit_per_sqm_sample_count": 18,
+      "median_deposit_per_sqm_10k_krw": 253.04,
+      "monthly_rent_per_sqm_sample_count": 6,
+      "median_monthly_rent_per_sqm_10k_krw": 1.24
     },
     {
       "lawd_cd": "47920",
@@ -2127,7 +2959,11 @@
       "deposit_sample_count": 0,
       "median_deposit_10k_krw": null,
       "monthly_rent_sample_count": 0,
-      "median_monthly_rent_10k_krw": null
+      "median_monthly_rent_10k_krw": null,
+      "deposit_per_sqm_sample_count": 0,
+      "median_deposit_per_sqm_10k_krw": null,
+      "monthly_rent_per_sqm_sample_count": 0,
+      "median_monthly_rent_per_sqm_10k_krw": null
     },
     {
       "lawd_cd": "47930",
@@ -2137,7 +2973,11 @@
       "deposit_sample_count": 0,
       "median_deposit_10k_krw": null,
       "monthly_rent_sample_count": 0,
-      "median_monthly_rent_10k_krw": null
+      "median_monthly_rent_10k_krw": null,
+      "deposit_per_sqm_sample_count": 0,
+      "median_deposit_per_sqm_10k_krw": null,
+      "monthly_rent_per_sqm_sample_count": 0,
+      "median_monthly_rent_per_sqm_10k_krw": null
     },
     {
       "lawd_cd": "47940",
@@ -2147,7 +2987,11 @@
       "deposit_sample_count": 0,
       "median_deposit_10k_krw": null,
       "monthly_rent_sample_count": 0,
-      "median_monthly_rent_10k_krw": null
+      "median_monthly_rent_10k_krw": null,
+      "deposit_per_sqm_sample_count": 0,
+      "median_deposit_per_sqm_10k_krw": null,
+      "monthly_rent_per_sqm_sample_count": 0,
+      "median_monthly_rent_per_sqm_10k_krw": null
     },
     {
       "lawd_cd": "48120",
@@ -2157,7 +3001,11 @@
       "deposit_sample_count": 0,
       "median_deposit_10k_krw": null,
       "monthly_rent_sample_count": 0,
-      "median_monthly_rent_10k_krw": null
+      "median_monthly_rent_10k_krw": null,
+      "deposit_per_sqm_sample_count": 0,
+      "median_deposit_per_sqm_10k_krw": null,
+      "monthly_rent_per_sqm_sample_count": 0,
+      "median_monthly_rent_per_sqm_10k_krw": null
     },
     {
       "lawd_cd": "48121",
@@ -2167,7 +3015,11 @@
       "deposit_sample_count": 179,
       "median_deposit_10k_krw": 17000,
       "monthly_rent_sample_count": 102,
-      "median_monthly_rent_10k_krw": 45.0
+      "median_monthly_rent_10k_krw": 45.0,
+      "deposit_per_sqm_sample_count": 179,
+      "median_deposit_per_sqm_10k_krw": 229.06,
+      "monthly_rent_per_sqm_sample_count": 102,
+      "median_monthly_rent_per_sqm_10k_krw": 0.7
     },
     {
       "lawd_cd": "48123",
@@ -2177,7 +3029,11 @@
       "deposit_sample_count": 385,
       "median_deposit_10k_krw": 12500,
       "monthly_rent_sample_count": 158,
-      "median_monthly_rent_10k_krw": 53.0
+      "median_monthly_rent_10k_krw": 53.0,
+      "deposit_per_sqm_sample_count": 385,
+      "median_deposit_per_sqm_10k_krw": 238.38,
+      "monthly_rent_per_sqm_sample_count": 158,
+      "median_monthly_rent_per_sqm_10k_krw": 0.95
     },
     {
       "lawd_cd": "48125",
@@ -2187,7 +3043,11 @@
       "deposit_sample_count": 184,
       "median_deposit_10k_krw": 13160.0,
       "monthly_rent_sample_count": 123,
-      "median_monthly_rent_10k_krw": 19
+      "median_monthly_rent_10k_krw": 19,
+      "deposit_per_sqm_sample_count": 184,
+      "median_deposit_per_sqm_10k_krw": 184.01,
+      "monthly_rent_per_sqm_sample_count": 123,
+      "median_monthly_rent_per_sqm_10k_krw": 0.33
     },
     {
       "lawd_cd": "48127",
@@ -2197,7 +3057,11 @@
       "deposit_sample_count": 117,
       "median_deposit_10k_krw": 12000,
       "monthly_rent_sample_count": 60,
-      "median_monthly_rent_10k_krw": 40.0
+      "median_monthly_rent_10k_krw": 40.0,
+      "deposit_per_sqm_sample_count": 117,
+      "median_deposit_per_sqm_10k_krw": 167.04,
+      "monthly_rent_per_sqm_sample_count": 60,
+      "median_monthly_rent_per_sqm_10k_krw": 0.68
     },
     {
       "lawd_cd": "48129",
@@ -2207,7 +3071,11 @@
       "deposit_sample_count": 346,
       "median_deposit_10k_krw": 12986.0,
       "monthly_rent_sample_count": 234,
-      "median_monthly_rent_10k_krw": 1.0
+      "median_monthly_rent_10k_krw": 1.0,
+      "deposit_per_sqm_sample_count": 346,
+      "median_deposit_per_sqm_10k_krw": 164.57,
+      "monthly_rent_per_sqm_sample_count": 234,
+      "median_monthly_rent_per_sqm_10k_krw": 0.01
     },
     {
       "lawd_cd": "48170",
@@ -2217,7 +3085,11 @@
       "deposit_sample_count": 284,
       "median_deposit_10k_krw": 15000.0,
       "monthly_rent_sample_count": 151,
-      "median_monthly_rent_10k_krw": 40
+      "median_monthly_rent_10k_krw": 40,
+      "deposit_per_sqm_sample_count": 284,
+      "median_deposit_per_sqm_10k_krw": 245.73,
+      "monthly_rent_per_sqm_sample_count": 151,
+      "median_monthly_rent_per_sqm_10k_krw": 0.71
     },
     {
       "lawd_cd": "48220",
@@ -2227,7 +3099,11 @@
       "deposit_sample_count": 53,
       "median_deposit_10k_krw": 5000,
       "monthly_rent_sample_count": 30,
-      "median_monthly_rent_10k_krw": 57.5
+      "median_monthly_rent_10k_krw": 57.5,
+      "deposit_per_sqm_sample_count": 53,
+      "median_deposit_per_sqm_10k_krw": 84.15,
+      "monthly_rent_per_sqm_sample_count": 30,
+      "median_monthly_rent_per_sqm_10k_krw": 0.79
     },
     {
       "lawd_cd": "48240",
@@ -2237,7 +3113,11 @@
       "deposit_sample_count": 101,
       "median_deposit_10k_krw": 4500,
       "monthly_rent_sample_count": 56,
-      "median_monthly_rent_10k_krw": 46.0
+      "median_monthly_rent_10k_krw": 46.0,
+      "deposit_per_sqm_sample_count": 101,
+      "median_deposit_per_sqm_10k_krw": 66.78,
+      "monthly_rent_per_sqm_sample_count": 56,
+      "median_monthly_rent_per_sqm_10k_krw": 0.72
     },
     {
       "lawd_cd": "48250",
@@ -2247,7 +3127,11 @@
       "deposit_sample_count": 460,
       "median_deposit_10k_krw": 5226.0,
       "monthly_rent_sample_count": 291,
-      "median_monthly_rent_10k_krw": 50
+      "median_monthly_rent_10k_krw": 50,
+      "deposit_per_sqm_sample_count": 460,
+      "median_deposit_per_sqm_10k_krw": 111.75,
+      "monthly_rent_per_sqm_sample_count": 291,
+      "median_monthly_rent_per_sqm_10k_krw": 0.84
     },
     {
       "lawd_cd": "48270",
@@ -2257,7 +3141,11 @@
       "deposit_sample_count": 34,
       "median_deposit_10k_krw": 4500.0,
       "monthly_rent_sample_count": 28,
-      "median_monthly_rent_10k_krw": 42.5
+      "median_monthly_rent_10k_krw": 42.5,
+      "deposit_per_sqm_sample_count": 34,
+      "median_deposit_per_sqm_10k_krw": 78.93,
+      "monthly_rent_per_sqm_sample_count": 28,
+      "median_monthly_rent_per_sqm_10k_krw": 0.68
     },
     {
       "lawd_cd": "48310",
@@ -2267,7 +3155,11 @@
       "deposit_sample_count": 284,
       "median_deposit_10k_krw": 2000.0,
       "monthly_rent_sample_count": 170,
-      "median_monthly_rent_10k_krw": 50.0
+      "median_monthly_rent_10k_krw": 50.0,
+      "deposit_per_sqm_sample_count": 284,
+      "median_deposit_per_sqm_10k_krw": 26.72,
+      "monthly_rent_per_sqm_sample_count": 170,
+      "median_monthly_rent_per_sqm_10k_krw": 0.78
     },
     {
       "lawd_cd": "48330",
@@ -2277,7 +3169,11 @@
       "deposit_sample_count": 568,
       "median_deposit_10k_krw": 5000.0,
       "monthly_rent_sample_count": 345,
-      "median_monthly_rent_10k_krw": 35
+      "median_monthly_rent_10k_krw": 35,
+      "deposit_per_sqm_sample_count": 568,
+      "median_deposit_per_sqm_10k_krw": 92.86,
+      "monthly_rent_per_sqm_sample_count": 345,
+      "median_monthly_rent_per_sqm_10k_krw": 0.64
     },
     {
       "lawd_cd": "48720",
@@ -2287,7 +3183,11 @@
       "deposit_sample_count": 0,
       "median_deposit_10k_krw": null,
       "monthly_rent_sample_count": 0,
-      "median_monthly_rent_10k_krw": null
+      "median_monthly_rent_10k_krw": null,
+      "deposit_per_sqm_sample_count": 0,
+      "median_deposit_per_sqm_10k_krw": null,
+      "monthly_rent_per_sqm_sample_count": 0,
+      "median_monthly_rent_per_sqm_10k_krw": null
     },
     {
       "lawd_cd": "48730",
@@ -2297,7 +3197,11 @@
       "deposit_sample_count": 5,
       "median_deposit_10k_krw": 1000,
       "monthly_rent_sample_count": 4,
-      "median_monthly_rent_10k_krw": 40.0
+      "median_monthly_rent_10k_krw": 40.0,
+      "deposit_per_sqm_sample_count": 5,
+      "median_deposit_per_sqm_10k_krw": 13.59,
+      "monthly_rent_per_sqm_sample_count": 4,
+      "median_monthly_rent_per_sqm_10k_krw": 0.78
     },
     {
       "lawd_cd": "48740",
@@ -2307,7 +3211,11 @@
       "deposit_sample_count": 2,
       "median_deposit_10k_krw": 2250.0,
       "monthly_rent_sample_count": 2,
-      "median_monthly_rent_10k_krw": 20.0
+      "median_monthly_rent_10k_krw": 20.0,
+      "deposit_per_sqm_sample_count": 2,
+      "median_deposit_per_sqm_10k_krw": 50.88,
+      "monthly_rent_per_sqm_sample_count": 2,
+      "median_monthly_rent_per_sqm_10k_krw": 0.5
     },
     {
       "lawd_cd": "48820",
@@ -2317,7 +3225,11 @@
       "deposit_sample_count": 2,
       "median_deposit_10k_krw": 3453.0,
       "monthly_rent_sample_count": 2,
-      "median_monthly_rent_10k_krw": 38.5
+      "median_monthly_rent_10k_krw": 38.5,
+      "deposit_per_sqm_sample_count": 2,
+      "median_deposit_per_sqm_10k_krw": 41.56,
+      "monthly_rent_per_sqm_sample_count": 2,
+      "median_monthly_rent_per_sqm_10k_krw": 0.44
     },
     {
       "lawd_cd": "48840",
@@ -2327,7 +3239,11 @@
       "deposit_sample_count": 1,
       "median_deposit_10k_krw": 1000,
       "monthly_rent_sample_count": 1,
-      "median_monthly_rent_10k_krw": 30
+      "median_monthly_rent_10k_krw": 30,
+      "deposit_per_sqm_sample_count": 1,
+      "median_deposit_per_sqm_10k_krw": 9.75,
+      "monthly_rent_per_sqm_sample_count": 1,
+      "median_monthly_rent_per_sqm_10k_krw": 0.29
     },
     {
       "lawd_cd": "48850",
@@ -2337,7 +3253,11 @@
       "deposit_sample_count": 1,
       "median_deposit_10k_krw": 562,
       "monthly_rent_sample_count": 1,
-      "median_monthly_rent_10k_krw": 19
+      "median_monthly_rent_10k_krw": 19,
+      "deposit_per_sqm_sample_count": 1,
+      "median_deposit_per_sqm_10k_krw": 15.2,
+      "monthly_rent_per_sqm_sample_count": 1,
+      "median_monthly_rent_per_sqm_10k_krw": 0.51
     },
     {
       "lawd_cd": "48860",
@@ -2347,7 +3267,11 @@
       "deposit_sample_count": 2,
       "median_deposit_10k_krw": 1214.0,
       "monthly_rent_sample_count": 2,
-      "median_monthly_rent_10k_krw": 28.0
+      "median_monthly_rent_10k_krw": 28.0,
+      "deposit_per_sqm_sample_count": 2,
+      "median_deposit_per_sqm_10k_krw": 38.71,
+      "monthly_rent_per_sqm_sample_count": 2,
+      "median_monthly_rent_per_sqm_10k_krw": 0.44
     },
     {
       "lawd_cd": "48870",
@@ -2357,7 +3281,11 @@
       "deposit_sample_count": 2,
       "median_deposit_10k_krw": 13823.5,
       "monthly_rent_sample_count": 1,
-      "median_monthly_rent_10k_krw": 8
+      "median_monthly_rent_10k_krw": 8,
+      "deposit_per_sqm_sample_count": 2,
+      "median_deposit_per_sqm_10k_krw": 201.34,
+      "monthly_rent_per_sqm_sample_count": 1,
+      "median_monthly_rent_per_sqm_10k_krw": 0.17
     },
     {
       "lawd_cd": "48880",
@@ -2367,7 +3295,11 @@
       "deposit_sample_count": 6,
       "median_deposit_10k_krw": 2500.0,
       "monthly_rent_sample_count": 6,
-      "median_monthly_rent_10k_krw": 77.5
+      "median_monthly_rent_10k_krw": 77.5,
+      "deposit_per_sqm_sample_count": 6,
+      "median_deposit_per_sqm_10k_krw": 34.53,
+      "monthly_rent_per_sqm_sample_count": 6,
+      "median_monthly_rent_per_sqm_10k_krw": 0.68
     },
     {
       "lawd_cd": "48890",
@@ -2377,7 +3309,11 @@
       "deposit_sample_count": 0,
       "median_deposit_10k_krw": null,
       "monthly_rent_sample_count": 0,
-      "median_monthly_rent_10k_krw": null
+      "median_monthly_rent_10k_krw": null,
+      "deposit_per_sqm_sample_count": 0,
+      "median_deposit_per_sqm_10k_krw": null,
+      "monthly_rent_per_sqm_sample_count": 0,
+      "median_monthly_rent_per_sqm_10k_krw": null
     },
     {
       "lawd_cd": "50110",
@@ -2387,7 +3323,11 @@
       "deposit_sample_count": 242,
       "median_deposit_10k_krw": 2000.0,
       "monthly_rent_sample_count": 181,
-      "median_monthly_rent_10k_krw": 60
+      "median_monthly_rent_10k_krw": 60,
+      "deposit_per_sqm_sample_count": 242,
+      "median_deposit_per_sqm_10k_krw": 23.57,
+      "monthly_rent_per_sqm_sample_count": 181,
+      "median_monthly_rent_per_sqm_10k_krw": 1.38
     },
     {
       "lawd_cd": "50130",
@@ -2397,7 +3337,11 @@
       "deposit_sample_count": 152,
       "median_deposit_10k_krw": 2500.0,
       "monthly_rent_sample_count": 117,
-      "median_monthly_rent_10k_krw": 65
+      "median_monthly_rent_10k_krw": 65,
+      "deposit_per_sqm_sample_count": 152,
+      "median_deposit_per_sqm_10k_krw": 25.56,
+      "monthly_rent_per_sqm_sample_count": 117,
+      "median_monthly_rent_per_sqm_10k_krw": 1.56
     },
     {
       "lawd_cd": "51110",
@@ -2407,7 +3351,11 @@
       "deposit_sample_count": 328,
       "median_deposit_10k_krw": 10000.0,
       "monthly_rent_sample_count": 165,
-      "median_monthly_rent_10k_krw": 60
+      "median_monthly_rent_10k_krw": 60,
+      "deposit_per_sqm_sample_count": 328,
+      "median_deposit_per_sqm_10k_krw": 165.7,
+      "monthly_rent_per_sqm_sample_count": 165,
+      "median_monthly_rent_per_sqm_10k_krw": 1.04
     },
     {
       "lawd_cd": "51130",
@@ -2417,7 +3365,11 @@
       "deposit_sample_count": 888,
       "median_deposit_10k_krw": 10000.0,
       "monthly_rent_sample_count": 428,
-      "median_monthly_rent_10k_krw": 40.0
+      "median_monthly_rent_10k_krw": 40.0,
+      "deposit_per_sqm_sample_count": 888,
+      "median_deposit_per_sqm_10k_krw": 157.85,
+      "monthly_rent_per_sqm_sample_count": 428,
+      "median_monthly_rent_per_sqm_10k_krw": 0.71
     },
     {
       "lawd_cd": "51150",
@@ -2427,7 +3379,11 @@
       "deposit_sample_count": 314,
       "median_deposit_10k_krw": 7512.0,
       "monthly_rent_sample_count": 203,
-      "median_monthly_rent_10k_krw": 40
+      "median_monthly_rent_10k_krw": 40,
+      "deposit_per_sqm_sample_count": 314,
+      "median_deposit_per_sqm_10k_krw": 141.16,
+      "monthly_rent_per_sqm_sample_count": 203,
+      "median_monthly_rent_per_sqm_10k_krw": 0.71
     },
     {
       "lawd_cd": "51170",
@@ -2437,7 +3393,11 @@
       "deposit_sample_count": 279,
       "median_deposit_10k_krw": 8740,
       "monthly_rent_sample_count": 135,
-      "median_monthly_rent_10k_krw": 15
+      "median_monthly_rent_10k_krw": 15,
+      "deposit_per_sqm_sample_count": 279,
+      "median_deposit_per_sqm_10k_krw": 123.82,
+      "monthly_rent_per_sqm_sample_count": 135,
+      "median_monthly_rent_per_sqm_10k_krw": 0.19
     },
     {
       "lawd_cd": "51190",
@@ -2447,7 +3407,11 @@
       "deposit_sample_count": 113,
       "median_deposit_10k_krw": 13770,
       "monthly_rent_sample_count": 109,
-      "median_monthly_rent_10k_krw": 1
+      "median_monthly_rent_10k_krw": 1,
+      "deposit_per_sqm_sample_count": 113,
+      "median_deposit_per_sqm_10k_krw": 229.69,
+      "monthly_rent_per_sqm_sample_count": 109,
+      "median_monthly_rent_per_sqm_10k_krw": 0.02
     },
     {
       "lawd_cd": "51210",
@@ -2457,7 +3421,11 @@
       "deposit_sample_count": 170,
       "median_deposit_10k_krw": 3161.5,
       "monthly_rent_sample_count": 96,
-      "median_monthly_rent_10k_krw": 60.0
+      "median_monthly_rent_10k_krw": 60.0,
+      "deposit_per_sqm_sample_count": 170,
+      "median_deposit_per_sqm_10k_krw": 52.74,
+      "monthly_rent_per_sqm_sample_count": 96,
+      "median_monthly_rent_per_sqm_10k_krw": 1.09
     },
     {
       "lawd_cd": "51230",
@@ -2467,7 +3435,11 @@
       "deposit_sample_count": 26,
       "median_deposit_10k_krw": 1000.0,
       "monthly_rent_sample_count": 21,
-      "median_monthly_rent_10k_krw": 50
+      "median_monthly_rent_10k_krw": 50,
+      "deposit_per_sqm_sample_count": 26,
+      "median_deposit_per_sqm_10k_krw": 16.71,
+      "monthly_rent_per_sqm_sample_count": 21,
+      "median_monthly_rent_per_sqm_10k_krw": 0.84
     },
     {
       "lawd_cd": "51720",
@@ -2477,7 +3449,11 @@
       "deposit_sample_count": 19,
       "median_deposit_10k_krw": 1000,
       "monthly_rent_sample_count": 12,
-      "median_monthly_rent_10k_krw": 38.0
+      "median_monthly_rent_10k_krw": 38.0,
+      "deposit_per_sqm_sample_count": 19,
+      "median_deposit_per_sqm_10k_krw": 38.18,
+      "monthly_rent_per_sqm_sample_count": 12,
+      "median_monthly_rent_per_sqm_10k_krw": 0.99
     },
     {
       "lawd_cd": "51730",
@@ -2487,7 +3463,11 @@
       "deposit_sample_count": 1,
       "median_deposit_10k_krw": 1852,
       "monthly_rent_sample_count": 1,
-      "median_monthly_rent_10k_krw": 23
+      "median_monthly_rent_10k_krw": 23,
+      "deposit_per_sqm_sample_count": 1,
+      "median_deposit_per_sqm_10k_krw": 40.26,
+      "monthly_rent_per_sqm_sample_count": 1,
+      "median_monthly_rent_per_sqm_10k_krw": 0.5
     },
     {
       "lawd_cd": "51750",
@@ -2497,7 +3477,11 @@
       "deposit_sample_count": 1,
       "median_deposit_10k_krw": 500,
       "monthly_rent_sample_count": 1,
-      "median_monthly_rent_10k_krw": 40
+      "median_monthly_rent_10k_krw": 40,
+      "deposit_per_sqm_sample_count": 1,
+      "median_deposit_per_sqm_10k_krw": 10.57,
+      "monthly_rent_per_sqm_sample_count": 1,
+      "median_monthly_rent_per_sqm_10k_krw": 0.85
     },
     {
       "lawd_cd": "51760",
@@ -2507,7 +3491,11 @@
       "deposit_sample_count": 9,
       "median_deposit_10k_krw": 3000,
       "monthly_rent_sample_count": 4,
-      "median_monthly_rent_10k_krw": 35.0
+      "median_monthly_rent_10k_krw": 35.0,
+      "deposit_per_sqm_sample_count": 9,
+      "median_deposit_per_sqm_10k_krw": 75.28,
+      "monthly_rent_per_sqm_sample_count": 4,
+      "median_monthly_rent_per_sqm_10k_krw": 0.85
     },
     {
       "lawd_cd": "51770",
@@ -2517,7 +3505,11 @@
       "deposit_sample_count": 4,
       "median_deposit_10k_krw": 1650.0,
       "monthly_rent_sample_count": 2,
-      "median_monthly_rent_10k_krw": 50.0
+      "median_monthly_rent_10k_krw": 50.0,
+      "deposit_per_sqm_sample_count": 4,
+      "median_deposit_per_sqm_10k_krw": 37.39,
+      "monthly_rent_per_sqm_sample_count": 2,
+      "median_monthly_rent_per_sqm_10k_krw": 0.89
     },
     {
       "lawd_cd": "51780",
@@ -2527,7 +3519,11 @@
       "deposit_sample_count": 11,
       "median_deposit_10k_krw": 1853,
       "monthly_rent_sample_count": 10,
-      "median_monthly_rent_10k_krw": 11.0
+      "median_monthly_rent_10k_krw": 11.0,
+      "deposit_per_sqm_sample_count": 11,
+      "median_deposit_per_sqm_10k_krw": 69.09,
+      "monthly_rent_per_sqm_sample_count": 10,
+      "median_monthly_rent_per_sqm_10k_krw": 0.41
     },
     {
       "lawd_cd": "51790",
@@ -2537,7 +3533,11 @@
       "deposit_sample_count": 2,
       "median_deposit_10k_krw": 1848.5,
       "monthly_rent_sample_count": 2,
-      "median_monthly_rent_10k_krw": 18.0
+      "median_monthly_rent_10k_krw": 18.0,
+      "deposit_per_sqm_sample_count": 2,
+      "median_deposit_per_sqm_10k_krw": 39.86,
+      "monthly_rent_per_sqm_sample_count": 2,
+      "median_monthly_rent_per_sqm_10k_krw": 0.39
     },
     {
       "lawd_cd": "51800",
@@ -2547,7 +3547,11 @@
       "deposit_sample_count": 2,
       "median_deposit_10k_krw": 15500.0,
       "monthly_rent_sample_count": 1,
-      "median_monthly_rent_10k_krw": 10
+      "median_monthly_rent_10k_krw": 10,
+      "deposit_per_sqm_sample_count": 2,
+      "median_deposit_per_sqm_10k_krw": 217.65,
+      "monthly_rent_per_sqm_sample_count": 1,
+      "median_monthly_rent_per_sqm_10k_krw": 0.2
     },
     {
       "lawd_cd": "51810",
@@ -2557,7 +3561,11 @@
       "deposit_sample_count": 1,
       "median_deposit_10k_krw": 1000,
       "monthly_rent_sample_count": 1,
-      "median_monthly_rent_10k_krw": 70
+      "median_monthly_rent_10k_krw": 70,
+      "deposit_per_sqm_sample_count": 1,
+      "median_deposit_per_sqm_10k_krw": 12.0,
+      "monthly_rent_per_sqm_sample_count": 1,
+      "median_monthly_rent_per_sqm_10k_krw": 0.84
     },
     {
       "lawd_cd": "51820",
@@ -2567,7 +3575,11 @@
       "deposit_sample_count": 16,
       "median_deposit_10k_krw": 11350.0,
       "monthly_rent_sample_count": 7,
-      "median_monthly_rent_10k_krw": 85
+      "median_monthly_rent_10k_krw": 85,
+      "deposit_per_sqm_sample_count": 16,
+      "median_deposit_per_sqm_10k_krw": 152.44,
+      "monthly_rent_per_sqm_sample_count": 7,
+      "median_monthly_rent_per_sqm_10k_krw": 1.18
     },
     {
       "lawd_cd": "51830",
@@ -2577,7 +3589,11 @@
       "deposit_sample_count": 9,
       "median_deposit_10k_krw": 2000,
       "monthly_rent_sample_count": 6,
-      "median_monthly_rent_10k_krw": 62.5
+      "median_monthly_rent_10k_krw": 62.5,
+      "deposit_per_sqm_sample_count": 9,
+      "median_deposit_per_sqm_10k_krw": 26.32,
+      "monthly_rent_per_sqm_sample_count": 6,
+      "median_monthly_rent_per_sqm_10k_krw": 1.14
     },
     {
       "lawd_cd": "52110",
@@ -2587,7 +3603,11 @@
       "deposit_sample_count": 0,
       "median_deposit_10k_krw": null,
       "monthly_rent_sample_count": 0,
-      "median_monthly_rent_10k_krw": null
+      "median_monthly_rent_10k_krw": null,
+      "deposit_per_sqm_sample_count": 0,
+      "median_deposit_per_sqm_10k_krw": null,
+      "monthly_rent_per_sqm_sample_count": 0,
+      "median_monthly_rent_per_sqm_10k_krw": null
     },
     {
       "lawd_cd": "52111",
@@ -2597,7 +3617,11 @@
       "deposit_sample_count": 240,
       "median_deposit_10k_krw": 11000.0,
       "monthly_rent_sample_count": 134,
-      "median_monthly_rent_10k_krw": 40.0
+      "median_monthly_rent_10k_krw": 40.0,
+      "deposit_per_sqm_sample_count": 240,
+      "median_deposit_per_sqm_10k_krw": 166.97,
+      "monthly_rent_per_sqm_sample_count": 134,
+      "median_monthly_rent_per_sqm_10k_krw": 0.67
     },
     {
       "lawd_cd": "52113",
@@ -2607,7 +3631,11 @@
       "deposit_sample_count": 362,
       "median_deposit_10k_krw": 10200.0,
       "monthly_rent_sample_count": 226,
-      "median_monthly_rent_10k_krw": 23.5
+      "median_monthly_rent_10k_krw": 23.5,
+      "deposit_per_sqm_sample_count": 362,
+      "median_deposit_per_sqm_10k_krw": 162.3,
+      "monthly_rent_per_sqm_sample_count": 226,
+      "median_monthly_rent_per_sqm_10k_krw": 0.48
     },
     {
       "lawd_cd": "52130",
@@ -2617,7 +3645,11 @@
       "deposit_sample_count": 326,
       "median_deposit_10k_krw": 5467.0,
       "monthly_rent_sample_count": 211,
-      "median_monthly_rent_10k_krw": 35
+      "median_monthly_rent_10k_krw": 35,
+      "deposit_per_sqm_sample_count": 326,
+      "median_deposit_per_sqm_10k_krw": 108.89,
+      "monthly_rent_per_sqm_sample_count": 211,
+      "median_monthly_rent_per_sqm_10k_krw": 0.61
     },
     {
       "lawd_cd": "52140",
@@ -2627,7 +3659,11 @@
       "deposit_sample_count": 304,
       "median_deposit_10k_krw": 5000.0,
       "monthly_rent_sample_count": 174,
-      "median_monthly_rent_10k_krw": 45.0
+      "median_monthly_rent_10k_krw": 45.0,
+      "deposit_per_sqm_sample_count": 304,
+      "median_deposit_per_sqm_10k_krw": 97.71,
+      "monthly_rent_per_sqm_sample_count": 174,
+      "median_monthly_rent_per_sqm_10k_krw": 0.8
     },
     {
       "lawd_cd": "52180",
@@ -2637,7 +3673,11 @@
       "deposit_sample_count": 51,
       "median_deposit_10k_krw": 1958,
       "monthly_rent_sample_count": 44,
-      "median_monthly_rent_10k_krw": 16.0
+      "median_monthly_rent_10k_krw": 16.0,
+      "deposit_per_sqm_sample_count": 51,
+      "median_deposit_per_sqm_10k_krw": 41.47,
+      "monthly_rent_per_sqm_sample_count": 44,
+      "median_monthly_rent_per_sqm_10k_krw": 0.45
     },
     {
       "lawd_cd": "52190",
@@ -2647,7 +3687,11 @@
       "deposit_sample_count": 155,
       "median_deposit_10k_krw": 6283,
       "monthly_rent_sample_count": 68,
-      "median_monthly_rent_10k_krw": 14.0
+      "median_monthly_rent_10k_krw": 14.0,
+      "deposit_per_sqm_sample_count": 155,
+      "median_deposit_per_sqm_10k_krw": 107.36,
+      "monthly_rent_per_sqm_sample_count": 68,
+      "median_monthly_rent_per_sqm_10k_krw": 0.24
     },
     {
       "lawd_cd": "52210",
@@ -2657,7 +3701,11 @@
       "deposit_sample_count": 175,
       "median_deposit_10k_krw": 6617,
       "monthly_rent_sample_count": 45,
-      "median_monthly_rent_10k_krw": 20
+      "median_monthly_rent_10k_krw": 20,
+      "deposit_per_sqm_sample_count": 175,
+      "median_deposit_per_sqm_10k_krw": 113.87,
+      "monthly_rent_per_sqm_sample_count": 45,
+      "median_monthly_rent_per_sqm_10k_krw": 0.45
     },
     {
       "lawd_cd": "52710",
@@ -2667,7 +3715,11 @@
       "deposit_sample_count": 76,
       "median_deposit_10k_krw": 3090.5,
       "monthly_rent_sample_count": 49,
-      "median_monthly_rent_10k_krw": 11
+      "median_monthly_rent_10k_krw": 11,
+      "deposit_per_sqm_sample_count": 76,
+      "median_deposit_per_sqm_10k_krw": 85.45,
+      "monthly_rent_per_sqm_sample_count": 49,
+      "median_monthly_rent_per_sqm_10k_krw": 0.34
     },
     {
       "lawd_cd": "52720",
@@ -2677,7 +3729,11 @@
       "deposit_sample_count": 0,
       "median_deposit_10k_krw": null,
       "monthly_rent_sample_count": 0,
-      "median_monthly_rent_10k_krw": null
+      "median_monthly_rent_10k_krw": null,
+      "deposit_per_sqm_sample_count": 0,
+      "median_deposit_per_sqm_10k_krw": null,
+      "monthly_rent_per_sqm_sample_count": 0,
+      "median_monthly_rent_per_sqm_10k_krw": null
     },
     {
       "lawd_cd": "52730",
@@ -2687,7 +3743,11 @@
       "deposit_sample_count": 2,
       "median_deposit_10k_krw": 13738.5,
       "monthly_rent_sample_count": 2,
-      "median_monthly_rent_10k_krw": 14.0
+      "median_monthly_rent_10k_krw": 14.0,
+      "deposit_per_sqm_sample_count": 2,
+      "median_deposit_per_sqm_10k_krw": 161.64,
+      "monthly_rent_per_sqm_sample_count": 2,
+      "median_monthly_rent_per_sqm_10k_krw": 0.16
     },
     {
       "lawd_cd": "52740",
@@ -2697,7 +3757,11 @@
       "deposit_sample_count": 0,
       "median_deposit_10k_krw": null,
       "monthly_rent_sample_count": 0,
-      "median_monthly_rent_10k_krw": null
+      "median_monthly_rent_10k_krw": null,
+      "deposit_per_sqm_sample_count": 0,
+      "median_deposit_per_sqm_10k_krw": null,
+      "monthly_rent_per_sqm_sample_count": 0,
+      "median_monthly_rent_per_sqm_10k_krw": null
     },
     {
       "lawd_cd": "52750",
@@ -2707,7 +3771,11 @@
       "deposit_sample_count": 1,
       "median_deposit_10k_krw": 2000,
       "monthly_rent_sample_count": 1,
-      "median_monthly_rent_10k_krw": 75
+      "median_monthly_rent_10k_krw": 75,
+      "deposit_per_sqm_sample_count": 1,
+      "median_deposit_per_sqm_10k_krw": 30.52,
+      "monthly_rent_per_sqm_sample_count": 1,
+      "median_monthly_rent_per_sqm_10k_krw": 1.14
     },
     {
       "lawd_cd": "52770",
@@ -2717,7 +3785,11 @@
       "deposit_sample_count": 2,
       "median_deposit_10k_krw": 14123.0,
       "monthly_rent_sample_count": 1,
-      "median_monthly_rent_10k_krw": 14
+      "median_monthly_rent_10k_krw": 14,
+      "deposit_per_sqm_sample_count": 2,
+      "median_deposit_per_sqm_10k_krw": 172.76,
+      "monthly_rent_per_sqm_sample_count": 1,
+      "median_monthly_rent_per_sqm_10k_krw": 0.23
     },
     {
       "lawd_cd": "52790",
@@ -2727,7 +3799,11 @@
       "deposit_sample_count": 1,
       "median_deposit_10k_krw": 1000,
       "monthly_rent_sample_count": 1,
-      "median_monthly_rent_10k_krw": 55
+      "median_monthly_rent_10k_krw": 55,
+      "deposit_per_sqm_sample_count": 1,
+      "median_deposit_per_sqm_10k_krw": 20.12,
+      "monthly_rent_per_sqm_sample_count": 1,
+      "median_monthly_rent_per_sqm_10k_krw": 1.11
     },
     {
       "lawd_cd": "52800",
@@ -2737,7 +3813,11 @@
       "deposit_sample_count": 2,
       "median_deposit_10k_krw": 3250.0,
       "monthly_rent_sample_count": 1,
-      "median_monthly_rent_10k_krw": 45
+      "median_monthly_rent_10k_krw": 45,
+      "deposit_per_sqm_sample_count": 2,
+      "median_deposit_per_sqm_10k_krw": 39.9,
+      "monthly_rent_per_sqm_sample_count": 1,
+      "median_monthly_rent_per_sqm_10k_krw": 0.75
     }
   ],
   "province_price_summary": {
@@ -2745,97 +3825,161 @@
       "deposit_sample_count": 2193,
       "median_deposit_10k_krw": 8700,
       "monthly_rent_sample_count": 1204,
-      "median_monthly_rent_10k_krw": 40.0
+      "median_monthly_rent_10k_krw": 40.0,
+      "deposit_per_sqm_sample_count": 2193,
+      "median_deposit_per_sqm_10k_krw": 144.43,
+      "monthly_rent_per_sqm_sample_count": 1204,
+      "median_monthly_rent_per_sqm_10k_krw": 0.71
     },
     "경기도": {
       "deposit_sample_count": 25081,
       "median_deposit_10k_krw": 17530,
       "monthly_rent_sample_count": 13517,
-      "median_monthly_rent_10k_krw": 51
+      "median_monthly_rent_10k_krw": 51,
+      "deposit_per_sqm_sample_count": 25081,
+      "median_deposit_per_sqm_10k_krw": 259.98,
+      "monthly_rent_per_sqm_sample_count": 13517,
+      "median_monthly_rent_per_sqm_10k_krw": 0.93
     },
     "경상남도": {
       "deposit_sample_count": 3016,
       "median_deposit_10k_krw": 10000.0,
       "monthly_rent_sample_count": 1767,
-      "median_monthly_rent_10k_krw": 40
+      "median_monthly_rent_10k_krw": 40,
+      "deposit_per_sqm_sample_count": 3016,
+      "median_deposit_per_sqm_10k_krw": 149.51,
+      "monthly_rent_per_sqm_sample_count": 1767,
+      "median_monthly_rent_per_sqm_10k_krw": 0.68
     },
     "경상북도": {
       "deposit_sample_count": 1943,
       "median_deposit_10k_krw": 5700,
       "monthly_rent_sample_count": 1132,
-      "median_monthly_rent_10k_krw": 35.0
+      "median_monthly_rent_10k_krw": 35.0,
+      "deposit_per_sqm_sample_count": 1943,
+      "median_deposit_per_sqm_10k_krw": 88.79,
+      "monthly_rent_per_sqm_sample_count": 1132,
+      "median_monthly_rent_per_sqm_10k_krw": 0.63
     },
     "대구광역시": {
       "deposit_sample_count": 2651,
       "median_deposit_10k_krw": 5000,
       "monthly_rent_sample_count": 1556,
-      "median_monthly_rent_10k_krw": 58.5
+      "median_monthly_rent_10k_krw": 58.5,
+      "deposit_per_sqm_sample_count": 2651,
+      "median_deposit_per_sqm_10k_krw": 89.93,
+      "monthly_rent_per_sqm_sample_count": 1556,
+      "median_monthly_rent_per_sqm_10k_krw": 0.9
     },
     "대전광역시": {
       "deposit_sample_count": 1884,
       "median_deposit_10k_krw": 10500.0,
       "monthly_rent_sample_count": 1004,
-      "median_monthly_rent_10k_krw": 50.0
+      "median_monthly_rent_10k_krw": 50.0,
+      "deposit_per_sqm_sample_count": 1884,
+      "median_deposit_per_sqm_10k_krw": 187.5,
+      "monthly_rent_per_sqm_sample_count": 1004,
+      "median_monthly_rent_per_sqm_10k_krw": 1.06
     },
     "부산광역시": {
       "deposit_sample_count": 4313,
       "median_deposit_10k_krw": 14968,
       "monthly_rent_sample_count": 2350,
-      "median_monthly_rent_10k_krw": 45.0
+      "median_monthly_rent_10k_krw": 45.0,
+      "deposit_per_sqm_sample_count": 4313,
+      "median_deposit_per_sqm_10k_krw": 210.28,
+      "monthly_rent_per_sqm_sample_count": 2350,
+      "median_monthly_rent_per_sqm_10k_krw": 0.87
     },
     "서울특별시": {
       "deposit_sample_count": 16433,
       "median_deposit_10k_krw": 40000,
       "monthly_rent_sample_count": 8582,
-      "median_monthly_rent_10k_krw": 86.0
+      "median_monthly_rent_10k_krw": 86.0,
+      "deposit_per_sqm_sample_count": 16433,
+      "median_deposit_per_sqm_10k_krw": 592.85,
+      "monthly_rent_per_sqm_sample_count": 8582,
+      "median_monthly_rent_per_sqm_10k_krw": 1.81
     },
     "세종특별자치시": {
       "deposit_sample_count": 1877,
       "median_deposit_10k_krw": 6492,
       "monthly_rent_sample_count": 1084,
-      "median_monthly_rent_10k_krw": 34.5
+      "median_monthly_rent_10k_krw": 34.5,
+      "deposit_per_sqm_sample_count": 1877,
+      "median_deposit_per_sqm_10k_krw": 117.77,
+      "monthly_rent_per_sqm_sample_count": 1084,
+      "median_monthly_rent_per_sqm_10k_krw": 0.63
     },
     "울산광역시": {
       "deposit_sample_count": 911,
       "median_deposit_10k_krw": 10000,
       "monthly_rent_sample_count": 455,
-      "median_monthly_rent_10k_krw": 55
+      "median_monthly_rent_10k_krw": 55,
+      "deposit_per_sqm_sample_count": 911,
+      "median_deposit_per_sqm_10k_krw": 178.95,
+      "monthly_rent_per_sqm_sample_count": 455,
+      "median_monthly_rent_per_sqm_10k_krw": 1.0
     },
     "인천광역시": {
       "deposit_sample_count": 4205,
       "median_deposit_10k_krw": 15000,
       "monthly_rent_sample_count": 2007,
-      "median_monthly_rent_10k_krw": 70
+      "median_monthly_rent_10k_krw": 70,
+      "deposit_per_sqm_sample_count": 4205,
+      "median_deposit_per_sqm_10k_krw": 253.63,
+      "monthly_rent_per_sqm_sample_count": 2007,
+      "median_monthly_rent_per_sqm_10k_krw": 1.29
     },
     "전남광주통합특별시": {
       "deposit_sample_count": 4728,
       "median_deposit_10k_krw": 12245.0,
       "monthly_rent_sample_count": 2403,
-      "median_monthly_rent_10k_krw": 28
+      "median_monthly_rent_10k_krw": 28,
+      "deposit_per_sqm_sample_count": 4728,
+      "median_deposit_per_sqm_10k_krw": 178.87,
+      "monthly_rent_per_sqm_sample_count": 2403,
+      "median_monthly_rent_per_sqm_10k_krw": 0.52
     },
     "전북특별자치도": {
       "deposit_sample_count": 1697,
       "median_deposit_10k_krw": 7000,
       "monthly_rent_sample_count": 957,
-      "median_monthly_rent_10k_krw": 30
+      "median_monthly_rent_10k_krw": 30,
+      "deposit_per_sqm_sample_count": 1697,
+      "median_deposit_per_sqm_10k_krw": 118.33,
+      "monthly_rent_per_sqm_sample_count": 957,
+      "median_monthly_rent_per_sqm_10k_krw": 0.56
     },
     "제주특별자치도": {
       "deposit_sample_count": 394,
       "median_deposit_10k_krw": 2000.0,
       "monthly_rent_sample_count": 298,
-      "median_monthly_rent_10k_krw": 63.0
+      "median_monthly_rent_10k_krw": 63.0,
+      "deposit_per_sqm_sample_count": 394,
+      "median_deposit_per_sqm_10k_krw": 25.03,
+      "monthly_rent_per_sqm_sample_count": 298,
+      "median_monthly_rent_per_sqm_10k_krw": 1.45
     },
     "충청남도": {
       "deposit_sample_count": 3721,
       "median_deposit_10k_krw": 7000,
       "monthly_rent_sample_count": 2468,
-      "median_monthly_rent_10k_krw": 32.0
+      "median_monthly_rent_10k_krw": 32.0,
+      "deposit_per_sqm_sample_count": 3721,
+      "median_deposit_per_sqm_10k_krw": 147.54,
+      "monthly_rent_per_sqm_sample_count": 2468,
+      "median_monthly_rent_per_sqm_10k_krw": 0.73
     },
     "충청북도": {
       "deposit_sample_count": 1964,
       "median_deposit_10k_krw": 5386.0,
       "monthly_rent_sample_count": 1191,
-      "median_monthly_rent_10k_krw": 33
+      "median_monthly_rent_10k_krw": 33,
+      "deposit_per_sqm_sample_count": 1964,
+      "median_deposit_per_sqm_10k_krw": 107.02,
+      "monthly_rent_per_sqm_sample_count": 1191,
+      "median_monthly_rent_per_sqm_10k_krw": 0.69
     }
   },
   "amount_unit": "10,000 KRW",
@@ -2843,6 +3987,9 @@
   "output_csv": "build/molit-rent/processed/molit_apt_rent_202611.csv",
   "quality_notes": [
     "보증금·월세 금액은 만원 단위 원문을 숫자로 정규화했습니다.",
+    "거래별 보증금·월세 금액을 전용면적으로 나눈 단위가격을 산출하고, 지역별 중위값과 표본 수를 집계했습니다.",
+    "㎡당 보증금은 전세·월세 보증금을 모두 포함하며, ㎡당 월세는 월세로 분류된 양수 월세금액만 포함합니다.",
+    "㎡당 금액 단위는 만원/m²이며, 면적 또는 금액이 비어 있거나 면적이 0인 행은 해당 단위가격 산출에서 제외합니다.",
     "API 응답 XML에는 rentGbn 항목이 없어 월세금액(monthlyRent)으로 전세·월세를 파생 분류했습니다.",
     "월세금액 0은 전세, 0 초과는 월세, 공란은 미분류로 표시합니다.",
     "API가 반환한 전체 항목은 raw_fields_json에 보존해 미확인 필드의 손실을 방지합니다.",

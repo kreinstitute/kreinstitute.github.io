@@ -31,7 +31,7 @@ jobs:
         run: node --input-type=module --check < apps/subscription-insight/api/market-insight.js
       - name: Check admin and archive API syntax
         run: |
-          for file in apps/subscription-insight/api/admin-status.js apps/subscription-insight/api/admin-dispatch.js apps/subscription-insight/api/archive-list.js apps/subscription-insight/api/archive-data.js; do
+          for file in apps/subscription-insight/api/admin.js apps/subscription-insight/api/archive-list.js apps/subscription-insight/api/archive-data.js; do
             node --input-type=module --check < "$file"
           done
       - name: Check admin browser script syntax

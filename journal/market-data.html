@@ -14,6 +14,8 @@
 @media(max-width:800px){.data-cards{grid-template-columns:repeat(2,1fr)}.data-grid{grid-template-columns:1fr}.bar-row{grid-template-columns:105px 1fr 48px}.data-toolbar{align-items:stretch;flex-direction:column}.data-search{width:auto}}
 .district-panel{padding:0;overflow:hidden}.district-details{width:100%}.district-summary{display:flex;align-items:center;justify-content:space-between;gap:18px;padding:23px 24px;cursor:pointer;list-style:none}.district-summary::-webkit-details-marker{display:none}.district-summary>span:first-child{display:flex;flex-direction:column;gap:3px}.district-summary .eyebrow{margin:0 0 3px;font-size:10px}.district-summary strong{font-size:19px;color:#14283f}.district-summary em{font-size:12px;color:#7b8794;font-style:normal}.district-summary-action{display:flex;align-items:center;gap:13px;color:#8b7044;font-size:12px;white-space:nowrap}.district-summary-action i{width:9px;height:9px;border-right:2px solid currentColor;border-bottom:2px solid currentColor;transform:rotate(45deg) translateY(-2px);transition:transform .2s}.district-details[open] .district-summary-action i{transform:rotate(225deg) translate(-2px,-1px)}.district-details[open] .district-summary{border-bottom:1px solid #e5e8ed}.district-details-content{padding:0 24px 24px}.district-details-content .data-toolbar{margin-top:18px}.district-details-content .data-table-wrap{max-height:560px;overflow:auto}.district-details-content .data-table thead{position:sticky;top:0;z-index:1}@media(max-width:800px){.district-summary{padding:19px 16px}.district-summary strong{font-size:16px}.district-summary em{font-size:11px}.district-summary-action{font-size:11px;gap:9px}.district-details-content{padding:0 14px 16px}.district-details-content .data-table-wrap{max-height:460px}}
 .history-archive-panel{margin:24px 0;padding:22px;border:1px solid #e5e8ed;background:#fff}.archive-description{font-size:13px;line-height:1.75;color:#667085}.archive-controls{display:flex;align-items:end;gap:12px;flex-wrap:wrap}.archive-controls label{display:grid;gap:6px;min-width:210px;color:#475467;font-size:12px;font-weight:700}.archive-controls select{padding:11px 12px;border:1px solid #dfe4ea;background:#fff;border-radius:4px;font:inherit;color:#14283f}.archive-download{padding:12px 17px;border:0;background:#14283f;color:#fff;font:inherit;font-size:13px;font-weight:700;cursor:pointer}.archive-download:disabled{opacity:.45;cursor:not-allowed}.archive-count{font-size:12px;color:#8b6a2e;font-weight:700;white-space:nowrap}.archive-status{min-height:18px;margin:10px 0 0;font-size:12px;color:#667085}.archive-status.error{color:#a43a2a}@media(max-width:760px){.history-archive-panel{padding:17px}.archive-controls{align-items:stretch;flex-direction:column}.archive-controls label{width:100%}.archive-download{width:100%}}
+
+.price-ranking-table{width:100%;border-collapse:collapse;min-width:520px;margin-top:12px}.price-ranking-table th,.price-ranking-table td{padding:12px 13px;border-bottom:1px solid #edf0f3;text-align:left;font-size:13px}.price-ranking-table th{background:#f6f7f9;color:#475467;font-weight:700}.price-ranking-table td.num,.price-ranking-table th.num{text-align:right;font-variant-numeric:tabular-nums}.price-ranking-note{margin:12px 0 0;color:#667085;font-size:12px;line-height:1.75}.price-ranking-empty{padding:18px;background:#f6f7f9;color:#667085;font-size:13px}
 </style>
 <link rel="canonical" href="https://kreinstitute.github.io/journal/market-data.html">
   <meta property="og:type" content="website">
@@ -54,6 +56,11 @@
 <section class="data-panel"><h2>시도별 거래 자료 건수</h2><div id="province-bars"></div></section>
 <section class="data-panel"><h2>데이터 품질·범위</h2><div id="quality"></div></section>
 </div>
+<section class="data-panel"><div class="section-heading"><div><p class="eyebrow">PRICE PER SQUARE METER</p><h2>지역별 ㎡당 중위 매매가격</h2></div><span class="archive-count" id="price-ranking-period">기준월 확인 중</span></div>
+<p class="price-ranking-note">해당 월 거래별 매매금액을 전용면적으로 나눈 단위가격의 지역별 중위값입니다. 명시적 해제 거래(cdealType=O)는 가격 산출 표본에서 제외하며, 표본 5건 이상인 지역 중 상위 10곳을 표시합니다. 평균가격이나 동일 아파트의 가격변동률과는 다른 지표입니다.</p>
+<div class="table-wrap"><table class="price-ranking-table"><thead><tr><th>순위</th><th>지역</th><th class="num">중위가격 (만원/㎡)</th><th class="num">가격 표본</th><th class="num">전체 거래</th></tr></thead><tbody id="price-ranking-body"></tbody></table></div>
+<p id="price-ranking-empty" class="price-ranking-empty" hidden>가격 산출에 필요한 표본이 충분한 지역이 없습니다.</p>
+</section>
 
 <section class="data-panel history-archive-panel"><div class="section-heading"><div><p class="eyebrow">HISTORICAL TRANSACTION ARCHIVE</p><h2>과거 매매 거래자료 아카이브</h2></div><span class="archive-count" id="archive-count">보관월 확인 중</span></div>
 <p class="archive-description">아카이브에 보관된 월별 전국 거래 CSV를 내려받을 수 있습니다. 파일은 gzip 압축 형식이며, 압축을 해제한 뒤 Excel·Python 등에서 활용할 수 있습니다.</p>
@@ -86,6 +93,18 @@ fetch("data/molit/latest-summary.json").then(r=>{if(!r.ok)throw new Error("아�
  const statuses=data.district_status_counts||{};
  document.getElementById("quality").innerHTML='<p>원본 XML 페이지 <strong>'+fmt(data.xml_page_count)+'</strong></p><p>상태 표시 필드 O <strong>'+fmt(data.rows_with_cdealType_O)+'</strong></p><p>상태 필드 공란 <strong>'+fmt(data.rows_with_blank_cdealType)+'</strong></p><p>지역 조회 실패 <strong>'+fmt(statuses.failed||0)+'</strong></p><p style="font-size:12px;color:#667085;line-height:1.7">상태 필드 값은 API 원문을 집계한 것이며, 여기서는 해제·유효 거래 여부를 재분류하지 않습니다.</p>';
  const districts=data.district_transaction_counts||[];
+ document.getElementById("price-ranking-period").textContent=data.contract_month.slice(0,4)+"년 "+data.contract_month.slice(4,6)+"월";
+ const priceRows=districts.filter(d=>Number(d.price_sample_count)>=5&&Number.isFinite(Number(d.median_price_per_sqm_10k_krw)))
+   .sort((a,b)=>Number(b.median_price_per_sqm_10k_krw)-Number(a.median_price_per_sqm_10k_krw)).slice(0,10);
+ const priceBody=document.getElementById("price-ranking-body");
+ priceBody.replaceChildren();
+ priceRows.forEach((d,index)=>{
+   const tr=document.createElement("tr");
+   const values=[String(index+1),String(d.region_name||""),fmt(Number(d.median_price_per_sqm_10k_krw).toFixed(1)),fmt(d.price_sample_count),fmt(d.transaction_rows)];
+   values.forEach((value,i)=>{const td=document.createElement("td");td.textContent=value;if(i>1)td.className="num";tr.append(td)});
+   priceBody.append(tr);
+ });
+ document.getElementById("price-ranking-empty").hidden=priceRows.length>0;
  const tbody=document.getElementById("districts"), search=document.getElementById("search");
  function render(){const q=search.value.trim().toLowerCase();const filtered=districts.filter(d=>(d.region_name+" "+d.lawd_cd).toLowerCase().includes(q)).sort((a,b)=>b.transaction_rows-a.transaction_rows);document.getElementById("shown").textContent=fmt(filtered.length)+"개 지역";tbody.innerHTML=filtered.map(d=>'<tr><td>'+d.region_name+'</td><td>'+d.lawd_cd+'</td><td>'+(d.status==="no_data"?"무거래 응답":d.status==="failed"?"수집 실패":"자료 수집")+'</td><td>'+fmt(d.transaction_rows)+'</td></tr>').join("")}
  search.addEventListener("input",render);render();

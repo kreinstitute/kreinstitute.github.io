@@ -97,10 +97,21 @@ def main():
     try:
         check_service_access(key, districts[0][0], args.month)
     except Exception as exc:
+        detail = str(exc)
+        if "timed out" in detail.lower() or "connection failed" in detail.lower():
+            guidance = (
+                "The request timed out before an API response was received. "
+                "This does not by itself indicate an invalid service key or missing approval. "
+                "Check data.go.kr gateway availability and retry later."
+            )
+        else:
+            guidance = (
+                "Check that API 15126474 is approved for this service key in data.go.kr "
+                "and inspect the API result code below."
+            )
         raise SystemExit(
             "ERROR: MOLIT apartment rent API access check failed. "
-            "Confirm that API 15126474 is approved for this service key in data.go.kr. "
-            f"Details: {exc}"
+            + guidance + f" Details: {exc}"
         ) from exc
     output = args.output_dir / args.month; output.mkdir(parents=True, exist_ok=True); results = []
     with ThreadPoolExecutor(max_workers=args.workers) as pool:

@@ -6,6 +6,7 @@ on:
     paths:
       - "journal/scripts/**"
       - "journal/tests/**"
+      - "market-insight/market.js"
       - ".github/workflows/test-journal-data-pipeline.yml"
   push:
     branches: [main]
@@ -25,6 +26,8 @@ jobs:
       - uses: actions/checkout@v4
       - name: Check Python syntax
         run: python -m py_compile journal/scripts/process_market_data.py journal/scripts/fetch_molit_apt_trade.py journal/scripts/parse_molit_apt_trade.py journal/scripts/fetch_molit_apt_rent.py journal/scripts/parse_molit_apt_rent.py journal/scripts/fetch_reb_price_indices.py journal/scripts/build_lawd_codes.py journal/scripts/validate_sources.py
+      - name: Check market insight JavaScript syntax
+        run: node --check market-insight/market.js
       - name: Run pipeline helper tests
         run: python -m unittest discover -s journal/tests -v
       - name: Validate source manifest

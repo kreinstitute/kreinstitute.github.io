@@ -28,11 +28,17 @@ class RentParserTests(unittest.TestCase):
             input_dir.mkdir()
             xml = (
                 "<response><header><resultCode>000</resultCode><resultMsg>OK</resultMsg></header>"
-                "<body><totalCount>1</totalCount><items><item><dealYear>2026</dealYear>"
+                "<body><totalCount>2</totalCount><items><item><dealYear>2026</dealYear>"
                 "<dealMonth>11</dealMonth><dealDay>5</dealDay><umdNm>역삼동</umdNm>"
-                "<aptNm>테스트아파트</aptNm><jibun>1</jibun><excluUseAr>84.5</excluUseAr>"
+                "<aptNm>테스트아파트</aptNm><jibun>1</jibun><excluUseAr>100</excluUseAr>"
                 "<buildYear>2010</buildYear><floor>12</floor><rentGbn>전세</rentGbn>"
                 "<deposit>50,000</deposit><monthlyRent>0</monthlyRent><contractType>신규</contractType>"
+                "<contractTerm>26.01~28.01</contractTerm><preDeposit>0</preDeposit>"
+                "<preMonthlyRent>0</preMonthlyRent></item><item><dealYear>2026</dealYear>"
+                "<dealMonth>11</dealMonth><dealDay>6</dealDay><umdNm>역삼동</umdNm>"
+                "<aptNm>테스트아파트2</aptNm><jibun>2</jibun><excluUseAr>100</excluUseAr>"
+                "<buildYear>2012</buildYear><floor>8</floor><deposit>30,000</deposit>"
+                "<monthlyRent>200</monthlyRent><contractType>신규</contractType>"
                 "<contractTerm>26.01~28.01</contractTerm><preDeposit>0</preDeposit>"
                 "<preMonthlyRent>0</preMonthlyRent></item></items></body></response>"
             )
@@ -49,7 +55,7 @@ class RentParserTests(unittest.TestCase):
                     "lawd_cd": "11680",
                     "region_name": "서울특별시 강남구",
                     "raw_file": "11680_page_0001.xml",
-                    "item_count": 1,
+                    "item_count": 2,
                 }],
             }
             (input_dir / "manifest.json").write_text(json.dumps(manifest), encoding="utf-8")
@@ -64,14 +70,25 @@ class RentParserTests(unittest.TestCase):
             finally:
                 sys.argv = old_argv
             summary = json.loads((output_dir / "summary.json").read_text(encoding="utf-8"))
-            self.assertEqual(summary["transaction_count"], 1)
+            self.assertEqual(summary["transaction_count"], 2)
             self.assertEqual(summary["districts_without_transaction_records"], 1)
             self.assertEqual(summary["lease_type_counts"]["전세"], 1)
+            self.assertEqual(summary["lease_type_counts"]["월세"], 1)
             self.assertEqual(len(summary["district_transaction_counts"]), 2)
+            district = next(x for x in summary["district_transaction_counts"] if x["lawd_cd"] == "11680")
+            self.assertEqual(district["deposit_per_sqm_sample_count"], 2)
+            self.assertEqual(district["median_deposit_per_sqm_10k_krw"], 400.0)
+            self.assertEqual(district["monthly_rent_per_sqm_sample_count"], 1)
+            self.assertEqual(district["median_monthly_rent_per_sqm_10k_krw"], 2.0)
             import csv
             with (output_dir / "molit_apt_rent_202611.csv").open(encoding="utf-8-sig") as handle:
                 row = next(csv.DictReader(handle))
             self.assertEqual(row["monthly_rent_10k_krw"], "0")
+            self.assertEqual(row["deposit_10k_krw_per_sqm"], "500.0")
+            self.assertEqual(row["monthly_rent_10k_krw_per_sqm"], "")
             self.assertEqual(json.loads(row["raw_fields_json"])["rentGbn"], "전세")
+            with (output_dir / "molit_apt_rent_202611.csv").open(encoding="utf-8-sig") as handle:
+                rows = list(csv.DictReader(handle))
+            self.assertEqual(rows[1]["monthly_rent_10k_krw_per_sqm"], "2.0")
 
 if __name__=="__main__": unittest.main()

@@ -14,7 +14,9 @@ FIELDS = [
     "contract_date", "region_code", "region_name", "legal_dong", "apartment_name",
     "lot_number", "exclusive_area_sqm", "build_year", "floor", "lease_type",
     "deposit_10k_krw", "monthly_rent_10k_krw", "contract_type", "contract_period",
-    "previous_deposit_10k_krw", "previous_monthly_rent_10k_krw", "raw_fields_json", "source_file"
+    "previous_deposit_10k_krw", "previous_monthly_rent_10k_krw",
+    "deposit_10k_krw_per_sqm", "monthly_rent_10k_krw_per_sqm",
+    "raw_fields_json", "source_file"
 ]
 KST = timezone(timedelta(hours=9))
 
@@ -52,6 +54,14 @@ def parse_item(item, code, name, month, source_file):
     # blank = unclassified. This is a KREI-derived classification.
     monthly_rent = amount(value(item, "monthlyRent"), "monthlyRent")
     lease_type = "미분류" if monthly_rent == "" else ("전세" if monthly_rent == 0 else "월세")
+    deposit = amount(value(item, "deposit"), "deposit")
+    area_sqm = float(area)
+    deposit_per_sqm = round(deposit / area_sqm, 4) if deposit != "" and area_sqm > 0 else ""
+    monthly_rent_per_sqm = (
+        round(monthly_rent / area_sqm, 4)
+        if lease_type == "월세" and monthly_rent != "" and monthly_rent > 0 and area_sqm > 0
+        else ""
+    )
 
     return {
         "contract_date": contract_date,
@@ -64,8 +74,10 @@ def parse_item(item, code, name, month, source_file):
         "build_year": value(item, "buildYear"),
         "floor": int(floor_raw) if floor_raw else "",
         "lease_type": lease_type,
-        "deposit_10k_krw": amount(value(item, "deposit"), "deposit"),
+        "deposit_10k_krw": deposit,
         "monthly_rent_10k_krw": monthly_rent,
+        "deposit_10k_krw_per_sqm": deposit_per_sqm,
+        "monthly_rent_10k_krw_per_sqm": monthly_rent_per_sqm,
         "contract_type": value(item, "contractType"),
         "contract_period": value(item, "contractTerm"),
         "previous_deposit_10k_krw": amount(value(item, "preDeposit"), "preDeposit"),
@@ -133,25 +145,39 @@ def main():
     status = Counter(row.get("status") for row in districts.values())
     province = Counter()
     district_deposits, district_monthly = defaultdict(list), defaultdict(list)
+    district_deposit_per_sqm, district_monthly_per_sqm = defaultdict(list), defaultdict(list)
     province_deposits, province_monthly = defaultdict(list), defaultdict(list)
+    province_deposit_per_sqm, province_monthly_per_sqm = defaultdict(list), defaultdict(list)
     for row in rows:
         code=row["region_code"]
         province_name=str(districts[code]["region_name"]).split()[0]
         province[province_name] += 1
         deposit=row["deposit_10k_krw"]
         monthly=row["monthly_rent_10k_krw"]
+        deposit_per_sqm = row["deposit_10k_krw_per_sqm"]
+        monthly_per_sqm = row["monthly_rent_10k_krw_per_sqm"]
         if deposit != "":
             district_deposits[code].append(deposit)
             province_deposits[province_name].append(deposit)
+        if deposit_per_sqm != "":
+            district_deposit_per_sqm[code].append(deposit_per_sqm)
+            province_deposit_per_sqm[province_name].append(deposit_per_sqm)
         if row["lease_type"]=="월세" and monthly != "":
             district_monthly[code].append(monthly)
             province_monthly[province_name].append(monthly)
+        if monthly_per_sqm != "":
+            district_monthly_per_sqm[code].append(monthly_per_sqm)
+            province_monthly_per_sqm[province_name].append(monthly_per_sqm)
     province_price_summary={
         name:{
             "deposit_sample_count":len(deposits),
             "median_deposit_10k_krw":round(median(deposits),2) if deposits else None,
             "monthly_rent_sample_count":len(province_monthly.get(name,[])),
-            "median_monthly_rent_10k_krw":round(median(province_monthly[name]),2) if province_monthly.get(name) else None
+            "median_monthly_rent_10k_krw":round(median(province_monthly[name]),2) if province_monthly.get(name) else None,
+            "deposit_per_sqm_sample_count":len(province_deposit_per_sqm.get(name,[])),
+            "median_deposit_per_sqm_10k_krw":round(median(province_deposit_per_sqm[name]),2) if province_deposit_per_sqm.get(name) else None,
+            "monthly_rent_per_sqm_sample_count":len(province_monthly_per_sqm.get(name,[])),
+            "median_monthly_rent_per_sqm_10k_krw":round(median(province_monthly_per_sqm[name]),2) if province_monthly_per_sqm.get(name) else None
         } for name,deposits in sorted(province_deposits.items())
     }
     district_rows=[]
@@ -159,13 +185,19 @@ def main():
         district=districts[code]
         deposits=district_deposits.get(code,[])
         monthly=district_monthly.get(code,[])
+        deposit_per_sqm=district_deposit_per_sqm.get(code,[])
+        monthly_per_sqm=district_monthly_per_sqm.get(code,[])
         district_rows.append({
             "lawd_cd":code,"region_name":district["region_name"],"status":district["status"],
             "transaction_rows":counts.get(code,0),
             "deposit_sample_count":len(deposits),
             "median_deposit_10k_krw":round(median(deposits),2) if deposits else None,
             "monthly_rent_sample_count":len(monthly),
-            "median_monthly_rent_10k_krw":round(median(monthly),2) if monthly else None
+            "median_monthly_rent_10k_krw":round(median(monthly),2) if monthly else None,
+            "deposit_per_sqm_sample_count":len(deposit_per_sqm),
+            "median_deposit_per_sqm_10k_krw":round(median(deposit_per_sqm),2) if deposit_per_sqm else None,
+            "monthly_rent_per_sqm_sample_count":len(monthly_per_sqm),
+            "median_monthly_rent_per_sqm_10k_krw":round(median(monthly_per_sqm),2) if monthly_per_sqm else None
         })
     now = datetime.now(timezone.utc)
     summary = {
@@ -192,6 +224,9 @@ def main():
         "output_csv": str(output),
         "quality_notes": [
             "보증금·월세 금액은 만원 단위 원문을 숫자로 정규화했습니다.",
+            "거래별 보증금·월세 금액을 전용면적으로 나눈 단위가격을 산출하고, 지역별 중위값과 표본 수를 집계했습니다.",
+            "㎡당 보증금은 전세·월세 보증금을 모두 포함하며, ㎡당 월세는 월세로 분류된 양수 월세금액만 포함합니다.",
+            "㎡당 금액 단위는 만원/m²이며, 면적 또는 금액이 비어 있거나 면적이 0인 행은 해당 단위가격 산출에서 제외합니다.",
             "API 응답 XML에는 rentGbn 항목이 없어 월세금액(monthlyRent)으로 전세·월세를 파생 분류했습니다.",
             "월세금액 0은 전세, 0 초과는 월세, 공란은 미분류로 표시합니다.",
             "API가 반환한 전체 항목은 raw_fields_json에 보존해 미확인 필드의 손실을 방지합니다.",

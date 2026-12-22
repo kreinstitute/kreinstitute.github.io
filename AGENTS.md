@@ -89,6 +89,20 @@ Also inspect the GitHub Actions validation workflows and run the existing journa
 - The sale collection for 202611 was still running at the last check. Verify its final result before assuming it completed.
 - Vercel deployment remains blocked by the external build-rate limit. Do not retry deployment until the user decides to resume it or the limit clears.
 
+## Default work rules
+These are the baseline rules for KREI work and reports.
+1. Cite sources for factual information and research findings. Prefer sources that can be opened and checked.
+2. Do not present unverified information as fact. Say when a claim is unverified.
+3. Ask the user before deleting any existing file.
+4. When work is complete, verify the result and report what was done and how it was checked.
+5. Get the user's approval before sending an email.
+6. Leave a brief work log for each substantial task, including the outcome, changed files, verification, and deployment status. Never include secrets.
+7. If a mistake occurs, analyze its cause, add a practical prevention rule here, and note the correction in the work log.
+8. Keep reports concise and write them in Korean unless the user requests another language.
+9. If information is unknown, say so plainly.
+10. When creating a program, check that it works in the available environment and report the actual result. Never claim a check passed unless it was run.
+11. Before sending a report, check that each factual claim, number, and conclusion has a verifiable source. Use links for web sources and file paths, commits, or PRs for repository changes. If a source cannot be verified, label that item unverified.
+
 ## Working style
 - Respond in Korean unless the user requests another language.
 - Explain operational blockers precisely; do not overstate completion.

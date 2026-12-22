@@ -744,10 +744,153 @@
       document.getElementById("cross-market-rows").innerHTML='<tr><td colspan="6" class="table-empty">'+safe(english?"Data unavailable":"자료를 확인할 수 없습니다.")+'</td></tr>';
     }
   }
+
+  // Korea Real Estate Board official transaction price indices
+  let rebIndexData=null;
+  let activeRebSeries="apt_sale_transaction_index";
+  const rebIndexCopy=english?{
+    loading:"Loading the Korea Real Estate Board index series.",
+    unavailable:"The official index data could not be loaded.",
+    missing:"No observations are available for this region and series.",
+    source:"Korea Real Estate Board official apartment transaction price index",
+    latest:"Latest observation",
+    index:"Index",
+    yoy:"Year over year",
+    range:"Displayed period",
+    base:"Index base",
+    points:"monthly observations",
+    note:"The index is a quality-adjusted official transaction price index, not a KRW price per square metre. It is not directly comparable to the transaction-sample median above.",
+    sale:"Apartment sale transaction price index",
+    jeonse:"Apartment jeonse transaction price index"
+  }:{
+    loading:"한국부동산원 공식 지수 자료를 불러오고 있습니다.",
+    unavailable:"공식 지수 자료를 불러오지 못했습니다.",
+    missing:"선택한 지역·지수의 관측값이 없습니다.",
+    source:"한국부동산원 아파트 실거래가격지수",
+    latest:"최근 관측월",
+    index:"지수",
+    yoy:"전년 동월 대비",
+    range:"표시 기간",
+    base:"지수 기준",
+    points:"개월 관측값",
+    note:"한국부동산원이 제공하는 공식 실거래가격지수입니다. 원화 기준 ㎡당 가격이 아니며, 위의 국토교통부 거래 표본 중위값과 직접 비교할 수 없습니다.",
+    sale:"아파트 매매 실거래가격지수",
+    jeonse:"아파트 전세 실거래가격지수"
+  };
+  const rebRegionEnglish={
+    "500001":"Nationwide","500002":"Capital area","500003":"Non-capital regions",
+    "500004":"Five major metropolitan cities","500005":"Four major metropolitan cities","500006":"Seven provinces",
+    "500007":"Seoul","500008":"Busan","500009":"Daegu","500010":"Incheon","500011":"Gwangju",
+    "500012":"Daejeon","500013":"Ulsan","500014":"Sejong","500015":"Gyeonggi","500016":"Gangwon",
+    "500017":"Chungbuk","500018":"Chungnam","500019":"Jeonbuk","500020":"Jeonnam",
+    "500021":"Gyeongbuk","500022":"Gyeongnam","500023":"Jeju",
+    "510008":"Seoul · Central","510009":"Seoul · Northeast","510010":"Seoul · Northwest",
+    "510011":"Seoul · Southwest","510012":"Seoul · Southeast"
+  };
+  function rebRegionLabel(row){
+    if(english)return rebRegionEnglish[String(row.region_code)]||String(row.region_path||row.region_name).replace(/>/g," · ");
+    return String(row.region_path||row.region_name).replace(/>/g," · ");
+  }
+  function renderRebIndex(){
+    const summary=document.getElementById("reb-index-summary");
+    const chart=document.getElementById("reb-index-chart");
+    if(!rebIndexData)return;
+    const regionCode=document.getElementById("reb-index-region").value||"500001";
+    const range=Number(document.getElementById("reb-index-range").value)||60;
+    const records=(rebIndexData.records||[]).filter(function(row){
+      return row.series_id===activeRebSeries&&String(row.region_code)===regionCode&&Number.isFinite(Number(row.value));
+    }).sort(function(a,b){return a.period.localeCompare(b.period);});
+    if(!records.length){
+      summary.textContent=rebIndexCopy.missing;
+      chart.innerHTML="<div class='chart-empty'><strong>"+safe(rebIndexCopy.missing)+"</strong></div>";
+      ["reb-index-current","reb-index-yoy","reb-index-period"].forEach(function(id){document.getElementById(id).textContent="—";});
+      return;
+    }
+    const visible=records.slice(-range);
+    const latest=records[records.length-1];
+    const priorPeriod=String(Number(latest.period.slice(0,4))-1)+latest.period.slice(4);
+    const prior=records.find(function(row){return row.period===priorPeriod;});
+    const yoy=prior?((Number(latest.value)/Number(prior.value))-1)*100:null;
+    const base=latest.base_period||"";
+    document.getElementById("reb-index-current").textContent=number(latest.value,2);
+    document.getElementById("reb-index-yoy").textContent=pct(yoy);
+    document.getElementById("reb-index-yoy").className="reb-index-kpi-value "+changeClass(yoy);
+    document.getElementById("reb-index-period").textContent=latest.period;
+    const first=visible[0].period;
+    summary.textContent=rebRegionLabel(latest)+" · "+(activeRebSeries==="apt_sale_transaction_index"?rebIndexCopy.sale:rebIndexCopy.jeonse)+
+      " · "+first+"–"+latest.period+" · "+records.length+" "+rebIndexCopy.points+" · "+rebIndexCopy.base+": "+base;
+    const values=visible.map(function(row){return Number(row.value);});
+    let min=Math.min.apply(null,values),max=Math.max.apply(null,values);
+    if(min===max){min-=1;max+=1;}
+    const pad=(max-min)*0.12;
+    min-=pad;max+=pad;
+    const W=880,H=300,L=62,R=22,T=20,B=42,PW=W-L-R,PH=H-T-B;
+    const x=function(i){return L+(visible.length<=1?0:i/(visible.length-1))*PW;};
+    const y=function(v){return T+(max-v)/(max-min)*PH;};
+    const path=visible.map(function(row,i){return (i?"L":"M")+x(i).toFixed(2)+" "+y(Number(row.value)).toFixed(2);}).join(" ");
+    let grid="";
+    for(let tick=0;tick<=4;tick++){
+      const value=max-(max-min)*tick/4, yy=y(value);
+      grid+="<line class='reb-grid-line' x1='"+L+"' y1='"+yy+"' x2='"+(W-R)+"' y2='"+yy+"'></line>"+
+        "<text class='reb-axis-label reb-y-label' x='"+(L-10)+"' y='"+(yy+4)+"' text-anchor='end'>"+number(value,1)+"</text>";
+    }
+    const xIndices=[0,Math.floor((visible.length-1)/2),visible.length-1].filter(function(v,i,a){return a.indexOf(v)===i;});
+    xIndices.forEach(function(i){
+      grid+="<text class='reb-axis-label' x='"+x(i)+"' y='"+(H-12)+"' text-anchor='"+(i===0?"start":i===visible.length-1?"end":"middle")+"'>"+safe(visible[i].period)+"</text>";
+    });
+    const dots=visible.map(function(row,i){
+      return "<circle class='reb-trend-point' cx='"+x(i)+"' cy='"+y(Number(row.value))+"' r='2.5'><title>"+safe(row.period)+": "+number(row.value,2)+"</title></circle>";
+    }).join("");
+    chart.innerHTML="<svg class='reb-index-svg' viewBox='0 0 "+W+" "+H+"' role='img' aria-label='"+safe(rebIndexCopy.source+" · "+rebRegionLabel(latest))+"'>"+
+      grid+"<path class='reb-trend-line' d='"+path+"'></path>"+dots+"</svg>";
+    document.getElementById("reb-index-note").textContent=rebIndexCopy.note;
+  }
+  async function loadRebIndex(){
+    const summary=document.getElementById("reb-index-summary");
+    summary.textContent=rebIndexCopy.loading;
+    try{
+      const response=await fetch("/journal/data/reb/latest-data.json",{cache:"no-store"});
+      if(!response.ok)throw new Error("official index dataset unavailable");
+      rebIndexData=await response.json();
+      const rows=rebIndexData.records||[];
+      const regions=new Map();
+      rows.forEach(function(row){
+        if(!regions.has(String(row.region_code)))regions.set(String(row.region_code),row);
+      });
+      const ordered=Array.from(regions.values()).sort(function(a,b){
+        const preferred=["500001","500002","500003","500007","500015","500010","500008","500009","500011","500012","500013","500014","500016","500017","500018","500019","500020","500021","500022","500023","500004","500005","500006","510008","510009","510010","510011","510012"];
+        return preferred.indexOf(String(a.region_code))-preferred.indexOf(String(b.region_code));
+      });
+      const selector=document.getElementById("reb-index-region");
+      selector.innerHTML=ordered.map(function(row){
+        return "<option value='"+safe(row.region_code)+"'>"+safe(rebRegionLabel(row))+"</option>";
+      }).join("");
+      selector.value="500001";
+      document.getElementById("reb-index-collection").textContent=(english?"Source refresh: ":"자료 수집일: ")+(rebIndexData.generated_at||"");
+      renderRebIndex();
+    }catch(error){
+      summary.textContent=rebIndexCopy.unavailable;
+      document.getElementById("reb-index-chart").innerHTML="<div class='chart-empty'><strong>"+safe(rebIndexCopy.unavailable)+"</strong></div>";
+    }
+  }
+
   fillRegions();
   loadCrossMarketComparison();
+  loadRebIndex();
   document.getElementById("year").textContent=new Date().getFullYear();
   document.getElementById("refresh-button").addEventListener("click",load);
+  document.getElementById("reb-index-region").addEventListener("change",renderRebIndex);
+  document.getElementById("reb-index-range").addEventListener("change",renderRebIndex);
+  document.querySelectorAll(".reb-index-tab").forEach(function(button){
+    button.addEventListener("click",function(){
+      activeRebSeries=button.dataset.rebSeries==="jeonse"?"apt_jeonse_transaction_index":"apt_sale_transaction_index";
+      document.querySelectorAll(".reb-index-tab").forEach(function(item){
+        item.classList.toggle("active",item===button);
+        item.setAttribute("aria-pressed",String(item===button));
+      });
+      renderRebIndex();
+    });
+  });
   marketSelect.addEventListener("change",function(){activeMarket=marketSelect.value;activeMetric=activeMarket==="rent"?"volume":"volume";configureLabels();load();});
   provinceSelect.addEventListener("change",function(){fillCities();citySelect.value="__ALL_CITIES__";fillDistricts();syncRegionAndLoad();});
   citySelect.addEventListener("change",function(){fillDistricts();syncRegionAndLoad();});

@@ -78,6 +78,8 @@ class RentParserTests(unittest.TestCase):
             district = next(x for x in summary["district_transaction_counts"] if x["lawd_cd"] == "11680")
             self.assertEqual(district["deposit_per_sqm_sample_count"], 2)
             self.assertEqual(district["median_deposit_per_sqm_10k_krw"], 400.0)
+            self.assertEqual(district["jeonse_deposit_per_sqm_sample_count"], 1)
+            self.assertEqual(district["median_jeonse_deposit_per_sqm_10k_krw"], 500.0)
             self.assertEqual(district["monthly_rent_per_sqm_sample_count"], 1)
             self.assertEqual(district["median_monthly_rent_per_sqm_10k_krw"], 2.0)
             import csv
@@ -85,6 +87,7 @@ class RentParserTests(unittest.TestCase):
                 row = next(csv.DictReader(handle))
             self.assertEqual(row["monthly_rent_10k_krw"], "0")
             self.assertEqual(row["deposit_10k_krw_per_sqm"], "500.0")
+            self.assertEqual(row["jeonse_deposit_10k_krw_per_sqm"], "500.0")
             self.assertEqual(row["monthly_rent_10k_krw_per_sqm"], "")
             self.assertEqual(json.loads(row["raw_fields_json"])["rentGbn"], "전세")
             with (output_dir / "molit_apt_rent_202611.csv").open(encoding="utf-8-sig") as handle:

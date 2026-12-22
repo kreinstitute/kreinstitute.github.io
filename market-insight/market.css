@@ -61,3 +61,10 @@
 .price-signal-tab.active{background:#b18c51;border-color:#b18c51;color:#fff}
 .price-signal-table{min-width:680px}
 @media(max-width:720px){.price-signal-heading{align-items:flex-start;flex-direction:column;gap:6px}.price-signal-tab{padding:8px 10px;font-size:10px}}
+
+.cross-market-panel{background:#fff;border:1px solid #e8ebef;border-radius:12px;padding:25px;margin:0 0 34px;box-shadow:0 8px 24px rgba(23,45,67,.035)}
+.cross-market-table{min-width:760px}
+.cross-market-table td:not(:first-child),.cross-market-table th:not(:first-child){font-variant-numeric:tabular-nums}
+.cross-market-table td:nth-child(2),.cross-market-table td:nth-child(3),.cross-market-table td:nth-child(4),.cross-market-table td:nth-child(5),.cross-market-table td:nth-child(6){white-space:nowrap}
+.cross-market-table td:nth-child(4){font-weight:700;color:#8b6a2e}
+@media(max-width:720px){.cross-market-panel{padding:18px 16px;margin-bottom:27px}.cross-market-panel .snapshot-heading{flex-direction:column;gap:10px}.cross-market-panel h2{font-size:19px}}

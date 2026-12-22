@@ -363,6 +363,7 @@
     const selected=selectedRegionItems();
     if(!selected.length)return;
     regionSelect.value=selected[0].code;
+    renderCrossMarketComparison();
     load();
   }
   function resetKpis(){
@@ -666,7 +667,85 @@
       note.textContent=english?"Nationwide summary files could not be loaded.":"전국 요약 데이터를 불러오지 못했습니다. 잠시 후 새로고침해 주세요.";
     }
   }
+  let crossMarketSummaries=null;
+  function renderCrossMarketComparison(){
+    const summary=document.getElementById("cross-market-summary");
+    const body=document.getElementById("cross-market-rows");
+    if(!crossMarketSummaries){
+      summary.textContent=english?"Loading comparison data.":"비교 자료를 불러오고 있습니다.";
+      return;
+    }
+    const sale=crossMarketSummaries.sale,rent=crossMarketSummaries.rent;
+    if(!sale.contract_month||sale.contract_month!==rent.contract_month){
+      document.getElementById("cross-market-month").textContent=english?"Reference months do not match":"기준월 불일치";
+      summary.textContent=english
+        ?"Sale and jeonse summaries use different contract months. The ratio is withheld until matching months are available."
+        :"매매와 전세 자료의 기준월이 달라 비교를 보류합니다. 동일 계약월 자료가 확보되면 표시합니다.";
+      body.innerHTML='<tr><td colspan="6" class="table-empty">'+safe(english?"Matching monthly data required":"동일 기준월 자료가 필요합니다.")+'</td></tr>';
+      return;
+    }
+    document.getElementById("cross-market-month").textContent=(english?"Contract month · ":"계약월 · ")+sale.contract_month;
+    const saleByCode=new Map((sale.district_transaction_counts||[]).map(function(row){return [String(row.lawd_cd),row];}));
+    const rentByCode=new Map((rent.district_transaction_counts||[]).map(function(row){return [String(row.lawd_cd),row];}));
+    const selected=selectedRegionItems();
+    const comparisonRows=selected.map(function(region){
+      const code=String(region.code);
+      const saleRow=saleByCode.get(code),rentRow=rentByCode.get(code);
+      if(!saleRow||!rentRow)return null;
+      const saleMedian=Number(saleRow.median_price_per_sqm_10k_krw);
+      const jeonseMedian=Number(rentRow.median_jeonse_deposit_per_sqm_10k_krw);
+      const saleSamples=Number(saleRow.price_sample_count)||0;
+      const jeonseSamples=Number(rentRow.jeonse_deposit_per_sqm_sample_count)||0;
+      if(saleRow.status!=="collected"||rentRow.status!=="collected"||
+         saleSamples<5||jeonseSamples<5||
+         !Number.isFinite(saleMedian)||saleMedian<=0||
+         !Number.isFinite(jeonseMedian)||jeonseMedian<=0)return null;
+      return {
+        code:code,
+        name:saleRow.region_name||region.regionKo||region.code,
+        saleMedian:saleMedian,
+        jeonseMedian:jeonseMedian,
+        ratio:jeonseMedian/saleMedian*100,
+        saleSamples:saleSamples,
+        jeonseSamples:jeonseSamples
+      };
+    }).filter(Boolean).sort(function(a,b){return b.ratio-a.ratio;});
+    if(!comparisonRows.length){
+      summary.textContent=english
+        ?"No regions in the current selection meet the minimum of five valid sale and jeonse samples in both datasets."
+        :"현재 선택 범위에서 매매·전세 각각 유효 표본 5건 기준을 충족한 지역이 없습니다. 세부 지역을 바꾸거나 다음 월 자료를 확인해 주세요.";
+      body.innerHTML='<tr><td colspan="6" class="table-empty">'+safe(english?"Not enough matched regional coverage":"비교 가능한 지역 표본 부족")+'</td></tr>';
+      return;
+    }
+    summary.textContent=english
+      ?comparisonRows.length+" region(s) available · sorted by indicative jeonse ratio (highest first)."
+      :comparisonRows.length+"개 지역 비교 가능 · 참고 전세가율이 높은 순서입니다.";
+    body.innerHTML=comparisonRows.slice(0,15).map(function(row){
+      return "<tr><td>"+safe(row.name)+"</td><td>"+number(row.saleMedian,1)+"</td><td>"+number(row.jeonseMedian,1)+"</td><td>"+number(row.ratio,1)+"%</td><td>"+number(row.saleSamples)+"</td><td>"+number(row.jeonseSamples)+"</td></tr>";
+    }).join("");
+  }
+  async function loadCrossMarketComparison(){
+    const summary=document.getElementById("cross-market-summary");
+    try{
+      const base="/journal/data/";
+      const responses=await Promise.all([
+        fetch(base+"molit/latest-summary.json",{cache:"no-store"}),
+        fetch(base+"molit-rent/latest-summary.json",{cache:"no-store"})
+      ]);
+      if(responses.some(function(response){return !response.ok;}))throw new Error("comparison summaries unavailable");
+      const values=await Promise.all(responses.map(function(response){return response.json();}));
+      crossMarketSummaries={sale:values[0],rent:values[1]};
+      renderCrossMarketComparison();
+    }catch(error){
+      document.getElementById("cross-market-month").textContent=english?"Data unavailable":"자료 확인 필요";
+      summary.textContent=english
+        ?"Monthly sale and rent summary files could not be loaded."
+        :"매매·전월세 월간 요약자료를 불러오지 못했습니다.";
+      document.getElementById("cross-market-rows").innerHTML='<tr><td colspan="6" class="table-empty">'+safe(english?"Data unavailable":"자료를 확인할 수 없습니다.")+'</td></tr>';
+    }
+  }
   fillRegions();
+  loadCrossMarketComparison();
   document.getElementById("year").textContent=new Date().getFullYear();
   document.getElementById("refresh-button").addEventListener("click",load);
   marketSelect.addEventListener("change",function(){activeMarket=marketSelect.value;activeMetric=activeMarket==="rent"?"volume":"volume";configureLabels();load();});

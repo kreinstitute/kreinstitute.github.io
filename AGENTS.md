@@ -70,13 +70,8 @@ python -m py_compile journal/scripts/fetch_molit_apt_trade.py journal/scripts/fe
 Also inspect the GitHub Actions validation workflows and run the existing journal data pipeline tests. Use representative synthetic XML fixtures for parser changes; never use mock data as real market data.
 
 ## Git and deployment workflow
-- Create a feature branch for nontrivial changes.
-- Run the relevant tests and inspect the diff before opening a PR.
-- Do not merge failing checks. Explain any external service failure separately from code/test failures.
-- GitHub Pages build/deploy has been succeeding after the recent archive merge.
-- Vercel previously failed with the external `build-rate-limit` check. Do not repeatedly trigger Vercel deployments or claim production API deployment until that limit is resolved and a successful deployment is verified.
-- Adding or changing Vercel environment variables requires a new deployment before functions receive the values.
-- After merging, verify GitHub Actions and deployment statuses and report what is live versus only committed.
+- Batch related implementation work and avoid production deployment after each small change. Deploy once a coherent set of changes is complete and has passed pre-deployment validation.
+- Use local and CI checks for iteration; do not trigger repeated manual deployments to inspect small edits. Respect deployment/build quotas, and stop retrying when rate-limited until the limit clears.
 
 ## Current operational state (2026-12-22)
 - Historical R2 archive code was merged to `main` in commit `a1070a179e313a9fe09d1a27e9328437a433efb7`.

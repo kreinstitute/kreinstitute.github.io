@@ -68,3 +68,22 @@
 .cross-market-table td:nth-child(2),.cross-market-table td:nth-child(3),.cross-market-table td:nth-child(4),.cross-market-table td:nth-child(5),.cross-market-table td:nth-child(6){white-space:nowrap}
 .cross-market-table td:nth-child(4){font-weight:700;color:#8b6a2e}
 @media(max-width:720px){.cross-market-panel{padding:18px 16px;margin-bottom:27px}.cross-market-panel .snapshot-heading{flex-direction:column;gap:10px}.cross-market-panel h2{font-size:19px}}
+
+.reb-index-panel{background:#fff;border:1px solid #e8ebef;border-radius:12px;padding:25px;margin:0 0 34px;box-shadow:0 8px 24px rgba(23,45,67,.035)}
+.reb-index-controls{display:grid;grid-template-columns:minmax(180px,1fr) auto minmax(145px,.65fr);gap:14px;align-items:end;margin:20px 0 14px}
+.reb-index-tabs{display:flex;gap:6px;align-items:center;min-height:43px}
+.reb-index-tab{height:38px;border:1px solid #e2e6e9;border-radius:6px;background:#fff;padding:0 15px;font:600 11px inherit;color:#536171;cursor:pointer}
+.reb-index-tab.active{background:#172f49;border-color:#172f49;color:#fff}
+.reb-index-kpis{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin:16px 0}
+.reb-index-kpis article{border:1px solid #e9ecef;border-radius:8px;padding:14px 16px;display:flex;flex-direction:column;gap:5px}
+.reb-index-kpis article span{font-size:10px;color:#647281;font-weight:600}
+.reb-index-kpi-value{font-size:24px;line-height:1.3;color:#20374f;font-weight:700;font-variant-numeric:tabular-nums}
+.reb-index-kpi-value.positive{color:#bf6655}.reb-index-kpi-value.negative{color:#4f8b70}
+.reb-index-kpis small{font-size:10px;color:#8a949c}
+.reb-index-chart-wrap{border:1px solid #edf0f2;border-radius:8px;padding:8px 8px 0}
+.reb-index-svg{display:block;width:100%;height:auto;min-height:180px;overflow:visible}
+.reb-grid-line{stroke:#e9edf0;stroke-width:1}
+.reb-axis-label{fill:#87929c;font:10px Arial,sans-serif}
+.reb-trend-line{fill:none;stroke:#b28a4d;stroke-width:2.7;stroke-linecap:round;stroke-linejoin:round}
+.reb-trend-point{fill:#fff;stroke:#9c7740;stroke-width:1.3}
+@media(max-width:720px){.reb-index-panel{padding:18px 16px;margin-bottom:27px}.reb-index-panel .snapshot-heading{flex-direction:column;gap:10px}.reb-index-panel h2{font-size:19px}.reb-index-controls{grid-template-columns:1fr 1fr;gap:10px}.reb-index-tabs{grid-column:1/-1;grid-row:2}.reb-index-controls label:last-child{grid-column:2;grid-row:1}.reb-index-tab{flex:1;padding:0 9px}.reb-index-kpis{gap:8px}.reb-index-kpis article{padding:12px}.reb-index-kpi-value{font-size:21px}.reb-axis-label{font-size:9px}}

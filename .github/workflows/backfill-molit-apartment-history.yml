@@ -132,17 +132,16 @@ jobs:
             fi
             echo "::endgroup::"
 
-            python - "$MONTH" <<'PY'
-          import os, sys
+            MONTH="$(python - "$MONTH" <<'PY'
+          import sys
           value = int(sys.argv[1])
           year, month = divmod(value, 100)
           month += 1
           if month == 13:
               year, month = year + 1, 1
-          with open(os.environ["GITHUB_ENV"], "a", encoding="utf-8") as handle:
-              handle.write(f"NEXT_MONTH={year:04d}{month:02d}\\n")
+          print(f"{year:04d}{month:02d}")
           PY
-            MONTH="$NEXT_MONTH"
+          )"
           done
 
       - name: Dispatch next three-month batch
@@ -153,15 +152,16 @@ jobs:
           BATCH_END: ${{ steps.range.outputs.batch_end }}
           OVERALL_END: ${{ inputs.end_month }}
         run: |
-          python - <<'PY' >> "$GITHUB_ENV"
-          import os
-          value = int(os.environ["BATCH_END"])
+          NEXT_START="$(python - "$BATCH_END" <<'PY'
+          import sys
+          value = int(sys.argv[1])
           year, month = divmod(value, 100)
           month += 1
           if month == 13:
               year, month = year + 1, 1
-          print(f"NEXT_START={year:04d}{month:02d}")
+          print(f"{year:04d}{month:02d}")
           PY
+          )"
           jq -n --arg dataset "$DATASET" --arg start "$NEXT_START" --arg end "$OVERALL_END" \
             '{ref:"main",inputs:{dataset:$dataset,start_month:$start,end_month:$end,auto_continue:"true"}}' > dispatch.json
           curl --fail-with-body --silent --show-error \

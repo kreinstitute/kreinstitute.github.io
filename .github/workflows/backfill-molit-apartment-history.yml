@@ -111,6 +111,24 @@ jobs:
             python journal/scripts/archive_molit_to_github_release.py --dataset "$DATASET" --month "$MONTH" --csv "$CSV" --summary "$SUMMARY" --index "$INDEX"
             echo "::endgroup::"
           done < /tmp/krei-months.txt
+      - name: Publish archive index before continuing
+        env:
+          DATASET: ${{ steps.range.outputs.dataset }}
+        run: |
+          if [[ "$DATASET" == "sale" ]]; then INDEX=journal/data/molit/archive-index.json; else INDEX=journal/data/molit-rent/archive-index.json; fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add "$INDEX"
+          if ! git diff --cached --quiet; then
+            git commit -m "Publish MOLIT historical archive index"
+            for attempt in 1 2 3; do
+              git pull --rebase origin main
+              if git push; then break; fi
+              if [[ "$attempt" -eq 3 ]]; then echo "Could not publish archive index."; exit 1; fi
+              sleep 2
+            done
+          fi
+
       - name: Queue next 3-month batch
         if: steps.range.outputs.next_month != '' && inputs.auto_continue
         env:

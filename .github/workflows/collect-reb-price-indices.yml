@@ -53,7 +53,7 @@ jobs:
             --config journal/data/reb/price-index-series.json \
             --output-dir build/reb \
             --start-year 2006 \
-            --end-year "$(date -u +%Y)" \
+            --end-year "$(( $(date -u +%Y) + 1 ))" \
             --page-size 1000
 
       - name: Publish verified latest data to the website

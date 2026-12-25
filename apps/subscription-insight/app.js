@@ -210,24 +210,25 @@
  const noticeList=document.getElementById("notice-list"),noticeStatus=document.getElementById("notice-status");
  const loadNotices=document.getElementById("load-notices"),noticePrev=document.getElementById("notice-prev"),noticeNext=document.getElementById("notice-next");
  const noticeSearch=document.getElementById("notice-search"),noticeSearchStatus=document.getElementById("notice-search-status");
- let noticePage=1,noticeTotalPages=1,currentNoticeRows=[],currentNoticePayload=null;
+ let noticePage=1,noticeTotalPages=1,currentNoticeRows=[],noticeRequest=0,noticeSearchTimer=0;
+ const noticeSearchTerm=()=>safe(noticeSearch?.value).slice(0,50);
  const safe=(v)=>String(v??"").trim();
  const regionEnglishNames={"서울":"Seoul","경기":"Gyeonggi-do","인천":"Incheon","부산":"Busan","대구":"Daegu","광주":"Gwangju","대전":"Daejeon","울산":"Ulsan","세종":"Sejong","강원":"Gangwon State","충북":"North Chungcheong","충남":"South Chungcheong","전북":"North Jeolla","전남":"South Jeolla","경북":"North Gyeongsang","경남":"South Gyeongsang","제주":"Jeju"};
  const regionDisplay=(value)=>document.documentElement.lang==="en"?(regionEnglishNames[value]||value):value;
  function formatDate(v){const s=safe(v);if(/^\d{8}$/.test(s))return s.slice(0,4)+"-"+s.slice(4,6)+"-"+s.slice(6,8);return s||"미제공"}
- function renderNotices(payload){
+ function renderNotices(payload,term){
    const rows=Array.isArray(payload?.data)?payload.data:(Array.isArray(payload?.response?.body?.items?.item)?payload.response.body.items.item:[]);
-   currentNoticePayload=payload;
-   const term=safe(noticeSearch?.value).toLocaleLowerCase("ko-KR");
-   const visibleRows=term?rows.filter(item=>safe(item.HOUSE_NM).toLocaleLowerCase("ko-KR").includes(term)):rows;
+   const english=document.documentElement.lang==="en",count=value=>Number(value||0).toLocaleString(english?"en-US":"ko-KR");
+   const total=Number(payload?.matchCount??payload?.totalCount??0);
    noticeList.replaceChildren();
-   currentNoticeRows=visibleRows;
-   if(!rows.length){const empty=document.createElement("div");empty.className="notice-empty";empty.textContent="조회된 공고가 없습니다. 조회 기간이나 지역을 바꿔 다시 검색해 주세요.";noticeList.append(empty);noticeTotalPages=1}
-   else if(!visibleRows.length){const empty=document.createElement("div");empty.className="notice-empty";empty.textContent=document.documentElement.lang==="en"?"No matching apartment names on this page. Check another page.":"현재 불러온 페이지에서 일치하는 단지를 찾지 못했습니다. 다른 페이지도 확인해 주세요.";noticeList.append(empty)}
-   if(noticeSearchStatus)noticeSearchStatus.textContent=document.documentElement.lang==="en"
-     ?(term?visibleRows.length+" shown · searching "+rows.length+" notices on this page":"Current page: "+rows.length+" notices · use Previous/Next for other pages")
-     :(term?visibleRows.length+"건 표시 · 현재 페이지 "+rows.length+"건 중 단지명 검색":"현재 페이지 "+rows.length+"건 · 다른 페이지는 이전/다음으로 확인");
-   visibleRows.forEach((item,index)=>{
+   currentNoticeRows=rows;
+   if(!rows.length){const empty=document.createElement("div");empty.className="notice-empty";empty.textContent=term
+     ?(english?"No apartment names match “"+term+"”. Try a shorter name, or change the period or region.":"‘"+term+"’와 일치하는 단지가 없습니다. 이름을 더 짧게 입력하거나 조회 기간·지역을 바꿔 보세요.")
+     :"조회된 공고가 없습니다. 조회 기간이나 지역을 바꿔 다시 검색해 주세요.";noticeList.append(empty)}
+   if(noticeSearchStatus)noticeSearchStatus.textContent=term
+     ?(english?count(total)+" found · searched all "+count(payload?.searchedCount)+" notices":count(total)+"건 검색됨 · 전체 공고 "+count(payload?.searchedCount)+"건에서 단지명 검색")
+     :(english?"Enter a name to search all notices, not only this page.":"단지명을 입력하면 전체 공고에서 찾습니다.");
+   rows.forEach((item,index)=>{
      const card=document.createElement("article");card.className="notice-item";
      const title=document.createElement("h3");title.textContent=safe(item.HOUSE_NM)||"단지명 미제공";
      const date=document.createElement("div");date.className="notice-date";date.textContent="모집공고일 "+formatDate(item.RCRIT_PBLANC_DE);
@@ -238,7 +239,7 @@
      const detail=document.createElement("button");detail.type="button";detail.className="button notice-detail-button";detail.textContent="조회 · 분석 →";detail.dataset.noticeIndex=String(index);
      card.append(date,title,address,amount,schedule,type,detail);noticeList.append(card);
    });
-   const total=Number(payload?.totalCount??payload?.matchCount??0),size=Number(payload?.perPage??20);
+   const size=Number(payload?.perPage??20);
    noticeTotalPages=total?Math.max(1,Math.ceil(total/size)):(rows.length===size?noticePage+1:noticePage);
    document.getElementById("notice-page").textContent=noticePage+" 페이지"+(total?" · 전체 "+total+"건":"");
    noticePrev.disabled=noticePage<=1;noticeNext.disabled=noticePage>=noticeTotalPages;
@@ -639,17 +640,23 @@
  noticeList.addEventListener("click",e=>{const b=e.target.closest(".notice-detail-button");if(!b)return;const item=currentNoticeRows[Number(b.dataset.noticeIndex)];if(item)openNoticeDetail(item)});
 
  async function fetchNotices(){
-   loadNotices.disabled=true;noticeStatus.textContent="한국부동산원 청약홈에서 공고를 불러오는 중입니다.";
-   const params=new URLSearchParams({page:String(noticePage),perPage:"20"});
+   clearTimeout(noticeSearchTimer);
+   const request=++noticeRequest,term=noticeSearchTerm();
+   loadNotices.disabled=true;noticePrev.disabled=true;noticeNext.disabled=true;noticeStatus.textContent="한국부동산원 청약홈에서 공고를 불러오는 중입니다.";
+   if(term&&noticeSearchStatus)noticeSearchStatus.textContent=document.documentElement.lang==="en"?"Searching all notices…":"전체 공고에서 검색하는 중입니다.";
+   const params=new URLSearchParams({page:String(noticePage),perPage:term?"100":"20"});
+   if(term)params.set("name",term);
    const start=document.getElementById("notice-start").value,end=document.getElementById("notice-end").value,region=document.getElementById("notice-region").value;
    if(start)params.set("startDate",start);if(end)params.set("endDate",end);if(region)params.set("region",region);
    try{const response=await fetch("/api/notices?"+params.toString(),{headers:{Accept:"application/json"}});
-     const data=await response.json();if(!response.ok)throw new Error(data.message||"공고 조회에 실패했습니다.");
-     renderNotices(data);noticeStatus.textContent="공식 API 조회 완료 · 데이터 출처: 한국부동산원 청약홈";
-   }catch(error){noticeList.replaceChildren();const empty=document.createElement("div");empty.className="notice-empty";empty.textContent=error.message;noticeList.append(empty);noticeStatus.textContent="공고를 불러오지 못했습니다."}
-   finally{loadNotices.disabled=false}
+     const data=await response.json();if(request!==noticeRequest)return;if(!response.ok)throw new Error(data.message||"공고 조회에 실패했습니다.");
+     renderNotices(data,term);noticeStatus.textContent="공식 API 조회 완료 · 데이터 출처: 한국부동산원 청약홈";
+   }catch(error){if(request!==noticeRequest)return;noticeList.replaceChildren();const empty=document.createElement("div");empty.className="notice-empty";empty.textContent=error.message;noticeList.append(empty);noticeStatus.textContent="공고를 불러오지 못했습니다.";if(noticeSearchStatus)noticeSearchStatus.textContent=""}
+   finally{if(request===noticeRequest)loadNotices.disabled=false}
  }
- noticeSearch?.addEventListener("input",()=>{if(currentNoticePayload)renderNotices(currentNoticePayload)});
+ const searchNotices=()=>{noticePage=1;fetchNotices()};
+ noticeSearch?.addEventListener("input",()=>{clearTimeout(noticeSearchTimer);noticeSearchTimer=setTimeout(searchNotices,500)});
+ noticeSearch?.addEventListener("keydown",e=>{if(e.key==="Enter"&&!e.isComposing){e.preventDefault();searchNotices()}});
  loadNotices.addEventListener("click",()=>{noticePage=1;fetchNotices()});
  noticePrev.addEventListener("click",()=>{if(noticePage>1){noticePage--;fetchNotices()}});
  noticeNext.addEventListener("click",()=>{if(noticePage<noticeTotalPages){noticePage++;fetchNotices()}});

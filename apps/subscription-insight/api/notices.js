@@ -1,7 +1,11 @@
+import { gzipSync } from "node:zlib";
+
 const ENDPOINT = "https://api.odcloud.kr/api/ApplyhomeInfoDetailSvc/v1/getAPTLttotPblancDetail";
 const SEARCH_FETCH_SIZE = 1000;
 const SEARCH_MAX_REQUESTS = 120;
 const SEARCH_CONCURRENCY = 5;
+const SNAPSHOT_MEMORY_MS = 5 * 60 * 1000;
+const SNAPSHOT_TIMEOUT_MS = 20 * 1000;
 
 class NoticeApiError extends Error {
   constructor(body) { super(body.message); this.body = body; }
@@ -53,6 +57,40 @@ async function fetchAllNotices(conditions) {
   return rows;
 }
 
+let snapshotMemory = null;
+let snapshotRequest = null;
+
+// The production site serves the complete list at /api/notices?snapshot=1, which the
+// Vercel CDN keeps, so searches on a new server instance skip the slow upstream reads.
+// The host comes from Vercel's own setting, never from the request.
+async function loadSnapshot() {
+  const host = process.env.VERCEL_ENV === "production" ? process.env.VERCEL_PROJECT_PRODUCTION_URL : "";
+  if (!host) return null;
+  const response = await fetch("https://" + host + "/api/notices?snapshot=1", {
+    headers: { Accept: "application/json" },
+    signal: AbortSignal.timeout(SNAPSHOT_TIMEOUT_MS)
+  });
+  if (!response.ok) return null;
+  const body = await response.json();
+  return Array.isArray(body?.data) && body.data.length > 0 && body.data.length === body.count ? body.data : null;
+}
+
+// Returns the complete list, or null when the caller should read upstream itself.
+async function getSnapshot() {
+  if (snapshotMemory && Date.now() - snapshotMemory.savedAt < SNAPSHOT_MEMORY_MS) return snapshotMemory.rows;
+  snapshotRequest ||= loadSnapshot().catch(() => null).finally(() => { snapshotRequest = null; });
+  const rows = await snapshotRequest;
+  if (rows) snapshotMemory = { rows, savedAt: Date.now() };
+  return rows;
+}
+
+function filterNotices(rows, { startDate, endDate, region }) {
+  return rows.filter(item => {
+    const date = String(item?.RCRIT_PBLANC_DE ?? "");
+    return (!startDate || date >= startDate) && (!endDate || (date && date <= endDate)) && (!region || item?.SUBSCRPT_AREA_CODE_NM === region);
+  });
+}
+
 const normalizeName = value => String(value ?? "").normalize("NFC").replace(/\s+/g, "").toLocaleLowerCase("ko-KR");
 
 export default async function handler(req, res) {
@@ -68,19 +106,31 @@ export default async function handler(req, res) {
   const page = Math.max(1, Math.min(1000, Number.parseInt(req.query.page || "1", 10) || 1));
   const perPage = Math.max(1, Math.min(name ? 100 : 30, Number.parseInt(req.query.perPage || "20", 10) || 20));
   const conditions = { serviceKey, returnType: "JSON" };
+  const filters = {};
   if (req.query.startDate && /^\d{4}-\d{2}-\d{2}$/.test(req.query.startDate)) {
-    conditions["cond[RCRIT_PBLANC_DE::GTE]"] = req.query.startDate;
+    conditions["cond[RCRIT_PBLANC_DE::GTE]"] = filters.startDate = req.query.startDate;
   }
   if (req.query.endDate && /^\d{4}-\d{2}-\d{2}$/.test(req.query.endDate)) {
-    conditions["cond[RCRIT_PBLANC_DE::LTE]"] = req.query.endDate;
+    conditions["cond[RCRIT_PBLANC_DE::LTE]"] = filters.endDate = req.query.endDate;
   }
   if (req.query.region && String(req.query.region).length <= 20) {
-    conditions["cond[SUBSCRPT_AREA_CODE_NM::EQ]"] = String(req.query.region);
+    conditions["cond[SUBSCRPT_AREA_CODE_NM::EQ]"] = filters.region = String(req.query.region);
   }
   try {
+    if (req.query.snapshot === "1") {
+      const rows = await fetchAllNotices({ serviceKey, returnType: "JSON" });
+      // Compressed here because the uncompressed list exceeds the function response limit.
+      const body = gzipSync(JSON.stringify({ count: rows.length, data: rows }));
+      res.setHeader("Content-Type", "application/json; charset=utf-8");
+      res.setHeader("Content-Encoding", "gzip");
+      res.setHeader("Cache-Control", "s-maxage=600, stale-while-revalidate=21600");
+      res.setHeader("X-Content-Type-Options", "nosniff");
+      return res.status(200).send(body);
+    }
     let data;
     if (name) {
-      const rows = await fetchAllNotices(conditions);
+      const snapshot = await getSnapshot();
+      const rows = snapshot ? filterNotices(snapshot, filters) : await fetchAllNotices(conditions);
       const matches = rows.filter(item => normalizeName(item?.HOUSE_NM).includes(name));
       const visible = matches.slice((page - 1) * perPage, page * perPage);
       data = { page, perPage, currentCount: visible.length, matchCount: matches.length, totalCount: matches.length, searchedCount: rows.length, data: visible };

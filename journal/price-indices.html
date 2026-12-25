@@ -61,6 +61,7 @@
 document.getElementById("year").textContent=new Date().getFullYear();
 const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const fmt=n=>new Intl.NumberFormat("ko-KR",{maximumFractionDigits:2}).format(Number(n));
+const monthLabel=m=>/^\\d{6}$/.test(String(m||""))?String(m).slice(0,4)+"-"+String(m).slice(4,6):"—";
 const seriesInfo={
  "apt_sale_transaction_index":{name:"아파트 매매 실거래가격지수",target:"sale"},
  "apt_jeonse_transaction_index":{name:"아파트 전세 실거래가격지수",target:"jeonse"}
@@ -116,8 +117,8 @@ Promise.all([fetchJson("data/reb/latest-data.json","가격지수 원자료"),fet
   row("가격","매매 실거래가격지수",sale?.latest_period||"—",sale?.latest_national_value?fmt(sale.latest_national_value):"자료 없음","지수","기준시점 대비 매매가격 흐름"),
   row("가격","전세 실거래가격지수",jeonse?.latest_period||"—",jeonse?.latest_national_value?fmt(jeonse.latest_national_value):"자료 없음","지수","기준시점 대비 전세가격 흐름"),
   row("가격","월세 가격지수","—","연결 준비 중","","월세 계약의 가격 흐름",true),
-  row("거래량", "아파트 매매 신고 건수",saleTrades.contract_month||"—",fmt(saleTrades.transaction_count||0),"건","해당 월 접수된 매매 실거래"),
-  row("거래량", "전세 신고 건수",rentTrades.contract_month||"—",fmt(rentTrades.lease_type_counts?.["전세"]||0),"건","전월세 신고 중 전세 계약"),
+  row("거래량", "아파트 매매 신고 건수",monthLabel(saleTrades.contract_month),fmt(saleTrades.transaction_count||0),"건","해당 월 접수된 매매 실거래"),
+  row("거래량", "전세 신고 건수",monthLabel(rentTrades.contract_month),fmt(rentTrades.lease_type_counts?.["전세"]||0),"건","전월세 신고 중 전세 계약"),
   row("거래량", "월세 신고 건수",rentTrades.contract_month||"—",fmt(rentTrades.lease_type_counts?.["월세"]||0),"건","전월세 신고 중 월세 계약"),
   row("수급 심리","매매 매수·매도 수급동향","—","연결 준비 중","","설문상 매수·매도 문의 우위",true),
   row("수급 심리","전세 수급동향","—","연결 준비 중","","설문상 전세 수요·공급 균형",true)

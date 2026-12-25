@@ -85,7 +85,7 @@ jobs:
           PY
       - name: Refresh official nationwide district code list
         run: |
-          python journal/scripts/build_lawd_codes.py --output journal/data/lawd_codes.csv --manifest journal/data/lawd_codes_manifest.json
+          python journal/scripts/build_lawd_codes.py --output journal/data/lawd_codes.csv --manifest journal/data/lawd_codes_manifest.json --fallback-max-age-days 30
       - name: Backfill and archive selected months
         env:
           DATASET: ${{ steps.range.outputs.dataset }}

@@ -49,7 +49,8 @@
     "자동 확보가 안 되는 공고나 정정공고는 청약홈에서 받은 PDF를 직접 첨부할 수 있습니다.":"For announcements that cannot be retrieved automatically, or for amended notices, attach the PDF downloaded from Applyhome.",
     "PDF 첨부하고 분석하기":"Attach and Analyse PDF",
     "③ 분석 결과 다운로드·AI 검토":"3. Download Results & AI Review",
-    "현재 화면의 1차 요약과 상세표, PDF 추출 근거를 리포트로 저장하고, AI 검토가 설정된 경우 문맥과 누락 위험을 추가 점검합니다.":"Save the initial summary, detailed tables and extracted PDF evidence as a report. When AI review is enabled, it can additionally check context and potential omissions.",
+    "공고문 원문에서 확인한 공급·일정·분양가·자격·규제를 쪽 번호와 함께 A4 리포트로 정리합니다. 원문을 아직 분석하지 않았다면 먼저 자동으로 분석합니다.":"Creates an A4 report of supply, schedule, prices, eligibility and restrictions found in the notice, with page references. If the notice has not been analysed yet, it is analysed first. The report is in Korean.",
+    "리포트를 만드는 중…":"Preparing the report…",
     "KREI 분석 리포트 PDF 저장":"Save KREI Analysis Report as PDF","AI 문맥검토 실행":"Run AI Context Review",
     "AI 문맥검토는 별도 서버 설정 후 활성화되며, 실행 시 추출 텍스트가 외부 AI API로 전송됩니다.":"AI context review is available only after server configuration. When used, extracted text is sent to an external AI API.",
     "청약홈 공개 첨부파일을 자동으로 확인할 수 있습니다. 자동 확보에 실패하면 PDF를 직접 첨부하세요.":"Public attachments on Applyhome can be checked automatically. If retrieval fails, please attach the PDF manually.",
@@ -251,7 +252,7 @@
     "청약공고 모니터":"Announcement Monitor","내 청약 조건·자금 계산":"My Subscription Profile & Funding Calculator",
     "청약 가점 계산·공고별 자격 대조":"Subscription Score Estimate & Notice Comparison",
     "입주자모집공고 분석":"Recruitment Notice Analysis","공고문 PDF 업로드":"Upload Recruitment Notice PDF",
-    "공고 불러오기":"Load Announcements","내 정보 저장":"Save My Information","저장된 정보 불러오기":"Load Saved Information"
+    "공고 불러오기":"Load Announcements","내 정보 저장":"Save My Information","저장된 정보 불러오기":"Load Saved Information",
 
     "단지명":"Complex Name","공급위치":"Supply Location","공급규모":"Total Supply",
     "모집공고일":"Recruitment Announcement Date","특별공급 접수":"Special Supply Application Period",
@@ -282,7 +283,7 @@
     "AI 검토 결과를 해석할 수 없습니다.":"The AI review result could not be parsed.",
     "AI 검토 서버에 연결하지 못했습니다.":"Could not connect to the AI review server.",
     "GET 또는 POST 요청만 지원합니다.":"Only GET or POST requests are supported.",
-    "AI 문맥검토는 OPENAI_API_KEY와 KREI_AI_REVIEW_ENABLED=true 설정 후 사용할 수 있습니다.":"AI context review requires OPENAI_API_KEY and KREI_AI_REVIEW_ENABLED=true to be configured."
+    "AI 문맥검토는 OPENAI_API_KEY와 KREI_AI_REVIEW_ENABLED=true 설정 후 사용할 수 있습니다.":"AI context review requires OPENAI_API_KEY and KREI_AI_REVIEW_ENABLED=true to be configured.",
 
     "무주택 요건":"Non-Homeownership Requirement",
     "현재 무주택으로 입력됨":"Entered as currently not owning a home",
@@ -314,7 +315,9 @@
   function translateText(input) {
     let value=String(input??"");
     if (Object.prototype.hasOwnProperty.call(regionNames,value)) return regionNames[value];
+    value=value.replace(/특별(?=시|자치)/g,"\u0001");
     for(const key of keys) if(value.includes(key)) value=value.split(key).join(M[key]);
+    value=value.replace(/\u0001/g,"특별");
     value=value.replace(" 거주 "," resident for ").replace(" 거주기간 "," residence period ");
     value=value.replace(/(\d[\d,]*)페이지/g,"$1 page(s)")
       .replace(/(\d[\d,]*)세대/g,"$1 units")
@@ -325,7 +328,7 @@
     return value;
   }
   window.KREI_I18N={translateText};
-  const skip = node => node.parentElement?.closest("script,style,noscript,textarea,.source p,.pdf-key-row p,.ai-finding blockquote,.pdf-review blockquote,.pdf-key-rows blockquote,.source-evidence");
+  const skip = node => node.parentElement?.closest("#krei-report,script,style,noscript,textarea,.source p,.pdf-key-row p,.ai-finding blockquote,.pdf-review blockquote,.pdf-key-rows blockquote,.source-evidence");
   function scan(root=document){
     const walker=document.createTreeWalker(root,NodeFilter.SHOW_TEXT);
     let node;

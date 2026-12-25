@@ -1,0 +1,12 @@
+{
+  "rewrites": [
+    {
+      "source": "/api/admin-status",
+      "destination": "/api/admin?action=status"
+    },
+    {
+      "source": "/api/admin-dispatch",
+      "destination": "/api/admin?action=dispatch"
+    }
+  ]
+}

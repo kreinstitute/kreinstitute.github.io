@@ -25,7 +25,8 @@ Maintain the 한국부동산투자연구회 (KREI) public research journal and a
 - `apps/subscription-insight/api/market-insight.js`: MOLIT sale/rent insight endpoints used by the app.
 - `apps/subscription-insight/api/archive-list.js` and `archive-data.js` are legacy R2 endpoints; the journal archive pages use static indexes and direct GitHub Release asset links.
 - `apps/subscription-insight/api/archive-data.js`: streams a selected archived gzip CSV.
-- `apps/subscription-insight/api/admin-dispatch.js`: authenticated admin workflow dispatch.
+- `apps/subscription-insight/api/admin.js`: authenticated admin status and workflow dispatch. `apps/subscription-insight/vercel.json` maps `/api/admin-status` and `/api/admin-dispatch` to it.
+- Vercel Hobby allows at most 12 Serverless Functions per deployment. Count the files in `apps/subscription-insight/api/` before adding one.
 - `apps/subscription-insight/admin.html` and `admin.js`: admin console.
 
 ## Data and security rules
@@ -55,7 +56,7 @@ Maintain the 한국부동산투자연구회 (KREI) public research journal and a
 Run these from the repository root:
 ```bash
 node --input-type=module --check < apps/subscription-insight/api/market-insight.js
-for file in apps/subscription-insight/api/admin-status.js apps/subscription-insight/api/admin-dispatch.js apps/subscription-insight/api/archive-list.js apps/subscription-insight/api/archive-data.js; do
+for file in apps/subscription-insight/api/admin.js apps/subscription-insight/api/archive-list.js apps/subscription-insight/api/archive-data.js; do
   node --input-type=module --check < "$file"
 done
 node --check apps/subscription-insight/admin.js

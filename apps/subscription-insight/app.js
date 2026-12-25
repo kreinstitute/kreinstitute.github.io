@@ -359,9 +359,20 @@
 
      const reportCard=document.createElement("div");reportCard.className="report-action-card";
      const reportHeading=document.createElement("b");reportHeading.textContent="③ 분석 결과 다운로드·AI 검토";
-     const reportDesc=document.createElement("p");reportDesc.textContent="현재 화면의 1차 요약과 상세표, PDF 추출 근거를 리포트로 저장하고, AI 검토가 설정된 경우 문맥과 누락 위험을 추가 점검합니다.";
+     const reportDesc=document.createElement("p");reportDesc.textContent="공고문 원문에서 확인한 공급·일정·분양가·자격·규제를 쪽 번호와 함께 A4 리포트로 정리합니다. 원문을 아직 분석하지 않았다면 먼저 자동으로 분석합니다.";
      const printButton=document.createElement("button");printButton.type="button";printButton.className="button";printButton.textContent="KREI 분석 리포트 PDF 저장";
-     printButton.addEventListener("click",()=>window.print());
+     printButton.addEventListener("click",async()=>{
+       printButton.disabled=true;printButton.textContent="리포트를 만드는 중…";
+       try{
+         if(!latestParsed)await analyzeSourcePdf();
+         await window.KREIReport.open({detail:d,models,parsed:latestParsed?.parsed||null,fileName:latestParsed?.fileName||""});
+       }catch(err){
+         window.KREIReport?.close();
+         pdfStatus.textContent="리포트를 만들지 못했습니다. "+(err.message||"잠시 후 다시 시도해주세요.");
+       }finally{
+         printButton.disabled=false;printButton.textContent="KREI 분석 리포트 PDF 저장";
+       }
+     });
      const aiReviewButton=document.createElement("button");aiReviewButton.type="button";aiReviewButton.className="button secondary";aiReviewButton.textContent="AI 문맥검토 실행";aiReviewButton.hidden=true;aiReviewButton.disabled=true;
      const aiAvailability=document.createElement("small");aiAvailability.className="ai-availability";aiAvailability.textContent="AI 문맥검토는 별도 서버 설정 후 활성화되며, 실행 시 추출 텍스트가 외부 AI API로 전송됩니다.";
      reportCard.append(reportHeading,reportDesc,printButton,aiReviewButton,aiAvailability);
@@ -378,7 +389,7 @@
      const pdfReview=document.createElement("section");pdfReview.className="pdf-review";
      const aiReviewPanel=document.createElement("section");aiReviewPanel.className="ai-review-panel";
      detailHost.append(pdfReview,pdfTables,aiReviewPanel);
-     let aiEnabled=false,currentAiPages=[],currentAnalysisData=null,jsonDownloadUrl=null;
+     let aiEnabled=false,currentAiPages=[],currentAnalysisData=null,latestParsed=null,jsonDownloadUrl=null;
 
      fetch("/api/notice-ai-review?status=1",{headers:{Accept:"application/json"}})
        .then(response=>response.ok?response.json():null)
@@ -557,12 +568,13 @@
        if(parsed.ocrSkipped)pdfStatus.textContent+=" · OCR 처리 한도 초과 페이지 "+parsed.ocrSkipped+"개";
        currentAiPages=parsed.pages.slice(0,120);
        currentAnalysisData={service:"KREI 청약 인사이트",reportType:"notice-pdf-analysis",fileName,pageCount:parsed.total,analyzedAt:new Date().toISOString(),fields,reviewChecks:checks,keyRows,tables,ocrPages:parsed.ocrPages,ocrSkipped:parsed.ocrSkipped,text};
+       latestParsed={parsed,fileName};
        refreshJsonDownload();
        if(parsed.pdf?.destroy)parsed.pdf.destroy();
      }
 
      let acquiredPdfUrl=null;
-     autoButton.addEventListener("click",async()=>{
+     const analyzeSourcePdf=async()=>{
        autoButton.disabled=true;autoButton.textContent="청약홈에서 원문 PDF를 찾는 중…";
        pdfStatus.textContent="공고 상세 화면의 첨부파일 정보를 확인하고 있습니다.";
        try{
@@ -588,7 +600,8 @@
        }finally{
          autoButton.disabled=false;autoButton.textContent="원문 PDF 다시 가져와 분석하기";
        }
-     });
+     };
+     autoButton.addEventListener("click",analyzeSourcePdf);
 
      pdfInput.addEventListener("change",async()=>{
        const file=pdfInput.files&&pdfInput.files[0];if(!file)return;
@@ -612,8 +625,9 @@
      [["주택구분",value(d,"HOUSE_SECD_NM")],["분양구분",value(d,"RENT_SECD_NM")],["공급지역",regionDisplay(value(d,"SUBSCRPT_AREA_CODE_NM"))],["투기과열지구",flagValue(d,"SPECLT_RDN_EARTH_AT")],["분양가상한제",flagValue(d,"PARCPRC_ULS_AT")],["조정대상지역",areaFlagValue(d,"MDAT_TRGET_AREA_SECD")],["공공주택지구",value(d,"PUBLIC_HOUSE_EARTH_AT")],["대규모 택지개발지구",value(d,"LRSCL_BLDLND_AT")],["수도권 내 민영 공공주택지구",value(d,"NPLN_PRVOPR_PUBLIC_HOUSE_AT")],["정비사업 여부",value(d,"IMPRMN_BSNS_AT")],["전매제한·거주의무·재당첨제한","입주자모집공고 PDF 원문 확인 필요"]].forEach(x=>rulesGrid.append(fact(x[0],x[1])));
      detailHost.append(section("4. 청약 규제 및 자격 확인",rulesGrid));
 
+     const rankRange=(a,b)=>!a&&!b?"미제공":(!b||a===b?formatDate(a):dateRange(a,b));
      const rankDates=document.createElement("div");rankDates.className="detail-facts";
-     [["1순위 해당지역",formatDate(d.GNRL_RNK1_CRSPAREA_RCEPT_PD)],["1순위 기타지역",formatDate(d.GNRL_RNK1_ETC_AREA_RCPTDE_PD)],["1순위 경기지역",formatDate(d.GNRL_RNK1_ETC_GG_RCPTDE_PD)],["2순위 해당지역",formatDate(d.GNRL_RNK2_CRSPAREA_RCEPT_PD)],["2순위 기타지역",formatDate(d.GNRL_RNK2_ETC_AREA_RCPTDE_PD)],["2순위 경기지역",formatDate(d.GNRL_RNK2_ETC_GG_RCPTDE_PD)]].forEach(x=>rankDates.append(fact(x[0],x[1])));
+     [["1순위 해당지역",rankRange(d.GNRL_RNK1_CRSPAREA_RCPTDE,d.GNRL_RNK1_CRSPAREA_ENDDE)],["1순위 기타지역",rankRange(d.GNRL_RNK1_ETC_AREA_RCPTDE,d.GNRL_RNK1_ETC_AREA_ENDDE)],["1순위 경기지역",rankRange(d.GNRL_RNK1_ETC_GG_RCPTDE,d.GNRL_RNK1_ETC_GG_ENDDE)],["2순위 해당지역",rankRange(d.GNRL_RNK2_CRSPAREA_RCPTDE,d.GNRL_RNK2_CRSPAREA_ENDDE)],["2순위 기타지역",rankRange(d.GNRL_RNK2_ETC_AREA_RCPTDE,d.GNRL_RNK2_ETC_AREA_ENDDE)],["2순위 경기지역",rankRange(d.GNRL_RNK2_ETC_GG_RCPTDE,d.GNRL_RNK2_ETC_GG_ENDDE)]].forEach(x=>rankDates.append(fact(x[0],x[1])));
      detailHost.append(section("5. 일반공급 순위별 접수일",rankDates));
 
      const modelBody=models.length?modelTable(models):document.createElement("p");

@@ -209,17 +209,25 @@
  // Official Korea Real Estate Board Applyhome APT notice API (server-side key proxy)
  const noticeList=document.getElementById("notice-list"),noticeStatus=document.getElementById("notice-status");
  const loadNotices=document.getElementById("load-notices"),noticePrev=document.getElementById("notice-prev"),noticeNext=document.getElementById("notice-next");
- let noticePage=1,noticeTotalPages=1,currentNoticeRows=[];
+ const noticeSearch=document.getElementById("notice-search"),noticeSearchStatus=document.getElementById("notice-search-status");
+ let noticePage=1,noticeTotalPages=1,currentNoticeRows=[],currentNoticePayload=null;
  const safe=(v)=>String(v??"").trim();
  const regionEnglishNames={"서울":"Seoul","경기":"Gyeonggi-do","인천":"Incheon","부산":"Busan","대구":"Daegu","광주":"Gwangju","대전":"Daejeon","울산":"Ulsan","세종":"Sejong","강원":"Gangwon State","충북":"North Chungcheong","충남":"South Chungcheong","전북":"North Jeolla","전남":"South Jeolla","경북":"North Gyeongsang","경남":"South Gyeongsang","제주":"Jeju"};
  const regionDisplay=(value)=>document.documentElement.lang==="en"?(regionEnglishNames[value]||value):value;
  function formatDate(v){const s=safe(v);if(/^\d{8}$/.test(s))return s.slice(0,4)+"-"+s.slice(4,6)+"-"+s.slice(6,8);return s||"미제공"}
  function renderNotices(payload){
    const rows=Array.isArray(payload?.data)?payload.data:(Array.isArray(payload?.response?.body?.items?.item)?payload.response.body.items.item:[]);
+   currentNoticePayload=payload;
+   const term=safe(noticeSearch?.value).toLocaleLowerCase("ko-KR");
+   const visibleRows=term?rows.filter(item=>safe(item.HOUSE_NM).toLocaleLowerCase("ko-KR").includes(term)):rows;
    noticeList.replaceChildren();
+   currentNoticeRows=visibleRows;
    if(!rows.length){const empty=document.createElement("div");empty.className="notice-empty";empty.textContent="조회된 공고가 없습니다. 조회 기간이나 지역을 바꿔 다시 검색해 주세요.";noticeList.append(empty);noticeTotalPages=1}
-   currentNoticeRows=rows;
-   rows.forEach((item,index)=>{
+   else if(!visibleRows.length){const empty=document.createElement("div");empty.className="notice-empty";empty.textContent=document.documentElement.lang==="en"?"No matching apartment names on this page. Check another page.":"현재 불러온 페이지에서 일치하는 단지를 찾지 못했습니다. 다른 페이지도 확인해 주세요.";noticeList.append(empty)}
+   if(noticeSearchStatus)noticeSearchStatus.textContent=document.documentElement.lang==="en"
+     ?(term?visibleRows.length+" shown · searching "+rows.length+" notices on this page":"Current page: "+rows.length+" notices · use Previous/Next for other pages")
+     :(term?visibleRows.length+"건 표시 · 현재 페이지 "+rows.length+"건 중 단지명 검색":"현재 페이지 "+rows.length+"건 · 다른 페이지는 이전/다음으로 확인");
+   visibleRows.forEach((item,index)=>{
      const card=document.createElement("article");card.className="notice-item";
      const title=document.createElement("h3");title.textContent=safe(item.HOUSE_NM)||"단지명 미제공";
      const date=document.createElement("div");date.className="notice-date";date.textContent="모집공고일 "+formatDate(item.RCRIT_PBLANC_DE);
@@ -641,6 +649,7 @@
    }catch(error){noticeList.replaceChildren();const empty=document.createElement("div");empty.className="notice-empty";empty.textContent=error.message;noticeList.append(empty);noticeStatus.textContent="공고를 불러오지 못했습니다."}
    finally{loadNotices.disabled=false}
  }
+ noticeSearch?.addEventListener("input",()=>{if(currentNoticePayload)renderNotices(currentNoticePayload)});
  loadNotices.addEventListener("click",()=>{noticePage=1;fetchNotices()});
  noticePrev.addEventListener("click",()=>{if(noticePage>1){noticePage--;fetchNotices()}});
  noticeNext.addEventListener("click",()=>{if(noticePage<noticeTotalPages){noticePage++;fetchNotices()}});

@@ -5,6 +5,12 @@ on:
     # 04:00 KST on the 20th of each month.
     - cron: "0 19 19 * *"
   workflow_dispatch:
+    inputs:
+      publish:
+        description: "Publish collected data to main (leave off for a review artifact)"
+        required: false
+        type: boolean
+        default: false
   push:
     branches: [main]
     paths:
@@ -47,11 +53,11 @@ jobs:
             --config journal/data/reb/price-index-series.json \
             --output-dir build/reb \
             --start-year 2006 \
-            --end-year "$(date -u +%Y)" \
+            --end-year "$(( $(date -u +%Y) + 1 ))" \
             --page-size 1000
 
       - name: Publish verified latest data to the website
-        if: steps.credential.outputs.available == 'true'
+        if: steps.credential.outputs.available == 'true' && inputs.publish == true
         run: |
           mkdir -p journal/data/reb
           cp build/reb/summary.json journal/data/reb/latest-summary.json

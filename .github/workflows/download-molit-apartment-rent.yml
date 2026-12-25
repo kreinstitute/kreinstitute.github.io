@@ -15,8 +15,6 @@ on:
     paths:
       - "journal/scripts/fetch_molit_apt_rent.py"
       - "journal/scripts/parse_molit_apt_rent.py"
-      - "journal/scripts/archive_molit_to_r2.py"
-      - ".github/workflows/download-molit-apartment-rent.yml"
 
 permissions:
   contents: write
@@ -64,19 +62,13 @@ jobs:
           MONTH: ${{ steps.month.outputs.value }}
         run: |
           python journal/scripts/parse_molit_apt_rent.py --input-dir "build/molit-rent/$MONTH" --output-dir build/molit-rent/processed
-      - name: Archive verified monthly rent CSV to private R2 (optional until configured)
+      - name: Archive verified monthly CSV to GitHub Release
         env:
-          R2_ACCOUNT_ID: ${{ secrets.R2_ACCOUNT_ID }}
-          R2_BUCKET: ${{ secrets.R2_BUCKET }}
-          R2_ACCESS_KEY_ID: ${{ secrets.R2_ACCESS_KEY_ID }}
-          R2_SECRET_ACCESS_KEY: ${{ secrets.R2_SECRET_ACCESS_KEY }}
+          GITHUB_TOKEN: ${{ github.token }}
+          GITHUB_REPOSITORY: ${{ github.repository }}
           MONTH: ${{ steps.month.outputs.value }}
         run: |
-          if [[ -z "$R2_ACCOUNT_ID" || -z "$R2_BUCKET" || -z "$R2_ACCESS_KEY_ID" || -z "$R2_SECRET_ACCESS_KEY" ]]; then
-            echo "::warning::R2 archive credentials are not configured; monthly CSV remains in the 30-day Actions artifact only."
-            exit 0
-          fi
-          python journal/scripts/archive_molit_to_r2.py --dataset rent --month "$MONTH" --csv "build/molit-rent/processed/molit_apt_rent_$MONTH.csv" --summary build/molit-rent/processed/summary.json
+          python journal/scripts/archive_molit_to_github_release.py --dataset rent --month "$MONTH" --csv "build/molit-rent/processed/molit_apt_rent_$MONTH.csv" --summary "build/molit-rent/processed/summary.json" --index journal/data/molit-rent/archive-index.json
       - name: Publish aggregate summary to KREI site
         env:
           MONTH: ${{ steps.month.outputs.value }}
@@ -86,7 +78,7 @@ jobs:
           cp build/molit-rent/processed/summary.json "journal/data/molit-rent/monthly/${MONTH}-summary.json"
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add journal/data/molit-rent/latest-summary.json "journal/data/molit-rent/monthly/${MONTH}-summary.json"
+          git add journal/data/molit-rent/latest-summary.json "journal/data/molit-rent/monthly/${MONTH}-summary.json" journal/data/molit-rent/archive-index.json
           if ! git diff --cached --quiet; then
             git commit -m "Publish MOLIT monthly apartment rent summary"
             for attempt in 1 2 3; do

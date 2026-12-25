@@ -306,7 +306,7 @@
           : Math.min(...priceValues).toLocaleString("ko-KR")+" ~ "+Math.max(...priceValues).toLocaleString("ko-KR")+"만원")
        : "공고문 원문 확인 필요";
      const quick=document.createElement("div");quick.className="detail-section quick-summary";
-     const quickTitle=document.createElement("h3");quickTitle.textContent="00. 청약 핵심정보 1차 요약";
+     const quickTitle=document.createElement("h3");quickTitle.textContent="1. 청약 핵심정보 1차 요약";
      const quickGrid=document.createElement("div");quickGrid.className="detail-facts";
      [
        ["총 공급세대",value(d,"TOT_SUPLY_HSHLDCO")+(d.TOT_SUPLY_HSHLDCO?"세대":"")],
@@ -359,7 +359,7 @@
      actionGrid.append(sourceCard,attachCard,reportCard);
      const pdfStatus=document.createElement("p");pdfStatus.className="source-pdf-status";pdfStatus.setAttribute("role","status");
      pdfStatus.textContent="청약홈 공개 첨부파일을 자동으로 확인할 수 있습니다. 자동 확보에 실패하면 PDF를 직접 첨부하세요.";
-     actions.append(actionHead,actionGrid,pdfStatus);detailHost.append(actions);
+     actions.append(actionHead,actionGrid,pdfStatus);
 
      const pdfResults=document.createElement("div");pdfResults.className="detail-facts pdf-extracted-facts";
      const pdfKeyRows=document.createElement("div");pdfKeyRows.className="pdf-key-rows";
@@ -593,23 +593,23 @@
      // Detailed official API sections follow the first-screen summary and actions.
      const basics=document.createElement("div");basics.className="detail-facts";
      [["총 공급세대",value(d,"TOT_SUPLY_HSHLDCO")+(d.TOT_SUPLY_HSHLDCO?"세대":"")],["입주 예정월",formatDate(d.MVN_PREARNGE_YM)],["당첨자 발표",formatDate(d.PRZWNER_PRESNATN_DE)],["문의처",value(d,"MDHS_TELNO")],["사업주체",value(d,"BSNS_MBY_NM")],["시공사",value(d,"CNSTRCT_ENTRPS_NM")]].forEach(x=>basics.append(fact(x[0],x[1])));
-     detailHost.append(section("01. 단지 기본정보",basics));
+     detailHost.append(section("2. 단지 기본정보",basics));
 
      const dates=document.createElement("div");dates.className="detail-facts";
      [["특별공급",dateRange(d.SPSPLY_RCEPT_BGNDE,d.SPSPLY_RCEPT_ENDDE)],["일반공급",dateRange(d.GNRL_RCEPT_BGNDE||d.RCEPT_BGNDE,d.GNRL_RCEPT_ENDDE||d.RCEPT_ENDDE)],["계약기간",dateRange(d.CNTRCT_CNCLS_BGNDE,d.CNTRCT_CNCLS_ENDDE)]].forEach(x=>dates.append(fact(x[0],x[1])));
-     detailHost.append(section("02. 청약 및 계약 일정",dates));
+     detailHost.append(section("3. 청약 및 계약 일정",dates));
 
      const rulesGrid=document.createElement("div");rulesGrid.className="detail-facts";
      [["주택구분",value(d,"HOUSE_SECD_NM")],["분양구분",value(d,"RENT_SECD_NM")],["공급지역",regionDisplay(value(d,"SUBSCRPT_AREA_CODE_NM"))],["투기과열지구",flagValue(d,"SPECLT_RDN_EARTH_AT")],["분양가상한제",flagValue(d,"PARCPRC_ULS_AT")],["조정대상지역",areaFlagValue(d,"MDAT_TRGET_AREA_SECD")],["공공주택지구",value(d,"PUBLIC_HOUSE_EARTH_AT")],["대규모 택지개발지구",value(d,"LRSCL_BLDLND_AT")],["수도권 내 민영 공공주택지구",value(d,"NPLN_PRVOPR_PUBLIC_HOUSE_AT")],["정비사업 여부",value(d,"IMPRMN_BSNS_AT")],["전매제한·거주의무·재당첨제한","입주자모집공고 PDF 원문 확인 필요"]].forEach(x=>rulesGrid.append(fact(x[0],x[1])));
-     detailHost.append(section("03. 청약 규제 및 자격 확인",rulesGrid));
+     detailHost.append(section("4. 청약 규제 및 자격 확인",rulesGrid));
 
      const rankDates=document.createElement("div");rankDates.className="detail-facts";
      [["1순위 해당지역",formatDate(d.GNRL_RNK1_CRSPAREA_RCEPT_PD)],["1순위 기타지역",formatDate(d.GNRL_RNK1_ETC_AREA_RCPTDE_PD)],["1순위 경기지역",formatDate(d.GNRL_RNK1_ETC_GG_RCPTDE_PD)],["2순위 해당지역",formatDate(d.GNRL_RNK2_CRSPAREA_RCEPT_PD)],["2순위 기타지역",formatDate(d.GNRL_RNK2_ETC_AREA_RCPTDE_PD)],["2순위 경기지역",formatDate(d.GNRL_RNK2_ETC_GG_RCPTDE_PD)]].forEach(x=>rankDates.append(fact(x[0],x[1])));
-     detailHost.append(section("04. 일반공급 순위별 접수일",rankDates));
+     detailHost.append(section("5. 일반공급 순위별 접수일",rankDates));
 
      const modelBody=models.length?modelTable(models):document.createElement("p");
      if(!models.length)modelBody.textContent="주택형별 공급정보가 API에서 제공되지 않았습니다. 공고문 원문을 확인해 주세요.";
-     detailHost.append(section("05. 주택형별 공급 및 분양가",modelBody));
+     detailHost.append(section("6. 주택형별 공급 및 분양가",modelBody));
 
      const note=document.createElement("div");note.className="detail-note";
      note.textContent="주택형별 공급금액은 청약홈 API의 최고가 기준입니다. 공급면적 기준 평당가는 참고용 단순 환산값입니다. 발코니 확장비·유상옵션·납부일정·중도금 대출조건 등은 원문 PDF를 기준으로 확인해야 합니다.";
@@ -619,6 +619,7 @@
      if(url!=="공고문 원문 확인 필요"&&/^https:\/\//i.test(url)){
        const a=document.createElement("a");a.className="button";a.href=url;a.target="_blank";a.rel="noopener noreferrer";a.textContent="분양 홈페이지 열기 ↗";detailHost.append(a);
      }
+     detailHost.append(actions);
      noticeStatus.textContent="1차 공고 분석 완료 · 청약홈 공식 API 데이터 "+(models.length?"및 "+models.length+"개 주택형 정보":"수신");
    }catch(e){
      detailHost.replaceChildren();const msg=document.createElement("p");msg.className="notice-empty";

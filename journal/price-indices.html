@@ -98,7 +98,7 @@ function render(){
  tbody.innerHTML=tableRows.join("");
 }
 async function fetchJson(path,label){
- const response=await fetch(path+"?v=20261220-2",{cache:"no-store"});
+ const response=await fetch(path+"?v=20261226-1",{cache:"no-store"});
  if(!response.ok)throw new Error(label+" 파일을 불러오지 못했습니다. (HTTP "+response.status+")");
  let raw=(await response.text()).replace(/^\uFEFF/,"").trim();
  raw=raw.replace(/\\n\s*$/,"");

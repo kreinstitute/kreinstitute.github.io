@@ -57,7 +57,7 @@ jobs:
             --page-size 1000
 
       - name: Publish verified latest data to the website
-        if: steps.credential.outputs.available == 'true' && inputs.publish == true
+        if: steps.credential.outputs.available == 'true' && (github.event_name != 'workflow_dispatch' || inputs.publish == true)
         run: |
           mkdir -p journal/data/reb
           cp build/reb/summary.json journal/data/reb/latest-summary.json

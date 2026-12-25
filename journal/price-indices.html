@@ -115,15 +115,14 @@ Promise.all([fetchJson("data/reb/latest-data.json","가격지수 원자료"),fet
  const snapshot=[
   row("가격","매매 실거래가격지수",sale?.latest_period||"—",sale?.latest_national_value?fmt(sale.latest_national_value):"자료 없음","지수","기준시점 대비 매매가격 흐름"),
   row("가격","전세 실거래가격지수",jeonse?.latest_period||"—",jeonse?.latest_national_value?fmt(jeonse.latest_national_value):"자료 없음","지수","기준시점 대비 전세가격 흐름"),
-  row("가격","월세 가격지수","—","연결 준비 중","","월세 계약의 가격 흐름","",true),
+  row("가격","월세 가격지수","—","연결 준비 중","","월세 계약의 가격 흐름",true),
   row("거래량", "아파트 매매 신고 건수",saleTrades.contract_month||"—",fmt(saleTrades.transaction_count||0),"건","해당 월 접수된 매매 실거래"),
   row("거래량", "전세 신고 건수",rentTrades.contract_month||"—",fmt(rentTrades.lease_type_counts?.["전세"]||0),"건","전월세 신고 중 전세 계약"),
   row("거래량", "월세 신고 건수",rentTrades.contract_month||"—",fmt(rentTrades.lease_type_counts?.["월세"]||0),"건","전월세 신고 중 월세 계약"),
-  row("수급 심리","매매 매수·매도 수급동향","—","연결 준비 중","","설문상 매수·매도 문의 우위","",true),
-  row("수급 심리","전세 수급동향","—","연결 준비 중","","설문상 전세 수요·공급 균형","",true)
+  row("수급 심리","매매 매수·매도 수급동향","—","연결 준비 중","","설문상 매수·매도 문의 우위",true),
+  row("수급 심리","전세 수급동향","—","연결 준비 중","","설문상 전세 수요·공급 균형",true)
  ].join("");
  document.getElementById("market-snapshot").innerHTML=snapshot;
- const jeonse=summary.series.find(x=>x.series_id==="apt_jeonse_transaction_index");
  if(sale){document.getElementById("sale-latest").textContent=sale.latest_national_value==null?"전국 미확인":fmt(sale.latest_national_value);document.getElementById("sale-period").textContent=(sale.latest_period||"")+(sale.latest_national_unit?" · "+sale.latest_national_unit:"");}
  if(jeonse){document.getElementById("jeonse-latest").textContent=jeonse.latest_national_value==null?"전국 미확인":fmt(jeonse.latest_national_value);document.getElementById("jeonse-period").textContent=(jeonse.latest_period||"")+(jeonse.latest_national_unit?" · "+jeonse.latest_national_unit:"");}
  const regions=[...new Set(rows.map(r=>r.region_path||r.region_name).filter(Boolean))].sort((a,b)=>a==="전국"?-1:b==="전국"?1:a.localeCompare(b,"ko"));

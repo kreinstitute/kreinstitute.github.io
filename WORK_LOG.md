@@ -28,3 +28,5 @@
 - 청약홈 공고를 불러온 뒤 현재 페이지 결과에서 단지명을 입력해 즉시 필터링할 수 있도록 검색창을 추가했습니다.
 - 공고 결과 페이지 이동과 상세 조회는 기존 흐름을 유지하며, 검색 결과가 없을 때 현재 페이지 범위를 안내합니다.
 - 검증: HTML 요소 ID와 JS 입력 필터·결과 안내 연결을 확인했습니다. 사용자 배포 간격 기준에 따라 이번 변경은 배포하지 않고 브랜치에 준비했습니다.
+
+- English announcement page now has the same loaded-page name filter; status and no-match messages follow the page language.

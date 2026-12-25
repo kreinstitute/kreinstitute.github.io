@@ -25,7 +25,7 @@ on:
         type: boolean
 
 permissions:
-  contents: read
+  contents: write
   actions: write
 
 concurrency:
@@ -86,25 +86,12 @@ jobs:
       - name: Refresh official nationwide district code list
         run: |
           python journal/scripts/build_lawd_codes.py --output journal/data/lawd_codes.csv --manifest journal/data/lawd_codes_manifest.json
-      - name: Confirm R2 archive credentials
-        env:
-          R2_ACCOUNT_ID: ${{ secrets.R2_ACCOUNT_ID }}
-          R2_BUCKET: ${{ secrets.R2_BUCKET }}
-          R2_ACCESS_KEY_ID: ${{ secrets.R2_ACCESS_KEY_ID }}
-          R2_SECRET_ACCESS_KEY: ${{ secrets.R2_SECRET_ACCESS_KEY }}
-        run: |
-          if [[ -z "$R2_ACCOUNT_ID" || -z "$R2_BUCKET" || -z "$R2_ACCESS_KEY_ID" || -z "$R2_SECRET_ACCESS_KEY" ]]; then
-            echo "::error::Set R2_ACCOUNT_ID, R2_BUCKET, R2_ACCESS_KEY_ID, and R2_SECRET_ACCESS_KEY before starting historical backfill."
-            exit 1
-          fi
       - name: Backfill and archive selected months
         env:
           DATASET: ${{ steps.range.outputs.dataset }}
           MOLIT_SERVICE_KEY: ${{ inputs.dataset == 'sale' && secrets.MOLIT_SERVICE_KEY || secrets.MOLIT_SERVICE_KEY_RENT }}
-          R2_ACCOUNT_ID: ${{ secrets.R2_ACCOUNT_ID }}
-          R2_BUCKET: ${{ secrets.R2_BUCKET }}
-          R2_ACCESS_KEY_ID: ${{ secrets.R2_ACCESS_KEY_ID }}
-          R2_SECRET_ACCESS_KEY: ${{ secrets.R2_SECRET_ACCESS_KEY }}
+          GITHUB_TOKEN: ${{ github.token }}
+          GITHUB_REPOSITORY: ${{ github.repository }}
         run: |
           while IFS= read -r MONTH; do
             [[ -z "$MONTH" ]] && continue
@@ -120,7 +107,8 @@ jobs:
               CSV="build/molit-rent/processed/molit_apt_rent_${MONTH}.csv"
               SUMMARY="build/molit-rent/processed/summary.json"
             fi
-            python journal/scripts/archive_molit_to_r2.py --dataset "$DATASET" --month "$MONTH" --csv "$CSV" --summary "$SUMMARY"
+            if [[ "$DATASET" == "sale" ]]; then INDEX=journal/data/molit/archive-index.json; else INDEX=journal/data/molit-rent/archive-index.json; fi
+            python journal/scripts/archive_molit_to_github_release.py --dataset "$DATASET" --month "$MONTH" --csv "$CSV" --summary "$SUMMARY" --index "$INDEX"
             echo "::endgroup::"
           done < /tmp/krei-months.txt
       - name: Queue next 3-month batch

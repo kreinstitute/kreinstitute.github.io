@@ -8,3 +8,11 @@
 - Removed the redundant backfill workflow draft after checking that the repository already has a range-based historical backfill workflow.
 - Verification: fetched and reviewed the updated `AGENTS.md` on the feature branch. No application code, production deployment, or workflow run was changed or started.
 - Review: [PR #118](https://github.com/kreinstitute/kreinstitute.github.io/pull/118) (open, not merged).
+
+## 2026-12-22 — Move historical CSV archive to GitHub Releases
+
+- Replaced the journal archive listing with static JSON indexes and direct public Release asset downloads.
+- Added a verified gzip uploader that publishes CSV, summary and manifest assets, checks GitHub SHA-256 digests, and refuses to overwrite different existing data.
+- Updated monthly and backfill workflows to use GitHub Releases without R2 credentials. No historical workflow was dispatched and no production deployment was started.
+- Verification: source changes staged for PR review. Local Python execution is unavailable in this environment because the macOS Python stub requires Xcode Command Line Tools; workflow CI must validate syntax and behavior.
+- Cost note: repository is public; GitHub documents public Release assets as free, with up to 1,000 assets per release and each asset under 2 GiB. Standard GitHub-hosted Actions usage is free for public repositories.

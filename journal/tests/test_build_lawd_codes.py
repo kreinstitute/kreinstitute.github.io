@@ -74,6 +74,36 @@ class BuildLawdCodesTests(unittest.TestCase):
                 build_lawd_codes.http_get("https://example.test/data")
         self.assertEqual(mocked.call_count, 1)
 
+    def run_main_with_portal_down(self, directory, *extra, count=1, age_days=1):
+        import json
+        from datetime import datetime, timedelta, timezone
+        from unittest.mock import patch
+        import build_lawd_codes
+        output, manifest = Path(directory) / "codes.csv", Path(directory) / "manifest.json"
+        output.write_text("lawd_cd,region_name\n11110,서울특별시 종로구\n", encoding="utf-8")
+        retrieved = datetime.now(timezone.utc) - timedelta(days=age_days)
+        manifest.write_text(json.dumps({"retrieved_at_utc": retrieved.isoformat(), "lawd_code_count": count}), encoding="utf-8")
+        before = output.read_bytes(), manifest.read_bytes()
+        argv = ["build_lawd_codes.py", "--output", str(output), "--manifest", str(manifest), *extra]
+        error = build_lawd_codes.PortalUnavailableError("timed out")
+        with patch.object(sys, "argv", argv), patch("build_lawd_codes.http_get", side_effect=error):
+            build_lawd_codes.main()
+        self.assertEqual((output.read_bytes(), manifest.read_bytes()), before)
+
+    def test_portal_outage_keeps_recent_verified_list(self):
+        import tempfile
+        with tempfile.TemporaryDirectory() as directory:
+            self.run_main_with_portal_down(directory, "--fallback-max-age-days", "30")
+
+    def test_portal_outage_fails_without_usable_list(self):
+        import tempfile
+        cases = (([], {}), (["--fallback-max-age-days", "30"], {"age_days": 31}),
+                 (["--fallback-max-age-days", "30"], {"count": 2}))
+        for extra, options in cases:
+            with self.subTest(extra=extra, options=options), tempfile.TemporaryDirectory() as directory:
+                with self.assertRaises(RuntimeError):
+                    self.run_main_with_portal_down(directory, *extra, **options)
+
 
 if __name__ == "__main__":
     unittest.main()

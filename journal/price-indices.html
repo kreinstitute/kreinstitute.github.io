@@ -61,7 +61,7 @@
 document.getElementById("year").textContent=new Date().getFullYear();
 const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const fmt=n=>new Intl.NumberFormat("ko-KR",{maximumFractionDigits:2}).format(Number(n));
-const monthLabel=m=>/^\\d{6}$/.test(String(m||""))?String(m).slice(0,4)+"-"+String(m).slice(4,6):"—";
+const monthLabel=m=>/^\d{6}$/.test(String(m||""))?String(m).slice(0,4)+"-"+String(m).slice(4,6):"—";
 const seriesInfo={
  "apt_sale_transaction_index":{name:"아파트 매매 실거래가격지수",target:"sale"},
  "apt_jeonse_transaction_index":{name:"아파트 전세 실거래가격지수",target:"jeonse"}

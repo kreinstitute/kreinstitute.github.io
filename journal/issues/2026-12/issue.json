@@ -9,11 +9,12 @@
   "as_of": "2026-12-15",
   "title": "2026년 11월 전국 아파트 전월세 계약 데이터 리포트",
   "title_lines": [
-    "2026년 11월 전국 아파트",
-    "전월세 계약 데이터 리포트"
+    "2026년 11월",
+    "전국 아파트 전월세",
+    "계약 데이터 리포트"
   ],
   "title_en": "November 2026 National Apartment Rental Contract Data Report",
-  "summary": "국토교통부 계약월 기준 자료 73,080건을 정리했습니다. 전국 수집 범위, 전세·월세 구성, 지역별 분포와 계약금액의 단면을 확인할 수 있습니다.",
+  "summary": "국토교통부 계약월 기준 자료 73,080건을 분석했다. 전국 수집 범위와 전세·월세 구성, 지역별 분포, 계약금액의 특성을 정리한다.",
   "summary_en": "This pilot report summarises 73,080 records grouped by contract month from the Ministry of Land, Infrastructure and Transport.",
   "legacy_page": true,
   "pdf": "KREI-JOURNAL-2026-12.pdf",

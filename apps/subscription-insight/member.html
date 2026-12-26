@@ -1,6 +1,26 @@
 <!doctype html>
-<html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#14283f"><meta name="description" content="KREI 청약 인사이트 준회원 가입 및 로그인"><title>준회원 가입·로그인 | KREI 청약 인사이트</title><link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;600;700;800&family=Playfair+Display:wght@600;700&display=swap" rel="stylesheet"><link rel="stylesheet" href="./app.css"><script defer src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script><script defer src="./member.js"></script><script defer src="./site-menu.js"></script></head>
-<body><div class="topline"></div><header class="header"><a class="brand" href="./"><span class="mark">K<span>R</span>I</span><span><b>청약 인사이트</b><small>KREI 청약 정보 분석</small></span></a><a class="pill header-home-link" href="./" aria-label="청약 인사이트로 돌아가기">← 청약 인사이트</a><a class="pill header-member-link" href="https://kreinstitute.github.io/">연구회 홈</a></header>
+<html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#14283f"><meta name="description" content="KREI 청약 인사이트 준회원 가입 및 로그인"><title>준회원 가입·로그인 | KREI 청약 인사이트</title><link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;600;700;800&family=Playfair+Display:wght@700&display=swap" rel="stylesheet"><link rel="stylesheet" href="./app.css"><link rel="stylesheet" href="./site-header.css"><script defer src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script><script defer src="./member.js"></script><script defer src="./site-menu.js" data-home="https://kreinstitute.github.io"></script></head>
+<body><div class="topline"></div><header class="site-header">
+    <div class="container header-inner">
+      <a class="brand" href="https://kreinstitute.github.io/" aria-label="한국부동산투자연구회 홈">
+        <span class="brand-mark">K<span>R</span>I</span>
+        <span class="brand-copy">
+          <strong>한국부동산투자연구회</strong>
+          <small>KOREA REAL ESTATE INVESTMENT RESEARCH INSTITUTE</small>
+        </span>
+      </a>
+      <button class="menu-toggle" type="button" aria-label="메뉴 열기" aria-expanded="false">
+        <span></span><span></span><span></span>
+      </button>
+      <nav class="main-nav" aria-label="주요 메뉴">
+        <details class="nav-group" name="krei-navigation"><summary>연구회 소개<span class="nav-chevron" aria-hidden="true"></span></summary><div class="nav-panel"><a href="https://kreinstitute.github.io/#about">연구회 소개</a><a href="https://kreinstitute.github.io/#research">연구 분야</a><a href="https://kreinstitute.github.io/#activities">주요 활동</a><a href="https://kreinstitute.github.io/#contact">문의하기</a></div></details>
+        <details class="nav-group" name="krei-navigation"><summary>연구·자료<span class="nav-chevron" aria-hidden="true"></span></summary><div class="nav-panel"><a href="https://kreinstitute.github.io/#notices">공지사항</a><a href="https://kreinstitute.github.io/#library">연구자료실</a><a href="https://kreinstitute.github.io/#columns">인사이트·칼럼</a></div></details>
+        <details class="nav-group" name="krei-navigation"><summary>부동산 데이터<span class="nav-chevron" aria-hidden="true"></span></summary><div class="nav-panel"><a href="https://krei-subscription-insight.vercel.app/">청약 인사이트</a><a href="https://krei-subscription-insight.vercel.app/planner.html">내 집 마련 설계</a><a href="https://krei-subscription-insight.vercel.app/map.html">부동산 지도·투자 계산기</a><a href="https://kreinstitute.github.io/market-insight/">지역별 시장동향</a><a href="https://kreinstitute.github.io/journal/price-indices.html">아파트 가격지수</a><a href="https://kreinstitute.github.io/journal/data-pipeline.html">데이터 수집 현황</a><a href="https://kreinstitute.github.io/journal/data-sources.html">데이터 출처 안내</a></div></details>
+        <details class="nav-group" name="krei-navigation"><summary>간행물<span class="nav-chevron" aria-hidden="true"></span></summary><div class="nav-panel"><a href="https://kreinstitute.github.io/journal/">KREI 저널</a><a href="https://kreinstitute.github.io/journal/#archive">지난 호 보기</a></div></details>
+        <details class="nav-group" name="krei-navigation"><summary>회원·참여<span class="nav-chevron" aria-hidden="true"></span></summary><div class="nav-panel"><a href="https://krei-subscription-insight.vercel.app/member.html">회원가입·로그인</a><a href="https://kreinstitute.github.io/#membership">회원 안내</a></div></details>
+      </nav>
+    </div>
+  </header>
 <main><section class="section divider" id="member">
  <div class="heading"><div><p class="eyebrow">01 / KREI 회원</p><h2>회원가입 · 나의 청약정보</h2></div><p>무료 준회원으로 가입하고 내 청약 조건과 가점·자금 정보를<br>안전하게 저장해 언제든 다시 불러오세요.</p></div>
  <div class="member-intro-grid">

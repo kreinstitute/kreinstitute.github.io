@@ -1,0 +1,88 @@
+name: Recollect MOLIT Month After Reporting Deadline
+# Contracts are reported within 30 days, so the copy collected on the 10th of the next month misses late reports.
+# This collects the month again once its deadline has passed and stores it beside the original.
+
+on:
+  schedule:
+    # 03:00 KST on the 12th; collect the month before last.
+    - cron: "0 18 11 * *"
+  workflow_dispatch:
+    inputs:
+      month:
+        description: "Contract month (YYYYMM); leave blank to use the month before last"
+        required: false
+        default: ""
+
+permissions:
+  contents: write
+
+concurrency:
+  group: recollect-closed-month
+  cancel-in-progress: false
+
+jobs:
+  recollect:
+    runs-on: ubuntu-latest
+    timeout-minutes: 180
+    strategy:
+      fail-fast: false
+      max-parallel: 1
+      matrix:
+        dataset: [sale, rent]
+    env:
+      MOLIT_SERVICE_KEY: ${{ matrix.dataset == 'sale' && secrets.MOLIT_SERVICE_KEY || secrets.MOLIT_SERVICE_KEY_RENT }}
+      GITHUB_TOKEN: ${{ github.token }}
+      DATASET: ${{ matrix.dataset }}
+      NAME: ${{ matrix.dataset == 'sale' && 'trade' || 'rent' }}
+      DATA: ${{ matrix.dataset == 'sale' && 'journal/data/molit' || 'journal/data/molit-rent' }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Select the closed month
+        env:
+          INPUT_MONTH: ${{ inputs.month }}
+        run: |
+          CLOSED="$(date -u -d "$(date -u +%Y-%m-01) -2 months" +%Y%m)"
+          MONTH="${INPUT_MONTH:-$CLOSED}"
+          if [[ ! "$MONTH" =~ ^20[0-9]{2}(0[1-9]|1[0-2])$ || "$MONTH" > "$CLOSED" ]]; then
+            echo "Month must be YYYYMM and past its reporting deadline (up to $CLOSED)"
+            exit 1
+          fi
+          echo "MONTH=$MONTH" >> "$GITHUB_ENV"
+          echo "REVISION=$(TZ=Asia/Seoul date +%Y%m%d)" >> "$GITHUB_ENV"
+      - name: Collect again
+        run: |
+          for attempt in 1 2 3; do
+            if python "journal/scripts/fetch_molit_apt_${NAME}.py" --month "$MONTH" --codes journal/data/lawd_codes.csv --output-dir build/raw --workers 2; then break; fi
+            if [[ "$attempt" -eq 3 ]]; then echo "Could not collect $MONTH after three attempts."; exit 1; fi
+            sleep 600
+          done
+          python "journal/scripts/parse_molit_apt_${NAME}.py" --input-dir "build/raw/$MONTH" --output-dir build/processed
+      - name: Store beside the original
+        run: |
+          python journal/scripts/archive_molit_to_github_release.py --dataset "$DATASET" --month "$MONTH" --revision "$REVISION" \
+            --csv "build/processed/molit_apt_${NAME}_${MONTH}.csv" --summary build/processed/summary.json \
+            --previous-summary "$DATA/monthly/${MONTH}-summary.json" --index "$DATA/archive-index.json"
+      - name: Publish index, summary and chart data
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          for attempt in 1 2 3; do
+            git fetch origin main
+            git reset --hard FETCH_HEAD
+            python journal/scripts/archive_molit_to_github_release.py --adopt-existing --dataset "$DATASET" --month "$MONTH" --revision "$REVISION" --index "$DATA/archive-index.json"
+            mkdir -p "$DATA/monthly"
+            cp build/processed/summary.json "$DATA/monthly/${MONTH}-summary.json"
+            python journal/scripts/build_market_series.py --codes journal/data/lawd_codes.csv --output-dir journal/data/market-series "--${DATASET}-summary" build/processed/summary.json
+            git add "$DATA/archive-index.json" "$DATA/monthly/${MONTH}-summary.json" journal/data/market-series
+            if git diff --cached --quiet; then echo "Already current."; exit 0; fi
+            git commit -m "Update ${DATASET} ${MONTH} after its reporting deadline"
+            if git push origin HEAD:main; then exit 0; fi
+            sleep 3
+          done
+          echo "Could not publish after three attempts."
+          exit 1

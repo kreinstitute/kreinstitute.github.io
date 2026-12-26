@@ -149,7 +149,11 @@ jobs:
           local = json.loads(Path(sys.argv[2]).read_text(encoding="utf-8"))
           remote = json.loads(index_path.read_text(encoding="utf-8"))
           by_month = {str(item["month"]): item for item in remote.get("months", [])}
-          by_month.update({str(item["month"]): item for item in local.get("months", [])})
+          for item in local.get("months", []):
+              key = str(item["month"])
+              # Keep a corrected copy that was published while this batch was running.
+              if str(item.get("revision", "")) >= str(by_month.get(key, {}).get("revision", "")):
+                  by_month[key] = item
           months = [by_month[key] for key in sorted(by_month, reverse=True)]
           merged = dict(remote)
           merged["dataset"] = local.get("dataset", remote.get("dataset"))

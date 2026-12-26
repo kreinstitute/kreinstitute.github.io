@@ -1,0 +1,50 @@
+name: Build KREI Journal Monthly Figures
+# Computes the figures and chart definitions for the next issue. Text stays with the editors; nothing is published as an issue.
+
+on:
+  schedule:
+    # 05:00 KST on the 21st, after the price index is collected on the 20th.
+    - cron: "0 20 20 * *"
+  workflow_dispatch:
+    inputs:
+      issue:
+        description: "Issue month (YYYY-MM); leave blank for next month"
+        required: false
+        default: ""
+
+permissions:
+  contents: write
+
+concurrency:
+  group: build-monthly-review
+  cancel-in-progress: false
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Build and publish
+        env:
+          ISSUE: ${{ inputs.issue }}
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          for attempt in 1 2 3; do
+            git fetch origin main
+            git reset --hard FETCH_HEAD
+            python journal/scripts/build_monthly_review.py ${ISSUE:+--issue "$ISSUE"}
+            git add journal/data/monthly-review
+            if git diff --cached --quiet; then echo "Already current."; exit 0; fi
+            git commit -m "Update KREI JOURNAL monthly figures"
+            if git push origin HEAD:main; then exit 0; fi
+            sleep 3
+          done
+          echo "Could not publish after three attempts."
+          exit 1

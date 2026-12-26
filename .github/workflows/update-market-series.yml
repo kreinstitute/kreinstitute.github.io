@@ -1,0 +1,53 @@
+name: Update Regional Market Trend Data
+# Refreshes the chart on /market-insight/: new monthly transactions, population and move-in schedules.
+
+on:
+  schedule:
+    # 05:30 KST every Monday
+    - cron: "30 20 * * 0"
+  workflow_run:
+    workflows: ["Download MOLIT Apartment Rent Data", "Download MOLIT Apartment Sale Data"]
+    types: [completed]
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: update-market-series
+  cancel-in-progress: false
+
+jobs:
+  update:
+    if: github.event_name != 'workflow_run' || github.event.workflow_run.conclusion == 'success'
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Rebuild and publish
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          build() { python journal/scripts/build_market_series.py --codes journal/data/lawd_codes.csv --output-dir journal/data/market-series "$@"; }
+          for attempt in 1 2 3; do
+            git fetch origin main
+            git reset --hard FETCH_HEAD
+            build --sale-summary journal/data/molit/latest-summary.json --rent-summary journal/data/molit-rent/latest-summary.json \
+              --archive-index journal/data/molit/archive-index.json journal/data/molit-rent/archive-index.json
+            # Each outside source is optional: a failure keeps the previous figures.
+            build --population-months 3 || echo "::warning::Population was not updated."
+            build --movein --dongs journal/data/market-series-dongs.json || echo "::warning::Move-in schedules were not updated."
+            git add journal/data/market-series
+            if git diff --cached --quiet; then echo "Already current."; exit 0; fi
+            git commit -m "Update regional market trend data"
+            if git push origin HEAD:main; then exit 0; fi
+            sleep 3
+          done
+          echo "Could not publish after three attempts."
+          exit 1

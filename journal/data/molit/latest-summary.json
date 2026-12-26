@@ -12,35 +12,35 @@
     "no_data": 20
   },
   "xml_page_count": 250,
-  "transaction_count": 34393,
-  "rows_with_cdealType_O": 883,
-  "rows_with_blank_cdealType": 33510,
+  "transaction_count": 34900,
+  "rows_with_cdealType_O": 968,
+  "rows_with_blank_cdealType": 33932,
   "province_transaction_counts": {
-    "강원특별자치도": 1042,
-    "경기도": 11083,
-    "경상남도": 2406,
-    "경상북도": 1395,
-    "대구광역시": 1407,
-    "대전광역시": 1252,
-    "부산광역시": 2292,
-    "서울특별시": 3591,
+    "강원특별자치도": 1059,
+    "경기도": 11253,
+    "경상남도": 2434,
+    "경상북도": 1411,
+    "대구광역시": 1420,
+    "대전광역시": 1266,
+    "부산광역시": 2312,
+    "서울특별시": 3730,
     "세종특별자치시": 536,
-    "울산광역시": 797,
-    "인천광역시": 2127,
-    "전남광주통합특별시": 2095,
-    "전북특별자치도": 1195,
-    "제주특별자치도": 161,
-    "충청남도": 1665,
-    "충청북도": 1349
+    "울산광역시": 804,
+    "인천광역시": 2151,
+    "전남광주통합특별시": 2120,
+    "전북특별자치도": 1206,
+    "제주특별자치도": 162,
+    "충청남도": 1679,
+    "충청북도": 1357
   },
   "district_transaction_counts": [
     {
       "lawd_cd": "11110",
       "region_name": "서울특별시 종로구",
       "status": "collected",
-      "transaction_rows": 22,
-      "price_sample_count": 21,
-      "median_price_per_sqm_10k_krw": 1314.57
+      "transaction_rows": 23,
+      "price_sample_count": 22,
+      "median_price_per_sqm_10k_krw": 1330.03
     },
     {
       "lawd_cd": "11140",
@@ -54,265 +54,265 @@
       "lawd_cd": "11170",
       "region_name": "서울특별시 용산구",
       "status": "collected",
-      "transaction_rows": 44,
-      "price_sample_count": 44,
-      "median_price_per_sqm_10k_krw": 2514.37
+      "transaction_rows": 46,
+      "price_sample_count": 46,
+      "median_price_per_sqm_10k_krw": 2577.18
     },
     {
       "lawd_cd": "11200",
       "region_name": "서울특별시 성동구",
       "status": "collected",
-      "transaction_rows": 133,
-      "price_sample_count": 133,
+      "transaction_rows": 137,
+      "price_sample_count": 137,
       "median_price_per_sqm_10k_krw": 1864.27
     },
     {
       "lawd_cd": "11215",
       "region_name": "서울특별시 광진구",
       "status": "collected",
-      "transaction_rows": 37,
-      "price_sample_count": 37,
+      "transaction_rows": 40,
+      "price_sample_count": 39,
       "median_price_per_sqm_10k_krw": 2087.56
     },
     {
       "lawd_cd": "11230",
       "region_name": "서울특별시 동대문구",
       "status": "collected",
-      "transaction_rows": 170,
-      "price_sample_count": 166,
-      "median_price_per_sqm_10k_krw": 1408.36
+      "transaction_rows": 176,
+      "price_sample_count": 172,
+      "median_price_per_sqm_10k_krw": 1451.41
     },
     {
       "lawd_cd": "11260",
       "region_name": "서울특별시 중랑구",
       "status": "collected",
-      "transaction_rows": 119,
-      "price_sample_count": 118,
-      "median_price_per_sqm_10k_krw": 1016.33
+      "transaction_rows": 129,
+      "price_sample_count": 128,
+      "median_price_per_sqm_10k_krw": 1017.3
     },
     {
       "lawd_cd": "11290",
       "region_name": "서울특별시 성북구",
       "status": "collected",
-      "transaction_rows": 195,
-      "price_sample_count": 193,
-      "median_price_per_sqm_10k_krw": 1437.93
+      "transaction_rows": 202,
+      "price_sample_count": 200,
+      "median_price_per_sqm_10k_krw": 1433.93
     },
     {
       "lawd_cd": "11305",
       "region_name": "서울특별시 강북구",
       "status": "collected",
-      "transaction_rows": 94,
-      "price_sample_count": 92,
-      "median_price_per_sqm_10k_krw": 1086.8
+      "transaction_rows": 96,
+      "price_sample_count": 94,
+      "median_price_per_sqm_10k_krw": 1101.76
     },
     {
       "lawd_cd": "11320",
       "region_name": "서울특별시 도봉구",
       "status": "collected",
-      "transaction_rows": 145,
-      "price_sample_count": 141,
-      "median_price_per_sqm_10k_krw": 823.91
+      "transaction_rows": 150,
+      "price_sample_count": 146,
+      "median_price_per_sqm_10k_krw": 821.07
     },
     {
       "lawd_cd": "11350",
       "region_name": "서울특별시 노원구",
       "status": "collected",
-      "transaction_rows": 438,
-      "price_sample_count": 433,
-      "median_price_per_sqm_10k_krw": 1219.51
+      "transaction_rows": 450,
+      "price_sample_count": 444,
+      "median_price_per_sqm_10k_krw": 1219.78
     },
     {
       "lawd_cd": "11380",
       "region_name": "서울특별시 은평구",
       "status": "collected",
-      "transaction_rows": 206,
-      "price_sample_count": 205,
-      "median_price_per_sqm_10k_krw": 1140.41
+      "transaction_rows": 216,
+      "price_sample_count": 214,
+      "median_price_per_sqm_10k_krw": 1160.05
     },
     {
       "lawd_cd": "11410",
       "region_name": "서울특별시 서대문구",
       "status": "collected",
-      "transaction_rows": 141,
-      "price_sample_count": 141,
-      "median_price_per_sqm_10k_krw": 1513.02
+      "transaction_rows": 143,
+      "price_sample_count": 143,
+      "median_price_per_sqm_10k_krw": 1506.27
     },
     {
       "lawd_cd": "11440",
       "region_name": "서울특별시 마포구",
       "status": "collected",
-      "transaction_rows": 95,
-      "price_sample_count": 95,
-      "median_price_per_sqm_10k_krw": 2009.61
+      "transaction_rows": 103,
+      "price_sample_count": 102,
+      "median_price_per_sqm_10k_krw": 2009.77
     },
     {
       "lawd_cd": "11470",
       "region_name": "서울특별시 양천구",
       "status": "collected",
-      "transaction_rows": 133,
-      "price_sample_count": 131,
-      "median_price_per_sqm_10k_krw": 1612.14
+      "transaction_rows": 137,
+      "price_sample_count": 134,
+      "median_price_per_sqm_10k_krw": 1619.33
     },
     {
       "lawd_cd": "11500",
       "region_name": "서울특별시 강서구",
       "status": "collected",
-      "transaction_rows": 290,
-      "price_sample_count": 282,
-      "median_price_per_sqm_10k_krw": 1500.31
+      "transaction_rows": 297,
+      "price_sample_count": 289,
+      "median_price_per_sqm_10k_krw": 1502.0
     },
     {
       "lawd_cd": "11530",
       "region_name": "서울특별시 구로구",
       "status": "collected",
-      "transaction_rows": 167,
-      "price_sample_count": 167,
+      "transaction_rows": 171,
+      "price_sample_count": 171,
       "median_price_per_sqm_10k_krw": 1118.21
     },
     {
       "lawd_cd": "11545",
       "region_name": "서울특별시 금천구",
       "status": "collected",
-      "transaction_rows": 85,
-      "price_sample_count": 84,
-      "median_price_per_sqm_10k_krw": 847.98
+      "transaction_rows": 88,
+      "price_sample_count": 87,
+      "median_price_per_sqm_10k_krw": 849.54
     },
     {
       "lawd_cd": "11560",
       "region_name": "서울특별시 영등포구",
       "status": "collected",
-      "transaction_rows": 130,
-      "price_sample_count": 126,
-      "median_price_per_sqm_10k_krw": 1844.37
+      "transaction_rows": 136,
+      "price_sample_count": 132,
+      "median_price_per_sqm_10k_krw": 1851.74
     },
     {
       "lawd_cd": "11590",
       "region_name": "서울특별시 동작구",
       "status": "collected",
-      "transaction_rows": 71,
-      "price_sample_count": 70,
-      "median_price_per_sqm_10k_krw": 2002.43
+      "transaction_rows": 73,
+      "price_sample_count": 72,
+      "median_price_per_sqm_10k_krw": 1976.31
     },
     {
       "lawd_cd": "11620",
       "region_name": "서울특별시 관악구",
       "status": "collected",
-      "transaction_rows": 118,
-      "price_sample_count": 112,
-      "median_price_per_sqm_10k_krw": 1101.22
+      "transaction_rows": 120,
+      "price_sample_count": 113,
+      "median_price_per_sqm_10k_krw": 1094.89
     },
     {
       "lawd_cd": "11650",
       "region_name": "서울특별시 서초구",
       "status": "collected",
-      "transaction_rows": 104,
-      "price_sample_count": 102,
-      "median_price_per_sqm_10k_krw": 2507.25
+      "transaction_rows": 115,
+      "price_sample_count": 113,
+      "median_price_per_sqm_10k_krw": 2410.26
     },
     {
       "lawd_cd": "11680",
       "region_name": "서울특별시 강남구",
       "status": "collected",
-      "transaction_rows": 167,
-      "price_sample_count": 158,
-      "median_price_per_sqm_10k_krw": 4001.16
+      "transaction_rows": 178,
+      "price_sample_count": 169,
+      "median_price_per_sqm_10k_krw": 4002.24
     },
     {
       "lawd_cd": "11710",
       "region_name": "서울특별시 송파구",
       "status": "collected",
-      "transaction_rows": 202,
-      "price_sample_count": 197,
-      "median_price_per_sqm_10k_krw": 2825.0
+      "transaction_rows": 213,
+      "price_sample_count": 207,
+      "median_price_per_sqm_10k_krw": 2918.13
     },
     {
       "lawd_cd": "11740",
       "region_name": "서울특별시 강동구",
       "status": "collected",
-      "transaction_rows": 238,
-      "price_sample_count": 233,
-      "median_price_per_sqm_10k_krw": 1723.94
+      "transaction_rows": 244,
+      "price_sample_count": 239,
+      "median_price_per_sqm_10k_krw": 1725.56
     },
     {
       "lawd_cd": "12110",
       "region_name": "전남광주통합특별시 목포시",
       "status": "collected",
-      "transaction_rows": 181,
-      "price_sample_count": 177,
-      "median_price_per_sqm_10k_krw": 203.7
+      "transaction_rows": 182,
+      "price_sample_count": 178,
+      "median_price_per_sqm_10k_krw": 203.72
     },
     {
       "lawd_cd": "12130",
       "region_name": "전남광주통합특별시 여수시",
       "status": "collected",
-      "transaction_rows": 109,
-      "price_sample_count": 105,
-      "median_price_per_sqm_10k_krw": 238.99
+      "transaction_rows": 110,
+      "price_sample_count": 106,
+      "median_price_per_sqm_10k_krw": 237.22
     },
     {
       "lawd_cd": "12150",
       "region_name": "전남광주통합특별시 순천시",
       "status": "collected",
-      "transaction_rows": 264,
-      "price_sample_count": 259,
-      "median_price_per_sqm_10k_krw": 261.38
+      "transaction_rows": 267,
+      "price_sample_count": 262,
+      "median_price_per_sqm_10k_krw": 259.27
     },
     {
       "lawd_cd": "12170",
       "region_name": "전남광주통합특별시 나주시",
       "status": "collected",
-      "transaction_rows": 83,
-      "price_sample_count": 82,
-      "median_price_per_sqm_10k_krw": 329.18
+      "transaction_rows": 86,
+      "price_sample_count": 85,
+      "median_price_per_sqm_10k_krw": 341.19
     },
     {
       "lawd_cd": "12190",
       "region_name": "전남광주통합특별시 광양시",
       "status": "collected",
-      "transaction_rows": 139,
-      "price_sample_count": 136,
-      "median_price_per_sqm_10k_krw": 151.54
+      "transaction_rows": 140,
+      "price_sample_count": 137,
+      "median_price_per_sqm_10k_krw": 153.07
     },
     {
       "lawd_cd": "12210",
       "region_name": "전남광주통합특별시 동구",
       "status": "collected",
-      "transaction_rows": 88,
-      "price_sample_count": 85,
-      "median_price_per_sqm_10k_krw": 529.63
+      "transaction_rows": 90,
+      "price_sample_count": 86,
+      "median_price_per_sqm_10k_krw": 535.52
     },
     {
       "lawd_cd": "12240",
       "region_name": "전남광주통합특별시 서구",
       "status": "collected",
-      "transaction_rows": 211,
-      "price_sample_count": 207,
+      "transaction_rows": 213,
+      "price_sample_count": 209,
       "median_price_per_sqm_10k_krw": 325.33
     },
     {
       "lawd_cd": "12270",
       "region_name": "전남광주통합특별시 남구",
       "status": "collected",
-      "transaction_rows": 147,
-      "price_sample_count": 143,
-      "median_price_per_sqm_10k_krw": 405.6
+      "transaction_rows": 149,
+      "price_sample_count": 145,
+      "median_price_per_sqm_10k_krw": 405.42
     },
     {
       "lawd_cd": "12300",
       "region_name": "전남광주통합특별시 북구",
       "status": "collected",
-      "transaction_rows": 336,
-      "price_sample_count": 329,
+      "transaction_rows": 340,
+      "price_sample_count": 331,
       "median_price_per_sqm_10k_krw": 289.78
     },
     {
       "lawd_cd": "12330",
       "region_name": "전남광주통합특별시 광산구",
       "status": "collected",
-      "transaction_rows": 316,
-      "price_sample_count": 301,
-      "median_price_per_sqm_10k_krw": 342.03
+      "transaction_rows": 320,
+      "price_sample_count": 304,
+      "median_price_per_sqm_10k_krw": 341.2
     },
     {
       "lawd_cd": "12710",
@@ -398,9 +398,9 @@
       "lawd_cd": "12810",
       "region_name": "전남광주통합특별시 무안군",
       "status": "collected",
-      "transaction_rows": 86,
-      "price_sample_count": 84,
-      "median_price_per_sqm_10k_krw": 366.4
+      "transaction_rows": 88,
+      "price_sample_count": 86,
+      "median_price_per_sqm_10k_krw": 365.51
     },
     {
       "lawd_cd": "12820",
@@ -454,9 +454,9 @@
       "lawd_cd": "26110",
       "region_name": "부산광역시 중구",
       "status": "collected",
-      "transaction_rows": 9,
-      "price_sample_count": 9,
-      "median_price_per_sqm_10k_krw": 282.49
+      "transaction_rows": 10,
+      "price_sample_count": 10,
+      "median_price_per_sqm_10k_krw": 276.9
     },
     {
       "lawd_cd": "26140",
@@ -470,49 +470,49 @@
       "lawd_cd": "26170",
       "region_name": "부산광역시 동구",
       "status": "collected",
-      "transaction_rows": 33,
-      "price_sample_count": 32,
-      "median_price_per_sqm_10k_krw": 423.48
+      "transaction_rows": 34,
+      "price_sample_count": 33,
+      "median_price_per_sqm_10k_krw": 428.68
     },
     {
       "lawd_cd": "26200",
       "region_name": "부산광역시 영도구",
       "status": "collected",
-      "transaction_rows": 49,
-      "price_sample_count": 47,
-      "median_price_per_sqm_10k_krw": 256.38
+      "transaction_rows": 51,
+      "price_sample_count": 49,
+      "median_price_per_sqm_10k_krw": 252.64
     },
     {
       "lawd_cd": "26230",
       "region_name": "부산광역시 부산진구",
       "status": "collected",
-      "transaction_rows": 334,
-      "price_sample_count": 328,
-      "median_price_per_sqm_10k_krw": 506.6
+      "transaction_rows": 338,
+      "price_sample_count": 331,
+      "median_price_per_sqm_10k_krw": 510.52
     },
     {
       "lawd_cd": "26260",
       "region_name": "부산광역시 동래구",
       "status": "collected",
-      "transaction_rows": 209,
-      "price_sample_count": 202,
-      "median_price_per_sqm_10k_krw": 573.79
+      "transaction_rows": 211,
+      "price_sample_count": 204,
+      "median_price_per_sqm_10k_krw": 565.07
     },
     {
       "lawd_cd": "26290",
       "region_name": "부산광역시 남구",
       "status": "collected",
-      "transaction_rows": 197,
-      "price_sample_count": 195,
-      "median_price_per_sqm_10k_krw": 588.6
+      "transaction_rows": 201,
+      "price_sample_count": 198,
+      "median_price_per_sqm_10k_krw": 588.81
     },
     {
       "lawd_cd": "26320",
       "region_name": "부산광역시 북구",
       "status": "collected",
-      "transaction_rows": 215,
-      "price_sample_count": 212,
-      "median_price_per_sqm_10k_krw": 390.7
+      "transaction_rows": 217,
+      "price_sample_count": 213,
+      "median_price_per_sqm_10k_krw": 391.3
     },
     {
       "lawd_cd": "26350",
@@ -520,7 +520,7 @@
       "status": "collected",
       "transaction_rows": 272,
       "price_sample_count": 265,
-      "median_price_per_sqm_10k_krw": 594.68
+      "median_price_per_sqm_10k_krw": 611.92
     },
     {
       "lawd_cd": "26380",
@@ -534,41 +534,41 @@
       "lawd_cd": "26410",
       "region_name": "부산광역시 금정구",
       "status": "collected",
-      "transaction_rows": 143,
-      "price_sample_count": 139,
-      "median_price_per_sqm_10k_krw": 417.92
+      "transaction_rows": 142,
+      "price_sample_count": 138,
+      "median_price_per_sqm_10k_krw": 420.23
     },
     {
       "lawd_cd": "26440",
       "region_name": "부산광역시 강서구",
       "status": "collected",
-      "transaction_rows": 102,
-      "price_sample_count": 99,
-      "median_price_per_sqm_10k_krw": 487.93
+      "transaction_rows": 103,
+      "price_sample_count": 100,
+      "median_price_per_sqm_10k_krw": 485.69
     },
     {
       "lawd_cd": "26470",
       "region_name": "부산광역시 연제구",
       "status": "collected",
-      "transaction_rows": 189,
-      "price_sample_count": 187,
-      "median_price_per_sqm_10k_krw": 612.83
+      "transaction_rows": 190,
+      "price_sample_count": 188,
+      "median_price_per_sqm_10k_krw": 618.28
     },
     {
       "lawd_cd": "26500",
       "region_name": "부산광역시 수영구",
       "status": "collected",
-      "transaction_rows": 98,
-      "price_sample_count": 94,
-      "median_price_per_sqm_10k_krw": 796.24
+      "transaction_rows": 100,
+      "price_sample_count": 96,
+      "median_price_per_sqm_10k_krw": 807.49
     },
     {
       "lawd_cd": "26530",
       "region_name": "부산광역시 사상구",
       "status": "collected",
-      "transaction_rows": 113,
-      "price_sample_count": 104,
-      "median_price_per_sqm_10k_krw": 244.4
+      "transaction_rows": 114,
+      "price_sample_count": 103,
+      "median_price_per_sqm_10k_krw": 247.09
     },
     {
       "lawd_cd": "26710",
@@ -582,16 +582,16 @@
       "lawd_cd": "27110",
       "region_name": "대구광역시 중구",
       "status": "collected",
-      "transaction_rows": 91,
-      "price_sample_count": 88,
-      "median_price_per_sqm_10k_krw": 667.32
+      "transaction_rows": 94,
+      "price_sample_count": 90,
+      "median_price_per_sqm_10k_krw": 671.77
     },
     {
       "lawd_cd": "27140",
       "region_name": "대구광역시 동구",
       "status": "collected",
-      "transaction_rows": 209,
-      "price_sample_count": 202,
+      "transaction_rows": 212,
+      "price_sample_count": 205,
       "median_price_per_sqm_10k_krw": 375.38
     },
     {
@@ -606,40 +606,40 @@
       "lawd_cd": "27200",
       "region_name": "대구광역시 남구",
       "status": "collected",
-      "transaction_rows": 63,
-      "price_sample_count": 62,
-      "median_price_per_sqm_10k_krw": 381.61
+      "transaction_rows": 64,
+      "price_sample_count": 63,
+      "median_price_per_sqm_10k_krw": 386.7
     },
     {
       "lawd_cd": "27230",
       "region_name": "대구광역시 북구",
       "status": "collected",
-      "transaction_rows": 236,
-      "price_sample_count": 231,
-      "median_price_per_sqm_10k_krw": 321.48
+      "transaction_rows": 238,
+      "price_sample_count": 232,
+      "median_price_per_sqm_10k_krw": 321.4
     },
     {
       "lawd_cd": "27260",
       "region_name": "대구광역시 수성구",
       "status": "collected",
-      "transaction_rows": 264,
-      "price_sample_count": 260,
-      "median_price_per_sqm_10k_krw": 571.72
+      "transaction_rows": 265,
+      "price_sample_count": 261,
+      "median_price_per_sqm_10k_krw": 572.39
     },
     {
       "lawd_cd": "27290",
       "region_name": "대구광역시 달서구",
       "status": "collected",
-      "transaction_rows": 310,
+      "transaction_rows": 311,
       "price_sample_count": 294,
-      "median_price_per_sqm_10k_krw": 379.44
+      "median_price_per_sqm_10k_krw": 376.59
     },
     {
       "lawd_cd": "27710",
       "region_name": "대구광역시 달성군",
       "status": "collected",
-      "transaction_rows": 180,
-      "price_sample_count": 174,
+      "transaction_rows": 182,
+      "price_sample_count": 176,
       "median_price_per_sqm_10k_krw": 325.27
     },
     {
@@ -654,9 +654,9 @@
       "lawd_cd": "28125",
       "region_name": "인천광역시 제물포구",
       "status": "collected",
-      "transaction_rows": 49,
-      "price_sample_count": 48,
-      "median_price_per_sqm_10k_krw": 355.14
+      "transaction_rows": 51,
+      "price_sample_count": 49,
+      "median_price_per_sqm_10k_krw": 354.68
     },
     {
       "lawd_cd": "28155",
@@ -678,9 +678,9 @@
       "lawd_cd": "28185",
       "region_name": "인천광역시 연수구",
       "status": "collected",
-      "transaction_rows": 334,
-      "price_sample_count": 329,
-      "median_price_per_sqm_10k_krw": 798.78
+      "transaction_rows": 339,
+      "price_sample_count": 332,
+      "median_price_per_sqm_10k_krw": 796.45
     },
     {
       "lawd_cd": "28200",
@@ -694,32 +694,32 @@
       "lawd_cd": "28237",
       "region_name": "인천광역시 부평구",
       "status": "collected",
-      "transaction_rows": 437,
-      "price_sample_count": 425,
-      "median_price_per_sqm_10k_krw": 551.22
+      "transaction_rows": 442,
+      "price_sample_count": 429,
+      "median_price_per_sqm_10k_krw": 551.49
     },
     {
       "lawd_cd": "28245",
       "region_name": "인천광역시 계양구",
       "status": "collected",
-      "transaction_rows": 200,
-      "price_sample_count": 192,
-      "median_price_per_sqm_10k_krw": 418.54
+      "transaction_rows": 205,
+      "price_sample_count": 197,
+      "median_price_per_sqm_10k_krw": 415.88
     },
     {
       "lawd_cd": "28275",
       "region_name": "인천광역시 서해구",
       "status": "collected",
-      "transaction_rows": 238,
-      "price_sample_count": 226,
-      "median_price_per_sqm_10k_krw": 675.49
+      "transaction_rows": 243,
+      "price_sample_count": 231,
+      "median_price_per_sqm_10k_krw": 673.93
     },
     {
       "lawd_cd": "28290",
       "region_name": "인천광역시 검단구",
       "status": "collected",
-      "transaction_rows": 242,
-      "price_sample_count": 239,
+      "transaction_rows": 244,
+      "price_sample_count": 241,
       "median_price_per_sqm_10k_krw": 587.42
     },
     {
@@ -742,15 +742,15 @@
       "lawd_cd": "30110",
       "region_name": "대전광역시 동구",
       "status": "collected",
-      "transaction_rows": 137,
-      "price_sample_count": 130,
-      "median_price_per_sqm_10k_krw": 384.73
+      "transaction_rows": 139,
+      "price_sample_count": 131,
+      "median_price_per_sqm_10k_krw": 380.13
     },
     {
       "lawd_cd": "30140",
       "region_name": "대전광역시 중구",
       "status": "collected",
-      "transaction_rows": 191,
+      "transaction_rows": 192,
       "price_sample_count": 188,
       "median_price_per_sqm_10k_krw": 398.54
     },
@@ -758,25 +758,25 @@
       "lawd_cd": "30170",
       "region_name": "대전광역시 서구",
       "status": "collected",
-      "transaction_rows": 471,
-      "price_sample_count": 453,
-      "median_price_per_sqm_10k_krw": 523.41
+      "transaction_rows": 476,
+      "price_sample_count": 456,
+      "median_price_per_sqm_10k_krw": 523.03
     },
     {
       "lawd_cd": "30200",
       "region_name": "대전광역시 유성구",
       "status": "collected",
-      "transaction_rows": 369,
-      "price_sample_count": 358,
-      "median_price_per_sqm_10k_krw": 498.82
+      "transaction_rows": 374,
+      "price_sample_count": 363,
+      "median_price_per_sqm_10k_krw": 500.25
     },
     {
       "lawd_cd": "30230",
       "region_name": "대전광역시 대덕구",
       "status": "collected",
-      "transaction_rows": 84,
-      "price_sample_count": 79,
-      "median_price_per_sqm_10k_krw": 329.55
+      "transaction_rows": 85,
+      "price_sample_count": 80,
+      "median_price_per_sqm_10k_krw": 325.37
     },
     {
       "lawd_cd": "31110",
@@ -790,25 +790,25 @@
       "lawd_cd": "31140",
       "region_name": "울산광역시 남구",
       "status": "collected",
-      "transaction_rows": 220,
+      "transaction_rows": 221,
       "price_sample_count": 215,
-      "median_price_per_sqm_10k_krw": 478.49
+      "median_price_per_sqm_10k_krw": 480.14
     },
     {
       "lawd_cd": "31170",
       "region_name": "울산광역시 동구",
       "status": "collected",
-      "transaction_rows": 115,
+      "transaction_rows": 116,
       "price_sample_count": 111,
-      "median_price_per_sqm_10k_krw": 296.86
+      "median_price_per_sqm_10k_krw": 294.87
     },
     {
       "lawd_cd": "31200",
       "region_name": "울산광역시 북구",
       "status": "collected",
-      "transaction_rows": 172,
-      "price_sample_count": 167,
-      "median_price_per_sqm_10k_krw": 380.77
+      "transaction_rows": 177,
+      "price_sample_count": 170,
+      "median_price_per_sqm_10k_krw": 379.42
     },
     {
       "lawd_cd": "31710",
@@ -831,8 +831,8 @@
       "region_name": "세종특별자치시 세종시",
       "status": "collected",
       "transaction_rows": 536,
-      "price_sample_count": 526,
-      "median_price_per_sqm_10k_krw": 698.46
+      "price_sample_count": 525,
+      "median_price_per_sqm_10k_krw": 700.23
     },
     {
       "lawd_cd": "41110",
@@ -846,33 +846,33 @@
       "lawd_cd": "41111",
       "region_name": "경기도 수원시장안구",
       "status": "collected",
-      "transaction_rows": 212,
-      "price_sample_count": 208,
-      "median_price_per_sqm_10k_krw": 861.79
+      "transaction_rows": 220,
+      "price_sample_count": 216,
+      "median_price_per_sqm_10k_krw": 865.53
     },
     {
       "lawd_cd": "41113",
       "region_name": "경기도 수원시권선구",
       "status": "collected",
-      "transaction_rows": 345,
-      "price_sample_count": 339,
-      "median_price_per_sqm_10k_krw": 684.7
+      "transaction_rows": 344,
+      "price_sample_count": 337,
+      "median_price_per_sqm_10k_krw": 688.45
     },
     {
       "lawd_cd": "41115",
       "region_name": "경기도 수원시팔달구",
       "status": "collected",
-      "transaction_rows": 184,
-      "price_sample_count": 181,
+      "transaction_rows": 187,
+      "price_sample_count": 184,
       "median_price_per_sqm_10k_krw": 1005.78
     },
     {
       "lawd_cd": "41117",
       "region_name": "경기도 수원시영통구",
       "status": "collected",
-      "transaction_rows": 432,
-      "price_sample_count": 424,
-      "median_price_per_sqm_10k_krw": 974.49
+      "transaction_rows": 437,
+      "price_sample_count": 429,
+      "median_price_per_sqm_10k_krw": 975.65
     },
     {
       "lawd_cd": "41130",
@@ -886,25 +886,25 @@
       "lawd_cd": "41131",
       "region_name": "경기도 성남시수정구",
       "status": "collected",
-      "transaction_rows": 67,
-      "price_sample_count": 66,
-      "median_price_per_sqm_10k_krw": 1622.64
+      "transaction_rows": 71,
+      "price_sample_count": 70,
+      "median_price_per_sqm_10k_krw": 1590.69
     },
     {
       "lawd_cd": "41133",
       "region_name": "경기도 성남시중원구",
       "status": "collected",
-      "transaction_rows": 128,
-      "price_sample_count": 124,
-      "median_price_per_sqm_10k_krw": 1388.51
+      "transaction_rows": 132,
+      "price_sample_count": 128,
+      "median_price_per_sqm_10k_krw": 1372.48
     },
     {
       "lawd_cd": "41135",
       "region_name": "경기도 성남시분당구",
       "status": "collected",
-      "transaction_rows": 331,
-      "price_sample_count": 327,
-      "median_price_per_sqm_10k_krw": 2275.18
+      "transaction_rows": 354,
+      "price_sample_count": 348,
+      "median_price_per_sqm_10k_krw": 2271.38
     },
     {
       "lawd_cd": "41150",
@@ -912,7 +912,7 @@
       "status": "collected",
       "transaction_rows": 415,
       "price_sample_count": 396,
-      "median_price_per_sqm_10k_krw": 461.0
+      "median_price_per_sqm_10k_krw": 461.83
     },
     {
       "lawd_cd": "41170",
@@ -926,17 +926,17 @@
       "lawd_cd": "41171",
       "region_name": "경기도 안양시만안구",
       "status": "collected",
-      "transaction_rows": 142,
-      "price_sample_count": 140,
-      "median_price_per_sqm_10k_krw": 766.28
+      "transaction_rows": 146,
+      "price_sample_count": 144,
+      "median_price_per_sqm_10k_krw": 775.1
     },
     {
       "lawd_cd": "41173",
       "region_name": "경기도 안양시동안구",
       "status": "collected",
-      "transaction_rows": 387,
-      "price_sample_count": 382,
-      "median_price_per_sqm_10k_krw": 1432.18
+      "transaction_rows": 393,
+      "price_sample_count": 387,
+      "median_price_per_sqm_10k_krw": 1431.3
     },
     {
       "lawd_cd": "41190",
@@ -950,15 +950,15 @@
       "lawd_cd": "41192",
       "region_name": "경기도 부천시원미구",
       "status": "collected",
-      "transaction_rows": 301,
-      "price_sample_count": 294,
-      "median_price_per_sqm_10k_krw": 792.36
+      "transaction_rows": 306,
+      "price_sample_count": 298,
+      "median_price_per_sqm_10k_krw": 788.16
     },
     {
       "lawd_cd": "41194",
       "region_name": "경기도 부천시소사구",
       "status": "collected",
-      "transaction_rows": 170,
+      "transaction_rows": 172,
       "price_sample_count": 166,
       "median_price_per_sqm_10k_krw": 670.27
     },
@@ -966,33 +966,33 @@
       "lawd_cd": "41196",
       "region_name": "경기도 부천시오정구",
       "status": "collected",
-      "transaction_rows": 37,
-      "price_sample_count": 37,
-      "median_price_per_sqm_10k_krw": 573.02
+      "transaction_rows": 38,
+      "price_sample_count": 38,
+      "median_price_per_sqm_10k_krw": 578.62
     },
     {
       "lawd_cd": "41210",
       "region_name": "경기도 광명시",
       "status": "collected",
-      "transaction_rows": 187,
-      "price_sample_count": 184,
-      "median_price_per_sqm_10k_krw": 1384.91
+      "transaction_rows": 196,
+      "price_sample_count": 193,
+      "median_price_per_sqm_10k_krw": 1400.31
     },
     {
       "lawd_cd": "41220",
       "region_name": "경기도 평택시",
       "status": "collected",
-      "transaction_rows": 668,
-      "price_sample_count": 643,
-      "median_price_per_sqm_10k_krw": 424.64
+      "transaction_rows": 679,
+      "price_sample_count": 654,
+      "median_price_per_sqm_10k_krw": 423.63
     },
     {
       "lawd_cd": "41250",
       "region_name": "경기도 동두천시",
       "status": "collected",
-      "transaction_rows": 63,
-      "price_sample_count": 60,
-      "median_price_per_sqm_10k_krw": 243.69
+      "transaction_rows": 64,
+      "price_sample_count": 61,
+      "median_price_per_sqm_10k_krw": 241.99
     },
     {
       "lawd_cd": "41270",
@@ -1006,17 +1006,17 @@
       "lawd_cd": "41271",
       "region_name": "경기도 안산시상록구",
       "status": "collected",
-      "transaction_rows": 107,
-      "price_sample_count": 103,
-      "median_price_per_sqm_10k_krw": 516.69
+      "transaction_rows": 108,
+      "price_sample_count": 104,
+      "median_price_per_sqm_10k_krw": 518.21
     },
     {
       "lawd_cd": "41273",
       "region_name": "경기도 안산시단원구",
       "status": "collected",
-      "transaction_rows": 203,
-      "price_sample_count": 194,
-      "median_price_per_sqm_10k_krw": 613.66
+      "transaction_rows": 205,
+      "price_sample_count": 196,
+      "median_price_per_sqm_10k_krw": 616.63
     },
     {
       "lawd_cd": "41280",
@@ -1030,25 +1030,25 @@
       "lawd_cd": "41281",
       "region_name": "경기도 고양시덕양구",
       "status": "collected",
-      "transaction_rows": 350,
-      "price_sample_count": 345,
-      "median_price_per_sqm_10k_krw": 660.46
+      "transaction_rows": 354,
+      "price_sample_count": 348,
+      "median_price_per_sqm_10k_krw": 660.95
     },
     {
       "lawd_cd": "41285",
       "region_name": "경기도 고양시일산동구",
       "status": "collected",
-      "transaction_rows": 148,
-      "price_sample_count": 144,
-      "median_price_per_sqm_10k_krw": 562.93
+      "transaction_rows": 151,
+      "price_sample_count": 147,
+      "median_price_per_sqm_10k_krw": 559.61
     },
     {
       "lawd_cd": "41287",
       "region_name": "경기도 고양시일산서구",
       "status": "collected",
-      "transaction_rows": 272,
-      "price_sample_count": 267,
-      "median_price_per_sqm_10k_krw": 501.67
+      "transaction_rows": 274,
+      "price_sample_count": 269,
+      "median_price_per_sqm_10k_krw": 504.06
     },
     {
       "lawd_cd": "41290",
@@ -1070,49 +1070,49 @@
       "lawd_cd": "41360",
       "region_name": "경기도 남양주시",
       "status": "collected",
-      "transaction_rows": 618,
-      "price_sample_count": 602,
-      "median_price_per_sqm_10k_krw": 541.15
+      "transaction_rows": 626,
+      "price_sample_count": 605,
+      "median_price_per_sqm_10k_krw": 541.3
     },
     {
       "lawd_cd": "41370",
       "region_name": "경기도 오산시",
       "status": "collected",
-      "transaction_rows": 306,
-      "price_sample_count": 295,
-      "median_price_per_sqm_10k_krw": 459.79
+      "transaction_rows": 310,
+      "price_sample_count": 299,
+      "median_price_per_sqm_10k_krw": 459.8
     },
     {
       "lawd_cd": "41390",
       "region_name": "경기도 시흥시",
       "status": "collected",
-      "transaction_rows": 420,
-      "price_sample_count": 409,
-      "median_price_per_sqm_10k_krw": 577.0
+      "transaction_rows": 423,
+      "price_sample_count": 410,
+      "median_price_per_sqm_10k_krw": 575.91
     },
     {
       "lawd_cd": "41410",
       "region_name": "경기도 군포시",
       "status": "collected",
-      "transaction_rows": 376,
-      "price_sample_count": 370,
+      "transaction_rows": 378,
+      "price_sample_count": 372,
       "median_price_per_sqm_10k_krw": 766.64
     },
     {
       "lawd_cd": "41430",
       "region_name": "경기도 의왕시",
       "status": "collected",
-      "transaction_rows": 132,
-      "price_sample_count": 130,
-      "median_price_per_sqm_10k_krw": 947.66
+      "transaction_rows": 138,
+      "price_sample_count": 136,
+      "median_price_per_sqm_10k_krw": 955.86
     },
     {
       "lawd_cd": "41450",
       "region_name": "경기도 하남시",
       "status": "collected",
-      "transaction_rows": 193,
-      "price_sample_count": 191,
-      "median_price_per_sqm_10k_krw": 1559.03
+      "transaction_rows": 200,
+      "price_sample_count": 198,
+      "median_price_per_sqm_10k_krw": 1563.38
     },
     {
       "lawd_cd": "41460",
@@ -1128,55 +1128,55 @@
       "status": "collected",
       "transaction_rows": 222,
       "price_sample_count": 209,
-      "median_price_per_sqm_10k_krw": 511.24
+      "median_price_per_sqm_10k_krw": 522.36
     },
     {
       "lawd_cd": "41463",
       "region_name": "경기도 용인시기흥구",
       "status": "collected",
-      "transaction_rows": 443,
-      "price_sample_count": 439,
-      "median_price_per_sqm_10k_krw": 732.88
+      "transaction_rows": 448,
+      "price_sample_count": 442,
+      "median_price_per_sqm_10k_krw": 732.14
     },
     {
       "lawd_cd": "41465",
       "region_name": "경기도 용인시수지구",
       "status": "collected",
-      "transaction_rows": 441,
-      "price_sample_count": 434,
-      "median_price_per_sqm_10k_krw": 1270.89
+      "transaction_rows": 451,
+      "price_sample_count": 443,
+      "median_price_per_sqm_10k_krw": 1269.88
     },
     {
       "lawd_cd": "41480",
       "region_name": "경기도 파주시",
       "status": "collected",
-      "transaction_rows": 343,
-      "price_sample_count": 332,
-      "median_price_per_sqm_10k_krw": 471.8
+      "transaction_rows": 345,
+      "price_sample_count": 334,
+      "median_price_per_sqm_10k_krw": 468.59
     },
     {
       "lawd_cd": "41500",
       "region_name": "경기도 이천시",
       "status": "collected",
-      "transaction_rows": 166,
-      "price_sample_count": 161,
-      "median_price_per_sqm_10k_krw": 337.81
+      "transaction_rows": 168,
+      "price_sample_count": 163,
+      "median_price_per_sqm_10k_krw": 340.83
     },
     {
       "lawd_cd": "41550",
       "region_name": "경기도 안성시",
       "status": "collected",
-      "transaction_rows": 163,
-      "price_sample_count": 161,
+      "transaction_rows": 165,
+      "price_sample_count": 163,
       "median_price_per_sqm_10k_krw": 293.15
     },
     {
       "lawd_cd": "41570",
       "region_name": "경기도 김포시",
       "status": "collected",
-      "transaction_rows": 301,
-      "price_sample_count": 294,
-      "median_price_per_sqm_10k_krw": 538.4
+      "transaction_rows": 304,
+      "price_sample_count": 296,
+      "median_price_per_sqm_10k_krw": 532.86
     },
     {
       "lawd_cd": "41590",
@@ -1190,57 +1190,57 @@
       "lawd_cd": "41591",
       "region_name": "경기도 화성시만세구",
       "status": "collected",
-      "transaction_rows": 84,
-      "price_sample_count": 82,
-      "median_price_per_sqm_10k_krw": 474.3
+      "transaction_rows": 87,
+      "price_sample_count": 85,
+      "median_price_per_sqm_10k_krw": 468.59
     },
     {
       "lawd_cd": "41593",
       "region_name": "경기도 화성시효행구",
       "status": "collected",
-      "transaction_rows": 194,
-      "price_sample_count": 185,
+      "transaction_rows": 196,
+      "price_sample_count": 187,
       "median_price_per_sqm_10k_krw": 541.22
     },
     {
       "lawd_cd": "41595",
       "region_name": "경기도 화성시병점구",
       "status": "collected",
-      "transaction_rows": 246,
-      "price_sample_count": 242,
+      "transaction_rows": 249,
+      "price_sample_count": 244,
       "median_price_per_sqm_10k_krw": 528.9
     },
     {
       "lawd_cd": "41597",
       "region_name": "경기도 화성시동탄구",
       "status": "collected",
-      "transaction_rows": 556,
-      "price_sample_count": 546,
-      "median_price_per_sqm_10k_krw": 1129.89
+      "transaction_rows": 561,
+      "price_sample_count": 550,
+      "median_price_per_sqm_10k_krw": 1135.38
     },
     {
       "lawd_cd": "41610",
       "region_name": "경기도 광주시",
       "status": "collected",
-      "transaction_rows": 244,
-      "price_sample_count": 241,
-      "median_price_per_sqm_10k_krw": 517.83
+      "transaction_rows": 249,
+      "price_sample_count": 245,
+      "median_price_per_sqm_10k_krw": 517.71
     },
     {
       "lawd_cd": "41630",
       "region_name": "경기도 양주시",
       "status": "collected",
-      "transaction_rows": 206,
-      "price_sample_count": 199,
+      "transaction_rows": 205,
+      "price_sample_count": 197,
       "median_price_per_sqm_10k_krw": 411.86
     },
     {
       "lawd_cd": "41650",
       "region_name": "경기도 포천시",
       "status": "collected",
-      "transaction_rows": 44,
-      "price_sample_count": 43,
-      "median_price_per_sqm_10k_krw": 271.03
+      "transaction_rows": 46,
+      "price_sample_count": 44,
+      "median_price_per_sqm_10k_krw": 264.45
     },
     {
       "lawd_cd": "41670",
@@ -1254,9 +1254,9 @@
       "lawd_cd": "41800",
       "region_name": "경기도 연천군",
       "status": "collected",
-      "transaction_rows": 11,
-      "price_sample_count": 11,
-      "median_price_per_sqm_10k_krw": 142.17
+      "transaction_rows": 10,
+      "price_sample_count": 10,
+      "median_price_per_sqm_10k_krw": 150.45
     },
     {
       "lawd_cd": "41820",
@@ -1270,9 +1270,9 @@
       "lawd_cd": "41830",
       "region_name": "경기도 양평군",
       "status": "collected",
-      "transaction_rows": 30,
-      "price_sample_count": 29,
-      "median_price_per_sqm_10k_krw": 562.24
+      "transaction_rows": 31,
+      "price_sample_count": 30,
+      "median_price_per_sqm_10k_krw": 552.01
     },
     {
       "lawd_cd": "43110",
@@ -1286,9 +1286,9 @@
       "lawd_cd": "43111",
       "region_name": "충청북도 청주시상당구",
       "status": "collected",
-      "transaction_rows": 182,
-      "price_sample_count": 175,
-      "median_price_per_sqm_10k_krw": 390.72
+      "transaction_rows": 183,
+      "price_sample_count": 176,
+      "median_price_per_sqm_10k_krw": 390.07
     },
     {
       "lawd_cd": "43112",
@@ -1302,33 +1302,33 @@
       "lawd_cd": "43113",
       "region_name": "충청북도 청주시흥덕구",
       "status": "collected",
-      "transaction_rows": 406,
-      "price_sample_count": 393,
-      "median_price_per_sqm_10k_krw": 488.43
+      "transaction_rows": 408,
+      "price_sample_count": 395,
+      "median_price_per_sqm_10k_krw": 486.28
     },
     {
       "lawd_cd": "43114",
       "region_name": "충청북도 청주시청원구",
       "status": "collected",
-      "transaction_rows": 157,
-      "price_sample_count": 155,
-      "median_price_per_sqm_10k_krw": 299.83
+      "transaction_rows": 158,
+      "price_sample_count": 156,
+      "median_price_per_sqm_10k_krw": 299.22
     },
     {
       "lawd_cd": "43130",
       "region_name": "충청북도 충주시",
       "status": "collected",
-      "transaction_rows": 189,
-      "price_sample_count": 182,
-      "median_price_per_sqm_10k_krw": 242.62
+      "transaction_rows": 190,
+      "price_sample_count": 183,
+      "median_price_per_sqm_10k_krw": 241.85
     },
     {
       "lawd_cd": "43150",
       "region_name": "충청북도 제천시",
       "status": "collected",
-      "transaction_rows": 69,
-      "price_sample_count": 68,
-      "median_price_per_sqm_10k_krw": 188.2
+      "transaction_rows": 70,
+      "price_sample_count": 69,
+      "median_price_per_sqm_10k_krw": 189.53
     },
     {
       "lawd_cd": "43720",
@@ -1366,8 +1366,8 @@
       "lawd_cd": "43750",
       "region_name": "충청북도 진천군",
       "status": "collected",
-      "transaction_rows": 58,
-      "price_sample_count": 54,
+      "transaction_rows": 60,
+      "price_sample_count": 56,
       "median_price_per_sqm_10k_krw": 203.21
     },
     {
@@ -1406,49 +1406,49 @@
       "lawd_cd": "44131",
       "region_name": "충청남도 천안시동남구",
       "status": "collected",
-      "transaction_rows": 217,
-      "price_sample_count": 209,
+      "transaction_rows": 218,
+      "price_sample_count": 210,
       "median_price_per_sqm_10k_krw": 258.94
     },
     {
       "lawd_cd": "44133",
       "region_name": "충청남도 천안시서북구",
       "status": "collected",
-      "transaction_rows": 374,
-      "price_sample_count": 366,
-      "median_price_per_sqm_10k_krw": 318.29
+      "transaction_rows": 377,
+      "price_sample_count": 368,
+      "median_price_per_sqm_10k_krw": 318.77
     },
     {
       "lawd_cd": "44150",
       "region_name": "충청남도 공주시",
       "status": "collected",
       "transaction_rows": 52,
-      "price_sample_count": 52,
-      "median_price_per_sqm_10k_krw": 213.47
+      "price_sample_count": 51,
+      "median_price_per_sqm_10k_krw": 211.48
     },
     {
       "lawd_cd": "44180",
       "region_name": "충청남도 보령시",
       "status": "collected",
-      "transaction_rows": 50,
-      "price_sample_count": 49,
-      "median_price_per_sqm_10k_krw": 200.18
+      "transaction_rows": 51,
+      "price_sample_count": 50,
+      "median_price_per_sqm_10k_krw": 200.29
     },
     {
       "lawd_cd": "44200",
       "region_name": "충청남도 아산시",
       "status": "collected",
-      "transaction_rows": 450,
-      "price_sample_count": 428,
-      "median_price_per_sqm_10k_krw": 309.7
+      "transaction_rows": 455,
+      "price_sample_count": 433,
+      "median_price_per_sqm_10k_krw": 310.73
     },
     {
       "lawd_cd": "44210",
       "region_name": "충청남도 서산시",
       "status": "collected",
-      "transaction_rows": 91,
-      "price_sample_count": 89,
-      "median_price_per_sqm_10k_krw": 259.02
+      "transaction_rows": 92,
+      "price_sample_count": 90,
+      "median_price_per_sqm_10k_krw": 254.3
     },
     {
       "lawd_cd": "44230",
@@ -1494,9 +1494,9 @@
       "lawd_cd": "44770",
       "region_name": "충청남도 서천군",
       "status": "collected",
-      "transaction_rows": 7,
-      "price_sample_count": 7,
-      "median_price_per_sqm_10k_krw": 281.87
+      "transaction_rows": 9,
+      "price_sample_count": 8,
+      "median_price_per_sqm_10k_krw": 283.59
     },
     {
       "lawd_cd": "44790",
@@ -1510,9 +1510,9 @@
       "lawd_cd": "44800",
       "region_name": "충청남도 홍성군",
       "status": "collected",
-      "transaction_rows": 69,
-      "price_sample_count": 67,
-      "median_price_per_sqm_10k_krw": 234.11
+      "transaction_rows": 70,
+      "price_sample_count": 68,
+      "median_price_per_sqm_10k_krw": 232.78
     },
     {
       "lawd_cd": "44810",
@@ -1542,33 +1542,33 @@
       "lawd_cd": "47111",
       "region_name": "경상북도 포항시남구",
       "status": "collected",
-      "transaction_rows": 104,
-      "price_sample_count": 102,
+      "transaction_rows": 106,
+      "price_sample_count": 104,
       "median_price_per_sqm_10k_krw": 221.51
     },
     {
       "lawd_cd": "47113",
       "region_name": "경상북도 포항시북구",
       "status": "collected",
-      "transaction_rows": 158,
-      "price_sample_count": 153,
+      "transaction_rows": 161,
+      "price_sample_count": 155,
       "median_price_per_sqm_10k_krw": 217.7
     },
     {
       "lawd_cd": "47130",
       "region_name": "경상북도 경주시",
       "status": "collected",
-      "transaction_rows": 158,
-      "price_sample_count": 155,
-      "median_price_per_sqm_10k_krw": 236.77
+      "transaction_rows": 160,
+      "price_sample_count": 157,
+      "median_price_per_sqm_10k_krw": 236.41
     },
     {
       "lawd_cd": "47150",
       "region_name": "경상북도 김천시",
       "status": "collected",
-      "transaction_rows": 82,
-      "price_sample_count": 81,
-      "median_price_per_sqm_10k_krw": 295.08
+      "transaction_rows": 84,
+      "price_sample_count": 82,
+      "median_price_per_sqm_10k_krw": 297.17
     },
     {
       "lawd_cd": "47170",
@@ -1582,9 +1582,9 @@
       "lawd_cd": "47190",
       "region_name": "경상북도 구미시",
       "status": "collected",
-      "transaction_rows": 337,
-      "price_sample_count": 328,
-      "median_price_per_sqm_10k_krw": 247.88
+      "transaction_rows": 339,
+      "price_sample_count": 329,
+      "median_price_per_sqm_10k_krw": 248.07
     },
     {
       "lawd_cd": "47210",
@@ -1598,9 +1598,9 @@
       "lawd_cd": "47230",
       "region_name": "경상북도 영천시",
       "status": "collected",
-      "transaction_rows": 49,
-      "price_sample_count": 49,
-      "median_price_per_sqm_10k_krw": 127.53
+      "transaction_rows": 50,
+      "price_sample_count": 50,
+      "median_price_per_sqm_10k_krw": 129.49
     },
     {
       "lawd_cd": "47250",
@@ -1614,17 +1614,17 @@
       "lawd_cd": "47280",
       "region_name": "경상북도 문경시",
       "status": "collected",
-      "transaction_rows": 17,
-      "price_sample_count": 17,
-      "median_price_per_sqm_10k_krw": 308.45
+      "transaction_rows": 18,
+      "price_sample_count": 18,
+      "median_price_per_sqm_10k_krw": 307.28
     },
     {
       "lawd_cd": "47290",
       "region_name": "경상북도 경산시",
       "status": "collected",
-      "transaction_rows": 165,
-      "price_sample_count": 159,
-      "median_price_per_sqm_10k_krw": 248.33
+      "transaction_rows": 168,
+      "price_sample_count": 162,
+      "median_price_per_sqm_10k_krw": 244.05
     },
     {
       "lawd_cd": "47730",
@@ -1687,8 +1687,8 @@
       "region_name": "경상북도 칠곡군",
       "status": "collected",
       "transaction_rows": 81,
-      "price_sample_count": 81,
-      "median_price_per_sqm_10k_krw": 138.94
+      "price_sample_count": 80,
+      "median_price_per_sqm_10k_krw": 138.34
     },
     {
       "lawd_cd": "47900",
@@ -1734,9 +1734,9 @@
       "lawd_cd": "48121",
       "region_name": "경상남도 창원시의창구",
       "status": "collected",
-      "transaction_rows": 141,
-      "price_sample_count": 136,
-      "median_price_per_sqm_10k_krw": 401.46
+      "transaction_rows": 143,
+      "price_sample_count": 137,
+      "median_price_per_sqm_10k_krw": 400.67
     },
     {
       "lawd_cd": "48123",
@@ -1752,45 +1752,45 @@
       "status": "collected",
       "transaction_rows": 124,
       "price_sample_count": 120,
-      "median_price_per_sqm_10k_krw": 320.16
+      "median_price_per_sqm_10k_krw": 327.71
     },
     {
       "lawd_cd": "48127",
       "region_name": "경상남도 창원시마산회원구",
       "status": "collected",
-      "transaction_rows": 163,
-      "price_sample_count": 162,
-      "median_price_per_sqm_10k_krw": 365.18
+      "transaction_rows": 171,
+      "price_sample_count": 168,
+      "median_price_per_sqm_10k_krw": 483.15
     },
     {
       "lawd_cd": "48129",
       "region_name": "경상남도 창원시진해구",
       "status": "collected",
-      "transaction_rows": 84,
-      "price_sample_count": 83,
-      "median_price_per_sqm_10k_krw": 270.01
+      "transaction_rows": 85,
+      "price_sample_count": 82,
+      "median_price_per_sqm_10k_krw": 269.99
     },
     {
       "lawd_cd": "48170",
       "region_name": "경상남도 진주시",
       "status": "collected",
-      "transaction_rows": 258,
-      "price_sample_count": 251,
-      "median_price_per_sqm_10k_krw": 330.19
+      "transaction_rows": 264,
+      "price_sample_count": 256,
+      "median_price_per_sqm_10k_krw": 329.93
     },
     {
       "lawd_cd": "48220",
       "region_name": "경상남도 통영시",
       "status": "collected",
-      "transaction_rows": 50,
-      "price_sample_count": 48,
-      "median_price_per_sqm_10k_krw": 216.87
+      "transaction_rows": 52,
+      "price_sample_count": 49,
+      "median_price_per_sqm_10k_krw": 185.52
     },
     {
       "lawd_cd": "48240",
       "region_name": "경상남도 사천시",
       "status": "collected",
-      "transaction_rows": 89,
+      "transaction_rows": 90,
       "price_sample_count": 83,
       "median_price_per_sqm_10k_krw": 207.24
     },
@@ -1798,9 +1798,9 @@
       "lawd_cd": "48250",
       "region_name": "경상남도 김해시",
       "status": "collected",
-      "transaction_rows": 549,
-      "price_sample_count": 538,
-      "median_price_per_sqm_10k_krw": 270.76
+      "transaction_rows": 552,
+      "price_sample_count": 539,
+      "median_price_per_sqm_10k_krw": 270.74
     },
     {
       "lawd_cd": "48270",
@@ -1814,17 +1814,17 @@
       "lawd_cd": "48310",
       "region_name": "경상남도 거제시",
       "status": "collected",
-      "transaction_rows": 160,
+      "transaction_rows": 161,
       "price_sample_count": 156,
-      "median_price_per_sqm_10k_krw": 161.42
+      "median_price_per_sqm_10k_krw": 161.8
     },
     {
       "lawd_cd": "48330",
       "region_name": "경상남도 양산시",
       "status": "collected",
-      "transaction_rows": 330,
-      "price_sample_count": 322,
-      "median_price_per_sqm_10k_krw": 339.92
+      "transaction_rows": 332,
+      "price_sample_count": 323,
+      "median_price_per_sqm_10k_krw": 339.78
     },
     {
       "lawd_cd": "48720",
@@ -1870,9 +1870,9 @@
       "lawd_cd": "48850",
       "region_name": "경상남도 하동군",
       "status": "collected",
-      "transaction_rows": 5,
-      "price_sample_count": 5,
-      "median_price_per_sqm_10k_krw": 79.41
+      "transaction_rows": 6,
+      "price_sample_count": 6,
+      "median_price_per_sqm_10k_krw": 116.67
     },
     {
       "lawd_cd": "48860",
@@ -1902,17 +1902,17 @@
       "lawd_cd": "48890",
       "region_name": "경상남도 합천군",
       "status": "collected",
-      "transaction_rows": 4,
-      "price_sample_count": 3,
-      "median_price_per_sqm_10k_krw": 158.5
+      "transaction_rows": 5,
+      "price_sample_count": 4,
+      "median_price_per_sqm_10k_krw": 234.55
     },
     {
       "lawd_cd": "50110",
       "region_name": "제주특별자치도 제주시",
       "status": "collected",
-      "transaction_rows": 126,
-      "price_sample_count": 121,
-      "median_price_per_sqm_10k_krw": 471.48
+      "transaction_rows": 127,
+      "price_sample_count": 122,
+      "median_price_per_sqm_10k_krw": 473.36
     },
     {
       "lawd_cd": "50130",
@@ -1926,63 +1926,63 @@
       "lawd_cd": "51110",
       "region_name": "강원특별자치도 춘천시",
       "status": "collected",
-      "transaction_rows": 189,
-      "price_sample_count": 183,
-      "median_price_per_sqm_10k_krw": 321.28
+      "transaction_rows": 190,
+      "price_sample_count": 184,
+      "median_price_per_sqm_10k_krw": 317.29
     },
     {
       "lawd_cd": "51130",
       "region_name": "강원특별자치도 원주시",
       "status": "collected",
-      "transaction_rows": 372,
-      "price_sample_count": 361,
-      "median_price_per_sqm_10k_krw": 300.28
+      "transaction_rows": 377,
+      "price_sample_count": 366,
+      "median_price_per_sqm_10k_krw": 300.17
     },
     {
       "lawd_cd": "51150",
       "region_name": "강원특별자치도 강릉시",
       "status": "collected",
-      "transaction_rows": 169,
+      "transaction_rows": 170,
       "price_sample_count": 162,
-      "median_price_per_sqm_10k_krw": 314.0
+      "median_price_per_sqm_10k_krw": 316.23
     },
     {
       "lawd_cd": "51170",
       "region_name": "강원특별자치도 동해시",
       "status": "collected",
-      "transaction_rows": 49,
-      "price_sample_count": 48,
-      "median_price_per_sqm_10k_krw": 186.1
+      "transaction_rows": 51,
+      "price_sample_count": 50,
+      "median_price_per_sqm_10k_krw": 191.14
     },
     {
       "lawd_cd": "51190",
       "region_name": "강원특별자치도 태백시",
       "status": "collected",
-      "transaction_rows": 34,
-      "price_sample_count": 34,
-      "median_price_per_sqm_10k_krw": 118.6
+      "transaction_rows": 35,
+      "price_sample_count": 35,
+      "median_price_per_sqm_10k_krw": 119.9
     },
     {
       "lawd_cd": "51210",
       "region_name": "강원특별자치도 속초시",
       "status": "collected",
-      "transaction_rows": 68,
-      "price_sample_count": 67,
-      "median_price_per_sqm_10k_krw": 245.98
+      "transaction_rows": 69,
+      "price_sample_count": 68,
+      "median_price_per_sqm_10k_krw": 243.91
     },
     {
       "lawd_cd": "51230",
       "region_name": "강원특별자치도 삼척시",
       "status": "collected",
-      "transaction_rows": 24,
-      "price_sample_count": 23,
+      "transaction_rows": 26,
+      "price_sample_count": 25,
       "median_price_per_sqm_10k_krw": 152.29
     },
     {
       "lawd_cd": "51720",
       "region_name": "강원특별자치도 홍천군",
       "status": "collected",
-      "transaction_rows": 25,
+      "transaction_rows": 26,
       "price_sample_count": 24,
       "median_price_per_sqm_10k_krw": 218.13
     },
@@ -1998,25 +1998,25 @@
       "lawd_cd": "51750",
       "region_name": "강원특별자치도 영월군",
       "status": "collected",
-      "transaction_rows": 16,
-      "price_sample_count": 16,
-      "median_price_per_sqm_10k_krw": 354.05
+      "transaction_rows": 17,
+      "price_sample_count": 17,
+      "median_price_per_sqm_10k_krw": 356.92
     },
     {
       "lawd_cd": "51760",
       "region_name": "강원특별자치도 평창군",
       "status": "collected",
-      "transaction_rows": 27,
-      "price_sample_count": 27,
-      "median_price_per_sqm_10k_krw": 167.16
+      "transaction_rows": 28,
+      "price_sample_count": 28,
+      "median_price_per_sqm_10k_krw": 171.28
     },
     {
       "lawd_cd": "51770",
       "region_name": "강원특별자치도 정선군",
       "status": "collected",
-      "transaction_rows": 10,
-      "price_sample_count": 10,
-      "median_price_per_sqm_10k_krw": 139.96
+      "transaction_rows": 11,
+      "price_sample_count": 11,
+      "median_price_per_sqm_10k_krw": 146.31
     },
     {
       "lawd_cd": "51780",
@@ -2078,33 +2078,33 @@
       "lawd_cd": "52111",
       "region_name": "전북특별자치도 전주시완산구",
       "status": "collected",
-      "transaction_rows": 306,
-      "price_sample_count": 299,
-      "median_price_per_sqm_10k_krw": 317.04
+      "transaction_rows": 311,
+      "price_sample_count": 302,
+      "median_price_per_sqm_10k_krw": 317.53
     },
     {
       "lawd_cd": "52113",
       "region_name": "전북특별자치도 전주시덕진구",
       "status": "collected",
-      "transaction_rows": 273,
-      "price_sample_count": 259,
-      "median_price_per_sqm_10k_krw": 300.05
+      "transaction_rows": 272,
+      "price_sample_count": 258,
+      "median_price_per_sqm_10k_krw": 318.63
     },
     {
       "lawd_cd": "52130",
       "region_name": "전북특별자치도 군산시",
       "status": "collected",
-      "transaction_rows": 224,
-      "price_sample_count": 215,
+      "transaction_rows": 227,
+      "price_sample_count": 217,
       "median_price_per_sqm_10k_krw": 159.08
     },
     {
       "lawd_cd": "52140",
       "region_name": "전북특별자치도 익산시",
       "status": "collected",
-      "transaction_rows": 188,
+      "transaction_rows": 189,
       "price_sample_count": 181,
-      "median_price_per_sqm_10k_krw": 177.15
+      "median_price_per_sqm_10k_krw": 176.77
     },
     {
       "lawd_cd": "52180",
@@ -2119,8 +2119,8 @@
       "region_name": "전북특별자치도 남원시",
       "status": "collected",
       "transaction_rows": 22,
-      "price_sample_count": 21,
-      "median_price_per_sqm_10k_krw": 247.2
+      "price_sample_count": 20,
+      "median_price_per_sqm_10k_krw": 246.81
     },
     {
       "lawd_cd": "52210",
@@ -2134,7 +2134,7 @@
       "lawd_cd": "52710",
       "region_name": "전북특별자치도 완주군",
       "status": "collected",
-      "transaction_rows": 81,
+      "transaction_rows": 84,
       "price_sample_count": 80,
       "median_price_per_sqm_10k_krw": 354.63
     },
@@ -2197,106 +2197,106 @@
   ],
   "province_price_summary": {
     "강원특별자치도": {
-      "price_sample_count": 1013,
-      "median_price_per_sqm_10k_krw": 282.99
+      "price_sample_count": 1028,
+      "median_price_per_sqm_10k_krw": 282.65
     },
     "경기도": {
-      "price_sample_count": 10819,
-      "median_price_per_sqm_10k_krw": 671.28
+      "price_sample_count": 10965,
+      "median_price_per_sqm_10k_krw": 674.91
     },
     "경상남도": {
-      "price_sample_count": 2347,
-      "median_price_per_sqm_10k_krw": 303.28
+      "price_sample_count": 2363,
+      "median_price_per_sqm_10k_krw": 303.59
     },
     "경상북도": {
-      "price_sample_count": 1361,
-      "median_price_per_sqm_10k_krw": 234.14
+      "price_sample_count": 1373,
+      "median_price_per_sqm_10k_krw": 233.52
     },
     "대구광역시": {
-      "price_sample_count": 1365,
-      "median_price_per_sqm_10k_krw": 393.29
+      "price_sample_count": 1375,
+      "median_price_per_sqm_10k_krw": 392.5
     },
     "대전광역시": {
-      "price_sample_count": 1208,
+      "price_sample_count": 1218,
       "median_price_per_sqm_10k_krw": 474.05
     },
     "부산광역시": {
-      "price_sample_count": 2228,
-      "median_price_per_sqm_10k_krw": 465.55
+      "price_sample_count": 2243,
+      "median_price_per_sqm_10k_krw": 468.98
     },
     "서울특별시": {
-      "price_sample_count": 3526,
-      "median_price_per_sqm_10k_krw": 1438.48
+      "price_sample_count": 3658,
+      "median_price_per_sqm_10k_krw": 1448.78
     },
     "세종특별자치시": {
-      "price_sample_count": 526,
-      "median_price_per_sqm_10k_krw": 698.46
+      "price_sample_count": 525,
+      "median_price_per_sqm_10k_krw": 700.23
     },
     "울산광역시": {
-      "price_sample_count": 777,
-      "median_price_per_sqm_10k_krw": 397.16
+      "price_sample_count": 780,
+      "median_price_per_sqm_10k_krw": 396.73
     },
     "인천광역시": {
-      "price_sample_count": 2069,
-      "median_price_per_sqm_10k_krw": 523.66
+      "price_sample_count": 2089,
+      "median_price_per_sqm_10k_krw": 523.2
     },
     "전남광주통합특별시": {
-      "price_sample_count": 2039,
-      "median_price_per_sqm_10k_krw": 292.63
+      "price_sample_count": 2060,
+      "median_price_per_sqm_10k_krw": 293.01
     },
     "전북특별자치도": {
-      "price_sample_count": 1154,
-      "median_price_per_sqm_10k_krw": 254.06
+      "price_sample_count": 1157,
+      "median_price_per_sqm_10k_krw": 255.09
     },
     "제주특별자치도": {
-      "price_sample_count": 156,
-      "median_price_per_sqm_10k_krw": 463.18
+      "price_sample_count": 157,
+      "median_price_per_sqm_10k_krw": 464.78
     },
     "충청남도": {
-      "price_sample_count": 1612,
-      "median_price_per_sqm_10k_krw": 266.8
+      "price_sample_count": 1623,
+      "median_price_per_sqm_10k_krw": 266.79
     },
     "충청북도": {
-      "price_sample_count": 1310,
-      "median_price_per_sqm_10k_krw": 300.62
+      "price_sample_count": 1318,
+      "median_price_per_sqm_10k_krw": 300.28
     }
   },
   "region_transaction_counts": {
-    "11110": 22,
+    "11110": 23,
     "11140": 47,
-    "11170": 44,
-    "11200": 133,
-    "11215": 37,
-    "11230": 170,
-    "11260": 119,
-    "11290": 195,
-    "11305": 94,
-    "11320": 145,
-    "11350": 438,
-    "11380": 206,
-    "11410": 141,
-    "11440": 95,
-    "11470": 133,
-    "11500": 290,
-    "11530": 167,
-    "11545": 85,
-    "11560": 130,
-    "11590": 71,
-    "11620": 118,
-    "11650": 104,
-    "11680": 167,
-    "11710": 202,
-    "11740": 238,
-    "12110": 181,
-    "12130": 109,
-    "12150": 264,
-    "12170": 83,
-    "12190": 139,
-    "12210": 88,
-    "12240": 211,
-    "12270": 147,
-    "12300": 336,
-    "12330": 316,
+    "11170": 46,
+    "11200": 137,
+    "11215": 40,
+    "11230": 176,
+    "11260": 129,
+    "11290": 202,
+    "11305": 96,
+    "11320": 150,
+    "11350": 450,
+    "11380": 216,
+    "11410": 143,
+    "11440": 103,
+    "11470": 137,
+    "11500": 297,
+    "11530": 171,
+    "11545": 88,
+    "11560": 136,
+    "11590": 73,
+    "11620": 120,
+    "11650": 115,
+    "11680": 178,
+    "11710": 213,
+    "11740": 244,
+    "12110": 182,
+    "12130": 110,
+    "12150": 267,
+    "12170": 86,
+    "12190": 140,
+    "12210": 90,
+    "12240": 213,
+    "12270": 149,
+    "12300": 340,
+    "12330": 320,
     "12710": 7,
     "12720": 5,
     "12730": 7,
@@ -2307,145 +2307,145 @@
     "12780": 6,
     "12790": 10,
     "12800": 22,
-    "12810": 86,
+    "12810": 88,
     "12830": 13,
     "12840": 6,
     "12850": 6,
     "12860": 2,
-    "26110": 9,
+    "26110": 10,
     "26140": 60,
-    "26170": 33,
-    "26200": 49,
-    "26230": 334,
-    "26260": 209,
-    "26290": 197,
-    "26320": 215,
+    "26170": 34,
+    "26200": 51,
+    "26230": 338,
+    "26260": 211,
+    "26290": 201,
+    "26320": 217,
     "26350": 272,
     "26380": 143,
-    "26410": 143,
-    "26440": 102,
-    "26470": 189,
-    "26500": 98,
-    "26530": 113,
+    "26410": 142,
+    "26440": 103,
+    "26470": 190,
+    "26500": 100,
+    "26530": 114,
     "26710": 126,
-    "27110": 91,
-    "27140": 209,
+    "27110": 94,
+    "27140": 212,
     "27170": 53,
-    "27200": 63,
-    "27230": 236,
-    "27260": 264,
-    "27290": 310,
-    "27710": 180,
+    "27200": 64,
+    "27230": 238,
+    "27260": 265,
+    "27290": 311,
+    "27710": 182,
     "27720": 1,
-    "28125": 49,
+    "28125": 51,
     "28155": 118,
     "28177": 213,
-    "28185": 334,
+    "28185": 339,
     "28200": 280,
-    "28237": 437,
-    "28245": 200,
-    "28275": 238,
-    "28290": 242,
+    "28237": 442,
+    "28245": 205,
+    "28275": 243,
+    "28290": 244,
     "28710": 16,
-    "30110": 137,
-    "30140": 191,
-    "30170": 471,
-    "30200": 369,
-    "30230": 84,
+    "30110": 139,
+    "30140": 192,
+    "30170": 476,
+    "30200": 374,
+    "30230": 85,
     "31110": 128,
-    "31140": 220,
-    "31170": 115,
-    "31200": 172,
+    "31140": 221,
+    "31170": 116,
+    "31200": 177,
     "31710": 162,
     "36110": 536,
-    "41111": 212,
-    "41113": 345,
-    "41115": 184,
-    "41117": 432,
-    "41131": 67,
-    "41133": 128,
-    "41135": 331,
+    "41111": 220,
+    "41113": 344,
+    "41115": 187,
+    "41117": 437,
+    "41131": 71,
+    "41133": 132,
+    "41135": 354,
     "41150": 415,
-    "41171": 142,
-    "41173": 387,
-    "41192": 301,
-    "41194": 170,
-    "41196": 37,
-    "41210": 187,
-    "41220": 668,
-    "41250": 63,
-    "41271": 107,
-    "41273": 203,
-    "41281": 350,
-    "41285": 148,
-    "41287": 272,
+    "41171": 146,
+    "41173": 393,
+    "41192": 306,
+    "41194": 172,
+    "41196": 38,
+    "41210": 196,
+    "41220": 679,
+    "41250": 64,
+    "41271": 108,
+    "41273": 205,
+    "41281": 354,
+    "41285": 151,
+    "41287": 274,
     "41290": 20,
     "41310": 112,
-    "41360": 618,
-    "41370": 306,
-    "41390": 420,
-    "41410": 376,
-    "41430": 132,
-    "41450": 193,
+    "41360": 626,
+    "41370": 310,
+    "41390": 423,
+    "41410": 378,
+    "41430": 138,
+    "41450": 200,
     "41461": 222,
-    "41463": 443,
-    "41465": 441,
-    "41480": 343,
-    "41500": 166,
-    "41550": 163,
-    "41570": 301,
-    "41591": 84,
-    "41593": 194,
-    "41595": 246,
-    "41597": 556,
-    "41610": 244,
-    "41630": 206,
-    "41650": 44,
+    "41463": 448,
+    "41465": 451,
+    "41480": 345,
+    "41500": 168,
+    "41550": 165,
+    "41570": 304,
+    "41591": 87,
+    "41593": 196,
+    "41595": 249,
+    "41597": 561,
+    "41610": 249,
+    "41630": 205,
+    "41650": 46,
     "41670": 55,
-    "41800": 11,
+    "41800": 10,
     "41820": 8,
-    "41830": 30,
-    "43111": 182,
+    "41830": 31,
+    "43111": 183,
     "43112": 151,
-    "43113": 406,
-    "43114": 157,
-    "43130": 189,
-    "43150": 69,
+    "43113": 408,
+    "43114": 158,
+    "43130": 190,
+    "43150": 70,
     "43720": 5,
     "43730": 18,
     "43740": 13,
     "43745": 22,
-    "43750": 58,
+    "43750": 60,
     "43760": 2,
     "43770": 69,
     "43800": 8,
-    "44131": 217,
-    "44133": 374,
+    "44131": 218,
+    "44133": 377,
     "44150": 52,
-    "44180": 50,
-    "44200": 450,
-    "44210": 91,
+    "44180": 51,
+    "44200": 455,
+    "44210": 92,
     "44230": 36,
     "44250": 52,
     "44270": 168,
     "44710": 18,
     "44760": 13,
-    "44770": 7,
+    "44770": 9,
     "44790": 9,
-    "44800": 69,
+    "44800": 70,
     "44810": 42,
     "44825": 17,
-    "47111": 104,
-    "47113": 158,
-    "47130": 158,
-    "47150": 82,
+    "47111": 106,
+    "47113": 161,
+    "47130": 160,
+    "47150": 84,
     "47170": 90,
-    "47190": 337,
+    "47190": 339,
     "47210": 45,
-    "47230": 49,
+    "47230": 50,
     "47250": 25,
-    "47280": 17,
-    "47290": 165,
+    "47280": 18,
+    "47290": 168,
     "47730": 3,
     "47750": 2,
     "47760": 1,
@@ -2456,56 +2456,56 @@
     "47900": 46,
     "47920": 10,
     "47930": 9,
-    "48121": 141,
+    "48121": 143,
     "48123": 291,
     "48125": 124,
-    "48127": 163,
-    "48129": 84,
-    "48170": 258,
-    "48220": 50,
-    "48240": 89,
-    "48250": 549,
+    "48127": 171,
+    "48129": 85,
+    "48170": 264,
+    "48220": 52,
+    "48240": 90,
+    "48250": 552,
     "48270": 39,
-    "48310": 160,
-    "48330": 330,
+    "48310": 161,
+    "48330": 332,
     "48720": 6,
     "48730": 34,
     "48740": 15,
     "48820": 13,
     "48840": 3,
-    "48850": 5,
+    "48850": 6,
     "48860": 4,
     "48870": 6,
     "48880": 38,
-    "48890": 4,
-    "50110": 126,
+    "48890": 5,
+    "50110": 127,
     "50130": 35,
-    "51110": 189,
-    "51130": 372,
-    "51150": 169,
-    "51170": 49,
-    "51190": 34,
-    "51210": 68,
-    "51230": 24,
-    "51720": 25,
+    "51110": 190,
+    "51130": 377,
+    "51150": 170,
+    "51170": 51,
+    "51190": 35,
+    "51210": 69,
+    "51230": 26,
+    "51720": 26,
     "51730": 16,
-    "51750": 16,
-    "51760": 27,
-    "51770": 10,
+    "51750": 17,
+    "51760": 28,
+    "51770": 11,
     "51780": 6,
     "51790": 4,
     "51800": 4,
     "51810": 5,
     "51820": 6,
     "51830": 18,
-    "52111": 306,
-    "52113": 273,
-    "52130": 224,
-    "52140": 188,
+    "52111": 311,
+    "52113": 272,
+    "52130": 227,
+    "52140": 189,
     "52180": 40,
     "52190": 22,
     "52210": 20,
-    "52710": 81,
+    "52710": 84,
     "52730": 5,
     "52740": 2,
     "52750": 5,

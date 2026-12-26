@@ -37,7 +37,7 @@ HEADER = {"ko": r'''<div class="topline"></div>
 <nav class="main-nav" aria-label="주요 메뉴">
         <details class="nav-group" name="krei-navigation"><summary>연구회 소개<span class="nav-chevron" aria-hidden="true"></span></summary><div class="nav-panel"><a href="/#about">연구회 소개</a><a href="/#research">연구 분야</a><a href="/#activities">주요 활동</a><a href="/#contact">문의하기</a></div></details>
         <details class="nav-group" name="krei-navigation"><summary>연구·자료<span class="nav-chevron" aria-hidden="true"></span></summary><div class="nav-panel"><a href="/#notices">공지사항</a><a href="/#library">연구자료실</a><a href="/#columns">인사이트·칼럼</a></div></details>
-        <details class="nav-group" name="krei-navigation"><summary>부동산 데이터<span class="nav-chevron" aria-hidden="true"></span></summary><div class="nav-panel"><a href="https://krei-subscription-insight.vercel.app/">청약 인사이트</a><a href="https://krei-subscription-insight.vercel.app/map.html">부동산 지도·투자 계산기</a><a href="/market-insight/">지역별 시장동향</a><a href="/journal/market-data.html">전국 아파트 실거래</a><a href="/journal/rent-data.html">전국 아파트 전월세</a><a href="/journal/price-indices.html">아파트 가격지수</a><a href="/journal/data-pipeline.html">데이터 수집 현황</a><a href="/journal/data-sources.html">데이터 출처 안내</a></div></details>
+        <details class="nav-group" name="krei-navigation"><summary>부동산 데이터<span class="nav-chevron" aria-hidden="true"></span></summary><div class="nav-panel"><a href="https://krei-subscription-insight.vercel.app/">청약 인사이트</a><a href="https://krei-subscription-insight.vercel.app/map.html">부동산 지도·투자 계산기</a><a href="/market-insight/">지역별 시장동향</a><a href="/journal/price-indices.html">아파트 가격지수</a><a href="/journal/data-pipeline.html">데이터 수집 현황</a><a href="/journal/data-sources.html">데이터 출처 안내</a></div></details>
         <a class="nav-direct" href="https://krei-subscription-insight.vercel.app/planner.html">내 집 마련 설계</a>
         <details class="nav-group" name="krei-navigation"><summary>간행물<span class="nav-chevron" aria-hidden="true"></span></summary><div class="nav-panel"><a href="/journal/">KREI 저널</a><a href="/journal/#archive">지난 호 보기</a></div></details>
         <details class="nav-group" name="krei-navigation"><summary>회원·참여<span class="nav-chevron" aria-hidden="true"></span></summary><div class="nav-panel"><a href="https://krei-subscription-insight.vercel.app/member.html">회원가입·로그인</a><a href="/#membership">회원 안내</a></div></details>
@@ -51,7 +51,7 @@ HEADER = {"ko": r'''<div class="topline"></div>
 <nav class="main-nav" aria-label="Main menu">
         <details class="nav-group" name="krei-navigation"><summary>About<span class="nav-chevron" aria-hidden="true"></span></summary><div class="nav-panel"><a href="/en/#about">About the Institute</a><a href="/en/#research">Research Areas</a><a href="/en/#contact">Contact</a></div></details>
         <details class="nav-group" name="krei-navigation"><summary>Research<span class="nav-chevron" aria-hidden="true"></span></summary><div class="nav-panel"><a href="/en/#notices">Notices</a><a href="/en/#library">Research Library</a><a href="/en/#columns">Insights &amp; Columns</a></div></details>
-        <details class="nav-group" name="krei-navigation"><summary>Real Estate Data<span class="nav-chevron" aria-hidden="true"></span></summary><div class="nav-panel"><a href="https://krei-subscription-insight.vercel.app/en/">Subscription Insight</a><a href="https://krei-subscription-insight.vercel.app/map.html">Property Map (Korean)</a><a href="/market-insight/en/">Regional Market Trends</a><a href="/journal/market-data.html">Apartment Sales (Korean)</a><a href="/journal/rent-data.html">Apartment Rentals (Korean)</a><a href="/journal/price-indices.html">Price Indices (Korean)</a><a href="/journal/data-pipeline.html">Data Collection Status (Korean)</a><a href="/journal/data-sources.html">Data Sources (Korean)</a></div></details>
+        <details class="nav-group" name="krei-navigation"><summary>Real Estate Data<span class="nav-chevron" aria-hidden="true"></span></summary><div class="nav-panel"><a href="https://krei-subscription-insight.vercel.app/en/">Subscription Insight</a><a href="https://krei-subscription-insight.vercel.app/map.html">Property Map (Korean)</a><a href="/market-insight/en/">Regional Market Trends</a><a href="/journal/price-indices.html">Price Indices (Korean)</a><a href="/journal/data-pipeline.html">Data Collection Status (Korean)</a><a href="/journal/data-sources.html">Data Sources (Korean)</a></div></details>
         <a class="nav-direct" href="https://krei-subscription-insight.vercel.app/planner.html">Home Planner (Korean)</a>
         <details class="nav-group" name="krei-navigation"><summary>Publications<span class="nav-chevron" aria-hidden="true"></span></summary><div class="nav-panel"><a href="/journal/en/">KREI JOURNAL</a><a href="/journal/en/#archive">Issue Archive</a></div></details>
         <details class="nav-group" name="krei-navigation"><summary>Membership<span class="nav-chevron" aria-hidden="true"></span></summary><div class="nav-panel"><a href="https://krei-subscription-insight.vercel.app/en/member.html">Sign up · Log in</a><a href="/en/#membership">Membership Guide</a></div></details>
@@ -108,7 +108,8 @@ def validate(issue, folder):
         need(not a.get("quote") or a["quote"] in a["body"], f"{name}: quote is not in the body")
         for tag in re.findall(r"\[\[CHART:([A-Z]+)\]\]", a["body"]):
             need(tag in issue["charts"], f"{name}: chart {tag} is not defined")
-            chart_rows(issue, issue["charts"][tag])
+            chart = issue["charts"][tag]
+            line_data(issue, chart) if "line_from" in chart else chart_rows(issue, chart)
     need(not issue["articles"] or issue["cover_story"] in slugs, f"{key}: cover_story is not an article")
 
 
@@ -136,8 +137,43 @@ def number(value, chart):
     return sign + text + chart["unit"]
 
 
+def line_data(issue, chart):
+    data = metric(issue, chart["line_from"])
+    need(data["series"] and all(len(v) == len(data["periods"]) for v in data["series"].values()), f"{issue['issue']}: line chart series and periods differ in length")
+    return data["periods"], data["series"]
+
+
+def render_line(issue, chart):
+    """Line chart as inline SVG. Every line is named at its right end and has its own dash pattern."""
+    periods, series = line_data(issue, chart)
+    top = -(-max(max(v) for v in series.values()) // 20) * 20
+    left, right, height = 38, 600, 270
+    x = lambda n: left + (right - left) * n / (len(periods) - 1)
+    y = lambda v: 12 + (height - 12) * (1 - v / top)
+    out = [f'<figure class="mz-chart mz-line"><figcaption><strong>{E_(chart["title"])}</strong><span>{E_(chart["basis"])}</span></figcaption>',
+           f'<svg viewBox="0 0 690 300" role="img" aria-label="{E_(chart["title"])}">']
+    for v in range(0, int(top) + 1, 20):
+        out.append(f'<line class="grid" x1="{left}" x2="{right}" y1="{y(v):.1f}" y2="{y(v):.1f}"/><text x="{left - 8}" y="{y(v) + 4:.1f}" text-anchor="end">{v}</text>')
+    for n, p in enumerate(periods):
+        if p.endswith("-01") and int(p[:4]) % 4 == 2:
+            out.append(f'<text x="{x(n):.1f}" y="{height + 22}" text-anchor="{"start" if n == 0 else "middle"}">{p[:4]}</text>')
+    ends = sorted(((y(v[-1]), k) for k, v in series.items()))
+    labels, last = {}, -99
+    for pos, k in ends:
+        last = max(pos, last + 17)
+        labels[k] = last
+    shift = max(0, last - height + 4)
+    for n, (k, v) in enumerate(series.items()):
+        out.append(f'<polyline class="s{n + 1}" points="{" ".join(f"{x(i):.1f},{y(w):.1f}" for i, w in enumerate(v))}"/>')
+        out.append(f'<text class="name" x="{right + 8}" y="{labels[k] - shift + 4:.1f}">{E_(k)} {number(v[-1], chart)}</text>')
+    out.append(f'</svg><p class="mz-source">자료: {E_(chart["source"])}</p></figure>')
+    return "".join(out)
+
+
 def render_chart(issue, tag):
     chart = issue["charts"][tag]
+    if "line_from" in chart:
+        return render_line(issue, chart)
     groups = chart_rows(issue, chart)
     values = [v for _, rows in groups for _, v in rows]
     top, low = max(0, *values), min(0, *values)
@@ -386,7 +422,7 @@ def issue_page(issue):
 <div class="mz-issue-body"><div class="mz-toc" id="contents">{toc(issue)}</div>
 <aside class="mz-side"><h2>일러두기</h2>{paragraphs}
 <h2>자료</h2><ul><li><a href="{base}{issue["metrics"]}">분석 지표 데이터(JSON)</a></li><li><a href="{base}{issue["sources"]}">출처와 방법론(JSON)</a></li></ul>
-<p>PDF는 개편 이전의 판본으로, 구성과 문안이 웹 게재본과 다르다.</p></aside></div>
+<p>PDF는 웹 게재본과 같은 원고로 제작한다.</p></aside></div>
 <details class="mz-pdf"><summary>PDF 미리보기</summary><object data="{pdf}#view=FitH" type="application/pdf" aria-label="KREI 저널 {E_(issue["edition"])} PDF"><p>이 기기에서는 미리보기가 지원되지 않는다. <a href="{pdf}">PDF 열기</a></p></object></details>
 <section class="mz-refs" id="sources"><h2>참고자료 및 출처</h2><ol>{source_items(issue, range(1, len(issue["source_list"]) + 1))}</ol></section>
 <section class="mz-refs" id="disclaimer"><h2>면책 및 편집 안내</h2>{render_body(issue, issue["disclaimer"])}</section>
@@ -473,6 +509,38 @@ def main_page(issues, lang):
     return page(lang, t["title"], t["desc"], path, body, og_type="website", image=og_image(now), alternates=True, script='\n<script src="/journal/archive.js" defer></script>')
 
 
+def print_page(issue):
+    """The whole issue as one A4 document. Chrome prints it to the PDF named in issue.json."""
+    css = "".join((ROOT / f).read_text(encoding="utf-8") for f in ("style.css", "journal/magazine.css"))
+    contents = []
+    for key in ORDER:
+        _, num, _, ko, _ = SECTION[key]
+        items = [a for a in issue["articles"] if a["section"] == key]
+        if items:
+            contents.append(f'<section><h2>{f"<b>{num}</b>" if num else ""}{E_(ko)}</h2><ul>' + "".join(f'<li><a href="#{a["slug"]}"><strong>{E_(a["title"])}</strong><span>{E_(a["dek"])}</span></a></li>' for a in items) + "</ul></section>")
+    body = []
+    for a in issue["articles"]:
+        _, num, _, ko, _ = SECTION[a["section"]]
+        page_html = article_page(issue, issue["articles"].index(a))
+        prose = page_html[page_html.index('<div class="mz-prose">'):page_html.index('<section class="mz-refs">' if a["sources"] else '<nav class="mz-pager"')]
+        refs = ""
+        if a["sources"]:
+            names = [issue["source_list"][n - 1] for n in a["sources"]]
+            refs = '<p class="pr-refs">출처: ' + "; ".join(f'[{n}] {E_(s["publisher"])}' for n, s in zip(a["sources"], names)) + "</p>"
+        body.append(f'<article id="{a["slug"]}" class="pr-{a["section"]}"><header><p class="pr-label">{f"<b>{num}</b> " if num else ""}{E_(ko)}</p><h1>{E_(a["title"])}</h1><p class="mz-dek">{E_(a["dek"])}</p><p class="mz-standfirst">{E_(a["summary"])}</p></header>{prose}{refs}</article>')
+    return f'''<!doctype html>
+<html lang="ko"><head><meta charset="utf-8"><title>KREI 저널 {month_label(issue)} | {E_(issue["title"])}</title><style>{css}</style>
+<style>{(ROOT / "journal/print.css").read_text(encoding="utf-8")}</style></head>
+<body class="mz pr"><main>
+<section class="pr-cover">{cover(issue)}<div><p>{E_(issue["edition"])} · {month_label(issue)} · {E_(issue["edition_label"])}</p><p>한국부동산투자연구회</p></div></section>
+<section class="pr-front"><h1>목차</h1>{"".join(contents)}</section>
+<section class="pr-front"><h1>일러두기</h1>{review_note(issue)}{render_body(issue, issue["preface"])}{figures(issue)}</section>
+{"".join(body)}
+<section class="pr-front mz-refs"><h1>참고자료 및 출처</h1><ol>{source_items(issue, range(1, len(issue["source_list"]) + 1))}</ol><h1>면책 및 편집 안내</h1>{render_body(issue, issue["disclaimer"])}</section>
+</main></body></html>
+'''
+
+
 def search_index(issues):
     out = []
     for i in issues:
@@ -504,7 +572,12 @@ def build():
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--check", action="store_true", help="fail if committed pages are out of date")
+    parser.add_argument("--print", metavar="YYYY-MM=FILE", dest="print_to", help="write one issue as a single printable HTML file")
     args = parser.parse_args()
+    if args.print_to:
+        key, target = args.print_to.split("=", 1)
+        Path(target).write_text(print_page(load_issue(ROOT / "journal/issues" / key)), encoding="utf-8")
+        return
     try:
         files = build()
     except IssueError as error:

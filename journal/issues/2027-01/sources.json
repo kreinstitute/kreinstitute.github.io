@@ -74,7 +74,7 @@
       "url": "https://www.data.go.kr/data/15126474/openapi.do",
       "published_at": "",
       "reference_period": "2026년 11월 계약월 아파트 전월세 레코드",
-      "collected_at": "2026-12-15"
+      "collected_at": "2026-12-22"
     },
     {
       "publisher": "한국은행 금융안정국",
@@ -91,6 +91,118 @@
       "published_at": "2026-11-16",
       "reference_period": "2026년 10월 전국·시도별 아파트 매매가격지수 변동률",
       "collected_at": "2026-12-15"
+    },
+    {
+      "publisher": "한국부동산원 R-ONE",
+      "title": "공동주택 실거래가격지수(아파트)",
+      "url": "https://www.reb.or.kr/r-one/portal/main/indexPage.do",
+      "published_at": "",
+      "reference_period": "2006년 1월~2026년 10월 매매, 2014년 1월~2026년 10월 전세. 10월은 잠정",
+      "collected_at": "2026-12-26"
+    },
+    {
+      "publisher": "국토교통부 / 공공데이터포털",
+      "title": "아파트 매매 실거래가 자료 API",
+      "url": "https://www.data.go.kr/data/15126469/openapi.do",
+      "published_at": "",
+      "reference_period": "2026년 8~11월 계약월 아파트 매매 신고 자료, KREI 집계",
+      "collected_at": "2026-12-26"
+    },
+    {
+      "publisher": "스마트비즈(네이트 뉴스)",
+      "title": "한국부동산원, 11월 주택시장 매매·전월세 동반 상승···월세 0.42%",
+      "url": "https://news.nate.com/view/20261215n28401",
+      "published_at": "2026-12-15",
+      "reference_period": "한국부동산원 2026년 11월 전국주택가격동향조사 보도",
+      "collected_at": "2026-12-26"
+    },
+    {
+      "publisher": "연합뉴스(서플 게재)",
+      "title": "서울 아파트 주간 매매가격 0.11%↓…3년8개월만에 최대폭",
+      "url": "https://supple.kr/news/cmy144lkxaqm2tn9lla9t66pr",
+      "published_at": "2026-12-24",
+      "reference_period": "한국부동산원 2026년 12월 셋째 주(12월 21일 기준) 주간 동향 보도",
+      "collected_at": "2026-12-26"
+    },
+    {
+      "publisher": "머니투데이",
+      "title": "정부 집값 하락 추세라는데… 엇갈리는 서울 주간통계",
+      "url": "https://www.mt.co.kr/estate/2026/12/13/2026121310472089926",
+      "published_at": "2026-12-13",
+      "reference_period": "2026년 12월 첫째 주 한국부동산원·KB부동산 주간 통계 비교 보도",
+      "collected_at": "2026-12-26"
+    },
+    {
+      "publisher": "뉴스1",
+      "title": "실거주 1주택자 종부세 14억까지 면제…종부세법 개정안 국회 통과",
+      "url": "https://www.news1.kr/politics/assembly/6374044",
+      "published_at": "2026-12-02",
+      "reference_period": "종합부동산세법 개정안 본회의 의결 보도",
+      "collected_at": "2026-12-26"
+    },
+    {
+      "publisher": "뉴스1(네이트 뉴스)",
+      "title": "'가상자산 과세 네번째 유예' 소득세법 개정안 본회의 통과",
+      "url": "https://m.news.nate.com/view/20261202n37309",
+      "published_at": "2026-12-02",
+      "reference_period": "소득세법 개정안 본회의 의결 보도",
+      "collected_at": "2026-12-26"
+    },
+    {
+      "publisher": "리얼캐스트",
+      "title": "종부세 14억원·다주택자 양도세 완화… 2027년 달라지는 부동산 제도",
+      "url": "https://www.rcast.co.kr/news/articleView.html?idxno=32377",
+      "published_at": "2026-12-24",
+      "reference_period": "2027년 시행 예정 부동산 제도 정리 보도",
+      "collected_at": "2026-12-26"
+    },
+    {
+      "publisher": "서울아파트신문",
+      "title": "수도권 2년간 아파트 입주 24만 가구…경기 15만·서울 5만 가구",
+      "url": "https://www.seoulapt.co.kr/news/articleView.html?idxno=1480",
+      "published_at": "2026-07-31",
+      "reference_period": "한국부동산원·부동산114 공동주택 입주예정물량(2026년 6월 말 기준) 보도",
+      "collected_at": "2026-12-26"
+    },
+    {
+      "publisher": "국토교통뉴스",
+      "title": "10월 주택 거래·착공 ‘반등’…지방 미분양은 숙제",
+      "url": "https://www.guktonews.co.kr/10341",
+      "published_at": "2026-11-30",
+      "reference_period": "국토교통부 2026년 10월 주택통계 보도",
+      "collected_at": "2026-12-26"
+    },
+    {
+      "publisher": "국가기록원",
+      "title": "한국 최초의 아파트 단지",
+      "url": "https://theme.archives.go.kr/next/education2010/house03.do",
+      "published_at": "",
+      "reference_period": "1960년대 주택정책과 마포아파트",
+      "collected_at": "2026-12-26"
+    },
+    {
+      "publisher": "국가기록원",
+      "title": "기록으로 만나는 대한민국: 아파트",
+      "url": "https://theme.archives.go.kr/next/koreaOfRecord/apartment.do",
+      "published_at": "",
+      "reference_period": "1932~1990년대 아파트의 전개",
+      "collected_at": "2026-12-26"
+    },
+    {
+      "publisher": "경기일보",
+      "title": "전셋값",
+      "url": "https://kyeonggi.com/article/201002040348161",
+      "published_at": "2010-02-04",
+      "reference_period": "조선총독부 관습조사보고서의 전세 기록을 인용한 칼럼",
+      "collected_at": "2026-12-26"
+    },
+    {
+      "publisher": "금융위원회(정책브리핑)",
+      "title": "일관된 수요 관리기조, 청년 등 실수요자 금융지원 강화",
+      "url": "https://www.korea.kr/news/policyNewsView.do?newsId=148970085",
+      "published_at": "2026-08-13",
+      "reference_period": "부동산 시장 안정을 위한 금융 종합대책. 전세대출 보증, DSR 소득 산정 기준",
+      "collected_at": "2026-12-26"
     }
   ]
 }

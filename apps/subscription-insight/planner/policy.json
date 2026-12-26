@@ -1,7 +1,7 @@
 {
  "schema": "krei.home-planner-policy.v1",
  "version": "2026-12-26",
- "engine": "1.0.0",
+ "engine": "2.0.0",
  "metroPrefixes": [
   "11",
   "28",
@@ -587,5 +587,48 @@
    "status": "needs_check",
    "note": "요율과 한도액을 원문에서 다시 확인해야 함"
   }
- ]
+ ],
+ "assumptions": {
+  "rate": {
+   "value": 4.98,
+   "label": "2026년 10월 예금은행 주택담보대출 평균 금리",
+   "sourceName": "한국은행 10월 가중평균금리 보도(리드경제, 2026.11)",
+   "sourceUrl": "https://www.leadeconomy.co.kr/news/articleView.html?idxno=11498",
+   "checkedAt": "2026-12-26"
+  },
+  "note": "아래 값은 공식 통계나 전망이 아니라 KREI가 비교를 위해 둔 초기값입니다. 이용자가 화면에서 바꿀 수 있습니다.",
+  "purchase": {
+   "depositRate": 10,
+   "moveIn": 3
+  },
+  "subscription": {
+   "depositRate": 10,
+   "middleRate": 60,
+   "middleCount": 6
+  },
+  "horizon": 60,
+  "scenarios": [
+   {
+    "id": "low",
+    "name": "보수적",
+    "saving": 80,
+    "returnRate": 1,
+    "growth": 4
+   },
+   {
+    "id": "base",
+    "name": "기준",
+    "saving": 100,
+    "returnRate": 2.5,
+    "growth": 2
+   },
+   {
+    "id": "high",
+    "name": "낙관적",
+    "saving": 110,
+    "returnRate": 4,
+    "growth": 0
+   }
+  ]
+ }
 }

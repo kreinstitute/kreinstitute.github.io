@@ -1,6 +1,6 @@
 (function () {
   "use strict";
-  const E = window.KREI_PLANNER, KEY = "krei.homeplanner.v1", $ = (id) => document.getElementById(id);
+  const E = window.KREI_PLANNER, KEY = "krei.homeplanner.v1", BUDGET = "krei.homeplanner.budget.v1", $ = (id) => document.getElementById(id);
   const STEPS = ["기본 정보", "자산과 부채", "소득과 지출", "주거 목표", "분석 결과"];
   const M = (id, label, o) => Object.assign({ id, label, kind: "money" }, o);
   const S = (id, label, options, o) => Object.assign({ id, label, kind: "select", options }, o);
@@ -21,14 +21,15 @@
     ] },
     { title: "주거 목표", lead: "지역에 따라 대출 규제가 달라집니다. 목표 가격이 없으면 비워 두세요.", groups: [
       ["지역과 주택", [S("sido", "시·도", []), S("region", "시·군·구", []), M("targetPrice", "목표 주택가격", { optional: 1 }), { id: "areaOver85", kind: "check", text: "전용면적 85㎡를 넘는 주택입니다." }]],
-      ["대출 조건", [{ id: "rate", label: "적용 금리", kind: "number", unit: "%", step: "0.01", hint: "초기값 4.98%는 2026년 10월 예금은행 주택담보대출 평균 금리입니다. 상담받은 금리로 바꾸세요." }, { id: "years", label: "대출 기간", kind: "number", unit: "년" }, S("method", "상환 방식", [["annuity", "원리금균등"], ["principal", "원금균등"], ["bullet", "만기일시상환"]]), S("rateType", "금리 유형", [["variable", "변동형"], ["mixed", "혼합형(일정 기간 고정)"], ["periodic", "주기형(일정 기간마다 변경)"], ["fixed", "만기까지 고정"]]), { id: "fixedYears", label: "고정 기간 또는 변경 주기", kind: "number", unit: "년", show: (v) => v.rateType === "mixed" || v.rateType === "periodic" }, S("lender", "금융기관", [["bank", "은행"], ["nonbank", "은행 외 금융기관"]])]],
+      ["대출 조건", [{ id: "rate", label: "적용 금리", kind: "number", unit: "%", step: "0.01", hint: "상담받은 금리로 바꾸세요." }, { id: "years", label: "대출 기간", kind: "number", unit: "년" }, S("method", "상환 방식", [["annuity", "원리금균등"], ["principal", "원금균등"], ["bullet", "만기일시상환"]]), S("rateType", "금리 유형", [["variable", "변동형"], ["mixed", "혼합형(일정 기간 고정)"], ["periodic", "주기형(일정 기간마다 변경)"], ["fixed", "만기까지 고정"]]), { id: "fixedYears", label: "고정 기간 또는 변경 주기", kind: "number", unit: "년", show: (v) => v.rateType === "mixed" || v.rateType === "periodic" }, S("lender", "금융기관", [["bank", "은행"], ["nonbank", "은행 외 금융기관"]])]],
       ["구입 부대비용", [M("legal", "법무·등기 비용", { optional: 1 }), M("moving", "이사 비용", { optional: 1 }), M("repair", "수리·인테리어 비용", { optional: 1 }), M("otherCost", "기타 비용", { optional: 1, hint: "취득세와 중개보수는 자동으로 계산합니다." })]]
     ] }
   ];
   const DEFAULTS = { homes: "0", purpose: "live", sellRatio: "100", rate: "4.98", years: "30", method: "annuity", rateType: "variable", fixedYears: "5", lender: "bank", debts: [] };
   const FIELD_STEP = {}; FORMS.forEach((f, i) => f.groups.forEach((g) => Array.isArray(g[1]) && g[1].forEach((x) => { FIELD_STEP[x.id] = i; })));
   const ALIAS = { homeCount: "homes" };
-  let v = Object.assign({}, DEFAULTS), step = 0, reached = 0, policy = null, regions = [];
+  const TABS = [["money", "구매 가능 금액"], ["strategy", "전략 비교"], ["finder", "아파트 찾기"], ["future", "미래 자금계획"], ["report", "저장·리포트"]];
+  let v = Object.assign({}, DEFAULTS), step = 0, reached = 0, policy = null, regions = [], model = null, tab = "money", plan = null, panels = null, account = null, timer = 0;
 
   const el = (tag, attrs, ...kids) => { const n = document.createElement(tag); Object.entries(attrs || {}).forEach(([k, x]) => { if (x === undefined || x === null || x === false) return; if (k === "class") n.className = x; else if (k.startsWith("on")) n.addEventListener(k.slice(2), x); else n.setAttribute(k, x === true ? "" : x); }); kids.flat().forEach((c) => { if (c !== null && c !== undefined && c !== false) n.append(c); }); return n; };
   const comma = (n) => Math.round(n).toLocaleString("ko-KR");
@@ -37,7 +38,7 @@
   const pct = (n) => (Math.round(n * 100) / 100).toLocaleString("ko-KR", { maximumFractionDigits: 2 }) + "%";
   const num = (x) => { const n = Number(String(x === undefined ? "" : x).replace(/,/g, "")); return Number.isFinite(n) ? n : 0; };
 
-  function save() { try { localStorage.setItem(KEY, JSON.stringify({ savedAt: new Date().toISOString(), step: reached, values: v })); } catch (_) { $("store-note").textContent = "이 브라우저에서는 입력값을 저장할 수 없습니다. 창을 닫으면 입력값이 사라집니다."; } }
+  function save() { try { localStorage.setItem(KEY, JSON.stringify({ savedAt: new Date().toISOString(), step: reached, plan, values: v })); } catch (_) { $("store-note").textContent = "이 브라우저에서는 입력값을 저장할 수 없습니다. 창을 닫으면 입력값이 사라집니다."; } }
   function load() { try { const d = JSON.parse(localStorage.getItem(KEY) || "null"); return d && d.values && typeof d.values === "object" ? d : null; } catch (_) { return null; } }
   function today() { const p = new Intl.DateTimeFormat("en-CA", { timeZone: "Asia/Seoul", year: "numeric", month: "2-digit", day: "2-digit" }).formatToParts(new Date()); const g = (t) => p.find((x) => x.type === t).value; return g("year") + "-" + g("month") + "-" + g("day"); }
 
@@ -53,10 +54,15 @@
     input.addEventListener("input", () => { const raw = input.value.replace(/[^\d]/g, "").slice(0, 9); input.value = raw ? Number(raw).toLocaleString("ko-KR") : ""; onchange(raw); show(); });
     show(); return input;
   }
-  function set(id, value, redraw) { v[id] = value; save(); if (redraw) draw(id); else sums(); }
+  function set(id, value, redraw) {
+    v[id] = value; save();
+    if (step === 4) { clearTimeout(timer); if (redraw) showTab(id); else timer = setTimeout(refresh, 250); return; }
+    if (redraw) draw(id); else sums();
+  }
 
   function field(f) {
     if (f.show && !f.show(v)) return null;
+    if (f.id === "rate" && policy) { const a = policy.assumptions.rate; f = Object.assign({}, f, { hint: "초기값 " + a.value + "%는 " + a.label + "입니다. 상담받은 금리로 바꾸세요." }); }
     const hint = f.hint ? el("p", { class: "hp-hint", id: "h-" + f.id }, f.hint) : null, by = f.hint ? "h-" + f.id : null;
     if (f.kind === "check") { const c = el("input", { type: "checkbox", id: "f-" + f.id, "aria-describedby": by }); c.checked = Boolean(v[f.id]); c.addEventListener("change", () => set(f.id, c.checked, true)); return el("div", { class: "hp-field" }, el("label", { class: "hp-check" }, c, el("span", {}, f.text)), hint); }
     const label = el("label", { for: "f-" + f.id }, f.label, f.optional ? el("em", {}, "선택") : null);
@@ -69,7 +75,8 @@
       return el("div", { class: "hp-field" }, label, s, hint);
     }
     if (f.kind === "money") { const live = el("p", { class: "hp-hint", "aria-live": "polite" }); return el("div", { class: "hp-field" }, label, el("div", { class: "hp-in" }, moneyInput(v[f.id], { id: "f-" + f.id, "aria-describedby": by }, (x) => set(f.id, x), live), el("span", {}, "만원")), hint, live); }
-    const i = el("input", { id: "f-" + f.id, type: "number", inputmode: "decimal", step: f.step || "1", min: "0", "aria-describedby": by }); i.value = v[f.id] === undefined ? "" : v[f.id]; i.addEventListener("input", () => set(f.id, i.value));
+    if (f.kind === "text") { const t = el("input", { id: "f-" + f.id, type: "text", maxlength: 50, autocomplete: "off", "aria-describedby": by }); t.value = v[f.id] || ""; t.addEventListener("input", () => set(f.id, t.value)); return el("div", { class: "hp-field" }, label, t, hint); }
+    const i = el("input", { id: "f-" + f.id, type: "number", inputmode: f.signed ? "text" : "decimal", step: f.step || "1", min: f.signed ? null : "0", "aria-describedby": by }); i.value = v[f.id] === undefined ? "" : v[f.id]; i.addEventListener("input", () => set(f.id, i.value));
     return el("div", { class: "hp-field" }, label, el("div", { class: "hp-in" }, i, el("span", {}, f.unit)), hint);
   }
   function debtRows() {
@@ -99,19 +106,23 @@
   const BIND = { ltv: "담보인정비율(LTV)", cap: "주택가격별 대출 한도", dsr: "총부채원리금상환비율(DSR)", cashflow: "월 상환 여력" };
   const row = (name, value, note, cls) => el("tr", { class: cls }, el("th", { scope: "row" }, name), el("td", { class: "n" }, value, note ? el("small", {}, note) : null));
   const table = (caption, rows) => el("div", { class: "hp-table" }, el("table", {}, el("caption", {}, caption), el("tbody", {}, rows)));
-  function result(r) {
-    const name = regions.find((x) => x.code === r.region.code), place = name ? (name.sido === name.name ? name.name : name.sido + " " + name.name) : "", zone = r.region.regulated ? "규제지역" : r.region.metro ? "수도권 비규제지역" : "지방 비규제지역";
+  const regionName = (code) => { const x = regions.find((y) => y.code === code); return x ? x.full : ""; };
+  const zoneOf = (r) => (r.region.regulated ? "규제지역" : r.region.metro ? "수도권 비규제지역" : "지방 비규제지역");
+  function cautionsOf(r) {
+    const cautions = r.notices.slice();
+    if (r.region.strict) cautions.push("수도권·규제지역에서 주택구입 대출을 받으면 6개월 이내에 전입해야 합니다." + (v.purpose === "invest" ? " 투자 목적이라면 대출을 이용할 수 있는지 먼저 확인하세요." : ""));
+    if (r.debts.rows.some((d) => d.type === "credit" && !d.repaid && d.balance > 10000) && r.region.regulated) cautions.push("1억원을 넘는 신용대출이 있으면 대출 실행일부터 1년 동안 규제지역 주택 구입이 제한됩니다.");
+    return cautions;
+  }
+  function moneyTab(r) {
     const out = [], B = r.budget, eq = r.equity;
     const lowP = B && B.low.plan ? B.low.plan.price : null, highP = B && B.high.plan ? B.high.plan.price : null;
-    out.push(el("div", { class: "hp-step" }, el("h2", { tabindex: "-1", id: "result-title" }, "분석 결과"), el("p", {}, place + " (" + zone + "), 계산 기준일 " + r.basisDate + ". 대출은 " + E.METHODS[r.loan.method] + ", " + r.loan.years + "년, 연 " + pct(r.loan.rate) + "로 가정했습니다.")));
     out.push(el("div", { class: "hp-top" },
       el("div", {}, el("h3", {}, "구매 가능 금액"), el("strong", {}, r.max ? "최대 " + won(r.max.price) : "계산 불가"), el("p", {}, r.max ? "자기자본과 대출 규제로 살 수 있는 가격의 상한입니다. 대출은 " + BIND[r.max.binding] + "에 따라 " + won(r.max.loan) + "까지로 계산했습니다." : "투입할 수 있는 자기자본이 부족합니다. 자산과 비상예비자금을 확인해 주세요.")),
       el("div", {}, el("h3", {}, "권장 예산 범위"), el("strong", {}, !B ? "계산 전" : highP === null ? "계산 불가" : lowP === null || lowP === highP ? won(highP) : [el("span", {}, won(lowP) + " ~"), " ", el("span", {}, won(highP))]), el("p", {}, !B ? "소득과 지출 단계에서 월 저축 가능 금액을 입력하면 계산합니다." : "월 여유자금 " + month(B.surplus) + "의 " + B.low.share + "~" + B.high.share + "%로 갚을 수 있는 가격입니다. 금리가 지금보다 " + B.high.shock + "~" + B.low.shock + "%p 오르는 상황까지 반영했습니다." + (r.max && lowP === r.max.price ? " 상환 여력이 충분해 구매 가능 금액과 같습니다." : "")))));
     out.push(el("p", { class: "hp-hint" }, "권장 예산은 위 가정에 따른 참고 범위이며 안전을 보장하는 한도가 아닙니다. 두 금액 모두 금융기관의 심사 결과와 다를 수 있습니다."));
     if (r.needsCheck.length) out.push(el("div", { class: "hp-warn" }, el("h3", {}, "적용 기준 확인 필요"), el("ul", { class: "hp-list" }, r.needsCheck.map((x) => el("li", {}, x.name + (x.note ? ": " + x.note : ""))))));
-    const cautions = r.notices.slice();
-    if (r.region.strict) cautions.push("수도권·규제지역에서 주택구입 대출을 받으면 6개월 이내에 전입해야 합니다." + (v.purpose === "invest" ? " 투자 목적이라면 대출을 이용할 수 있는지 먼저 확인하세요." : ""));
-    if (r.debts.rows.some((d) => d.type === "credit" && !d.repaid && d.balance > 10000) && r.region.regulated) cautions.push("1억원을 넘는 신용대출이 있으면 대출 실행일부터 1년 동안 규제지역 주택 구입이 제한됩니다.");
+    const cautions = cautionsOf(r);
     if (cautions.length) out.push(el("div", { class: "hp-warn" }, el("h3", {}, "확인할 사항"), el("ul", { class: "hp-list" }, cautions.map((x) => el("li", {}, x)))));
 
     const f = r.focus;
@@ -139,11 +150,50 @@
       table("자산과 부채", [row("총자산", won(eq.totalAssets)), row("총 금융자산", won(eq.financial)), row("총부채", won(r.debts.totalBalance)), row("순자산", won(r.netWorth), null, "t")]),
       table("투입 가능한 자기자본", [row("즉시 쓸 수 있는 금융자산", won(eq.liquid), eq.sellRatio < 100 ? "주식·펀드는 " + eq.sellRatio + "%만 반영" : null), row("돌려받을 보증금", won(eq.lease)), eq.saleNet ? row("주택 처분 후 받을 돈", won(eq.saleNet)) : null, row("비상예비자금", won(-eq.reserve)), row("구입 전 상환할 대출", won(-eq.payoff)), row("투입 가능한 자기자본", won(eq.available), null, "t")]))));
     out.push(el("section", { class: "hp-res" }, el("h2", {}, "계산 기준과 출처"), el("p", {}, "규제가 바뀌면 결과도 달라집니다. 이번 계산에 쓴 기준은 " + r.rules.length + "개이며 기준 데이터 버전은 " + r.policyVersion + "입니다."), el("details", {}, el("summary", {}, "적용 기준 보기"), el("div", { class: "hp-table" }, el("table", { class: "hp-src" }, el("thead", {}, el("tr", {}, ["기준", "시행일", "출처"].map((x) => el("th", { scope: "col" }, x)))), el("tbody", {}, r.rules.map((x) => el("tr", {}, el("th", { scope: "row" }, x.name, el("small", {}, x.status === "confirmed" ? (x.note || "") : "적용 기준 확인 필요")), el("td", {}, x.effectiveFrom + (x.effectiveTo ? " ~ " + x.effectiveTo : "")), el("td", {}, el("a", { href: x.sourceUrl, target: "_blank", rel: "noopener" }, x.sourceName), el("small", {}, "확인일 " + x.checkedAt))))))))));
-    $("result").replaceChildren(...out);
+    return out;
+  }
+
+  /* ── 결과 탭 ── */
+  let output = null, make = null;
+  function result() {
+    const r = model.result;
+    $("result").replaceChildren(el("div", { class: "hp-step" }, el("h2", { tabindex: "-1", id: "result-title" }, "분석 결과"), el("p", {}, regionName(r.region.code) + " (" + zoneOf(r) + "), 계산 기준일 " + r.basisDate + ". 대출은 " + E.METHODS[r.loan.method] + ", " + r.loan.years + "년, 연 " + pct(r.loan.rate) + "로 가정했습니다.")),
+      el("div", { class: "hp-tabs", role: "tablist", "aria-label": "분석 결과" }, TABS.map(([k, t]) => el("button", { type: "button", role: "tab", id: "tab-" + k, "aria-controls": "panel", onclick: () => { tab = k; account.clearMessage(); showTab(); }, onkeydown: tabKey }, t))), el("div", { id: "panel", role: "tabpanel" }));
+    storeBudget(r); showTab();
+  }
+  function tabKey(e) { const i = TABS.findIndex((t) => t[0] === tab), to = e.key === "ArrowRight" ? i + 1 : e.key === "ArrowLeft" ? i - 1 : -1; if (to < 0 || to >= TABS.length) return; e.preventDefault(); tab = TABS[to][0]; showTab(); $("tab-" + tab).focus(); }
+  function showTab(focusId) {
+    TABS.forEach(([k]) => { const b = $("tab-" + k); b.setAttribute("aria-selected", String(k === tab)); b.tabIndex = k === tab ? 0 : -1; });
+    $("panel").setAttribute("aria-labelledby", "tab-" + tab); output = null;
+    if (tab === "money") $("panel").replaceChildren(...moneyTab(model.result).filter(Boolean));
+    else if (tab === "report") $("panel").replaceChildren(account.panel(model));
+    else { make = panels[tab](model); output = el("div", { id: "panel-out" }); $("panel").replaceChildren(make.form, output); refresh(); }
+    if (focusId && $("f-" + focusId)) $("f-" + focusId).focus();
+  }
+  function refresh() { if (output && step === 4) output.replaceChildren(...make.output().filter(Boolean)); }
+  // 지도에서 단지 가격을 예산과 견줄 수 있도록 금액 세 개와 지역만 이 브라우저에 남긴다.
+  function storeBudget(r) { const b = r.budget; try { localStorage.setItem(BUDGET, JSON.stringify({ code: r.region.code, date: r.basisDate, max: r.max ? r.max.price : 0, low: b && b.low.plan ? b.low.plan.price : null, high: b && b.high.plan ? b.high.plan.price : null })); } catch (_) { /* 저장소를 쓸 수 없는 브라우저 */ } }
+
+  /* 리포트가 쓰는 자료. 화면에 보인 계산 결과를 그대로 담아 나중에 열어도 같은 수치가 나온다. */
+  function snapshot(title) {
+    const r = model.result, all = panels.strategies(model), plan2 = panels.futurePlan(model), label = (id) => { let t = ""; FORMS.forEach((f) => f.groups.forEach((g) => Array.isArray(g[1]) && g[1].forEach((x) => { if (x.id === id && x.options) { const o = x.options.find((y) => y[0] === v[id]); t = o ? o[1] : ""; } }))); return t; };
+    const items = {}; Object.keys(all).forEach((k) => { const s = all[k].value; items[k] = s ? { fit: panels.fit(s, model), schedule: s.schedule.map((x) => [x.name + (x.rate ? " (" + pct(x.rate) + ")" : ""), panels.after(x.month), won(x.amount), x.how + (x.loan ? " " + won(x.loan) : "")]) } : { error: all[k].error }; });
+    const goal = [["지역", regionName(r.region.code) + " (" + zoneOf(r) + ")"], ["구매 목적", label("purpose")], ["주택 보유", label("homes") + (r.home.disposal ? ", 기존 주택 처분 예정" : r.home.firstTime ? ", 생애최초 구입" : "")], ["목표 가격", r.target ? won(r.target.price) : "정하지 않음"]];
+    if (!plan2.error) goal.push(["목표 시점", panels.after(plan2.value.when)]);
+    if (v.dependents) goal.push(["부양가족", v.dependents + "명"]);
+    const picks = (v.picks || []).filter((x) => x.code === r.region.code).map((x) => { const q = model.quote(x.price, { cost: { areaOver85: x.area > 85 } }); return Object.assign({}, x, { need: q.needEquity, gap: q.gap, monthly: q.monthly }); });
+    const risks = cautionsOf(r).concat(r.needsCheck.map((x) => "적용 기준 확인 필요: " + x.name + (x.note ? ". " + x.note : "")));
+    if (r.focus && r.focus.plan.loan > 0) { const now = r.focus.repayment.monthlyFirst, up = E.repayment(r.focus.plan.loan, Math.min(30, r.loan.rate + 1), r.loan.years * 12, r.loan.method).monthlyFirst; risks.push("금리가 1%p 오르면 첫 달 상환액이 " + month(now) + "에서 " + month(up) + "으로 늘어납니다."); }
+    if (r.target && r.target.gap > 0) risks.push("목표 가격의 집을 사려면 자기자본이 " + won(r.target.gap) + " 더 필요합니다.");
+    if (r.budget && r.max && r.budget.high.plan && r.budget.high.plan.price < r.max.price) risks.push("구매 가능 금액까지 대출을 받으면 권장 상환액을 넘습니다. 두 금액의 차이는 " + won(r.max.price - r.budget.high.plan.price) + "입니다.");
+    const a = policy.assumptions.rate;
+    return JSON.parse(JSON.stringify({ schema: "krei.home-report.v1", title, createdAt: new Date().toISOString(), dateText: today().replace(/^(\d+)-0?(\d+)-0?(\d+)$/, "$1년 $2월 $3일"), basisDate: r.basisDate, place: regionName(r.region.code), zone: zoneOf(r), goal, result: r, strategies: { names: panels.NAMES, items },
+      compare: { rows: panels.compareRows(all), note: v.horizon + "년 동안 같은 저축액과 같은 가정(집값 연 " + pct(num(v.sc1growth)) + " 변동, 금융자산 수익률 연 " + pct(num(v.sc1return)) + ")을 적용해 비교했습니다. 어느 하나를 정답으로 권하지 않습니다." },
+      future: plan2, when: plan2.error ? "" : panels.after(plan2.value.when), reach: plan2.error ? [] : plan2.value.scenarios.map((s) => (s.reachMonth === null ? "30년 안에 어려움" : panels.after(s.reachMonth))), picks, risks, rateNote: a.value + "%, " + a.label + ", " + a.sourceName + ". 이번 계산에는 연 " + pct(r.loan.rate) + "를 썼습니다." }));
   }
 
   function draw(focusId) {
-    const last = step === 4; $("alert").hidden = true; $("intro").hidden = true; $("work").hidden = false;
+    const last = step === 4; $("alert").hidden = true; $("intro").hidden = true; $("saved").hidden = true; $("work").hidden = false;
     $("steps").replaceChildren(...STEPS.map((s, i) => el("li", { "aria-current": i === step ? "step" : null }, el("button", { type: "button", disabled: i > reached, onclick: () => go(i) }, (i + 1) + ". " + s))));
     $("bar").style.width = (step + 1) * 20 + "%"; document.querySelector(".hp-bar").setAttribute("aria-valuenow", step + 1);
     $("form").hidden = last; $("result").hidden = !last; $("next").hidden = last; $("prev").textContent = last ? "조건 수정" : "이전"; $("next").textContent = step === 3 ? "결과 보기" : "다음";
@@ -159,34 +209,53 @@
   }
   function go(to) {
     if (to === 4) {
-      try { result(E.evaluate(toInput(), policy, today())); } catch (e) {
+      try { model = E.model(toInput(), policy, today()); } catch (e) {
         if (e.name !== "InputError") { console.error("KREI planner:", e.message); draw(); return fail("계산하지 못했습니다. 입력값을 확인하고 다시 시도해 주세요."); }
         const id = ALIAS[e.field] || e.field; step = /^debt/.test(id) ? 1 : FIELD_STEP[id] === undefined ? step : FIELD_STEP[id]; draw(); return fail(e.message, id);
       }
     }
-    step = to; reached = Math.max(reached, to); save(); draw(); window.scrollTo(0, 0); const t = $(to === 4 ? "result-title" : "step-title"); if (t) t.focus({ preventScroll: true });
+    step = to; reached = Math.max(reached, to); save(); draw(); if (to === 4) result(); window.scrollTo(0, 0); const t = $(to === 4 ? "result-title" : "step-title"); if (t) t.focus({ preventScroll: true });
   }
 
   $("form").addEventListener("submit", (e) => { e.preventDefault(); if (check()) go(step + 1); });
   $("next").addEventListener("click", () => { if (check()) go(step + 1); });
-  $("prev").addEventListener("click", () => { if (step === 0) { $("work").hidden = true; $("intro").hidden = false; $("resume").hidden = !load(); } else go(step - 1); });
-  $("clear").addEventListener("click", () => { if (!window.confirm("입력한 내용을 모두 지울까요? 되돌릴 수 없습니다.")) return; try { localStorage.removeItem(KEY); } catch (_) { /* 저장소를 쓸 수 없는 브라우저 */ } v = Object.assign({}, DEFAULTS, { debts: [] }); step = reached = 0; $("work").hidden = true; $("intro").hidden = false; $("resume").hidden = true; });
+  $("prev").addEventListener("click", () => { if (step === 0) { $("work").hidden = true; $("intro").hidden = false; $("resume").hidden = !load(); drawSaved(); } else go(step - 1); });
+  $("clear").addEventListener("click", () => { if (!window.confirm("입력한 내용을 모두 지울까요? 되돌릴 수 없습니다.")) return; try { localStorage.removeItem(KEY); localStorage.removeItem(BUDGET); } catch (_) { /* 저장소를 쓸 수 없는 브라우저 */ } v = Object.assign({}, DEFAULTS, { debts: [] }); plan = null; tab = "money"; step = reached = 0; $("work").hidden = true; $("intro").hidden = false; $("resume").hidden = true; drawSaved(); });
   let ready = null;
+  // 관리자가 저장한 기준이 사이트에 실린 기준보다 새것이고 형식이 맞을 때만 쓴다.
+  async function latest(base) {
+    try { const r = await fetch("./api/admin?action=planner-policy", { signal: AbortSignal.timeout ? AbortSignal.timeout(4000) : undefined }), d = await r.json(); if (r.ok && d.policy && d.policy.version > base.version && !E.policyProblem(d.policy, base)) return d.policy; } catch (_) { /* 연결되지 않으면 사이트의 기준을 쓴다 */ }
+    return base;
+  }
   function boot() {
-    ready = ready || Promise.all([fetch("./planner/policy.json").then((r) => { if (!r.ok) throw new Error("policy"); return r.json(); }), fetch("./region-codes.json").then((r) => { if (!r.ok) throw new Error("regions"); return r.json(); })]).then(([p, rows]) => {
-      policy = p;
+    ready = ready || Promise.all([fetch("./planner/policy.json").then((r) => { if (!r.ok) throw new Error("policy"); return r.json(); }).then(latest), fetch("./region-codes.json").then((r) => { if (!r.ok) throw new Error("regions"); return r.json(); })]).then(([p, rows]) => {
+      policy = p; const a = p.assumptions, text = (o) => Object.fromEntries(Object.entries(o).map(([k, x]) => [k, String(x)]));
+      Object.assign(DEFAULTS, text({ rate: a.rate.value, horizon: a.horizon / 12, buyDeposit: a.purchase.depositRate, buyMoveIn: a.purchase.moveIn, subDeposit: a.subscription.depositRate, subMiddle: a.subscription.middleRate, subCount: a.subscription.middleCount, subMoveIn: 30, rentStay: 24, futureWhen: 3 }), { subLoan: "deferred" });
+      a.scenarios.forEach((x, k) => Object.assign(DEFAULTS, text({ ["sc" + k + "saving"]: x.saving, ["sc" + k + "return"]: x.returnRate, ["sc" + k + "growth"]: x.growth })));
+      v = Object.assign({}, DEFAULTS, v.region ? v : { debts: [] });
       // 구가 있는 시는 시 전체 코드를 빼고 구 단위만 고르게 한다. 구마다 규제가 다를 수 있다.
-      regions = rows.filter((x) => !rows.some((y) => y !== x && y.region_name.startsWith(x.region_name) && y.region_name !== x.region_name)).map((x) => { const i = x.region_name.indexOf(" "); return { code: x.lawd_cd, sido: i < 0 ? x.region_name : x.region_name.slice(0, i), name: i < 0 ? x.region_name : x.region_name.slice(i + 1).replace(/시(?=[^ ]+구$)/, "시 ") }; });
+      regions = rows.filter((x) => !rows.some((y) => y !== x && y.region_name.startsWith(x.region_name) && y.region_name !== x.region_name)).map((x) => { const i = x.region_name.indexOf(" "); return { code: x.lawd_cd, full: x.region_name, sido: i < 0 ? x.region_name : x.region_name.slice(0, i), name: i < 0 ? x.region_name : x.region_name.slice(i + 1).replace(/시(?=[^ ]+구$)/, "시 ") }; });
     }).catch((e) => { ready = null; throw e; });
     return ready;
   }
   async function open(fresh) {
     try { await boot(); } catch (_) { $("intro").hidden = true; $("work").hidden = false; $("form").replaceChildren(); return fail("계산 기준을 불러오지 못했습니다. 인터넷 연결을 확인하고 새로고침해 주세요."); }
     const saved = load();
-    if (!fresh && saved) { v = Object.assign({}, DEFAULTS, saved.values); if (!Array.isArray(v.debts)) v.debts = []; reached = Math.max(0, Math.min(4, Number(saved.step) || 0)); return go(reached); }
+    if (!fresh && saved) { v = Object.assign({}, DEFAULTS, saved.values); plan = saved.plan || null; if (!Array.isArray(v.debts)) v.debts = []; reached = Math.max(0, Math.min(4, Number(saved.step) || 0)); return go(reached); }
     step = 0; draw(); $("step-title").focus({ preventScroll: true }); window.scrollTo(0, 0);
   }
-  $("start").addEventListener("click", () => { if (load()) { if (!window.confirm("저장된 입력값이 있습니다. 지우고 새로 시작할까요?")) return; v = Object.assign({}, DEFAULTS, { debts: [] }); reached = 0; save(); } open(true); });
+  $("start").addEventListener("click", () => { if (load()) { if (!window.confirm("저장된 입력값이 있습니다. 지우고 새로 시작할까요?")) return; v = Object.assign({}, DEFAULTS, { debts: [] }); plan = null; tab = "money"; reached = 0; save(); } open(true); });
   $("resume").addEventListener("click", () => open(false));
   $("resume").hidden = !load();
+
+  /* ── 결과 탭과 회원 저장 모듈에 넘기는 도구 ── */
+  const nowParts = () => { const [year, mon] = today().split("-").map(Number); return { year, month: mon }; };
+  const ui = { el, won, month, pct, num, row, table, field, refresh, regionName, snapshot, now: nowParts, values: () => v, policy: () => policy, model: () => model, store: save, plan: () => plan, setPlan: (x) => { plan = x; save(); },
+    monthName: (k) => { const n = nowParts(), t = n.year * 12 + n.month - 1 + k; return Math.floor(t / 12) + "년 " + (t % 12 + 1) + "월"; },
+    go: (to, id) => { go(to); if ($("f-" + id)) $("f-" + id).focus(); }, changed: (id) => { save(); showTab(id); },
+    watch: (x) => account.watch(x), accountChanged: () => { if (step === 4 && tab === "report" && !$("work").hidden) showTab(); drawSaved(); },
+    openPlan: async (d) => { try { await boot(); } catch (_) { return window.alert("계산 기준을 불러오지 못했습니다. 새로고침해 주세요."); } if (!d.input || typeof d.input !== "object") return; v = Object.assign({}, DEFAULTS, d.input); if (!Array.isArray(v.debts)) v.debts = []; plan = { id: d.id, title: d.title }; reached = 4; tab = "money"; panels.resetMarket(); go(4); } };
+  function drawSaved() { const n = account.intro(); $("saved").replaceChildren(...(n ? [n] : [])); $("saved").hidden = !n || $("intro").hidden; }
+  window.KREI_FORMAT = { won, month, pct, METHODS: E.METHODS };
+  panels = window.KREI_PANELS.create(ui); account = window.KREI_ACCOUNT.create(ui); account.init();
 })();

@@ -6,7 +6,7 @@
 })(typeof globalThis !== "undefined" ? globalThis : this, function () {
   "use strict";
 
-  const VERSION = "1.0.0";
+  const VERSION = "2.0.0";
   const MAX_AMOUNT = 10000000; // 1,000억원
   const METHODS = { annuity: "원리금균등", principal: "원금균등", bullet: "만기일시" };
 
@@ -14,17 +14,20 @@
     constructor(field, message) { super(message); this.name = "InputError"; this.field = field; }
   }
 
+  // 받침에 따라 은·는을 고른다. 한글이 아닌 끝 글자는 '는'으로 둔다.
+  function topic(label) { const c = String(label).replace(/\([^)]*\)$/, "").slice(-1).charCodeAt(0) - 0xac00; return label + (c >= 0 && c < 11172 && c % 28 ? "은" : "는"); }
+
   function amount(value, field, label) {
     if (value === "" || value === null || value === undefined) return 0;
     const n = typeof value === "number" ? value : Number(String(value).replace(/,/g, ""));
-    if (!Number.isFinite(n)) throw new InputError(field, label + "은(는) 숫자로 입력해 주세요.");
-    if (n < 0) throw new InputError(field, label + "은(는) 0 이상이어야 합니다.");
+    if (!Number.isFinite(n)) throw new InputError(field, topic(label) + " 숫자로 입력해 주세요.");
+    if (n < 0) throw new InputError(field, topic(label) + " 0 이상이어야 합니다.");
     if (n > MAX_AMOUNT) throw new InputError(field, label + " 금액이 너무 큽니다. 만원 단위로 입력했는지 확인해 주세요.");
     return n;
   }
   function ranged(value, field, label, min, max) {
     const n = value === "" || value === null || value === undefined ? NaN : Number(value);
-    if (!Number.isFinite(n) || n < min || n > max) throw new InputError(field, label + "은(는) " + min + "~" + max + " 사이로 입력해 주세요.");
+    if (!Number.isFinite(n) || n < min || n > max) throw new InputError(field, topic(label) + " " + min + "~" + max + " 사이로 입력해 주세요.");
     return n;
   }
 
@@ -241,8 +244,23 @@
     return rates.map((rate) => ({ rate, annuity: repayment(principal, rate, years * 12, "annuity"), principal: repayment(principal, rate, years * 12, "principal"), bullet: repayment(principal, rate, years * 12, "bullet") }));
   }
 
+  /* 같은 재무 조건으로 다른 가격의 주택을 샀을 때를 계산한다. 전략 비교, 아파트 찾기, 미래 자금계획이 함께 쓴다. */
+  function quoteFor(ctx) {
+    const base = Object.assign({}, ctx, { rules: ctx.rules.silent() });
+    return function (price, o) {
+      const p = amount(price, "price", "주택 가격"), opt = o || {};
+      if (p <= 0) throw new InputError("price", "주택 가격을 입력해 주세요.");
+      const c = opt.cost ? Object.assign({}, base, { cost: Object.assign({}, base.cost, opt.cost) }) : base;
+      const out = plan(p, c, opt.loanLimit), n = ctx.loan.years * 12;
+      out.gap = out.needEquity - ctx.equity.available;
+      out.monthly = out.loan > 0 ? repayment(out.loan, ctx.loan.rate, n, ctx.loan.method).monthlyFirst : 0;
+      return out;
+    };
+  }
+
   /* 화면과 PDF가 함께 쓰는 단일 결과 객체 */
-  function evaluate(input, policy, date) {
+  function evaluate(input, policy, date) { return model(input, policy, date).result; }
+  function model(input, policy, date) {
     const rules = createRules(policy, date);
     const region = regionInfo(input.region, rules);
     const count = ranged(input.homeCount, "homeCount", "보유 주택 수", 0, 20);
@@ -282,14 +300,39 @@
     const spend = cash.fixed + cash.living;
     if (savingGiven && spend > 0 && cash.saving + spend + ex.monthly > income / 12) notices.push("지출과 저축, 대출 상환액의 합계가 월평균 세전 소득보다 많습니다. 입력값을 확인해 주세요.");
     const applied = rules.used();
-    return {
+    const result = {
       engineVersion: VERSION, policyVersion: policy.version, basisDate: date, region, home, income, loan, lender: ctx.lender,
       equity: eq, debts: ex, netWorth: eq.totalAssets - ex.totalBalance, cash, dsr: ctx.dsr,
       max, budget: rec, target: targetPlan ? Object.assign({ gap: targetPlan.needEquity - eq.available }, targetPlan) : null,
       focus: focus ? { source: targetPlan ? "target" : "max", plan: focus, dsr: dsrOf(focus.loan, ctx), repayment: repayment(focus.loan, loan.rate, loan.years * 12, loan.method), rates: rateTable(focus.loan, loan.years, rates) } : null,
       notices, rules: applied, needsCheck: applied.filter((r) => r.status !== "confirmed")
     };
+    return { result, quote: quoteFor(ctx) };
   }
 
-  return { VERSION, METHODS, DEBT_TYPES, BUDGET, InputError, createRules, regionInfo, repayment, equity, debts, ltvRule, loanCap, stressRate, acquisitionCost, rateTable, evaluate };
+  /* 관리자가 저장한 기준을 쓰기 전에 기본 기준과 항목, 자료형이 같은지 확인한다. 문제가 있으면 그 이유를 돌려준다. */
+  function policyProblem(candidate, base) {
+    const shape = (x) => (Array.isArray(x) ? "list" : x === null ? "null" : typeof x);
+    // null은 '상한 없음'을 뜻하므로 숫자와 바꿔 쓸 수 있다.
+    const same = (a, b) => { const x = shape(a), y = shape(b);
+      if (x === "null" || y === "null") return x === y || x === "number" || y === "number";
+      if (x !== y) return false;
+      if (x === "number") return Number.isFinite(a) && a >= 0;
+      if (x === "list") return a.length > 0 && (!b.length || a.every((v) => same(v, b[0])));
+      return x !== "object" || Object.keys(b).every((k) => k in a && same(a[k], b[k])); };
+    if (!candidate || candidate.schema !== base.schema || !Array.isArray(candidate.rules)) return "형식이 다릅니다.";
+    for (const b of base.rules) if (!candidate.rules.some((x) => x.id === b.id)) return b.name + " 항목이 없습니다.";
+    for (const c of candidate.rules) {
+      const b = base.rules.find((x) => x.id === c.id);
+      if (!b) return topic(c.id) + " 계산에 쓰지 않는 항목입니다.";
+      if (!same(c.value, b.value)) return c.name + " 기준값의 형식이 다릅니다.";
+      if (!/^\d{4}-\d{2}-\d{2}$/.test(c.effectiveFrom || "")) return c.name + " 시행일을 확인해 주세요.";
+      if (candidate.rules.some((x) => x !== c && x.id === c.id && x.effectiveFrom === c.effectiveFrom)) return c.name + "의 시행일이 겹칩니다.";
+    }
+    const a = candidate.assumptions, d = base.assumptions;
+    if (!a || !same(a.rate.value, d.rate.value) || a.rate.value > 20) return "금리 가정값을 확인해 주세요.";
+    return null;
+  }
+
+  return { VERSION, METHODS, DEBT_TYPES, BUDGET, InputError, topic, createRules, regionInfo, repayment, equity, debts, ltvRule, loanCap, stressRate, acquisitionCost, rateTable, evaluate, model, policyProblem, amount, ranged };
 });

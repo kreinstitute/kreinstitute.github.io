@@ -5,3 +5,4 @@ User-agent: Yeti
 Allow: /
 
 Sitemap: https://kreinstitute.github.io/sitemap.xml
+Sitemap: https://kreinstitute.github.io/journal/sitemap.xml

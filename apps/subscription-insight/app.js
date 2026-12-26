@@ -11,28 +11,6 @@
    host.replaceChildren(p);
  }
  if(window.pdfjsLib) pdfjsLib.GlobalWorkerOptions.workerSrc="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js";
- const rules=[
- ["단지명",[/단지명\s*[:：]?\s*([^\n]{2,70})/,/주택명\s*[:：]?\s*([^\n]{2,70})/]],
- ["공급위치",[/공급위치\s*[:：]?\s*([^\n]{3,100})/,/위\s*치\s*[:：]?\s*([^\n]{3,100})/]],
- ["공급규모",[/공급규모\s*[:：]?\s*([^\n]{2,100})/,/총\s*([0-9,]+\s*세대)/]],
- ["모집공고일",[/입주자모집공고일\s*[:：]?\s*([^\n]{2,40})/,/모집공고일\s*[:：]?\s*([^\n]{2,40})/]],
- ["특별공급 접수",[/특별공급\s*(?:청약)?\s*[:：]?\s*([^\n]{2,60})/]],
- ["일반공급 접수",[/일반공급\s*(?:1순위)?\s*[:：]?\s*([^\n]{2,60})/]],
- ["당첨자 발표",[/당첨자\s*발표일?\s*[:：]?\s*([^\n]{2,50})/]],
- ["전매제한",[/전매제한\s*[:：]?\s*([^\n]{2,100})/]],
- ["거주의무",[/거주의무\s*[:：]?\s*([^\n]{2,100})/]],
- ["재당첨 제한",[/재당첨\s*제한\s*[:：]?\s*([^\n]{2,100})/]],
- ["분양가",[/최고\s*분양가\s*[:：]?\s*([^\n]{2,60})/,/분양가\s*[:：]?\s*([^\n]{2,60})/]],
- ["발코니 확장비",[/((?:발코니)[^\n]{0,80}(?:확장|공사)[^\n]{0,80})/,/((?:발코니)[^\n]{0,80}(?:금액|비용|확장비)[^\n]{0,80})/]],
- ["계약금·중도금·잔금",[/((?:계약금|중도금|잔금)[^\n]{0,120})/]],
- ["중도금 대출",[/((?:중도금\s*대출)[^\n]{0,100})/]],
- ["예비입주자 선정",[/((?:예비입주자)[^\n]{0,100})/]],
- ["가점제·추첨제",[/((?:가점제)[^\n]{0,60}(?:추첨제)[^\n]{0,60})/]],
- ["지역우선",[/((?:지역우선)[^\n]{0,100})/]],
- ["1순위 자격",[/((?:1순위)[^\n]{0,100})/]],
- ["2순위 일정",[/((?:2순위)[^\n]{0,80})/]],
- ["입주예정",[/입주\s*예정\s*[:：]?\s*([^\n]{2,50})/]]
- ];
  function extractKeyRows(pages){
    const terms=/(발코니|확장비|확장공사|계약금|중도금|잔금|대출|전매제한|거주의무|재당첨|예비입주자|가점제|추첨제|지역우선|1순위|2순위|입주예정)/;
    const found=[],seen=new Set();
@@ -45,20 +23,55 @@
    }));
    return found.slice(0,30);
  }
- function extract(source,ocrPages=[]){
-   const pages=Array.isArray(source)?source:[String(source??"")];
-   return rules.map(([label,patterns])=>{
-     let value="원문에서 자동 추출되지 않음",pageNumber=null,evidence="";
-     for(let i=0;i<pages.length&&!pageNumber;i++){
-       for(const re of patterns){const m=String(pages[i]||"").match(re);if(m&&m[1]){
-         value=m[1].replace(/[◆◇■□●○※＊*]/g," ").replace(/\s+/g," ").trim();
-         evidence=String(m[0]||m[1]).replace(/\s+/g," ").trim().slice(0,180);
-         pageNumber=i+1;break;
-       }}
-     }
-     const sourceType=!pageNumber?"미확인":(ocrPages.includes(pageNumber)?"OCR 추출 · 원문 대조 필요":"PDF 텍스트 추출");
-     return {label,value,pageNumber,pageNumberLabel:pageNumber?String(pageNumber)+"페이지":"미확인",evidence,sourceType};
-   });
+ // 카드 값은 리포트와 같은 추출기에서 가져온다. 확인된 값만 싣고, 못 찾은 항목은 비워 둔다.
+ const NOT_FOUND="원문에서 자동 추출되지 않음";
+ function noticeFields(parsed,detail=null,models=[]){
+   let x={};try{x=window.KREIReport?.extract(parsed,detail||{},models)||{}}catch(error){console.warn("KREI notice extraction failed",error)}
+   const en=document.documentElement.lang==="en",T=(ko,english)=>en?english:ko,g=x.general||{},r=x.rules||{},box=x.boxPage||null,ocr=parsed.ocrPages||[];
+   const rows=parsed.pageRows||[],clip=v=>v&&v.length>200?v.slice(0,200)+"…":v||"";
+   const won=n=>en?Math.round(n).toLocaleString("en-US")+" KRW":((Math.floor(n/1e8)?Math.floor(n/1e8).toLocaleString("ko-KR")+"억 ":"")+(n%1e8?((n%1e8)/1e4).toLocaleString("ko-KR")+"만":"")).trim()+"원";
+   const span=list=>{const a=Math.min(...list),b=Math.max(...list);return a===b?won(a):won(a)+" ~ "+won(b)};
+   const field=(label,value,pageNumber,evidence="",raw=false,official=false)=>{
+     const ok=Boolean(value);
+     return {label,value:ok?value:NOT_FOUND,pageNumber:ok?pageNumber||null:null,pageNumberLabel:!ok?"미확인":official?"청약홈":pageNumber?pageNumber+"페이지":"미확인",evidence:ok?clip(evidence):"",sourceType:!ok?"원문 확인 필요":official?"공식 공고정보":ocr.includes(pageNumber)?"OCR 추출 · 원문 대조 필요":"PDF 텍스트 추출",raw:ok&&raw};
+   };
+   const after=item=>item?item.text.replace(/^[^:：]{2,12}[:：]\s*/,""):"";
+   const date=k=>{const v=formatDate(detail?.[k]);return /^\d{4}-\d{2}-\d{2}$/.test(v)?v:""},range=(a,b)=>{const p=date(a),q=date(b);return !p?"":!q||p===q?p:p+" ~ "+q};
+   const size=x.scale||rows.find(v=>/^■\s*공급\s*규모\s*[:：]?\s*\S/.test(v.text)),noSpecial=models.length>0&&models.every(m=>!Number(m.SPSPLY_HSHLDCO||0));
+   const place=rows.find(v=>/^[■\s]*공급\s*위치\s*[:：]\s*\S/.test(v.text));
+   const prices=x.prices?.byType?[...x.prices.byType.values()].flat().map(v=>v.price).filter(Number.isFinite):[];
+   const plan=x.plan,exp=x.expansion||{},area=v=>en?v.replace(/전용면적\s*/g,"").replace(/([\d.]+㎡)\s*초과\s*~?\s*([\d.]+㎡)\s*이하/g,"over $1 to $2").replace(/([\d.]+㎡)\s*이하/g,"up to $1").replace(/([\d.]+㎡)\s*초과/g,"over $1"):v;
+   const rule=v=>en&&v?({"없음":"None","미적용":"Not applied","적용":"Applied"}[v]||v.replace(/(\d+)\s*년/g,"$1 years").replace(/(\d+)\s*개월/g,"$1 months")):v;
+   const zone=en&&x.area?x.area.replace("투기과열지구","Speculation-overheated district").replace("청약과열지역","Subscription-overheated area").replace("비규제지역","Non-regulated area"):x.area;
+   const first=[["GNRL_RNK1_CRSPAREA_RCPTDE",T("해당지역 ","Local ")],["GNRL_RNK1_ETC_AREA_RCPTDE",T("기타지역 ","Other areas ")]].filter(v=>date(v[0])).map(v=>v[1]+date(v[0])).join(" · ");
+   return [
+     field("단지명",safe(detail?.HOUSE_NM),null,"",true,true),
+     field("공급위치",place?after({text:place.text.replace(/^[■\s]+/,"")}):"",place?.page,"",true),
+     field("공급규모",size?after({text:size.text.replace(/^[■\s]*공급\s*규모\s*[:：]?\s*/,"공급규모 : ")}):"",size?.page,"",true),
+     field("모집공고일",date("RCRIT_PBLANC_DE"),null,"",false,true),
+     field("특별공급 접수",noSpecial?T("특별공급 없음","No special supply"):range("SPSPLY_RCEPT_BGNDE","SPSPLY_RCEPT_ENDDE"),null,"",false,true),
+     field("일반공급 1순위 접수",first,null,"",false,true),
+     field("일반공급 2순위 접수",date("GNRL_RNK2_CRSPAREA_RCPTDE"),null,"",false,true),
+     field("당첨자 발표",date("PRZWNER_PRESNATN_DE"),null,"",false,true),
+     field("규제지역",zone,box),
+     field("전매제한",rule(r.resale),box,x.resale?"p."+x.resale.page+" "+x.resale.text:""),
+     field("거주의무",rule(r.residence),box),
+     field("재당첨 제한",rule(r.rewin),box,x.rewin?"p."+x.rewin.page+" "+x.rewin.text:""),
+     field("분양가상한제",rule(r.cap),box),
+     field("분양가",prices.length?span(prices)+(x.prices.complete?"":T(" (일부 주택형만 확인)"," (some unit types only)")):"",x.prices?.page),
+     field("계약금·중도금·잔금",plan&&plan.contract+(plan.middle||0)+plan.balance===100?T("계약금 ","Down payment ")+plan.contract+"%"+(plan.middle?T(" · 중도금 "," · Interim ")+plan.middle+"%":T(" · 중도금 없음"," · No interim payment"))+T(" · 잔금 "," · Balance ")+plan.balance+"%":"",plan?.page),
+     field("발코니 확장비",exp.items?.length?span(exp.items.map(v=>v.amount)):exp.included?T("공급금액에 포함","Included in the price"):"",exp.items?.length?exp.items[0].page:exp.included?.page,exp.items?.length?"":exp.included?.text),
+     field("중도금 대출",plan&&!plan.middle?T("중도금 없음","No interim payment"):x.loan?.[0]?.text,plan&&!plan.middle?plan.page:x.loan?.[0]?.page,"",Boolean(plan?.middle)),
+     field("가점제·추첨제",(g.ratio||[]).map(v=>area(v.area)+T(" 가점 "," score ")+v.score+T("% · 추첨 ","% · lottery ")+v.lottery+"%").join(" / "),g.ratio?.[0]?.page),
+     field("1순위 청약통장",g.passbook?T("가입 후 "+g.passbook+"개월 이상","At least "+g.passbook+" months"):"",g.page),
+     field("지역우선",g.region?.text?.replace(/^①\s*지역\s*:\s*/,""),g.region?.page,"",true),
+     field("입주예정",after(x.movein),x.movein?.page,"",true)
+   ].filter(f=>detail||!["모집공고일","특별공급 접수","일반공급 1순위 접수","일반공급 2순위 접수","당첨자 발표"].includes(f.label)); // 직접 올린 PDF에는 청약홈 일정이 없다.
+ }
+ // 청약홈 공식 정보와 공고문 표가 서로 맞는지 확인한다.
+ function noticeChecks(parsed,detail,models){
+   try{return window.KREIReport.crossCheck(detail,models,window.KREIReport.extract(parsed,detail,models)).map(c=>({label:c.label,official:c.api,notice:c.doc,page:c.page,matched:c.ok}))}
+   catch(error){console.warn("KREI notice cross-check failed",error);return []}
  }
 
  function groupCells(items){
@@ -193,25 +206,8 @@
    candidates.forEach(item=>unique.set(item.page+"|"+item.title,item));
    return [...unique.values()].slice(0,12);
  }
- function buildReviewChecks(fields,pages){
-   const text=(pages||[]).join("\n");
-   const checks=[
-     {label:"전매제한",pattern:/(전매제한)[^\n]{0,100}/},
-     {label:"거주의무",pattern:/(거주의무|거주 의무)[^\n]{0,100}/},
-     {label:"재당첨 제한",pattern:/(재당첨\s*제한)[^\n]{0,100}/},
-     {label:"계약금·중도금·잔금",pattern:/(계약금|중도금|잔금)[^\n]{0,140}/},
-     {label:"중도금 대출",pattern:/(중도금\s*대출)[^\n]{0,120}/},
-     {label:"발코니 확장비·유상옵션",pattern:/(발코니|확장비|유상옵션|선택품목)[^\n]{0,140}/},
-     {label:"예비입주자",pattern:/(예비입주자)[^\n]{0,100}/},
-     {label:"가점·추첨 비율",pattern:/(가점제|추첨제)[^\n]{0,140}/}
-   ];
-   return checks.map(check=>{
-     const match=text.match(check.pattern);
-     return {label:check.label,status:match?"원문 근거 발견":"원문 추가 확인 필요",evidence:match?match[0].replace(/\s+/g," ").trim().slice(0,180):""};
-   });
- }
  function render(){document.getElementById("result-title").textContent=report.fields[0].value==="원문에서 자동 추출되지 않음"?"입주자모집공고 분석 결과":report.fields[0].value;document.getElementById("result-meta").textContent=report.fileName+" · "+report.pageCount+"페이지 · 브라우저 내 텍스트 추출";grid.replaceChildren();report.fields.forEach(f=>{const card=document.createElement("div");card.className="field";const label=document.createElement("small"),value=document.createElement("b"),page=document.createElement("em");label.textContent=f.label;value.textContent=f.value;page.textContent=f.pageNumberLabel+(f.sourceType?" · "+f.sourceType:"")+(f.evidence?" · "+f.evidence:"");card.append(label,value,page);grid.append(card)});preview.textContent=report.text.slice(0,6500)||"추출된 텍스트가 없습니다. 스캔형 PDF일 수 있습니다.";result.hidden=false;result.scrollIntoView({behavior:"smooth",block:"start"})}
- input.addEventListener("change",async()=>{const file=input.files&&input.files[0];if(!file)return;if(file.type!=="application/pdf"&&!file.name.toLowerCase().endsWith(".pdf")){status.textContent="PDF 파일만 업로드할 수 있습니다.";return}if(file.size>20*1024*1024){status.textContent="파일 크기는 20MB 이하로 제한됩니다.";return}fileName.textContent=file.name;result.hidden=true;progress.hidden=false;status.textContent="PDF 페이지를 읽고 있습니다.";try{const data=await parse(file);if(data.pages.some(page=>String(page||"").replace(/\s/g,"").length<35)){try{await ocrSparsePages(data,message=>{status.textContent=message})}catch(ocrError){status.textContent="일부 페이지 OCR 실패 · 텍스트 기반 추출을 계속합니다."}}const text=data.pages.join("\n");report={service:"KREI 청약 인사이트",reportType:"local-pdf-text-extraction",fileName:file.name,pageCount:data.total,analyzedAt:new Date().toISOString(),fields:extract(data.pages,data.ocrPages),tables:extractTableCandidates(data),reviewChecks:buildReviewChecks([],data.pages),ocrPages:data.ocrPages,text};if(data.pdf?.destroy)data.pdf.destroy();render();useForMatch({parsed:data,fileName:file.name});const found=report.fields.filter(x=>x.value!=="원문에서 자동 추출되지 않음").length;status.textContent="텍스트/OCR 추출 완료 · "+data.total+"페이지 · OCR "+data.ocrPages.length+"페이지 · 항목 후보 "+found+"/"+report.fields.length+"개. 원문 대조가 필요합니다."}catch(e){status.textContent=e.message||"PDF를 분석하지 못했습니다."}finally{progress.hidden=true}});
+ input.addEventListener("change",async()=>{const file=input.files&&input.files[0];if(!file)return;if(file.type!=="application/pdf"&&!file.name.toLowerCase().endsWith(".pdf")){status.textContent="PDF 파일만 업로드할 수 있습니다.";return}if(file.size>20*1024*1024){status.textContent="파일 크기는 20MB 이하로 제한됩니다.";return}fileName.textContent=file.name;result.hidden=true;progress.hidden=false;status.textContent="PDF 페이지를 읽고 있습니다.";try{const data=await parse(file);if(data.pages.some(page=>String(page||"").replace(/\s/g,"").length<35)){try{await ocrSparsePages(data,message=>{status.textContent=message})}catch(ocrError){status.textContent="일부 페이지 OCR 실패 · 텍스트 기반 추출을 계속합니다."}}const text=data.pages.join("\n");report={service:"KREI 청약 인사이트",reportType:"local-pdf-text-extraction",fileName:file.name,pageCount:data.total,analyzedAt:new Date().toISOString(),fields:noticeFields(data),tables:extractTableCandidates(data),reviewChecks:[],ocrPages:data.ocrPages,text};if(data.pdf?.destroy)data.pdf.destroy();render();useForMatch({parsed:data,fileName:file.name});const found=report.fields.filter(x=>x.value!=="원문에서 자동 추출되지 않음").length;status.textContent="텍스트/OCR 추출 완료 · "+data.total+"페이지 · OCR "+data.ocrPages.length+"페이지 · 항목 후보 "+found+"/"+report.fields.length+"개. 원문 대조가 필요합니다."}catch(e){status.textContent=e.message||"PDF를 분석하지 못했습니다."}finally{progress.hidden=true}});
  download.addEventListener("click",()=>{if(!report)return;const blob=new Blob([JSON.stringify(report,null,2)],{type:"application/json;charset=utf-8"}),url=URL.createObjectURL(blob),a=document.createElement("a");a.href=url;a.download="krei-subscription-analysis.json";a.click();URL.revokeObjectURL(url)});
  const zone=document.getElementById("drop-zone");["dragenter","dragover"].forEach(t=>zone.addEventListener(t,e=>{e.preventDefault();zone.style.borderColor="#b3925c"}));["dragleave","drop"].forEach(t=>zone.addEventListener(t,e=>{e.preventDefault();zone.style.borderColor=""}));zone.addEventListener("drop",e=>{const f=e.dataTransfer.files[0];if(!f)return;const dt=new DataTransfer();dt.items.add(f);input.files=dt.files;input.dispatchEvent(new Event("change",{bubbles:true}))});
 
@@ -526,12 +522,12 @@
        }
        const text=parsed.pages.join("\n");
        if(text.replace(/\s/g,"").length<80)throw new Error("PDF에서 분석 가능한 텍스트를 추출하지 못했습니다. OCR 결과가 부족할 수 있어 원문을 확인해주세요.");
-       const fields=extract(parsed.pages,parsed.ocrPages),keyRows=extractKeyRows(parsed.pages);
-       const tables=extractTableCandidates(parsed),checks=buildReviewChecks(fields,parsed.pages);
+       const fields=noticeFields(parsed,d,models),keyRows=extractKeyRows(parsed.pages);
+       const tables=extractTableCandidates(parsed),checks=noticeChecks(parsed,d,models);
        pdfResults.replaceChildren();pdfKeyRows.replaceChildren();pdfReview.replaceChildren();
        const pdfHeading=document.createElement("h3");pdfHeading.className="pdf-result-heading";pdfHeading.textContent="입주자모집공고 PDF 추가 분석 결과";pdfResults.append(pdfHeading);
        fields.forEach(f=>{
-         const card=fact(f.label,f.value);
+         const card=fact(f.label,f.value);if(f.raw)card.querySelector("b").className="source-evidence";
          const source=document.createElement("em");
          source.textContent=f.pageNumberLabel+" · "+f.sourceType;
          card.append(source);
@@ -539,29 +535,33 @@
          pdfResults.append(card);
        });
 
-       const reviewHeading=document.createElement("h3");reviewHeading.textContent="핵심 조건 교차확인";pdfReview.append(reviewHeading);
+       const reviewHeading=document.createElement("h3");reviewHeading.textContent=en?"Applyhome and Notice Cross-Check":"청약홈·공고문 교차확인";pdfReview.append(reviewHeading);
        const reviewGrid=document.createElement("div");reviewGrid.className="review-grid";
+       const checkText=v=>!en||/불일치/.test(v)?v:v.replace(/([\d,]+)\s*세대/,"$1 units").replace(/(\d+)개 주택형/,"$1 unit types").replace(/(\d+)개$/,"$1 dates").replace("해당 없음","No").replace("해당","Yes").replace("미적용","Not applied").replace("적용","Applied");
+       const checkLabel=v=>!en?v:({"총 공급세대":"Total units","주택형별 일반·특별 세대수":"General and special units by type","주택형별 최고 분양가":"Highest price by unit type","투기과열지구":"Speculation-overheated district","분양가상한제":"Price cap"}[v]||(/날짜/.test(v)?"Application and contract dates":v));
        checks.forEach(check=>{
          const card=document.createElement("div");card.className="review-card";
-         const label=document.createElement("b"),state=document.createElement("span"),evidence=document.createElement("p");
-         label.textContent=check.label;state.textContent=check.status;state.className=check.evidence?"review-found":"review-missing";
-         evidence.className="source-evidence";evidence.textContent=check.evidence||"PDF에서 관련 문장을 찾지 못했습니다. 해당 항목이 없다는 뜻은 아니므로 원문을 직접 확인해야 합니다.";
-         card.append(label,state,evidence);reviewGrid.append(card);
+         const label=document.createElement("b"),state=document.createElement("span"),detailText=document.createElement("p");
+         label.textContent=checkLabel(check.label);state.textContent=check.matched?(en?"Matches":"일치"):(en?"Differs · check the notice":"다름 · 원문 확인");state.className=check.matched?"review-found":"review-missing";
+         detailText.className="source-evidence";detailText.textContent=(en?"Applyhome ":"청약홈 ")+checkText(check.official)+(en?" · Notice ":" · 공고문 ")+checkText(check.notice)+(check.page?" (p."+check.page+")":"");
+         card.append(label,state,detailText);reviewGrid.append(card);
        });
+       if(!checks.length){const none=document.createElement("p");none.className="api-status";none.textContent=en?"No items could be compared automatically. Check the notice.":"자동으로 비교할 수 있는 항목을 찾지 못했습니다. 원문을 직접 확인하세요.";reviewGrid.append(none)}
        pdfReview.append(reviewGrid);
 
-       const keyHeading=document.createElement("h4");keyHeading.textContent="주요 조건 원문 행";pdfKeyRows.append(keyHeading);
+       const keyHeading=document.createElement("h4");keyHeading.textContent="주요 조건 원문 행";
+       const keyMore=document.createElement("details"),keySummary=document.createElement("summary");keySummary.append(keyHeading);keyMore.append(keySummary);pdfKeyRows.append(keyMore);
        if(keyRows.length){
          keyRows.forEach(row=>{
            const line=document.createElement("div");line.className="pdf-key-row";
            const page=document.createElement("small");page.textContent=row.page+"페이지";
            const lineText=document.createElement("p");lineText.textContent=row.text;
-           line.append(page,lineText);pdfKeyRows.append(line);
+           line.append(page,lineText);keyMore.append(line);
          });
        }else{
          const empty=document.createElement("p");empty.className="api-status";
          empty.textContent="주요 제한·납부조건 관련 문장을 자동 식별하지 못했습니다. 원문을 직접 확인하세요.";
-         pdfKeyRows.append(empty);
+         keyMore.append(empty);
        }
 
        if(pdfResults.isConnected){analysisDetail.hidden=false;analysisJump.hidden=false}

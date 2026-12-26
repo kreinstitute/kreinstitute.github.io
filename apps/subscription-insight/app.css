@@ -49,6 +49,7 @@
 .source-pdf-input{position:absolute;width:1px;height:1px;opacity:0;overflow:hidden}
 .source-pdf-status{font-size:10px;color:#8b744a;line-height:1.6;margin:12px 0 0}
 .pdf-extracted-facts{margin:16px 0 4px}
+.pdf-key-rows summary{cursor:pointer;margin-bottom:10px}.pdf-key-rows summary h4{display:inline;margin:0}
 .pdf-analysis-detail{scroll-margin-top:85px}.pdf-analysis-detail>h2{font-size:24px;letter-spacing:-1px;margin:0 0 6px}.pdf-analysis-name{font-size:12px;color:#65717a;margin:0 0 18px}.pdf-analysis-jump{margin-top:10px}.pdf-analysis-jump[hidden]{display:none}
 .pdf-result-heading{grid-column:1/-1;font-size:15px;color:var(--navy);margin:0 0 8px}
 .quick-summary+.report-actions{margin-top:10px}

@@ -62,14 +62,6 @@
             "/market-insight/"
           ],
           [
-            "전국 아파트 실거래",
-            "/journal/market-data.html"
-          ],
-          [
-            "전국 아파트 전월세",
-            "/journal/rent-data.html"
-          ],
-          [
             "아파트 가격지수",
             "/journal/price-indices.html"
           ],
@@ -163,14 +155,6 @@
           [
             "Regional Market Trends",
             "/market-insight/en/"
-          ],
-          [
-            "Apartment Sales (Korean)",
-            "/journal/market-data.html"
-          ],
-          [
-            "Apartment Rentals (Korean)",
-            "/journal/rent-data.html"
           ],
           [
             "Price Indices (Korean)",

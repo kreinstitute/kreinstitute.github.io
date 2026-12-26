@@ -1,5 +1,3 @@
-const menuButton=document.querySelector(".menu-toggle"),nav=document.querySelector(".main-nav");
-if(menuButton&&nav){menuButton.addEventListener("click",()=>{const open=nav.classList.toggle("open");menuButton.setAttribute("aria-expanded",String(open));menuButton.setAttribute("aria-label",open?"Close menu":"Open menu")});nav.querySelectorAll("a").forEach(link=>link.addEventListener("click",()=>{nav.classList.remove("open");menuButton.setAttribute("aria-expanded","false");menuButton.setAttribute("aria-label","Open menu")}))}
 const year=document.getElementById("year");if(year)year.textContent=new Date().getFullYear();
 const safe=v=>String(v??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 function empty(el,title,desc){if(el)el.innerHTML='<div class="empty-state"><span class="empty-mark">KREI</span><strong>'+safe(title)+'</strong><p>'+safe(desc)+'</p></div>'}

@@ -37,9 +37,10 @@ HEADER = {"ko": r'''<div class="topline"></div>
 <nav class="main-nav" aria-label="주요 메뉴">
         <details class="nav-group" name="krei-navigation"><summary>연구회 소개<span class="nav-chevron" aria-hidden="true"></span></summary><div class="nav-panel"><a href="/#about">연구회 소개</a><a href="/#research">연구 분야</a><a href="/#activities">주요 활동</a><a href="/#contact">문의하기</a></div></details>
         <details class="nav-group" name="krei-navigation"><summary>연구·자료<span class="nav-chevron" aria-hidden="true"></span></summary><div class="nav-panel"><a href="/#notices">공지사항</a><a href="/#library">연구자료실</a><a href="/#columns">인사이트·칼럼</a></div></details>
-        <details class="nav-group" name="krei-navigation"><summary>부동산 데이터<span class="nav-chevron" aria-hidden="true"></span></summary><div class="nav-panel"><a href="https://krei-subscription-insight.vercel.app/">청약 인사이트</a><a href="https://krei-subscription-insight.vercel.app/map.html">부동산 지도 · 투자 계산기</a><a href="/market-insight/">지역별 시장동향</a><a href="/journal/market-data.html">전국 아파트 실거래</a><a href="/journal/rent-data.html">전국 아파트 전월세</a><a href="/journal/price-indices.html">아파트 가격지수</a><a href="/journal/data-pipeline.html">데이터 수집 현황</a></div></details>
-        <details class="nav-group" name="krei-navigation"><summary>간행물<span class="nav-chevron" aria-hidden="true"></span></summary><div class="nav-panel"><a href="/journal/">KREI JOURNAL</a><a href="/journal/#archive">지난 호 아카이브</a></div></details>
-        <details class="nav-group" name="krei-navigation"><summary>회원·참여<span class="nav-chevron" aria-hidden="true"></span></summary><div class="nav-panel"><a href="https://krei-subscription-insight.vercel.app/member.html">준회원 가입·로그인</a><a href="/#membership">회원 안내</a><a href="/#membership">회원가입 신청 안내</a></div></details>
+        <details class="nav-group" name="krei-navigation"><summary>부동산 데이터<span class="nav-chevron" aria-hidden="true"></span></summary><div class="nav-panel"><a href="https://krei-subscription-insight.vercel.app/">청약 인사이트</a><a href="https://krei-subscription-insight.vercel.app/map.html">부동산 지도·투자 계산기</a><a href="/market-insight/">지역별 시장동향</a><a href="/journal/market-data.html">전국 아파트 실거래</a><a href="/journal/rent-data.html">전국 아파트 전월세</a><a href="/journal/price-indices.html">아파트 가격지수</a><a href="/journal/data-pipeline.html">데이터 수집 현황</a><a href="/journal/data-sources.html">데이터 출처 안내</a></div></details>
+        <a class="nav-direct" href="https://krei-subscription-insight.vercel.app/planner.html">내 집 마련 설계</a>
+        <details class="nav-group" name="krei-navigation"><summary>간행물<span class="nav-chevron" aria-hidden="true"></span></summary><div class="nav-panel"><a href="/journal/">KREI 저널</a><a href="/journal/#archive">지난 호 보기</a></div></details>
+        <details class="nav-group" name="krei-navigation"><summary>회원·참여<span class="nav-chevron" aria-hidden="true"></span></summary><div class="nav-panel"><a href="https://krei-subscription-insight.vercel.app/member.html">회원가입·로그인</a><a href="/#membership">회원 안내</a></div></details>
       </nav>
     </div>
   </header>''', "en": r'''<div class="topline"></div>
@@ -47,16 +48,17 @@ HEADER = {"ko": r'''<div class="topline"></div>
     <div class="container header-inner">
       <a class="brand" href="/en/"><span class="brand-mark">K<span>R</span>I</span><span class="brand-copy"><strong>Korea Real Estate Investment Research Institute</strong><small>KREI · THINK · RESEARCH · SHARE</small></span></a>
             <button class="menu-toggle" aria-label="Open menu" aria-expanded="false"><span></span><span></span><span></span></button>
-<nav class="main-nav" aria-label="Main navigation">
-        <details class="nav-group" name="krei-navigation"><summary>About KREI<span class="nav-chevron" aria-hidden="true"></span></summary><div class="nav-panel"><a href="/en/#about">About the Institute</a><a href="/en/#research">Research Areas</a><a href="/en/#contact">Contact</a></div></details>
-        <details class="nav-group" name="krei-navigation"><summary>Research & Resources<span class="nav-chevron" aria-hidden="true"></span></summary><div class="nav-panel"><a href="/en/#notices">Notices</a><a href="/en/#library">Research Library</a><a href="/en/#columns">Insights & Columns</a></div></details>
-        <details class="nav-group" name="krei-navigation"><summary>Property Data<span class="nav-chevron" aria-hidden="true"></span></summary><div class="nav-panel"><a href="https://krei-subscription-insight.vercel.app/en/" target="_blank" rel="noopener noreferrer">Subscription Insight</a><a href="/market-insight/en/">Regional Market Trends</a></div></details>
+<nav class="main-nav" aria-label="Main menu">
+        <details class="nav-group" name="krei-navigation"><summary>About<span class="nav-chevron" aria-hidden="true"></span></summary><div class="nav-panel"><a href="/en/#about">About the Institute</a><a href="/en/#research">Research Areas</a><a href="/en/#contact">Contact</a></div></details>
+        <details class="nav-group" name="krei-navigation"><summary>Research<span class="nav-chevron" aria-hidden="true"></span></summary><div class="nav-panel"><a href="/en/#notices">Notices</a><a href="/en/#library">Research Library</a><a href="/en/#columns">Insights &amp; Columns</a></div></details>
+        <details class="nav-group" name="krei-navigation"><summary>Real Estate Data<span class="nav-chevron" aria-hidden="true"></span></summary><div class="nav-panel"><a href="https://krei-subscription-insight.vercel.app/en/">Subscription Insight</a><a href="https://krei-subscription-insight.vercel.app/map.html">Property Map (Korean)</a><a href="/market-insight/en/">Regional Market Trends</a><a href="/journal/market-data.html">Apartment Sales (Korean)</a><a href="/journal/rent-data.html">Apartment Rentals (Korean)</a><a href="/journal/price-indices.html">Price Indices (Korean)</a><a href="/journal/data-pipeline.html">Data Collection Status (Korean)</a><a href="/journal/data-sources.html">Data Sources (Korean)</a></div></details>
+        <a class="nav-direct" href="https://krei-subscription-insight.vercel.app/planner.html">Home Planner (Korean)</a>
         <details class="nav-group" name="krei-navigation"><summary>Publications<span class="nav-chevron" aria-hidden="true"></span></summary><div class="nav-panel"><a href="/journal/en/">KREI JOURNAL</a><a href="/journal/en/#archive">Issue Archive</a></div></details>
-        <details class="nav-group" name="krei-navigation"><summary>Membership<span class="nav-chevron" aria-hidden="true"></span></summary><div class="nav-panel"><a href="/en/#membership">Membership Guide</a><a href="/en/#membership">Join KREI</a></div></details>
+        <details class="nav-group" name="krei-navigation"><summary>Membership<span class="nav-chevron" aria-hidden="true"></span></summary><div class="nav-panel"><a href="https://krei-subscription-insight.vercel.app/en/member.html">Sign up · Log in</a><a href="/en/#membership">Membership Guide</a></div></details>
       </nav>
     </div>
   </header>'''}
-FOOTER = {"ko": r'''<footer class="site-footer"><div class="container footer-main"><a class="brand footer-brand" href="/"><span class="brand-mark">K<span>R</span>I</span><span class="brand-copy"><strong>한국부동산투자연구회</strong><small>KOREA REAL ESTATE INVESTMENT RESEARCH INSTITUTE</small></span></a><p>KREI JOURNAL · 월간 부동산 연구 간행물</p></div><div class="container footer-bottom"><span>© <span id="year"></span> KREI. ALL RIGHTS RESERVED.</span><span>본 간행물은 일반 정보 제공 목적이며 개별 투자 권유가 아닙니다.</span></div><nav class="language-switch-bottom" aria-label="Language selection"><span class="language-caption">LANGUAGE</span><a href="/journal/" lang="ko" aria-current="page">한국어</a><span class="separator" aria-hidden="true">|</span><a href="/journal/en/" lang="en">English</a></nav>
+FOOTER = {"ko": r'''<footer class="site-footer"><div class="container footer-main"><a class="brand footer-brand" href="/"><span class="brand-mark">K<span>R</span>I</span><span class="brand-copy"><strong>한국부동산투자연구회</strong><small>KOREA REAL ESTATE INVESTMENT RESEARCH INSTITUTE</small></span></a><p>KREI 저널 · 월간 부동산 연구 간행물</p></div><div class="container footer-bottom"><span>© <span id="year"></span> KREI. ALL RIGHTS RESERVED.</span><span>본 간행물은 일반 정보 제공 목적이며 개별 투자 권유가 아닙니다.</span></div><nav class="language-switch-bottom" aria-label="Language selection"><span class="language-caption">LANGUAGE</span><a href="/journal/" lang="ko" aria-current="page">한국어</a><span class="separator" aria-hidden="true">|</span><a href="/journal/en/" lang="en">English</a></nav>
 </footer>''', "en": r'''<footer class="site-footer"><div class="container footer-main"><a class="brand footer-brand" href="/en/"><span class="brand-mark">K<span>R</span>I</span><span class="brand-copy"><strong>Korea Real Estate Investment Research Institute</strong><small>KREI · THINK · RESEARCH · SHARE</small></span></a><p>KREI JOURNAL · Monthly Real Estate Research Publication</p></div><div class="container footer-bottom"><span>© <span id="year"></span> KREI. ALL RIGHTS RESERVED.</span><span>This publication is for general information only and does not constitute individual investment advice.</span></div><nav class="language-switch-bottom" aria-label="Language selection"><span class="language-caption">LANGUAGE</span><a href="/journal/" lang="ko">한국어</a><span class="separator" aria-hidden="true">|</span><a href="/journal/en/" lang="en" aria-current="page">English</a></nav>
 </footer>'''}
 
@@ -225,7 +227,7 @@ def article_url(issue, a):
     return f"{issue_url(issue)}{a['slug']}.html"
 
 
-def cover(issue, tag="div"):
+def cover(issue, tag="div", lang="ko"):
     """Typographic cover. The facade is a drawing, not data."""
     seed = int(issue["issue"].replace("-", ""))
     towers, x, lit_class = [], 0, ' class="lit"'
@@ -236,10 +238,10 @@ def cover(issue, tag="div"):
                 towers.append(f'<rect x="{x + bay * 13}" y="{250 - floor * 13}" width="8" height="8"{lit_class if lit else ""}/>')
         x += width * 13 + 8
     lines = "<br>".join(E_(t) for t in issue["title_lines"])
-    return (f'<{tag} class="mz-cover"><span class="mz-cover-top"><b>KREI JOURNAL</b><small>THE REAL ESTATE REVIEW</small></span>'
+    return (f'<{tag} class="mz-cover"><span class="mz-cover-top"><b>{"KREI 저널" if lang == "ko" else "KREI JOURNAL"}</b><small>{"월간 부동산 연구지" if lang == "ko" else "THE REAL ESTATE REVIEW"}</small></span>'
             f'<span class="mz-cover-title">{lines}</span>'
             f'<svg viewBox="0 0 {x - 8} 260" aria-hidden="true">{"".join(towers)}</svg>'
-            f'<span class="mz-cover-foot"><span>{E_(issue["edition"])}</span><span>{issue["issue"].replace("-", ".")}</span></span></{tag}>')
+            f'<span class="mz-cover-foot"><span>{E_(issue["edition"] if lang == "ko" else issue.get("edition_en", issue["edition"]))}</span><span>{issue["issue"].replace("-", ".")}</span></span></{tag}>')
 
 
 def page(lang, title, desc, path, body, *, og_type="article", image=None, robots="", alternates=False, script=""):
@@ -304,7 +306,7 @@ def source_items(issue, numbers):
 # ---------- pages ----------
 def article_page(issue, position):
     a = issue["articles"][position]
-    _, num, en, ko, _ = SECTION[a["section"]]
+    _, num, _, ko, _ = SECTION[a["section"]]
     regions = f'<div><dt>지역</dt><dd>{E_(", ".join(a["regions"]))}</dd></div>' if a["regions"] else ""
     extra = ""
     if a.get("policy"):
@@ -315,7 +317,7 @@ def article_page(issue, position):
     if a.get("news"):
         n = a["news"]
         extra = f'<p class="mz-source">{E_(n["publisher"])}, {E_(n["reported_at"].replace("-", "."))} 보도</p>'
-    comment = f'<aside class="mz-comment"><h2>KREI COMMENT</h2><p>{inline(a["news"]["comment"])}</p></aside>' if a.get("news") else ""
+    comment = f'<aside class="mz-comment"><h2>KREI 해설</h2><p>{inline(a["news"]["comment"])}</p></aside>' if a.get("news") else ""
     sources = f'<section class="mz-refs"><h2>참고자료 및 출처</h2><ol>{source_items(issue, a["sources"])}</ol></section>' if a["sources"] else ""
     links = []
     for step, label in ((-1, "이전 논고"), (1, "다음 논고")):
@@ -324,8 +326,8 @@ def article_page(issue, position):
             links.append(f'<a class="{"prev" if step < 0 else "next"}" href="{article_url(issue, o)}"><small>{label}</small>{E_(o["title"])}</a>')
     body = f'''<main class="mz-article">
 <header class="mz-article-head">
-<p class="mz-crumb"><a href="/journal/">KREI JOURNAL</a><a href="{issue_url(issue)}">{month_label(issue)}</a></p>
-<p class="mz-label">{f"<b>{num}</b>" if num else ""}<span lang="en">{E_(en)}</span>{E_(ko)}</p>
+<p class="mz-crumb"><a href="/journal/">KREI 저널</a><a href="{issue_url(issue)}">{month_label(issue)}</a></p>
+<p class="mz-label">{f"<b>{num}</b>" if num else ""}<span>{E_(ko)}</span></p>
 <h1>{E_(a["title"])}</h1>
 <p class="mz-dek">{E_(a["dek"])}</p>
 <p class="mz-standfirst">{E_(a["summary"])}</p>
@@ -340,7 +342,7 @@ def article_page(issue, position):
 <p class="mz-disclaimer">본고는 일반적인 시장 정보와 통계 해설을 제공하며, 특정 부동산 또는 금융상품의 거래를 권유하지 않는다. <a href="{issue_url(issue)}#disclaimer">면책 및 편집 안내</a></p>
 </main>'''
     robots = '<meta name="robots" content="noindex">\n' if issue["status"] == "REVIEW" else ""
-    return page("ko", f'{a["title"]} | KREI JOURNAL {month_label(issue)}', a["summary"], article_url(issue, a), body, image=og_image(issue), robots=robots)
+    return page("ko", f'{a["title"]} | KREI 저널 {month_label(issue)}', a["summary"], article_url(issue, a), body, image=og_image(issue), robots=robots)
 
 
 def figures(issue):
@@ -350,13 +352,13 @@ def figures(issue):
 def toc(issue):
     out = []
     for key in ORDER:
-        _, num, en, ko, about = SECTION[key]
+        _, num, _, ko, about = SECTION[key]
         items = [a for a in issue["articles"] if a["section"] == key]
         if not items and not num:
             continue
         rows = "".join(f'<li><a href="{article_url(issue, a)}"><strong>{E_(a["title"])}</strong><span>{E_(a["summary"])}</span></a></li>' for a in items)
         rows = f"<ul>{rows}</ul>" if rows else f'<p class="mz-pending">{E_(about)} 해당 원고는 편집 중이다.</p>'
-        out.append(f'<section id="{key}"><h2>{f"<b>{num}</b>" if num else ""}<span lang="en">{E_(en)}</span><small>{E_(ko)}</small></h2>{rows}</section>')
+        out.append(f'<section id="{key}"><h2>{f"<b>{num}</b>" if num else ""}<span>{E_(ko)}</span></h2>{rows}</section>')
     return "".join(out)
 
 
@@ -374,7 +376,7 @@ def issue_page(issue):
     paragraphs = render_body(issue, issue["preface"])
     body = f'''<main class="mz-issue">
 <header class="mz-issue-head">{cover(issue)}
-<div><p class="mz-crumb"><a href="/journal/">KREI JOURNAL</a></p>
+<div><p class="mz-crumb"><a href="/journal/">KREI 저널</a></p>
 <p class="mz-issue-no">{E_(issue["edition"])} · {month_label(issue)} · {E_(issue["edition_label"])}</p>
 <h1>{"<br>".join(E_(t) for t in issue["title_lines"])}</h1>
 <p class="mz-standfirst">{E_(issue["summary"])}</p>
@@ -385,19 +387,19 @@ def issue_page(issue):
 <aside class="mz-side"><h2>일러두기</h2>{paragraphs}
 <h2>자료</h2><ul><li><a href="{base}{issue["metrics"]}">분석 지표 데이터(JSON)</a></li><li><a href="{base}{issue["sources"]}">출처와 방법론(JSON)</a></li></ul>
 <p>PDF는 개편 이전의 판본으로, 구성과 문안이 웹 게재본과 다르다.</p></aside></div>
-<details class="mz-pdf"><summary>PDF 미리보기</summary><object data="{pdf}#view=FitH" type="application/pdf" aria-label="KREI JOURNAL {E_(issue["edition"])} PDF"><p>이 기기에서는 미리보기가 지원되지 않는다. <a href="{pdf}">PDF 열기</a></p></object></details>
+<details class="mz-pdf"><summary>PDF 미리보기</summary><object data="{pdf}#view=FitH" type="application/pdf" aria-label="KREI 저널 {E_(issue["edition"])} PDF"><p>이 기기에서는 미리보기가 지원되지 않는다. <a href="{pdf}">PDF 열기</a></p></object></details>
 <section class="mz-refs" id="sources"><h2>참고자료 및 출처</h2><ol>{source_items(issue, range(1, len(issue["source_list"]) + 1))}</ol></section>
 <section class="mz-refs" id="disclaimer"><h2>면책 및 편집 안내</h2>{render_body(issue, issue["disclaimer"])}</section>
 </main>'''
-    return page("ko", f'{issue["title"]} | KREI JOURNAL {month_label(issue)}', issue["summary"], base, body, image=og_image(issue))
+    return page("ko", f'{issue["title"]} | KREI 저널 {month_label(issue)}', issue["summary"], base, body, image=og_image(issue))
 
 
 TEXT = {
-    "ko": dict(title="KREI JOURNAL | 한국부동산투자연구회", desc="한국부동산투자연구회가 발간하는 월간 부동산 연구 저널. 주택시장 분석과 정책 해설, 부동산의 역사를 다룬다.",
+    "ko": dict(title="KREI 저널 | 한국부동산투자연구회", desc="한국부동산투자연구회가 발간하는 월간 부동산 연구 저널. 주택시장 분석과 정책 해설, 부동산의 역사를 다룬다.",
                slogan="부동산 시장을 읽고, 자산의 방향을 생각하다.", left="월간 · 매월 10일 발간 예정", right="무료 공개", latest="최신호", cover="커버스토리", pending="해당 원고는 편집 중이다.",
                archive="발행호 및 논고 검색", archive_lead="발행 연월, 섹션, 지역, 핵심어를 기준으로 전체 발행호의 논고를 검색할 수 있다.", year="연도", month="월", section="섹션", region="지역", keyword="핵심어", all="전체", reset="초기화",
                issue="호", web="본문 열람", pdf="PDF", about="근거에 기반한 부동산 시장 연구", more="전체 목차",
-               about_body=["KREI JOURNAL은 전국 주택시장과 정책의 변화를 실증 자료에 근거해 분석하고, 부동산과 도시의 역사를 함께 고찰하는 월간 연구 간행물이다.", "전문적 분석을 명료하게 전달하는 것을 지향하며, 모든 자료에 기준 시점과 출처를 명시한다."],
+               about_body=["KREI 저널은 전국 주택시장과 정책의 변화를 실증 자료에 근거해 분석하고, 부동산과 도시의 역사를 함께 고찰하는 월간 연구 간행물이다.", "전문적 분석을 명료하게 전달하는 것을 지향하며, 모든 자료에 기준 시점과 출처를 명시한다."],
                rules=[("공식 출처 우선", "정부와 공공기관이 공표한 1차 자료를 우선적으로 활용한다."), ("기준 시점 명시", "통계의 기준일과 공표일, 잠정치와 확정치를 구분하여 표기한다."), ("편집진의 최종 검수", "AI는 조사와 초안 작성을 보조하며, 최종 검수는 운영진이 담당한다.")]),
     "en": dict(title="KREI JOURNAL | Korea Real Estate Investment Research Institute", desc="KREI JOURNAL is the monthly real estate review of the Korea Real Estate Investment Research Institute.",
                slogan="Reading the property market, considering the direction of assets.", left="Monthly · Planned for the 10th", right="Free to read", latest="Latest issue", cover="Cover story", pending="In preparation for this issue.",
@@ -423,7 +425,7 @@ def main_page(issues, lang):
     blocks = []
     for key, num, en, kor, about in SECTIONS:
         items = [a for a in now["articles"] if a["section"] == key]
-        head = f'<header><b>{num}</b><h3><span lang="en">{E_(en)}</span>{f"<small>{E_(kor)}</small>" if ko else ""}</h3></header>'
+        head = f'<header><b>{num}</b><h3><span>{E_(kor if ko else en)}</span></h3></header>'
         if not items:
             inner = f'<p class="mz-pending">{E_(about if ko else ABOUT_EN[key])}<br>{t["pending"]}</p>'
         else:
@@ -440,14 +442,14 @@ def main_page(issues, lang):
     regions = sorted({r for i in issues for r in i.get("regions", []) + [x for a in i["articles"] for x in a["regions"]]})
     secs = [(k, SECTION[k][3] if ko else SECTION[k][2]) for k in ORDER]
     rows = "".join(
-        f'<li data-issue="{i["issue"]}">{cover(i)}<div><p class="mz-issue-no">{month_label(i, lang)} · {E_(i["edition_label"] if ko else i["edition_label_en"])}</p>'
+        f'<li data-issue="{i["issue"]}">{cover(i, lang=lang)}<div><p class="mz-issue-no">{month_label(i, lang)} · {E_(i["edition_label"] if ko else i["edition_label_en"])}</p>'
         f'<h3><a href="{issue_url(i)}">{E_(i["title"] if ko else i["title_en"])}</a></h3><p>{E_(i["summary"] if ko else i["summary_en"])}</p>'
         f'<p class="mz-links"><span>{status_label(i, lang)}</span><a href="{issue_url(i)}">{t["web"]}</a><a href="{issue_url(i)}{i["pdf"]}" target="_blank" rel="noopener">{t["pdf"]}</a></p></div></li>' for i in issues)
     rules = "".join(f"<div><dt>{E_(a)}</dt><dd>{E_(b)}</dd></div>" for a, b in t["rules"])
     body = f'''<main class="mz-home">
 <header class="mz-masthead"><p class="mz-strip"><span>{t["left"]}</span><span>{E_(now["edition"])} · {month_label(now, lang)}</span><span>{t["right"]}</span></p>
-<h1><span>KREI</span> JOURNAL</h1><p class="mz-review-line" lang="en">THE REAL ESTATE REVIEW</p><p class="mz-slogan">{t["slogan"]}</p></header>
-<section class="mz-latest" id="latest" aria-label="{t["latest"]}"><a class="mz-cover-link" href="{issue_url(now)}" aria-label="{E_(now["title"] if ko else now["title_en"])}">{cover(now, "span")}</a>
+<h1><span>KREI</span> {"저널" if ko else "JOURNAL"}</h1><p class="mz-review-line">{"월간 부동산 연구지" if ko else "THE REAL ESTATE REVIEW"}</p><p class="mz-slogan">{t["slogan"]}</p></header>
+<section class="mz-latest" id="latest" aria-label="{t["latest"]}"><a class="mz-cover-link" href="{issue_url(now)}" aria-label="{E_(now["title"] if ko else now["title_en"])}">{cover(now, "span", lang)}</a>
 <div><p class="mz-issue-no">{t["latest"]} · {E_(now["edition_label"] if ko else now["edition_label_en"])} · {status_label(now, lang)}</p><h2><a href="{issue_url(now)}">{title}</a></h2>
 <p class="mz-standfirst">{E_(now["summary"] if ko else now["summary_en"])}</p>
 <p class="mz-coverline"><span>{t["cover"]}</span><a href="{article_url(now, story)}">{E_(name(story))}</a></p>{buttons(now, lang)}</div></section>

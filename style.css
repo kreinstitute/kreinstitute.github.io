@@ -109,3 +109,4 @@
 @media(max-width:720px){.main-nav .nav-direct{width:100%;padding:13px 0;font-size:13px;border-bottom:1px solid #edf0f1}}
 html[lang=ko] .eyebrow{font-size:13px;letter-spacing:.02em}
 .nav-panel a[aria-current],.main-nav .nav-direct[aria-current]{color:#9a7844;font-weight:700}
+@media(min-width:721px) and (max-width:900px){.brand{min-width:0}.brand-copy small,.header-cta{display:none}.main-nav{gap:9px}}

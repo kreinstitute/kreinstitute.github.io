@@ -8,6 +8,7 @@ on:
         required: true
         type: choice
         options:
+          - both
           - sale
           - rent
       start_month:
@@ -18,6 +19,11 @@ on:
         description: "Last contract month (YYYYMM)"
         required: true
         type: string
+      newest_first:
+        description: "Start from the latest month and work back"
+        required: false
+        default: true
+        type: boolean
       auto_continue:
         description: "Automatically queue the next 3-month batch after a successful batch"
         required: false
@@ -47,6 +53,7 @@ jobs:
         env:
           START_MONTH: ${{ inputs.start_month }}
           END_MONTH: ${{ inputs.end_month }}
+          NEWEST_FIRST: ${{ inputs.newest_first }}
         run: |
           python - <<'PY'
           import os, re
@@ -67,56 +74,63 @@ jobs:
           count = last - first + 1
           if count > 252:
               raise SystemExit("The maximum backfill range is 252 months (21 years).")
-          months=[]
-          for value in range(first, min(last + 1, first + 3)):
+          def text(value):
               year, month0 = divmod(value, 12)
-              months.append(f"{year:04d}{month0 + 1:02d}")
-          next_value = first + 3
-          next_month = ""
-          if next_value <= last:
-              year, month0 = divmod(next_value, 12)
-              next_month = f"{year:04d}{month0 + 1:02d}"
+              return f"{year:04d}{month0 + 1:02d}"
+          newest_first = os.environ["NEWEST_FIRST"] != "false"
+          if newest_first:
+              values = list(range(last, max(first - 1, last - 3), -1))
+              remaining = (first, last - 3)
+          else:
+              values = list(range(first, min(last + 1, first + 3)))
+              remaining = (first + 3, last)
+          months = [text(value) for value in values]
+          next_range = [text(value) for value in remaining] if remaining[0] <= remaining[1] else ["", ""]
           Path("/tmp/krei-months.txt").write_text("\n".join(months) + "\n")
           print("This run:", ", ".join(months))
-          print("Next batch:", next_month or "none")
+          print("Remaining range:", " to ".join(next_range) if next_range[0] else "none")
           with open(os.environ["GITHUB_OUTPUT"], "a", encoding="utf-8") as output:
-              output.write("dataset=${{ inputs.dataset }}\n")
-              output.write("next_month=" + next_month + "\n")
+              output.write("datasets=${{ inputs.dataset == 'both' && 'sale rent' || inputs.dataset }}\n")
+              output.write("next_start=" + next_range[0] + "\n")
+              output.write("next_end=" + next_range[1] + "\n")
           PY
       - name: Refresh official nationwide district code list
         run: |
           python journal/scripts/build_lawd_codes.py --output journal/data/lawd_codes.csv --manifest journal/data/lawd_codes_manifest.json --fallback-max-age-days 30
       - name: Backfill and archive selected months
         env:
-          DATASET: ${{ steps.range.outputs.dataset }}
-          MOLIT_SERVICE_KEY: ${{ inputs.dataset == 'sale' && secrets.MOLIT_SERVICE_KEY || secrets.MOLIT_SERVICE_KEY_RENT }}
+          DATASETS: ${{ steps.range.outputs.datasets }}
+          SALE_KEY: ${{ secrets.MOLIT_SERVICE_KEY }}
+          RENT_KEY: ${{ secrets.MOLIT_SERVICE_KEY_RENT }}
           GITHUB_TOKEN: ${{ github.token }}
           GITHUB_REPOSITORY: ${{ github.repository }}
         run: |
           while IFS= read -r MONTH; do
             [[ -z "$MONTH" ]] && continue
-            echo "::group::Collect ${DATASET} ${MONTH}"
-            if [[ "$DATASET" == "sale" ]]; then
-              python journal/scripts/fetch_molit_apt_trade.py --month "$MONTH" --codes journal/data/lawd_codes.csv --output-dir build/molit --workers 2
-              python journal/scripts/parse_molit_apt_trade.py --input-dir "build/molit/$MONTH" --output-dir build/molit/processed
-              CSV="build/molit/processed/molit_apt_trade_${MONTH}.csv"
-              SUMMARY="build/molit/processed/summary.json"
-            else
-              python journal/scripts/fetch_molit_apt_rent.py --month "$MONTH" --codes journal/data/lawd_codes.csv --output-dir build/molit-rent --workers 2
-              python journal/scripts/parse_molit_apt_rent.py --input-dir "build/molit-rent/$MONTH" --output-dir build/molit-rent/processed
-              CSV="build/molit-rent/processed/molit_apt_rent_${MONTH}.csv"
-              SUMMARY="build/molit-rent/processed/summary.json"
-            fi
-            if [[ "$DATASET" == "sale" ]]; then INDEX=journal/data/molit/archive-index.json; else INDEX=journal/data/molit-rent/archive-index.json; fi
-            python journal/scripts/archive_molit_to_github_release.py --dataset "$DATASET" --month "$MONTH" --csv "$CSV" --summary "$SUMMARY" --index "$INDEX"
-            echo "::endgroup::"
+            for DATASET in $DATASETS; do
+              echo "::group::Collect ${DATASET} ${MONTH}"
+              if [[ "$DATASET" == "sale" ]]; then
+                NAME=trade; DIR=build/molit; INDEX=journal/data/molit/archive-index.json; export MOLIT_SERVICE_KEY="$SALE_KEY"
+              else
+                NAME=rent; DIR=build/molit-rent; INDEX=journal/data/molit-rent/archive-index.json; export MOLIT_SERVICE_KEY="$RENT_KEY"
+              fi
+              # Recent months keep changing at the source, so a released month is reused, not collected again.
+              if python journal/scripts/archive_molit_to_github_release.py --adopt-existing --dataset "$DATASET" --month "$MONTH" --index "$INDEX"; then
+                echo "::endgroup::"
+                continue
+              fi
+              python "journal/scripts/fetch_molit_apt_${NAME}.py" --month "$MONTH" --codes journal/data/lawd_codes.csv --output-dir "$DIR" --workers 2 < /dev/null
+              python "journal/scripts/parse_molit_apt_${NAME}.py" --input-dir "$DIR/$MONTH" --output-dir "$DIR/processed"
+              python journal/scripts/archive_molit_to_github_release.py --dataset "$DATASET" --month "$MONTH" --csv "$DIR/processed/molit_apt_${NAME}_${MONTH}.csv" --summary "$DIR/processed/summary.json" --index "$INDEX"
+              echo "::endgroup::"
+            done
           done < /tmp/krei-months.txt
       - name: Publish archive index before continuing
         env:
-          DATASET: ${{ steps.range.outputs.dataset }}
+          DATASETS: ${{ steps.range.outputs.datasets }}
         run: |
-          if [[ "$DATASET" == "sale" ]]; then INDEX=journal/data/molit/archive-index.json; else INDEX=journal/data/molit-rent/archive-index.json; fi
-          cp "$INDEX" /tmp/krei-local-archive-index.json
+          index_path() { if [[ "$1" == "sale" ]]; then echo journal/data/molit/archive-index.json; else echo journal/data/molit-rent/archive-index.json; fi; }
+          for DATASET in $DATASETS; do cp "$(index_path "$DATASET")" "/tmp/krei-local-$DATASET-index.json"; done
           cp journal/data/lawd_codes.csv /tmp/krei-lawd-codes.csv
           cp journal/data/lawd_codes_manifest.json /tmp/krei-lawd-codes-manifest.json
           git config user.name "github-actions[bot]"
@@ -126,13 +140,14 @@ jobs:
             git reset --hard FETCH_HEAD
             cp /tmp/krei-lawd-codes.csv journal/data/lawd_codes.csv
             cp /tmp/krei-lawd-codes-manifest.json journal/data/lawd_codes_manifest.json
-            python - "$INDEX" <<'PY'
-          import json, subprocess, sys
+            for DATASET in $DATASETS; do
+              INDEX="$(index_path "$DATASET")"
+              python - "$INDEX" "/tmp/krei-local-$DATASET-index.json" <<'PY'
+          import json, sys
           from pathlib import Path
-          index_path = sys.argv[1]
-          local = json.loads(Path("/tmp/krei-local-archive-index.json").read_text(encoding="utf-8"))
-          remote_text = subprocess.check_output(["git", "show", f"FETCH_HEAD:{index_path}"], text=True)
-          remote = json.loads(remote_text)
+          index_path = Path(sys.argv[1])
+          local = json.loads(Path(sys.argv[2]).read_text(encoding="utf-8"))
+          remote = json.loads(index_path.read_text(encoding="utf-8"))
           by_month = {str(item["month"]): item for item in remote.get("months", [])}
           by_month.update({str(item["month"]): item for item in local.get("months", [])})
           months = [by_month[key] for key in sorted(by_month, reverse=True)]
@@ -142,9 +157,17 @@ jobs:
           merged["count"] = len(months)
           merged["totalCompressedBytes"] = sum(int(item.get("compressedBytes", 0)) for item in months)
           merged["source"] = "KREI verified monthly MOLIT archive on GitHub Releases"
-          Path(index_path).write_text(json.dumps(merged, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+          index_path.write_text(json.dumps(merged, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
           PY
-            git add "$INDEX" journal/data/lawd_codes.csv journal/data/lawd_codes_manifest.json
+              git add "$INDEX"
+            done
+            # The chart data can be rebuilt from the released summaries, so it never blocks the archive.
+            if python journal/scripts/build_market_series.py --codes journal/data/lawd_codes.csv --output-dir journal/data/market-series --archive-index journal/data/molit/archive-index.json journal/data/molit-rent/archive-index.json; then
+              git add journal/data/market-series
+            else
+              echo "::warning::The market trend series was not updated; the next batch adds the missing months."
+            fi
+            git add journal/data/lawd_codes.csv journal/data/lawd_codes_manifest.json
             if git diff --cached --quiet; then
               echo "Archive index and official district codes are already current."
               exit 0
@@ -157,12 +180,13 @@ jobs:
           done
 
       - name: Queue next 3-month batch
-        if: steps.range.outputs.next_month != '' && inputs.auto_continue
+        if: steps.range.outputs.next_start != '' && inputs.auto_continue
         env:
           GH_TOKEN: ${{ github.token }}
-          DATASET: ${{ steps.range.outputs.dataset }}
-          NEXT_MONTH: ${{ steps.range.outputs.next_month }}
-          END_MONTH: ${{ inputs.end_month }}
+          DATASET: ${{ inputs.dataset }}
+          NEXT_START: ${{ steps.range.outputs.next_start }}
+          NEXT_END: ${{ steps.range.outputs.next_end }}
+          NEWEST_FIRST: ${{ inputs.newest_first }}
         run: |
           payload="$(python - <<'PY'
           import json, os
@@ -170,8 +194,9 @@ jobs:
               "ref": "main",
               "inputs": {
                   "dataset": os.environ["DATASET"],
-                  "start_month": os.environ["NEXT_MONTH"],
-                  "end_month": os.environ["END_MONTH"],
+                  "start_month": os.environ["NEXT_START"],
+                  "end_month": os.environ["NEXT_END"],
+                  "newest_first": os.environ["NEWEST_FIRST"] != "false",
                   "auto_continue": True
               }
           }))
@@ -190,7 +215,7 @@ jobs:
             cat /tmp/dispatch-response.json
             exit 1
           fi
-          echo "Queued next backfill batch starting $NEXT_MONTH through $END_MONTH."
+          echo "Queued the remaining backfill range $NEXT_START to $NEXT_END."
 
       - name: Upload review artifacts (temporary fallback)
         if: always()

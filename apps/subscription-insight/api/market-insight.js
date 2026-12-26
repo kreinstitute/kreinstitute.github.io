@@ -43,7 +43,7 @@ async function getMonth(config,key,code,ym,kind){
   const params=new URLSearchParams({serviceKey:key,LAWD_CD:code,DEAL_YMD:ym,pageNo:"1",numOfRows:"1000"});
   const response=await fetch(config.url+"?"+params.toString(),{headers:{Accept:"application/xml,text/xml,*/*"},signal:AbortSignal.timeout(20000)});
   const xml=await response.text();
-  if(!response.ok){const err=new Error("국토교통부 API HTTP 오류 ("+response.status+")");err.code="MOLIT_API_ERROR";throw err;}
+  if(!response.ok){const err=new Error("국토교통부 API HTTP 오류 ("+response.status+")");err.code=response.status===401||response.status===403?"MOLIT_API_DENIED":"MOLIT_API_ERROR";throw err;}
   const rc=tag(xml,"resultCode");
   if(rc&&rc!=="000"&&rc!=="00"){const err=new Error(tag(xml,"resultMsg")||"공공데이터 API 응답 오류");err.code=/SERVICE_ACCESS_DENIED|SERVICE_KEY|PERMISSION_DENIED/.test(xml)?"MOLIT_API_DENIED":"MOLIT_API_ERROR";throw err;}
   const parse=kind==="rent"?parseRentItem:parseSaleItem;
@@ -64,6 +64,21 @@ async function getMonth(config,key,code,ym,kind){
   all.coverage={totalCount:total,fetchedCount:fetchedRecordCount,truncated:fetchedRecordCount<total,pagesFetched:pages};
   return all;
 }
+function groupComplexes(rows){
+  const groups=new Map();
+  rows.forEach(row=>{
+    const areaKey=Math.round(row.area);
+    const id=[normalizeApartmentName(row.aptName),normalizeApartmentName(row.umdName),normalizeApartmentName(row.jibun),areaKey].join("|");
+    if(!groups.has(id))groups.set(id,[]);
+    groups.get(id).push(row);
+  });
+  const dateOf=row=>row.year+"-"+String(row.month).padStart(2,"0")+"-"+String(row.day).padStart(2,"0");
+  return Array.from(groups.values()).map(items=>{
+    const sorted=items.slice().sort((a,b)=>dateOf(b).localeCompare(dateOf(a)));
+    const latest=sorted[0];
+    return {aptName:latest.aptName,umdName:latest.umdName,jibun:latest.jibun,buildYear:latest.buildYear,area:latest.area,areaKey:Math.round(latest.area),count:items.length,latestAmount:latest.amount,latestDate:dateOf(latest),latestFloor:latest.floor,medianAmount:Math.round(median(items.map(row=>row.amount)))};
+  }).sort((a,b)=>b.latestDate.localeCompare(a.latestDate)||b.count-a.count);
+}
 async function limitedMap(items,limit,worker){const results=new Array(items.length);let next=0;async function run(){while(true){const i=next++;if(i>=items.length)return;results[i]=await worker(items[i]);}}await Promise.all(Array.from({length:Math.min(limit,items.length)},run));return results;}
 
 export default async function handler(req,res){
@@ -73,9 +88,13 @@ export default async function handler(req,res){
   if(req.method==="OPTIONS")return res.status(204).end();
   if(req.method!=="GET"){res.setHeader("Allow","GET, OPTIONS");return send(res,405,{error:"METHOD_NOT_ALLOWED",message:"GET 요청만 지원합니다."});}
   const market=String(req.query.market||"sale");
-  const config=APIS[market];
+  let config=APIS[market];
   if(!config)return send(res,400,{error:"INVALID_MARKET",message:"market은 sale, sale-detail, rent 중 하나여야 합니다."});
-  const key=process.env[config.key];
+  let key=process.env[config.key];
+  let detailFallback=false;
+  // 상세자료 이용 승인이 없으면 같은 거래를 담은 기본 매매 자료로 대신한다.
+  const useBasicSale=()=>{config=APIS.sale;key=process.env[config.key];detailFallback=true;};
+  if(market==="sale-detail"&&!key)useBasicSale();
   if(!key)return send(res,503,{error:"MOLIT_NOT_CONFIGURED",keyName:config.key,message:config.key+" 환경변수가 설정되지 않았습니다."});
   const singleCode=String(req.query.lawdCode||"");
   const codes=String(req.query.lawdCodes||singleCode).split(",").map(x=>x.trim()).filter(Boolean);
@@ -86,6 +105,8 @@ export default async function handler(req,res){
   if(![6,12,24].includes(months))return send(res,400,{error:"INVALID_PERIOD",message:"조회기간은 6, 12, 24개월 중 하나여야 합니다."});
   const includeRegionBreakdown=String(req.query.regionBreakdown||"")==="true";
   if(includeRegionBreakdown&&(market!=="sale"||normalizedApartmentName))return send(res,400,{error:"INVALID_REGION_BREAKDOWN",message:"지역별 가격 분포는 단지 필터가 없는 매매 조회에서만 사용할 수 있습니다."});
+  const includeComplexes=String(req.query.complexBreakdown||"")==="true";
+  if(includeComplexes&&(market!=="sale-detail"||normalizedApartmentName||codes.length!==1))return send(res,400,{error:"INVALID_COMPLEX_BREAKDOWN",message:"단지별 집계는 시·군·구 한 곳의 매매 조회에서만 사용할 수 있습니다."});
   const requestedTaskCount=codes.length*months;
   const MAX_REGION_MONTH_REQUESTS=300;
   if(requestedTaskCount>MAX_REGION_MONTH_REQUESTS){
@@ -106,7 +127,14 @@ export default async function handler(req,res){
   try{
     const requested=monthList(months);const kind=market==="rent"?"rent":"sale";
     const tasks=[];requested.forEach(ym=>codes.forEach(code=>tasks.push({ym,code})));
-    const fetched=await limitedMap(tasks,10,item=>getMonth(config,key,item.code,item.ym,kind));
+    const collect=()=>limitedMap(tasks,10,item=>getMonth(config,key,item.code,item.ym,kind));
+    let fetched;
+    try{fetched=await collect();}
+    catch(error){
+      if(market!=="sale-detail"||detailFallback||error.code!=="MOLIT_API_DENIED"||!process.env[APIS.sale.key])throw error;
+      useBasicSale();
+      fetched=await collect();
+    }
     const rawGrouped=requested.map(ym=>fetched.filter((rows,i)=>tasks[i].ym===ym).flat());
     const dataCoverage=requested.map(ym=>{
       const monthResults=fetched.filter((rows,i)=>tasks[i].ym===ym);
@@ -119,7 +147,7 @@ export default async function handler(req,res){
       const tx=grouped[i]||[];
       if(kind==="rent"){
         const jeonse=tx.filter(x=>x.monthlyRent===0);const monthly=tx.filter(x=>x.monthlyRent>0);const deposits=tx.map(x=>x.deposit);const rents=monthly.map(x=>x.monthlyRent);
-        return {month:ym.slice(0,4)+"-"+ym.slice(4,6),count:tx.length,jeonseCount:jeonse.length,monthlyCount:monthly.length,medianDeposit:median(deposits)==null?null:Math.round(median(deposits)),medianJeonseDeposit:median(jeonse.map(x=>x.deposit))==null?null:Math.round(median(jeonse.map(x=>x.deposit))),medianMonthlyDeposit:median(monthly.map(x=>x.deposit))==null?null:Math.round(median(monthly.map(x=>x.deposit))),medianMonthlyRent:median(rents)==null?null:Math.round(median(rents))};
+        return {month:ym.slice(0,4)+"-"+ym.slice(4,6),count:tx.length,jeonseCount:jeonse.length,monthlyCount:monthly.length,medianDeposit:median(deposits)==null?null:Math.round(median(deposits)),medianJeonseDeposit:median(jeonse.map(x=>x.deposit))==null?null:Math.round(median(jeonse.map(x=>x.deposit))),medianMonthlyDeposit:median(monthly.map(x=>x.deposit))==null?null:Math.round(median(monthly.map(x=>x.deposit))),medianMonthlyRent:median(rents)==null?null:Math.round(median(rents)),medianJeonsePerSqm:median(jeonse.map(x=>x.deposit/x.area))==null?null:Math.round(median(jeonse.map(x=>x.deposit/x.area))*10)/10};
       }
       const perSqm=tx.map(x=>x.amount/x.area);const amounts=tx.map(x=>x.amount);
       return {month:ym.slice(0,4)+"-"+ym.slice(4,6),count:tx.length,medianPricePerSqm:median(perSqm)==null?null:Math.round(median(perSqm)*10)/10,medianDealAmount:median(amounts)==null?null:Math.round(median(amounts))};
@@ -152,6 +180,8 @@ export default async function handler(req,res){
       pageLimitPerRegionMonth:5,
       pageSize:1000
     };
+    if(detailFallback)payload.detailFallback=true;
+    if(includeComplexes)payload.complexes=groupComplexes(fetched.flat());
     if(includeRegionBreakdown){
       payload.regionStats=codes.map(code=>{
         const codeIndexes=tasks.map((task,index)=>task.code===code?index:-1).filter(index=>index>=0);

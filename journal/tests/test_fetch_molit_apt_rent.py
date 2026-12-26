@@ -153,6 +153,20 @@ class MolitRentFetchTests(unittest.TestCase):
             self.assertEqual(manifest["month"], "202611")
             self.assertEqual(manifest["districts"][0]["status"], "no_data")
 
+    def test_recovers_only_connection_failures(self):
+        row = {"region_name": "지역", "status": "failed", "records": []}
+        results = [
+            {**row, "lawd_cd": "11110", "error": "connection failed after 5 attempts: closed"},
+            {**row, "lawd_cd": "11140", "error": "API result 22: LIMIT"},
+        ]
+        recovered = {**row, "lawd_cd": "11110", "status": "collected"}
+        with patch.object(collector.time, "sleep"), patch.object(
+            collector, "fetch_district", side_effect=[RuntimeError("connection failed after 5 attempts: closed"), recovered]
+        ) as fetch:
+            collector.recover_failed_districts(results, "key", "202611", Path("."), 1000)
+        self.assertEqual([r["status"] for r in results], ["collected", "failed"])
+        self.assertEqual([call.args[1] for call in fetch.call_args_list], ["11110", "11110"])
+
 
 if __name__ == "__main__":
     unittest.main()

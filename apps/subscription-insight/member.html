@@ -1,11 +1,11 @@
 <!doctype html>
-<html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#14283f"><meta name="description" content="KREI 청약 인사이트 준회원 가입 및 로그인"><title>준회원 가입·로그인 | KREI 청약 인사이트</title><link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;600;700;800&family=Playfair+Display:wght@600;700&display=swap" rel="stylesheet"><link rel="stylesheet" href="./app.css"><script defer src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script><script defer src="./member.js"></script></head>
-<body><div class="topline"></div><header class="header"><a class="brand" href="./"><span class="mark">K<span>R</span>I</span><span><b>청약 인사이트</b><small>KREI SUBSCRIPTION INSIGHT</small></span></a><a class="pill header-home-link" href="./" aria-label="청약 인사이트로 돌아가기">← 청약 인사이트</a><a class="pill header-member-link" href="https://kreinstitute.github.io/">연구회 홈</a></header>
+<html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#14283f"><meta name="description" content="KREI 청약 인사이트 준회원 가입 및 로그인"><title>준회원 가입·로그인 | KREI 청약 인사이트</title><link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;600;700;800&family=Playfair+Display:wght@600;700&display=swap" rel="stylesheet"><link rel="stylesheet" href="./app.css"><script defer src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script><script defer src="./member.js"></script><script defer src="./site-menu.js"></script></head>
+<body><div class="topline"></div><header class="header"><a class="brand" href="./"><span class="mark">K<span>R</span>I</span><span><b>청약 인사이트</b><small>KREI 청약 정보 분석</small></span></a><a class="pill header-home-link" href="./" aria-label="청약 인사이트로 돌아가기">← 청약 인사이트</a><a class="pill header-member-link" href="https://kreinstitute.github.io/">연구회 홈</a></header>
 <main><section class="section divider" id="member">
- <div class="heading"><div><p class="eyebrow">01 / KREI MEMBERSHIP</p><h2>회원가입 · 나의 청약정보</h2></div><p>무료 준회원으로 가입하고 내 청약 조건과 가점·자금 정보를<br>안전하게 저장해 언제든 다시 불러오세요.</p></div>
+ <div class="heading"><div><p class="eyebrow">01 / KREI 회원</p><h2>회원가입 · 나의 청약정보</h2></div><p>무료 준회원으로 가입하고 내 청약 조건과 가점·자금 정보를<br>안전하게 저장해 언제든 다시 불러오세요.</p></div>
  <div class="member-intro-grid">
-  <article class="member-tier-card member-tier-associate"><span class="member-tier-label">FREE · ASSOCIATE</span><h3>준회원</h3><strong>무료</strong><p>청약 프로필 저장 및 불러오기, 가점·자금 정보 관리, 기본 청약 분석 도구 이용</p><ul><li>이메일 계정으로 가입</li><li>내 청약정보 개인별 저장</li><li>언제든 다시 접속해 이어서 이용</li></ul></article>
-  <article class="member-tier-card"><span class="member-tier-label">PREMIUM · COMING SOON</span><h3>정회원</h3><strong>유료 서비스 준비 중</strong><p>심화 분석과 개인별 리포트 등 추가 혜택을 검토하고 있습니다.</p><ul><li>준회원 기능 포함</li><li>확장 분석·리포트 기능 예정</li><li>요금 및 제공 범위 추후 공지</li></ul></article>
+  <article class="member-tier-card member-tier-associate"><span class="member-tier-label">무료 · 준회원</span><h3>준회원</h3><strong>무료</strong><p>청약 프로필 저장 및 불러오기, 가점·자금 정보 관리, 기본 청약 분석 도구 이용</p><ul><li>이메일 계정으로 가입</li><li>내 청약정보 개인별 저장</li><li>언제든 다시 접속해 이어서 이용</li></ul></article>
+  <article class="member-tier-card"><span class="member-tier-label">유료 · 준비 중</span><h3>정회원</h3><strong>유료 서비스 준비 중</strong><p>심화 분석과 개인별 리포트 등 추가 혜택을 검토하고 있습니다.</p><ul><li>준회원 기능 포함</li><li>확장 분석·리포트 기능 예정</li><li>요금 및 제공 범위 추후 공지</li></ul></article>
  </div>
  <div class="member-auth-wrap">
   <div class="member-social-login" id="member-social-login" hidden>
@@ -42,7 +42,7 @@
    <button class="button member-submit" type="submit">비밀번호 변경</button>
   </form>
   <div class="member-account-panel" id="member-account-panel" hidden>
-   <div><span class="member-tier-label">MY KREI ACCOUNT</span><h3 id="member-account-name">회원님</h3><p id="member-account-email"></p></div>
+   <div><span class="member-tier-label">나의 KREI 계정</span><h3 id="member-account-name">회원님</h3><p id="member-account-email"></p></div>
    <div class="member-account-meta"><span>현재 회원등급</span><b id="member-account-tier">준회원</b></div>
    <p class="member-account-note" id="member-account-note">내 청약 조건과 가점·자금 정보를 저장하고 불러올 수 있습니다.</p>
    <div class="member-dashboard" id="member-dashboard">
@@ -54,6 +54,7 @@
     <div class="member-dashboard-actions">
      <a class="button member-dashboard-link" href="./index.html#my-profile">내 청약정보 관리</a>
      <a class="button secondary member-dashboard-link" href="./index.html#notices">청약공고 살펴보기</a>
+     <a class="button secondary member-dashboard-link" href="./planner.html">내 집 마련 계획 보기</a>
     </div>
    </div>
    <section class="member-watchlist" aria-labelledby="watchlist-title">

@@ -4,11 +4,15 @@ on:
   pull_request:
     paths:
       - "apps/subscription-insight/**"
+      - "tests/home-planner/**"
+      - "navigation.js"
       - ".github/workflows/validate-subscription-insight.yml"
   push:
     branches: [main]
     paths:
       - "apps/subscription-insight/**"
+      - "tests/home-planner/**"
+      - "navigation.js"
       - ".github/workflows/validate-subscription-insight.yml"
 
 permissions:
@@ -32,6 +36,16 @@ jobs:
           for file in apps/subscription-insight/app.js apps/subscription-insight/report.js apps/subscription-insight/en/i18n.js; do
             node --check "$file"
           done
+      - name: Test home planner engine and site menu
+        run: |
+          for file in apps/subscription-insight/planner/*.js apps/subscription-insight/admin-policy.js; do
+            node --check "$file"
+          done
+          node tests/home-planner/planner-engine.test.js
+          node tests/home-planner/planner-strategy.test.js
+          node tests/home-planner/admin-policy-api.test.mjs
+          node --check apps/subscription-insight/site-menu.js
+          node tests/home-planner/site-menu.test.js
       - name: Check API module syntax
         run: node --input-type=module --check < apps/subscription-insight/api/market-insight.js
       - name: Check admin and archive API syntax
@@ -47,3 +61,20 @@ jobs:
         run: python journal/tests/test_archive_molit_to_r2.py
       - name: Validate district code JSON
         run: node -e "JSON.parse(require('fs').readFileSync('apps/subscription-insight/region-codes.json', 'utf8'))"
+
+  database:
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:15
+        env:
+          POSTGRES_PASSWORD: local-test-only
+        ports: ["5432:5432"]
+        options: >-
+          --health-cmd pg_isready --health-interval 5s --health-timeout 5s --health-retries 10
+    steps:
+      - uses: actions/checkout@v4
+      - name: Test home planner access rules on an empty database
+        env:
+          PGPASSWORD: local-test-only
+        run: psql -h localhost -U postgres -d postgres -q -f tests/home-planner/rls.sql

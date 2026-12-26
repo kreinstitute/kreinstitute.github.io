@@ -12,8 +12,8 @@ Maintain the 한국부동산투자연구회 (KREI) public research journal and a
 - Journal and published data: `journal/`
 
 ## Architecture map
-- `journal/market-data.html`: nationwide apartment sale data dashboard.
-- `journal/rent-data.html`: nationwide apartment jeonse/monthly-rent dashboard.
+- `journal/market-data.html`: nationwide apartment sale data dashboard. Hidden from menus since 2026-12-26 (still reachable by URL).
+- `journal/rent-data.html`: nationwide apartment jeonse/monthly-rent dashboard. Hidden from menus since 2026-12-26 (still reachable by URL).
 - `journal/data/molit/`: lightweight public monthly sale summaries.
 - `journal/data/molit-rent/`: lightweight public monthly rent summaries.
 - `journal/scripts/fetch_molit_apt_trade.py`: MOLIT sale API collector.

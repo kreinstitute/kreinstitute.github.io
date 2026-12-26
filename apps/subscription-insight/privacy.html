@@ -10,10 +10,10 @@
 .policy h2{font-size:16px;color:#14283f;margin:28px 0 8px}.policy p,.policy li{font-size:12px;line-height:1.9;color:#56636d}
 .policy .todo{padding:12px;background:#fff6e8;border-left:3px solid #b3925c;color:#725a32}
 .policy a{color:#8b7044}.policy table{width:100%;border-collapse:collapse;font-size:11px}.policy th,.policy td{padding:10px;border:1px solid #e3e6e5;text-align:left}
-</style></head>
-<body><div class="topline"></div><header class="header"><a class="brand" href="./"><span class="mark">K<span>R</span>I</span><span><b>청약 인사이트</b><small>KREI SUBSCRIPTION INSIGHT</small></span></a><a class="pill" href="./member.html">회원 페이지로 돌아가기</a></header>
+</style><script defer src="./site-menu.js"></script></head>
+<body><div class="topline"></div><header class="header"><a class="brand" href="./"><span class="mark">K<span>R</span>I</span><span><b>청약 인사이트</b><small>KREI 청약 정보 분석</small></span></a><a class="pill" href="./member.html">회원 페이지로 돌아가기</a></header>
 <main class="policy">
-<p class="eyebrow">KREI PRIVACY</p><h1>개인정보 처리방침</h1>
+<p class="eyebrow">KREI 개인정보</p><h1>개인정보 처리방침</h1>
 <p class="lead">한국부동산투자연구회(이하 “운영자”)는 KREI 청약 인사이트 회원 서비스 제공을 위해 필요한 개인정보를 처리합니다. 아래 내용은 서비스 구현을 위한 운영정책 초안이며, 실제 운영자 정보와 Supabase 프로젝트 설정을 확인해 확정해야 합니다.</p>
 <p class="todo"><b>운영 전 필수 확인:</b> 아래 대괄호 항목을 실제 정보로 채우고, Supabase 데이터 보관 지역·국외 이전 여부·인증 URL 허용목록·영문 인증 이메일 템플릿·문의처·보유기간을 확정한 뒤 공개하세요. 이 문서는 법률 검토가 완료된 최종 방침이 아닙니다.</p>
 
@@ -24,16 +24,18 @@
 <table><thead><tr><th>구분</th><th>항목</th><th>목적</th></tr></thead><tbody>
 <tr><td>회원가입</td><td>이메일, 이름 또는 닉네임, 비밀번호(인증 제공자 관리)</td><td>회원 식별, 가입·로그인, 계정 보안 및 안내</td></tr>
 <tr><td>회원 저장 기능(선택)</td><td>주택 보유상태, 거주지역·기간, 세대·혼인·자녀 관련 입력값, 청약통장 가입 정보, 가점 계산 입력값, 소득·자산 입력값, 분양대금·대출 시뮬레이션 입력값</td><td>사용자가 저장한 청약 프로필의 보관 및 불러오기</td></tr>
+<tr><td>내 집 마련 설계 저장(선택)</td><td>연령대·결혼 여부·부양가족 수·주택 보유 현황, 자산·부채·소득·지출 입력값, 희망 지역과 목표 가격, 계산 결과와 리포트, 관심 아파트</td><td>회원이 저장한 계획과 리포트의 보관 및 불러오기</td></tr>
 <tr><td>서비스 이용</td><td>인증 토큰 및 접속·보안 로그(인증/호스팅 제공자가 처리하는 범위)</td><td>로그인 유지, 부정 이용 방지, 서비스 안정성</td></tr>
 </tbody></table>
 <p>모집공고 PDF 파일은 현재 회원 저장 기능의 저장 대상이 아닙니다. 주민등록번호, 계좌번호, 인증서, 신분증 이미지 등은 수집하지 않으며 입력하지 마세요. 청약 프로필 저장은 로그인 후 이용자가 저장 버튼을 눌렀을 때 수행됩니다. 저장 프로필에는 신청자 국적 선택 항목도 포함될 수 있습니다.</p>
+<p>내 집 마련 설계의 입력값은 이용자의 브라우저에 저장되며, 로그인한 회원이 동의하고 저장 버튼을 눌렀을 때만 회원 데이터베이스로 전송됩니다. 저장한 계획과 리포트는 내 집 마련 설계 화면에서 언제든 삭제할 수 있고, 회원 탈퇴 시 함께 삭제됩니다. 브라우저에 남은 입력값은 같은 화면의 ‘입력값 모두 지우기’로 지울 수 있습니다.</p>
 
 <h2>3. 보유 및 이용기간</h2>
 <p>회원 계정 및 저장 프로필은 회원 탈퇴 또는 서비스 종료 시 삭제하는 것을 원칙으로 합니다. 다만 법령상 보존 의무가 있거나 분쟁·보안 대응을 위해 필요한 경우 관련 법령과 확정된 내부 보유기간에 따릅니다. 백업 데이터의 실제 삭제 시점은 데이터베이스 제공자의 백업 정책을 확인해 기재해야 합니다. [구체적 보유기간 및 파기 절차 확정 필요]</p>
 
 <h2>4. 개인정보 처리업무 위탁 및 데이터 보관</h2>
 <p>회원 인증과 회원별 데이터 저장을 위해 Supabase를 이용합니다. 현재 확인된 Supabase 프로젝트의 기본 데이터베이스 리전은 싱가포르(Southeast Asia, Singapore)입니다. 따라서 회원 이메일·이름(닉네임) 및 이용자가 저장한 청약 프로필 정보가 싱가포르 리전에서 저장·처리될 수 있습니다. Supabase의 정확한 계약 법인, 하위 처리자, 백업 보관 위치 및 국외 이전 관련 계약 조건은 운영자가 Supabase 약관·데이터 처리 부속계약(DPA)을 확인해 최종 고지해야 합니다.</p>
-<p>서비스 제공자: Supabase<br>확인된 데이터베이스 리전: 싱가포르(Southeast Asia, Singapore)<br>처리 항목: 회원 이메일·이름(닉네임), 회원이 선택적으로 저장한 청약 프로필 정보 및 인증 관련 데이터<br>처리 목적: 회원 인증, 로그인 유지 및 회원별 청약 프로필 저장·불러오기<br>보유기간: 회원 탈퇴 또는 서비스 종료 시 삭제를 원칙으로 하며, 백업 데이터의 삭제 시점은 제공자 정책에 따릅니다.<br>※ Supabase의 계약 법인, 하위 처리자, 백업 리전 및 국외 이전 관련 세부사항은 운영자가 계약 문서를 확인한 뒤 추가 고지해야 합니다.</p>
+<p>서비스 제공자: Supabase<br>확인된 데이터베이스 리전: 싱가포르(Southeast Asia, Singapore)<br>처리 항목: 회원 이메일·이름(닉네임), 회원이 선택적으로 저장한 청약 프로필 정보와 내 집 마련 계획·리포트, 인증 관련 데이터<br>처리 목적: 회원 인증, 로그인 유지 및 회원별 청약 프로필 저장·불러오기<br>보유기간: 회원 탈퇴 또는 서비스 종료 시 삭제를 원칙으로 하며, 백업 데이터의 삭제 시점은 제공자 정책에 따릅니다.<br>※ Supabase의 계약 법인, 하위 처리자, 백업 리전 및 국외 이전 관련 세부사항은 운영자가 계약 문서를 확인한 뒤 추가 고지해야 합니다.</p>
 
 <h2>5. 이용자의 권리</h2>
 <p>이용자는 자신의 개인정보 열람·정정·삭제 및 처리정지를 요청할 수 있습니다. 요청 방법과 처리 기한은 [공식 문의처 기재 후 운영 절차 확정 필요]에 안내합니다. 회원 탈퇴 시 계정 및 저장 프로필 삭제 절차도 이 문의처를 통해 제공해야 합니다.</p>

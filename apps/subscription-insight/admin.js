@@ -2,7 +2,8 @@
 "use strict";
 const $=id=>document.getElementById(id);
 const loginPanel=$("login-panel"),dashboard=$("dashboard"),loginMessage=$("login-message"),configMessage=$("admin-config-message");
-let supabase=null,session=null,adminEmail="";
+let supabase=null,session=null,adminEmail="",policyLoaded=false;
+window.KREI_ADMIN={token:async()=>{const {data}=await supabase.auth.getSession();return data.session?.access_token||null;}};
 function say(el,text,kind=""){el.textContent=text;el.className="admin-message"+(kind?" "+kind:"");}
 async function verify(token){
  const r=await fetch("/api/admin-status",{headers:{Authorization:"Bearer "+token},cache:"no-store"});
@@ -13,6 +14,7 @@ async function verify(token){
 function showAdmin(ok,email=""){
  loginPanel.classList.toggle("admin-hidden",ok);dashboard.classList.toggle("admin-hidden",!ok);
  $("admin-email-label").textContent=email;
+ if(ok&&!policyLoaded&&window.KREI_POLICY_ADMIN){policyLoaded=true;window.KREI_POLICY_ADMIN.load();}
 }
 async function init(){
  try{

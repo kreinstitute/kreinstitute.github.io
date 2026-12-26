@@ -18,6 +18,7 @@
   const message = byId("member-message");
   const saveButton = byId("save-member-data");
   const loadButton = byId("load-member-data");
+  const deleteDataButton = byId("delete-member-data");
   const dataStatus = byId("member-data-status");
   const isEnglish = document.documentElement.lang === "en";
   const DRAFT_KEY = "krei-profile-draft";
@@ -58,6 +59,7 @@
     if (saveButton) {
       saveButton.addEventListener("click", () => currentUser ? saveProfile() : openMemberPage());
     }
+    if (deleteDataButton) deleteDataButton.addEventListener("click", deleteProfile);
 
     (async () => {
       try {
@@ -222,6 +224,8 @@
   function setDataButtonsEnabled(enabled) {
     if (saveButton) saveButton.disabled = !enabled;
     if (loadButton) loadButton.disabled = !enabled;
+    // The member page shows its button only once saved information is found.
+    if (deleteDataButton && !(enabled && accountPanel)) deleteDataButton.hidden = !enabled;
   }
   
   function safeNextUrl() {
@@ -314,6 +318,7 @@
     if (tier) tier.textContent = currentTier === "regular" ? (isEnglish ? "Full Member" : "정회원") : (isEnglish ? "Associate" : "준회원");
     if (!client || !currentUser || !state || !updated) return;
     state.textContent = isEnglish ? "Checking" : "확인 중";
+    if (deleteDataButton) deleteDataButton.hidden = true;
     try {
       const { data, error } = await client.from("member_profiles")
         .select("profile_data,updated_at")
@@ -326,6 +331,7 @@
         return;
       }
       state.textContent = isEnglish ? "Saved" : "저장 완료";
+      if (deleteDataButton) deleteDataButton.hidden = false;
       const date = data.updated_at ? new Date(data.updated_at) : null;
       updated.textContent = date && !Number.isNaN(date.getTime())
         ? (isEnglish ? "Last saved: " : "마지막 저장: ") + date.toLocaleString(isEnglish ? "en-US" : "ko-KR")
@@ -977,6 +983,39 @@
     }
   }
 
+  // Removes only the saved subscription information. The account, saved list,
+  // plans and the values currently typed on screen are left as they are.
+  async function deleteProfile() {
+    const report = accountPanel ? setMessage : setDataStatus;
+    if (!client || !currentUser) {
+      report("먼저 준회원 로그인을 해주세요.", "error");
+      return;
+    }
+    if (!window.confirm(isEnglish
+      ? "Delete your saved subscription information? This cannot be undone. Your account, saved list and home purchase plans will be kept."
+      : "저장한 청약정보를 삭제할까요? 삭제하면 되돌릴 수 없습니다. 회원 계정, 관심목록, 내 집 마련 계획은 그대로 유지됩니다.")) return;
+    deleteDataButton.disabled = true;
+    report(isEnglish ? "Deleting your saved subscription information." : "저장한 청약정보를 삭제하고 있습니다.");
+    try {
+      const { data, error } = await client.from("member_profiles")
+        .delete()
+        .eq("user_id", currentUser.id)
+        .select("user_id");
+      if (error) throw error;
+      if (accountPanel) await refreshProfileStatus();
+      report(data?.length
+        ? (isEnglish ? "Your saved subscription information has been deleted." : "저장한 청약정보를 삭제했습니다.")
+        : (isEnglish ? "There is no saved subscription information to delete." : "삭제할 청약정보가 없습니다."), data?.length ? "success" : "");
+    } catch (error) {
+      console.error("KREI profile deletion failed:", error);
+      report(isEnglish
+        ? "Could not delete your saved information. Please check your connection and try again."
+        : "저장한 청약정보를 삭제하지 못했습니다. 인터넷 연결을 확인하고 다시 시도해 주세요.", "error");
+    } finally {
+      deleteDataButton.disabled = false;
+    }
+  }
+
   async function initialize() {
     try {
       const configResponse = await fetch("/api/member-config", { cache: "no-store" });
@@ -1074,7 +1113,7 @@
         options: {
           data: {
             display_name: name,
-            privacy_policy_version: "1.0",
+            privacy_policy_version: "1.1",
             terms_version: "1.0",
             consented_at: new Date().toISOString()
           },
@@ -1208,6 +1247,7 @@
 
   if (saveButton) saveButton.addEventListener("click", saveProfile);
   if (loadButton) loadButton.addEventListener("click", loadProfile);
+  if (deleteDataButton) deleteDataButton.addEventListener("click", deleteProfile);
 
   initializeWatchlistForms();
   initialize();

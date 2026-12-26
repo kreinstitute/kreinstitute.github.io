@@ -21,6 +21,10 @@ DOWNLOAD_BASE = "https://www.data.go.kr/cmm/cmm/fileDownload.do"
 USER_AGENT = "Mozilla/5.0 (compatible; KREI-LAWD-Code-Builder/1.0)"
 
 
+class PortalUnavailableError(RuntimeError):
+    """The official portal stayed unreachable after every bounded retry."""
+
+
 def http_get(url, referer=DATASET_PAGE, attempts=4):
     """Fetch a portal resource with bounded retries for transient network/server errors."""
     request = urllib.request.Request(
@@ -48,7 +52,7 @@ def http_get(url, referer=DATASET_PAGE, attempts=4):
             delay = min(2 ** attempt, 16)
             print(f"Temporary portal download failure; retry {attempt}/{attempts-1} in {delay}s: {last_error}", file=sys.stderr, flush=True)
             time.sleep(delay)
-    raise RuntimeError(f"Official data portal request failed after {attempts} attempts: {last_error}") from last_error
+    raise PortalUnavailableError(f"Official data portal request failed after {attempts} attempts: {last_error}") from last_error
 
 
 def discover_dataset_keys(page_html):
@@ -153,16 +157,47 @@ def make_lawd_rows(csv_text):
     return rows
 
 
+def check_existing_codes(output, manifest, max_age_days, now=None):
+    """Validate a previously published official code list; return (count, retrieved_at)."""
+    metadata = json.loads(manifest.read_text(encoding="utf-8"))
+    retrieved_at = datetime.fromisoformat(metadata["retrieved_at_utc"])
+    age_days = ((now or datetime.now(timezone.utc)) - retrieved_at).total_seconds() / 86400
+    if not 0 <= age_days <= max_age_days:
+        raise ValueError(f"existing code list is {age_days:.1f} days old; limit is {max_age_days} days")
+    with output.open(encoding="utf-8-sig", newline="") as handle:
+        rows = list(csv.DictReader(handle))
+    codes = {(row.get("lawd_cd") or "").strip() for row in rows}
+    if not rows or any(not re.fullmatch(r"\d{5}", code) for code in codes):
+        raise ValueError("existing code list is empty or contains invalid codes")
+    if len(codes) != len(rows) or len(rows) != metadata["lawd_code_count"]:
+        raise ValueError("existing code list does not match its manifest count")
+    return len(rows), metadata["retrieved_at_utc"]
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--output", type=Path, required=True)
     parser.add_argument("--manifest", type=Path, required=True)
+    parser.add_argument(
+        "--fallback-max-age-days", type=int, default=0,
+        help="If the portal is unreachable, keep the existing verified list up to this age (0 disables)",
+    )
     args = parser.parse_args()
 
-    page = http_get(DATASET_PAGE)
-    file_id, detail_sn, data_name = resolve_download_metadata(page)
-    download_url = build_file_download_url(file_id, detail_sn, data_name)
-    payload = http_get(download_url)
+    try:
+        page = http_get(DATASET_PAGE)
+        file_id, detail_sn, data_name = resolve_download_metadata(page)
+        download_url = build_file_download_url(file_id, detail_sn, data_name)
+        payload = http_get(download_url)
+    except PortalUnavailableError as exc:
+        if args.fallback_max_age_days <= 0:
+            raise
+        try:
+            count, retrieved_at = check_existing_codes(args.output, args.manifest, args.fallback_max_age_days)
+        except (OSError, ValueError, KeyError, TypeError) as invalid:
+            raise RuntimeError(f"{exc}; existing code list cannot be used: {invalid}") from exc
+        print(f"::warning::{exc}. Using the existing official list of {count} codes retrieved {retrieved_at}.")
+        return
     rows = make_lawd_rows(decode_csv_bytes(payload))
 
     args.output.parent.mkdir(parents=True, exist_ok=True)

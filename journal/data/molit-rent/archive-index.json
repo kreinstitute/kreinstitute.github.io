@@ -1,8 +1,13 @@
 {
   "dataset": "rent",
-  "count": 3,
-  "totalCompressedBytes": 15638946,
+  "count": 4,
+  "totalCompressedBytes": 20762248,
   "months": [
+    {
+      "month": "202611",
+      "compressedBytes": 5123302,
+      "downloadUrl": "https://github.com/kreinstitute/kreinstitute.github.io/releases/download/krei-molit-rent-archive/202611.csv.gz"
+    },
     {
       "month": "202610",
       "compressedBytes": 5764144,

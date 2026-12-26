@@ -1049,6 +1049,13 @@
     }
   }
 
+  // Supabase 비밀번호 규칙(10자, 대문자·소문자·숫자·특수문자)과 같게 유지한다.
+  const PASSWORD_RULE = "비밀번호는 10자 이상이며 영문 대문자, 소문자, 숫자, 특수문자를 모두 포함해야 합니다.";
+  function isStrongPassword(value) {
+    return value.length >= 10 && /[a-z]/.test(value) && /[A-Z]/.test(value) && /[0-9]/.test(value) &&
+      /[!@#$%^&*()_+\-=\[\]{};'\\:"|<>?,./`~]/.test(value);
+  }
+
   byId("member-signup-form").addEventListener("submit", async (event) => {
     event.preventDefault();
     const form = event.currentTarget;
@@ -1056,7 +1063,7 @@
     const email = byId("member-signup-email").value.trim().toLowerCase();
     const password = byId("member-signup-password").value;
     const confirmPassword = byId("member-signup-password-confirm").value;
-    if (password.length < 10) return setMessage("비밀번호는 10자 이상 입력해 주세요.", "error");
+    if (!isStrongPassword(password)) return setMessage(PASSWORD_RULE, "error");
     if (password !== confirmPassword) return setMessage("비밀번호 확인이 일치하지 않습니다.", "error");
     if (!byId("member-privacy-consent").checked) return setMessage("개인정보 처리방침과 이용약관 동의가 필요합니다.", "error");
     setBusy(form, true);
@@ -1086,7 +1093,9 @@
       console.error("KREI signup failed:", error);
       const text = /already registered|already been registered/i.test(error.message || "")
         ? "이미 가입된 이메일입니다. 로그인 또는 비밀번호 재설정을 이용해 주세요."
-        : "가입에 실패했습니다. 이메일 주소와 비밀번호, Supabase 이메일 설정을 확인해 주세요.";
+        : error.code === "weak_password"
+          ? PASSWORD_RULE
+          : "가입에 실패했습니다. 이메일 주소와 비밀번호를 확인하고 잠시 후 다시 시도해 주세요.";
       setMessage(text, "error");
     } finally {
       setBusy(form, false);
@@ -1133,7 +1142,7 @@
     const form = event.currentTarget;
     const password = byId("member-new-password").value;
     const confirmation = byId("member-new-password-confirm").value;
-    if (password.length < 10) return setMessage("비밀번호는 10자 이상 입력해 주세요.", "error");
+    if (!isStrongPassword(password)) return setMessage(PASSWORD_RULE, "error");
     if (password !== confirmation) return setMessage("새 비밀번호 확인이 일치하지 않습니다.", "error");
     setBusy(form, true);
     try {
@@ -1146,7 +1155,9 @@
       setMessage("비밀번호가 변경되었습니다.", "success");
     } catch (error) {
       console.error("KREI password update failed:", error);
-      setMessage("비밀번호를 변경하지 못했습니다. 재설정 링크가 만료되었는지 확인하고 다시 요청해 주세요.", "error");
+      setMessage(error.code === "weak_password"
+        ? PASSWORD_RULE
+        : "비밀번호를 변경하지 못했습니다. 재설정 링크가 만료되었는지 확인하고 다시 요청해 주세요.", "error");
     } finally {
       setBusy(form, false);
     }

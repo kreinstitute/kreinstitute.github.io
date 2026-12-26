@@ -70,6 +70,7 @@
     <div class="member-dashboard-grid">
      <div><span>Subscription Profile</span><b id="member-profile-state">Checking</b><small id="member-profile-updated">Checking your saved profile status.</small></div>
      <div><span>Membership Tier</span><b id="member-dashboard-tier">Associate</b><small>Free member services</small></div>
+     <div><span>Home Purchase Plans</span><b id="member-plan-count">Checking</b><small id="member-plan-note">Checking your saved plans.</small></div>
     </div>
     <div class="member-dashboard-actions">
      <a class="button member-dashboard-link" href="./index.html#my-profile">Manage My Profile</a>
@@ -77,7 +78,7 @@
     </div>
    </div>
    <section class="member-watchlist" aria-labelledby="watchlist-title">
-    <div class="member-watchlist-heading"><div><h4 id="watchlist-title">Watchlist: Apartments & Regions</h4><p>Save apartment complexes and regions to build your personal property watchlist.</p></div><span id="watchlist-count">0</span></div>
+    <div class="member-watchlist-heading"><div><h4 id="watchlist-title">Watchlist: Notices, Apartments & Regions</h4><p>Save subscription notices, apartment complexes and regions to build your personal property watchlist.</p></div><span id="watchlist-count">0</span></div>
     <div class="watchlist-forms">
      <form id="watch-apartment-form" class="watchlist-form">
       <h5>Add an Apartment</h5>
@@ -95,6 +96,7 @@
       <button class="button member-submit" type="submit">Save Region</button>
      </form>
     </div>
+    <div class="watchlist-notices"><h5>My Notices</h5><div id="watch-notice-list" class="watchlist-list"><p class="watchlist-empty">No saved notices yet.</p></div></div>
     <div class="watchlist-results">
      <div><h5>My Apartments</h5><div id="watch-apartment-list" class="watchlist-list"><p class="watchlist-empty">No saved apartments yet.</p></div></div>
      <div><h5>My Regions</h5><div id="watch-region-list" class="watchlist-list"><p class="watchlist-empty">No saved regions yet.</p></div></div>
@@ -105,7 +107,7 @@
   </div>
   <p class="member-message" id="member-message" role="status" aria-live="polite">Checking the membership service connection.</p>
  </div>
- <p class="footnote">Registration will be enabled once the Supabase authentication and database configuration are complete. Passwords are managed by the authentication provider and are not stored in the KREI website database. Do not enter sensitive personal or financial information such as a Korean resident registration number, bank account number, digital certificate or identity document.</p>
+ <p class="footnote">Passwords are managed by the authentication provider and are not stored in the KREI website database. Do not enter sensitive personal or financial information such as a Korean resident registration number, bank account number, digital certificate or identity document.</p>
 </section></main>
 <footer><div class="footer-brand"><span class="mark">K<span>R</span>I</span><b>Korea Real Estate Investment Research Institute · Subscription Insight</b></div><p>Helping users understand Korean housing subscriptions and make informed decisions.</p><small>For your privacy, do not enter sensitive information such as a resident registration number, bank account number, digital certificate or identity document.</small><nav class="language-switch-bottom" aria-label="Language selection"><span class="language-caption">LANGUAGE</span><a href="https://krei-subscription-insight.vercel.app/member.html" lang="ko">한국어</a><span class="separator" aria-hidden="true">|</span><a href="https://krei-subscription-insight.vercel.app/en/member.html" lang="en" aria-current="page">English</a></nav>
 </footer>

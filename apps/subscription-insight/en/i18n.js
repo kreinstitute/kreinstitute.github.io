@@ -208,7 +208,7 @@
     "무료 준회원 계정입니다. 내 청약 조건과 가점·자금 정보를 저장하고 불러올 수 있습니다.":"This is a free Associate account. You can save and retrieve your subscription profile, score and funding information.",
     "로그인하면 저장 기능을 사용할 수 있습니다.":"Sign in to use the profile-saving features.",
     "님":"",
-    "로그인되었습니다. 내 청약정보 영역에서 저장 또는 불러오기를 이용하세요.":"You are signed in. Save or load information in the My Subscription Profile section.",
+    "로그인되었습니다. 청약 조건, 관심 공고, 내 집 마련 계획을 저장하고 불러올 수 있습니다.":"Signed in. You can save and reopen your subscription profile, notices and home purchase plans.",
     "로그인 완료 · 저장된 정보가 있으면 불러오기를 눌러 확인하세요.":"Signed in · Select Load Saved Information to retrieve your saved profile.",
     "먼저 준회원 로그인을 해주세요.":"Please sign in with an Associate account first.",
     "내 정보를 안전하게 저장하고 있습니다.":"Saving your information securely.",

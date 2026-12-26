@@ -1,6 +1,6 @@
 @charset "UTF-8";
 /* KREI JOURNAL magazine pages. Scoped to body.mz so other pages keep style.css. */
-body.mz{--gold-ink:#86672f;--rule:#d9dcdd;--soft:#4d5b69;--fall:#a4483f;--serif-ko:"Noto Serif KR","Playfair Display",Georgia,serif;color:var(--ink);font-size:17px;line-height:1.75;word-break:keep-all;overflow-wrap:break-word}
+body.mz{--serif:"Playfair Display","Noto Serif KR",Georgia,serif;--gold-ink:#86672f;--rule:#d9dcdd;--soft:#4d5b69;--fall:#a4483f;--serif-ko:"Noto Serif KR","Playfair Display",Georgia,serif;color:var(--ink);font-size:17px;line-height:1.75;word-break:keep-all;overflow-wrap:break-word}
 .mz main{width:min(1120px,calc(100% - 48px));margin:0 auto;padding-bottom:96px}
 .mz main h1,.mz main h2,.mz main h3,.mz main h4{font-family:var(--serif-ko);font-weight:600;letter-spacing:-.02em;line-height:1.35;margin:0;text-wrap:balance}
 .mz main p{margin:0}

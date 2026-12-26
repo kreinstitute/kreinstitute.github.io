@@ -4,6 +4,248 @@
   const toggle = document.querySelector(".menu-toggle");
   if (!nav) return;
 
+  // 메뉴는 이 목록 하나로 관리한다. 여기를 고치면 연구회 홈페이지의 모든 페이지에 반영된다.
+  // 청약 인사이트 쪽 메뉴(apps/subscription-insight/site-menu.js)도 함께 고친다.
+  const MENU = {
+    "ko": [
+      [
+        "연구회 소개",
+        [
+          [
+            "연구회 소개",
+            "/#about"
+          ],
+          [
+            "연구 분야",
+            "/#research"
+          ],
+          [
+            "주요 활동",
+            "/#activities"
+          ],
+          [
+            "문의하기",
+            "/#contact"
+          ]
+        ]
+      ],
+      [
+        "연구·자료",
+        [
+          [
+            "공지사항",
+            "/#notices"
+          ],
+          [
+            "연구자료실",
+            "/#library"
+          ],
+          [
+            "인사이트·칼럼",
+            "/#columns"
+          ]
+        ]
+      ],
+      [
+        "부동산 데이터",
+        [
+          [
+            "청약 인사이트",
+            "https://krei-subscription-insight.vercel.app/"
+          ],
+          [
+            "부동산 지도·투자 계산기",
+            "https://krei-subscription-insight.vercel.app/map.html"
+          ],
+          [
+            "지역별 시장동향",
+            "/market-insight/"
+          ],
+          [
+            "전국 아파트 실거래",
+            "/journal/market-data.html"
+          ],
+          [
+            "전국 아파트 전월세",
+            "/journal/rent-data.html"
+          ],
+          [
+            "아파트 가격지수",
+            "/journal/price-indices.html"
+          ],
+          [
+            "데이터 수집 현황",
+            "/journal/data-pipeline.html"
+          ],
+          [
+            "데이터 출처 안내",
+            "/journal/data-sources.html"
+          ]
+        ]
+      ],
+      [
+        "내 집 마련 설계",
+        "https://krei-subscription-insight.vercel.app/planner.html"
+      ],
+      [
+        "간행물",
+        [
+          [
+            "KREI 저널",
+            "/journal/"
+          ],
+          [
+            "지난 호 보기",
+            "/journal/#archive"
+          ]
+        ]
+      ],
+      [
+        "회원·참여",
+        [
+          [
+            "회원가입·로그인",
+            "https://krei-subscription-insight.vercel.app/member.html"
+          ],
+          [
+            "회원 안내",
+            "/#membership"
+          ]
+        ]
+      ]
+    ],
+    "en": [
+      [
+        "About",
+        [
+          [
+            "About the Institute",
+            "/en/#about"
+          ],
+          [
+            "Research Areas",
+            "/en/#research"
+          ],
+          [
+            "Contact",
+            "/en/#contact"
+          ]
+        ]
+      ],
+      [
+        "Research",
+        [
+          [
+            "Notices",
+            "/en/#notices"
+          ],
+          [
+            "Research Library",
+            "/en/#library"
+          ],
+          [
+            "Insights & Columns",
+            "/en/#columns"
+          ]
+        ]
+      ],
+      [
+        "Real Estate Data",
+        [
+          [
+            "Subscription Insight",
+            "https://krei-subscription-insight.vercel.app/en/"
+          ],
+          [
+            "Property Map (Korean)",
+            "https://krei-subscription-insight.vercel.app/map.html"
+          ],
+          [
+            "Regional Market Trends",
+            "/market-insight/en/"
+          ],
+          [
+            "Apartment Sales (Korean)",
+            "/journal/market-data.html"
+          ],
+          [
+            "Apartment Rentals (Korean)",
+            "/journal/rent-data.html"
+          ],
+          [
+            "Price Indices (Korean)",
+            "/journal/price-indices.html"
+          ],
+          [
+            "Data Collection Status (Korean)",
+            "/journal/data-pipeline.html"
+          ],
+          [
+            "Data Sources (Korean)",
+            "/journal/data-sources.html"
+          ]
+        ]
+      ],
+      [
+        "Home Planner (Korean)",
+        "https://krei-subscription-insight.vercel.app/planner.html"
+      ],
+      [
+        "Publications",
+        [
+          [
+            "KREI JOURNAL",
+            "/journal/en/"
+          ],
+          [
+            "Issue Archive",
+            "/journal/en/#archive"
+          ]
+        ]
+      ],
+      [
+        "Membership",
+        [
+          [
+            "Sign up · Log in",
+            "https://krei-subscription-insight.vercel.app/en/member.html"
+          ],
+          [
+            "Membership Guide",
+            "/en/#membership"
+          ]
+        ]
+      ]
+    ]
+  };
+  const lang = document.documentElement.lang.startsWith("en") ? "en" : "ko";
+  const here = new URL(location.href);
+  const link = (label, href, className) => {
+    const node = document.createElement("a");
+    node.href = href;
+    node.textContent = label;
+    if (className) node.className = className;
+    const target = new URL(href, here);
+    if (!target.hash && target.origin === here.origin && target.pathname === here.pathname.replace(/index\.html$/, "")) node.setAttribute("aria-current", "page");
+    return node;
+  };
+  nav.replaceChildren(...MENU[lang].map(([label, items]) => {
+    if (typeof items === "string") return link(label, items, "nav-direct");
+    const group = document.createElement("details");
+    group.className = "nav-group";
+    group.setAttribute("name", "krei-navigation");
+    const summary = document.createElement("summary");
+    const chevron = document.createElement("span");
+    chevron.className = "nav-chevron";
+    chevron.setAttribute("aria-hidden", "true");
+    summary.append(label, chevron);
+    const panel = document.createElement("div");
+    panel.className = "nav-panel";
+    panel.append(...items.map(([text, href]) => link(text, href)));
+    group.append(summary, panel);
+    return group;
+  }));
+
   const groups = Array.from(nav.querySelectorAll(".nav-group"));
   groups.forEach((group) => {
     group.addEventListener("toggle", () => {

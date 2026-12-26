@@ -7,6 +7,8 @@ from pathlib import Path
 
 ENDPOINT = "https://apis.data.go.kr/1613000/RTMSDataSvcAptRent/getRTMSDataSvcAptRent"
 MAX_ATTEMPTS = 5
+RECOVERY_DELAYS = (60, 180)
+MAX_RECOVERY_DISTRICTS = 30
 
 def read_codes(path):
     rows = []
@@ -81,6 +83,19 @@ def fetch_district(service_key, code, name, month, output_dir, num_rows):
     if saved != total: raise RuntimeError(f"received {saved} items but API totalCount={total}")
     return {"lawd_cd":code,"region_name":name,"status":"collected","total_count":total,"item_count":saved,"page_count":len(page_records),"records":page_records}
 
+def recover_failed_districts(results, key, month, output, num_rows):
+    """Collect districts that lost their connection again, one at a time, after a pause."""
+    for number, delay in enumerate(RECOVERY_DELAYS, 1):
+        pending = [i for i, row in enumerate(results) if row["status"] == "failed" and row["error"].startswith("connection failed")]
+        if not pending or len(pending) > MAX_RECOVERY_DISTRICTS: return
+        print(f"Recovery {number}/{len(RECOVERY_DELAYS)}: collecting {len(pending)} failed district(s) again in {delay}s.", flush=True)
+        time.sleep(delay)
+        for i in pending:
+            code, name = results[i]["lawd_cd"], results[i]["region_name"]
+            try: results[i] = fetch_district(key, code, name, month, output, num_rows)
+            except Exception as exc: results[i] = {**results[i], "error": str(exc)}
+            print(f"Recovery {code} ({name}): {results[i]['status']}", flush=True)
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--month", required=True); parser.add_argument("--codes", type=Path, required=True)
@@ -122,6 +137,7 @@ def main():
             except Exception as exc: results.append({"lawd_cd":code,"region_name":name,"status":"failed","total_count":None,"item_count":0,"page_count":0,"records":[],"error":str(exc)})
             if index % 25 == 0 or index == len(districts):
                 print(f"Processed {index}/{len(districts)}; collected {sum(x['status']=='collected' for x in results)}; no data {sum(x['status']=='no_data' for x in results)}; failed {sum(x['status']=='failed' for x in results)}", flush=True)
+    recover_failed_districts(results, key, args.month, output, args.num_rows)
     results.sort(key=lambda row: row["lawd_cd"])
     records = [record for row in results for record in row["records"]]
     failures = [f"{row['lawd_cd']} ({row['region_name']}): {row.get('error','unknown error')}" for row in results if row["status"] == "failed"]

@@ -149,18 +149,37 @@ def build_index(path, dataset, month, compressed_bytes, repo, tag):
     temporary.replace(path)
 
 
+def adopt_existing(repo, dataset, month, index, token):
+    """Index a month whose three assets are already released; return False if any is missing."""
+    tag = f"krei-molit-{dataset}-archive"
+    status, release = request_json(f"{API_ROOT}/repos/{repo}/releases/tags/{tag}", token)
+    if status != 200:
+        return False
+    assets = release_assets(release, token)
+    if any(f"{month}{suffix}" not in assets for suffix in (".csv.gz", "-summary.json", "-manifest.json")):
+        return False
+    build_index(index, dataset, month, int(assets[f"{month}.csv.gz"]["size"]), repo, tag)
+    return True
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--dataset", choices=("sale", "rent"), required=True)
     parser.add_argument("--month", required=True, help="Contract month YYYYMM")
-    parser.add_argument("--csv", type=Path, required=True)
-    parser.add_argument("--summary", type=Path, required=True)
+    parser.add_argument("--csv", type=Path)
+    parser.add_argument("--summary", type=Path)
     parser.add_argument("--index", type=Path, required=True)
     parser.add_argument("--dry-run", action="store_true", help="Validate and print the release plan")
+    parser.add_argument("--adopt-existing", action="store_true", help="Only index a month that is already released; exit 3 if it is not")
     args = parser.parse_args()
     if not re.fullmatch(r"\d{6}", args.month) or not 1 <= int(args.month[4:]) <= 12 or int(args.month[:4]) < 2006:
         raise SystemExit("ERROR: --month must be a valid YYYYMM from 200601 onward")
-    if not args.csv.is_file() or not args.summary.is_file():
+    if args.adopt_existing:
+        if not adopt_existing(os.environ["GITHUB_REPOSITORY"], args.dataset, args.month, args.index, os.environ["GITHUB_TOKEN"]):
+            raise SystemExit(3)
+        print(f"Already released: {args.dataset} {args.month}")
+        return
+    if not args.csv or not args.summary or not args.csv.is_file() or not args.summary.is_file():
         raise SystemExit("ERROR: CSV and summary files must both exist")
     summary = json.loads(args.summary.read_text(encoding="utf-8"))
     if str(summary.get("contract_month", "")) != args.month:

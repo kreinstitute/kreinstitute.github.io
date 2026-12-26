@@ -6,7 +6,7 @@
   "attachment_id": "FILE_000000003687312",
   "file_detail_sn": "1",
   "source_file_name": "국토교통부_전국 법정동_20260630",
-  "retrieved_at_utc": "2026-12-26T04:42:54.240549+00:00",
+  "retrieved_at_utc": "2026-12-26T10:53:29.998021+00:00",
   "method": "Distinct first five digits for 시군구-level rows; parent 시도 rows excluded; Sejong retained as a self-governing city",
   "lawd_code_count": 270,
   "output": "journal/data/lawd_codes.csv"

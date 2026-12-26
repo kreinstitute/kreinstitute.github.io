@@ -122,7 +122,7 @@
 .finance-result-row{display:grid;grid-template-columns:1fr auto;gap:4px 10px;border-bottom:1px solid #e8eae9;padding:9px 2px}
 .finance-result-row>span{font-size:10px;color:#65717a}
 .finance-result-row>b{font-size:12px;color:var(--navy);text-align:right;font-variant-numeric:tabular-nums}
-.finance-result-row>small{grid-column:1/-1;font-size:9px;color:#899198;line-height:1.5}
+.finance-result-row>small{grid-column:1/-1;font-size:9px;color:#899198;line-height:1.5}.finance-result-total{background:#faf8f3;border-bottom:2px solid var(--gold);padding:12px 8px}.finance-result-total>span{font-size:12px;font-weight:700;color:var(--navy)}.finance-result-total>b{font-size:16px}
 .finance-error{font-size:10px;color:#9b4b43;background:#fbefed;padding:10px}
 @media(max-width:800px){.profile-layout{grid-template-columns:1fr}.profile-panel{padding:16px}}
 @media(max-width:420px){.profile-fields{grid-template-columns:1fr}}

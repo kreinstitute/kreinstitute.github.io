@@ -726,6 +726,8 @@
      row("자기자금 + 예상대출",fmt(cash+loan));row(gap>0?"추가로 필요한 자금":"계산상 남는 자금",fmt(Math.abs(gap)));
      row("월 원리금 균등상환액",fmt(monthly), "대출 "+fmt(loan)+" · 연 "+rate+"% · "+years+"년 가정");
      row("총 이자 추정",fmt(interest),"거치기간·중도금 이자·변동금리·수수료 제외");
+     row("대출 총상환액",fmt(loan+interest),"대출 원금 + 총 이자 추정");
+     row("이자 포함 총금액",fmt(total+interest),"분양가 + 추가비용 + 총 이자 추정");host.lastElementChild.classList.add("finance-result-total");
      const note=document.createElement("p");note.className="profile-reminder";note.textContent="주의: 계약금·중도금·잔금은 분양가 기준 단순 배분이며 실제 납부 회차와 일정은 공고문을 따릅니다. 대출액은 사용자가 입력한 가정으로, 규제 한도나 대출 가능액을 산출한 값이 아닙니다. 취득세·등기비·이사비 등 기타 비용은 포함하지 않았습니다.";host.append(note);
    });
  }

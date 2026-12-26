@@ -63,13 +63,13 @@
       found.sort((a, b) => inTitle(b) - inTitle(a));
       results.replaceChildren(...found.map((article) => row(article, data.sections)));
       count.textContent = found.length
-        ? (en ? `${found.length} article${found.length > 1 ? "s" : ""} found` : `글 ${found.length}편을 찾았습니다`)
-        : (en ? "No articles match. Try fewer conditions." : "조건에 맞는 글이 없습니다. 조건을 줄여 보세요.");
+        ? (en ? `${found.length} article${found.length > 1 ? "s" : ""} found` : `검색 결과 ${found.length}편`)
+        : (en ? "No articles match. Try fewer conditions." : "검색 조건에 해당하는 논고가 없습니다. 조건을 조정해 주십시오.");
       issues.hidden = true;
     } catch (error) {
       if (current !== request) return;
       results.replaceChildren();
-      count.textContent = en ? "Search is unavailable. Browse the issues below." : "검색 자료를 불러오지 못했습니다. 아래 목록에서 골라 주세요.";
+      count.textContent = en ? "Search is unavailable. Browse the issues below." : "검색 자료를 불러오지 못했습니다. 아래 발행호 목록을 이용해 주십시오.";
       issues.hidden = false;
     }
   }

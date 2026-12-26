@@ -4,11 +4,13 @@ on:
   pull_request:
     paths:
       - "apps/subscription-insight/**"
+      - "tests/home-planner/**"
       - ".github/workflows/validate-subscription-insight.yml"
   push:
     branches: [main]
     paths:
       - "apps/subscription-insight/**"
+      - "tests/home-planner/**"
       - ".github/workflows/validate-subscription-insight.yml"
 
 permissions:
@@ -32,6 +34,10 @@ jobs:
           for file in apps/subscription-insight/app.js apps/subscription-insight/report.js apps/subscription-insight/en/i18n.js; do
             node --check "$file"
           done
+      - name: Test HOME PLANNER calculation engine
+        run: |
+          node --check apps/subscription-insight/planner/planner.js
+          node tests/home-planner/planner-engine.test.js
       - name: Check API module syntax
         run: node --input-type=module --check < apps/subscription-insight/api/market-insight.js
       - name: Check admin and archive API syntax

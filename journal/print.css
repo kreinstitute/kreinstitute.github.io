@@ -1,0 +1,27 @@
+@page{size:A4;margin:18mm 18mm 20mm;@bottom-left{content:"KREI 저널";font:8pt sans-serif;color:#5b6872}@bottom-right{content:counter(page);font:8pt sans-serif;color:#5b6872}}
+@page :first{margin:0;@bottom-left{content:none}@bottom-right{content:none}}
+.pr{background:#fff;font-size:10pt;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+.mz.pr main{width:auto;max-width:none;margin:0;padding:0}
+.pr-cover{height:296mm;display:flex;flex-direction:column;background:#14283f;color:#fff;break-after:page}
+.pr-cover .mz-cover{width:100%;flex:1;margin:0;padding:24mm 22mm 10mm;box-shadow:none;aspect-ratio:auto}
+.mz.pr .pr-cover .mz-cover-title{font-size:32pt}
+.pr-cover>div{padding:0 22mm 18mm;font-size:10pt;display:flex;justify-content:space-between}
+.pr-front{break-after:page}.mz.pr main .pr-front h1{font-size:20pt;color:#14283f;border-bottom:2px solid #14283f;padding-bottom:3mm;margin:0 0 5mm}
+.mz.pr main .pr-front ol+h1{margin-top:12mm}
+.pr-front section{margin-bottom:1.6mm;break-inside:avoid}.mz.pr main .pr-front h2{font-size:11pt;color:#7a5a1e;margin:0 0 1mm}.pr-front h2 b{margin-right:2mm}
+.pr-front ul{list-style:none;margin:0;padding:0;line-height:1.55}.pr-front li a{display:flex;justify-content:space-between;gap:6mm;border-top:1px solid #dfe3e6;padding:.55mm 0;text-decoration:none;color:inherit}.pr-front li strong{font-size:10pt;font-weight:600}.pr-front li a>span{font-size:8.5pt;color:#5b6872;text-align:right}
+.pr-front p+p{margin-top:3mm}.pr-front .mz-figures{margin-top:10mm}
+.pr article{break-before:page}.pr article.pr-national+article.pr-national,.pr article.pr-news+article.pr-news,.pr article.pr-policy+article.pr-policy,.pr article.pr-history+article.pr-history,.pr article.pr-life+article.pr-life,.pr article.pr-reference+article.pr-reference{break-before:auto;margin-top:12mm}.pr article header{break-inside:avoid}
+.pr article header{border-top:2px solid #14283f;padding-top:4mm;margin-bottom:6mm;break-after:avoid}
+.pr-label{font-size:9pt;color:#7a5a1e;font-weight:600}.mz.pr main article h1{font-size:21pt;line-height:1.3;color:#14283f;margin:2mm 0 1mm}
+.mz.pr main .mz-dek{font-size:12pt;margin:0}.mz.pr main article .mz-standfirst{font-size:10pt;margin-top:3mm;color:#46535d}
+.pr .mz-prose{max-width:none;padding:0;font-size:10pt;line-height:1.8}.mz.pr main .mz-prose h2{font-size:13pt;margin:6mm 0 2mm;break-after:avoid}
+.mz.pr main .mz-prose p+p{margin-top:2.6mm}.pr .mz-prose p{orphans:3;widows:3}
+.pr .mz-table{margin:5mm 0;overflow:visible;break-inside:avoid}.pr-front:has(+article),.pr .pr-front.mz-refs{break-before:page}.pr .mz-table table,.pr .mz-facts{font-size:8.8pt}.pr .mz-table th,.pr .mz-table td,.pr .mz-facts th,.pr .mz-facts td{padding:1.7mm 3mm 1.7mm 0}
+.pr .mz-chart{margin:5mm 0;break-inside:avoid}.pr .mz-chart table{font-size:9pt}.pr .mz-chart th,.pr .mz-chart td{padding-top:1mm;padding-bottom:1mm}.pr .mz-chart figcaption strong{font-size:10.5pt}.pr .mz-chart figcaption span,.mz.pr main .mz-source{font-size:8.3pt}
+.pr .mz-comment{margin-top:5mm;padding:4mm 5mm;break-inside:avoid}.mz.pr main .mz-comment h2{font-size:10.5pt;margin:0 0 1mm}
+.mz.pr main .pr-refs{font-size:8.3pt;color:#5b6872;border-top:1px solid #dfe3e6;margin-top:4mm;padding-top:2mm;break-before:avoid}
+.pr .mz-refs{max-width:none;font-size:8.8pt;margin:0;border:0;padding:0}.pr .mz-refs li{break-inside:avoid;margin-bottom:1.6mm}
+
+/* 긴 표는 행 단위로 다음 쪽에 이어지고, 머리글을 되풀이한다 */
+.pr article .mz-table:has(tbody tr:nth-child(9)){break-inside:auto}.pr article .mz-table tr{break-inside:avoid}

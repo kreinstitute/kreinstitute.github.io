@@ -1,0 +1,26 @@
+name: Check KREI Journal Pages
+
+on:
+  pull_request:
+    paths:
+      - "journal/issues/**"
+      - "journal/index.html"
+      - "journal/en/index.html"
+      - "journal/data/journal-index.json"
+      - "journal/scripts/build_journal_site.py"
+      - "journal/tests/test_build_journal_site.py"
+      - ".github/workflows/check-journal-site.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Test the page builder
+        run: python -m unittest journal/tests/test_build_journal_site.py
+      - name: Confirm pages match their issue.json
+        run: python journal/scripts/build_journal_site.py --check

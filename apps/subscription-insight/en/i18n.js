@@ -9,6 +9,7 @@
     "원문에서 자동 추출되지 않음":"Not automatically extracted from the source",
     "미확인":"Unverified","OCR 추출 · 원문 대조 필요":"OCR extracted · Verify against original","PDF 텍스트 추출":"PDF text extraction",
     "원문 근거 발견":"Source reference found","원문 추가 확인 필요":"Further source review required",
+    "KREI · 입주자모집공고 분석":"KREI · SUBSCRIPTION NOTICE ANALYSIS",
     "입주자모집공고 분석 결과":"Recruitment Notice Analysis Result","페이지 · 브라우저 내 텍스트 추출":"pages · browser-based text extraction",
     "추출된 텍스트가 없습니다. 스캔형 PDF일 수 있습니다.":"No text was extracted. The PDF may consist of scanned images.",
     "PDF 파일만 업로드할 수 있습니다.":"Only PDF files can be uploaded.",

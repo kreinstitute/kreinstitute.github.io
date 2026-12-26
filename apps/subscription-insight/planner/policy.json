@@ -1,0 +1,561 @@
+{
+ "schema": "krei.home-planner-policy.v1",
+ "version": "2026-12-26",
+ "engine": "1.0.0",
+ "metroPrefixes": [
+  "11",
+  "28",
+  "41"
+ ],
+ "rules": [
+  {
+   "id": "ltv.regulated",
+   "name": "규제지역 LTV",
+   "region": "투기과열지구·조정대상지역",
+   "target": "무주택자, 처분조건부 1주택자",
+   "effectiveFrom": "2025-10-16",
+   "effectiveTo": null,
+   "value": 40,
+   "unit": "%",
+   "sourceName": "금융위원회 「주택시장 안정화 대책」 관련 긴급 가계부채 점검회의(2025.10.15)",
+   "sourceUrl": "https://www.fsc.go.kr/no010101/85432",
+   "checkedAt": "2026-12-26",
+   "status": "confirmed",
+   "note": ""
+  },
+  {
+   "id": "ltv.general",
+   "name": "비규제지역 LTV",
+   "region": "규제지역 외",
+   "target": "무주택자, 처분조건부 1주택자",
+   "effectiveFrom": "2025-06-28",
+   "effectiveTo": null,
+   "value": 70,
+   "unit": "%",
+   "sourceName": "금융위원회 「가계부채 관리 강화 방안」(2025.6.27)",
+   "sourceUrl": "https://www.fsc.go.kr/no010101/84824",
+   "checkedAt": "2026-12-26",
+   "status": "confirmed",
+   "note": ""
+  },
+  {
+   "id": "ltv.first.metro",
+   "name": "생애최초 LTV(수도권·규제지역)",
+   "region": "수도권·규제지역",
+   "target": "생애최초 주택구입자",
+   "effectiveFrom": "2025-06-28",
+   "effectiveTo": null,
+   "value": 70,
+   "unit": "%",
+   "sourceName": "금융위원회 「가계부채 관리 강화 방안」(2025.6.27)",
+   "sourceUrl": "https://www.fsc.go.kr/no010101/84824",
+   "checkedAt": "2026-12-26",
+   "status": "confirmed",
+   "note": "대출 후 6개월 이내 전입의무"
+  },
+  {
+   "id": "ltv.first.local",
+   "name": "생애최초 LTV(지방 비규제지역)",
+   "region": "지방 비규제지역",
+   "target": "생애최초 주택구입자",
+   "effectiveFrom": "2025-06-28",
+   "effectiveTo": null,
+   "value": 80,
+   "unit": "%",
+   "sourceName": "금융위원회 「가계부채 관리 강화 방안」(2025.6.27)",
+   "sourceUrl": "https://www.fsc.go.kr/no010101/84824",
+   "checkedAt": "2026-12-26",
+   "status": "confirmed",
+   "note": ""
+  },
+  {
+   "id": "ltv.additional.metro",
+   "name": "추가 주택구입 LTV(수도권·규제지역)",
+   "region": "수도권·규제지역",
+   "target": "기존 주택을 처분하지 않는 1주택자, 2주택 이상 보유자",
+   "effectiveFrom": "2025-06-28",
+   "effectiveTo": null,
+   "value": 0,
+   "unit": "%",
+   "sourceName": "금융위원회 「가계부채 관리 강화 방안」(2025.6.27)",
+   "sourceUrl": "https://www.fsc.go.kr/no010101/84824",
+   "checkedAt": "2026-12-26",
+   "status": "confirmed",
+   "note": ""
+  },
+  {
+   "id": "ltv.additional.local",
+   "name": "추가 주택구입 LTV(지방 비규제지역)",
+   "region": "지방 비규제지역",
+   "target": "기존 주택을 처분하지 않는 1주택자, 2주택 이상 보유자",
+   "effectiveFrom": "2025-06-28",
+   "effectiveTo": null,
+   "value": 60,
+   "unit": "%",
+   "sourceName": "금융위원회 「가계부채 관리 강화 방안」(2025.6.27)",
+   "sourceUrl": "https://www.fsc.go.kr/no010101/84824",
+   "checkedAt": "2026-12-26",
+   "status": "needs_check",
+   "note": "보유 주택 수와 금융회사에 따라 달라질 수 있음"
+  },
+  {
+   "id": "cap.metro",
+   "name": "주택구입 주담대 최대한도",
+   "region": "수도권·규제지역",
+   "target": "주택구입목적 주택담보대출",
+   "effectiveFrom": "2025-10-16",
+   "effectiveTo": null,
+   "value": [
+    {
+     "upTo": 150000,
+     "cap": 60000
+    },
+    {
+     "upTo": 250000,
+     "cap": 40000
+    },
+    {
+     "upTo": null,
+     "cap": 20000
+    }
+   ],
+   "unit": "만원",
+   "sourceName": "금융위원회 「주택시장 안정화 대책」 관련 긴급 가계부채 점검회의(2025.10.15)",
+   "sourceUrl": "https://www.fsc.go.kr/no010101/85432",
+   "checkedAt": "2026-12-26",
+   "status": "confirmed",
+   "note": "이주비 대출 제외"
+  },
+  {
+   "id": "term.metro",
+   "name": "주담대 최장 만기",
+   "region": "수도권·규제지역",
+   "target": "주택담보대출",
+   "effectiveFrom": "2025-06-28",
+   "effectiveTo": null,
+   "value": 30,
+   "unit": "년",
+   "sourceName": "금융위원회 「가계부채 관리 강화 방안」(2025.6.27)",
+   "sourceUrl": "https://www.fsc.go.kr/no010101/84824",
+   "checkedAt": "2026-12-26",
+   "status": "confirmed",
+   "note": ""
+  },
+  {
+   "id": "dsr.limit.bank",
+   "name": "은행권 DSR 한도",
+   "region": "전국",
+   "target": "총대출액 1억원 초과 차주",
+   "effectiveFrom": "2022-07-01",
+   "effectiveTo": null,
+   "value": 40,
+   "unit": "%",
+   "sourceName": "금융위원회 소관규정 안내(차주단위 DSR)",
+   "sourceUrl": "https://www.fsc.go.kr/po040200/78432",
+   "checkedAt": "2026-12-26",
+   "status": "confirmed",
+   "note": ""
+  },
+  {
+   "id": "dsr.limit.nonbank",
+   "name": "비은행권 DSR 한도",
+   "region": "전국",
+   "target": "총대출액 1억원 초과 차주",
+   "effectiveFrom": "2022-07-01",
+   "effectiveTo": null,
+   "value": 50,
+   "unit": "%",
+   "sourceName": "금융위원회 소관규정 안내(차주단위 DSR)",
+   "sourceUrl": "https://www.fsc.go.kr/po040200/78432",
+   "checkedAt": "2026-12-26",
+   "status": "confirmed",
+   "note": ""
+  },
+  {
+   "id": "dsr.threshold",
+   "name": "차주단위 DSR 적용 기준",
+   "region": "전국",
+   "target": "총대출액 합계",
+   "effectiveFrom": "2022-07-01",
+   "effectiveTo": null,
+   "value": 10000,
+   "unit": "만원",
+   "sourceName": "금융위원회 소관규정 안내(차주단위 DSR)",
+   "sourceUrl": "https://www.fsc.go.kr/po040200/78432",
+   "checkedAt": "2026-12-26",
+   "status": "confirmed",
+   "note": ""
+  },
+  {
+   "id": "dsr.creditTerm",
+   "name": "신용대출 DSR 산정만기",
+   "region": "전국",
+   "target": "신용대출",
+   "effectiveFrom": "2022-01-01",
+   "effectiveTo": null,
+   "value": 5,
+   "unit": "년",
+   "sourceName": "금융위원회 알기쉬운 금융",
+   "sourceUrl": "https://fsc.go.kr/edu/news/77147",
+   "checkedAt": "2026-12-26",
+   "status": "confirmed",
+   "note": ""
+  },
+  {
+   "id": "stress.metro",
+   "name": "스트레스 금리(수도권·규제지역 주담대)",
+   "region": "수도권·규제지역",
+   "target": "주택담보대출",
+   "effectiveFrom": "2025-10-16",
+   "effectiveTo": "2026-12-31",
+   "value": 3.0,
+   "unit": "%p",
+   "sourceName": "금융위원회 2026년 11월 가계대출 동향 및 가계부채 점검회의(2026.12.10)",
+   "sourceUrl": "https://www.fsc.go.kr/no010101/88341",
+   "checkedAt": "2026-12-26",
+   "status": "confirmed",
+   "note": ""
+  },
+  {
+   "id": "stress.metro",
+   "name": "스트레스 금리(수도권·규제지역 주담대)",
+   "region": "수도권·규제지역",
+   "target": "주택담보대출",
+   "effectiveFrom": "2027-01-01",
+   "effectiveTo": "2027-06-30",
+   "value": 3.0,
+   "unit": "%p",
+   "sourceName": "금융위원회 2026년 11월 가계대출 동향 및 가계부채 점검회의(2026.12.10)",
+   "sourceUrl": "https://www.fsc.go.kr/no010101/88341",
+   "checkedAt": "2026-12-26",
+   "status": "needs_check",
+   "note": "은행연합회 고시 전. 발표된 상·하한(3.0%)으로 가정"
+  },
+  {
+   "id": "stress.local",
+   "name": "스트레스 금리(지방 주담대)",
+   "region": "지방 비규제지역",
+   "target": "주택담보대출",
+   "effectiveFrom": "2025-07-01",
+   "effectiveTo": "2026-12-31",
+   "value": 1.5,
+   "unit": "%p",
+   "sourceName": "금융위원회 2026년 11월 가계대출 동향 및 가계부채 점검회의(2026.12.10)",
+   "sourceUrl": "https://www.fsc.go.kr/no010101/88341",
+   "checkedAt": "2026-12-26",
+   "status": "confirmed",
+   "note": ""
+  },
+  {
+   "id": "stress.local",
+   "name": "스트레스 금리(지방 주담대)",
+   "region": "지방 비규제지역",
+   "target": "주택담보대출",
+   "effectiveFrom": "2027-01-01",
+   "effectiveTo": "2027-06-30",
+   "value": 1.5,
+   "unit": "%p",
+   "sourceName": "금융위원회 2026년 11월 가계대출 동향 및 가계부채 점검회의(2026.12.10)",
+   "sourceUrl": "https://www.fsc.go.kr/no010101/88341",
+   "checkedAt": "2026-12-26",
+   "status": "needs_check",
+   "note": "은행연합회 고시 전. 발표된 하한(1.5%)으로 가정하며 실제로는 더 높을 수 있음"
+  },
+  {
+   "id": "stress.other",
+   "name": "스트레스 금리(신용대출 등)",
+   "region": "전국",
+   "target": "잔액 1억원 초과 신용대출",
+   "effectiveFrom": "2025-07-01",
+   "effectiveTo": "2026-12-31",
+   "value": 1.5,
+   "unit": "%p",
+   "sourceName": "금융위원회 2026년 11월 가계대출 동향 및 가계부채 점검회의(2026.12.10)",
+   "sourceUrl": "https://www.fsc.go.kr/no010101/88341",
+   "checkedAt": "2026-12-26",
+   "status": "confirmed",
+   "note": ""
+  },
+  {
+   "id": "stress.other",
+   "name": "스트레스 금리(신용대출 등)",
+   "region": "전국",
+   "target": "잔액 1억원 초과 신용대출",
+   "effectiveFrom": "2027-01-01",
+   "effectiveTo": "2027-06-30",
+   "value": 1.5,
+   "unit": "%p",
+   "sourceName": "금융위원회 2026년 11월 가계대출 동향 및 가계부채 점검회의(2026.12.10)",
+   "sourceUrl": "https://www.fsc.go.kr/no010101/88341",
+   "checkedAt": "2026-12-26",
+   "status": "needs_check",
+   "note": "은행연합회 고시 전. 발표된 하한(1.5%)으로 가정"
+  },
+  {
+   "id": "stress.ratio.metro",
+   "name": "스트레스 금리 기본 적용비율(3단계)",
+   "region": "수도권·규제지역",
+   "target": "주택담보대출",
+   "effectiveFrom": "2025-07-01",
+   "effectiveTo": "2027-06-30",
+   "value": 100,
+   "unit": "%",
+   "sourceName": "금융위원회 2026년 11월 가계대출 동향 및 가계부채 점검회의(2026.12.10)",
+   "sourceUrl": "https://www.fsc.go.kr/no010101/88341",
+   "checkedAt": "2026-12-26",
+   "status": "confirmed",
+   "note": ""
+  },
+  {
+   "id": "stress.ratio.local",
+   "name": "스트레스 금리 기본 적용비율(2단계)",
+   "region": "지방 비규제지역",
+   "target": "주택담보대출",
+   "effectiveFrom": "2025-07-01",
+   "effectiveTo": "2027-06-30",
+   "value": 50,
+   "unit": "%",
+   "sourceName": "금융위원회 2026년 11월 가계대출 동향 및 가계부채 점검회의(2026.12.10)",
+   "sourceUrl": "https://www.fsc.go.kr/no010101/88341",
+   "checkedAt": "2026-12-26",
+   "status": "confirmed",
+   "note": ""
+  },
+  {
+   "id": "stress.type",
+   "name": "대출유형별 스트레스 금리 적용비율",
+   "region": "전국",
+   "target": "주택담보대출",
+   "effectiveFrom": "2025-07-01",
+   "effectiveTo": "2027-06-30",
+   "value": {
+    "step3": {
+     "mixed": [
+      80,
+      60,
+      40,
+      0
+     ],
+     "periodic": [
+      40,
+      30,
+      20,
+      0
+     ]
+    },
+    "step2": {
+     "mixed": [
+      60,
+      40,
+      20,
+      0
+     ],
+     "periodic": [
+      30,
+      20,
+      10,
+      0
+     ]
+    },
+    "shares": [
+     30,
+     50,
+     70
+    ]
+   },
+   "unit": "%",
+   "sourceName": "금융위원회 2026년 11월 가계대출 동향 및 가계부채 점검회의(2026.12.10)",
+   "sourceUrl": "https://www.fsc.go.kr/no010101/88341",
+   "checkedAt": "2026-12-26",
+   "status": "confirmed",
+   "note": "고정금리 기간 또는 금리변동주기가 만기에서 차지하는 비중 기준. 5년 미만은 변동형과 동일하게 100%"
+  },
+  {
+   "id": "tax.acquisition",
+   "name": "주택 유상취득 취득세 표준세율",
+   "region": "전국",
+   "target": "1주택자, 비조정대상지역 2주택자",
+   "effectiveFrom": "2026-07-01",
+   "effectiveTo": null,
+   "value": {
+    "lowUpTo": 60000,
+    "low": 1,
+    "highFrom": 90000,
+    "high": 3
+   },
+   "unit": "%",
+   "sourceName": "지방세법(시행 2026.7.1, 법률 제21308호) 제11조제1항제8호",
+   "sourceUrl": "https://www.law.go.kr/법령/지방세법/제11조",
+   "checkedAt": "2026-12-26",
+   "status": "confirmed",
+   "note": "6억원 초과 9억원 이하는 (취득가액 × 2 ÷ 3억원 − 3)%"
+  },
+  {
+   "id": "tax.heavy",
+   "name": "다주택 취득세 중과세율",
+   "region": "전국",
+   "target": "조정대상지역 2주택·비조정 3주택 8%, 조정 3주택 이상·비조정 4주택 이상 12%",
+   "effectiveFrom": "2026-07-01",
+   "effectiveTo": null,
+   "value": {
+    "mid": 8,
+    "top": 12
+   },
+   "unit": "%",
+   "sourceName": "지방세법(시행 2026.7.1, 법률 제21308호) 제13조의2",
+   "sourceUrl": "https://www.law.go.kr/법령/지방세법/제13조의2",
+   "checkedAt": "2026-12-26",
+   "status": "needs_check",
+   "note": "일시적 2주택, 주택 수 산정 제외 여부는 개별 확인 필요"
+  },
+  {
+   "id": "tax.education",
+   "name": "지방교육세",
+   "region": "전국",
+   "target": "주택 유상취득",
+   "effectiveFrom": "2026-07-01",
+   "effectiveTo": null,
+   "value": {
+    "shareOfRate": 10,
+    "heavy": 0.4
+   },
+   "unit": "%",
+   "sourceName": "지방세법(시행 2026.7.1, 법률 제21308호) 제151조",
+   "sourceUrl": "https://www.law.go.kr/법령/지방세법/제151조",
+   "checkedAt": "2026-12-26",
+   "status": "confirmed",
+   "note": ""
+  },
+  {
+   "id": "tax.rural",
+   "name": "농어촌특별세",
+   "region": "전국",
+   "target": "전용면적 85㎡ 초과 주택",
+   "effectiveFrom": "2026-05-12",
+   "effectiveTo": null,
+   "value": {
+    "base": 0.2,
+    "mid": 0.6,
+    "top": 1.0
+   },
+   "unit": "%",
+   "sourceName": "농어촌특별세법(시행 2026.5.12, 법률 제21611호) 제4조·제5조",
+   "sourceUrl": "https://www.law.go.kr/법령/농어촌특별세법",
+   "checkedAt": "2026-12-26",
+   "status": "confirmed",
+   "note": "서민주택 비과세 요건은 개별 확인 필요"
+  },
+  {
+   "id": "tax.firstRelief",
+   "name": "생애최초 취득세 감면",
+   "region": "전국",
+   "target": "본인·배우자 모두 주택 소유 이력이 없는 12억원 이하 주택 취득자",
+   "effectiveFrom": "2026-01-01",
+   "effectiveTo": "2028-12-31",
+   "value": {
+    "maxPrice": 120000,
+    "relief": 200
+   },
+   "unit": "만원",
+   "sourceName": "지방세특례제한법(시행 2026.6.2, 법률 제21738호) 제36조의3",
+   "sourceUrl": "https://www.law.go.kr/법령/지방세특례제한법/제36조의3",
+   "checkedAt": "2026-12-26",
+   "status": "confirmed",
+   "note": "인구감소지역 등 300만원 한도 대상은 반영하지 않음"
+  },
+  {
+   "id": "fee.broker",
+   "name": "주택 매매 중개보수 상한요율",
+   "region": "전국",
+   "target": "매수인 부담분",
+   "effectiveFrom": "2021-10-19",
+   "effectiveTo": null,
+   "value": [
+    {
+     "below": 5000,
+     "rate": 0.6,
+     "max": 25
+    },
+    {
+     "below": 20000,
+     "rate": 0.5,
+     "max": 80
+    },
+    {
+     "below": 90000,
+     "rate": 0.4,
+     "max": null
+    },
+    {
+     "below": 120000,
+     "rate": 0.5,
+     "max": null
+    },
+    {
+     "below": 150000,
+     "rate": 0.6,
+     "max": null
+    },
+    {
+     "below": null,
+     "rate": 0.7,
+     "max": null
+    }
+   ],
+   "unit": "%",
+   "sourceName": "찾기쉬운 생활법령정보(공인중개사법 시행규칙 별표 1)",
+   "sourceUrl": "https://www.easylaw.go.kr/CSP/CnpClsMain.laf?csmSeq=649&ccfNo=2&cciNo=2&cnpClsNo=2",
+   "checkedAt": "2026-12-26",
+   "status": "confirmed",
+   "note": "상한 요율이며 실제 보수는 협의로 결정. 부가가치세 별도"
+  },
+  {
+   "id": "region.regulated",
+   "name": "규제지역(투기과열지구·조정대상지역)",
+   "region": "서울 전역, 경기 12곳",
+   "target": "주택 소재지",
+   "effectiveFrom": "2025-10-16",
+   "effectiveTo": null,
+   "value": [
+    "11*",
+    "41290",
+    "41210",
+    "41430",
+    "41450",
+    "41131",
+    "41133",
+    "41135",
+    "41117",
+    "41111",
+    "41115",
+    "41173",
+    "41465"
+   ],
+   "unit": "법정동 시군구코드",
+   "sourceName": "금융위원회 「주택시장 안정화 대책」 관련 긴급 가계부채 점검회의(2025.10.15)",
+   "sourceUrl": "https://www.fsc.go.kr/no010101/85432",
+   "checkedAt": "2026-12-26",
+   "status": "confirmed",
+   "note": "2026년 12월 심의에서 지정을 유지하기로 했다는 내용은 언론 보도(아이뉴스24, 2026.12.18)로 확인"
+  },
+  {
+   "id": "region.regulated.2026",
+   "name": "규제지역 추가 지정",
+   "region": "화성시 동탄구, 용인시 기흥구, 구리시",
+   "target": "주택 소재지",
+   "effectiveFrom": "2026-07-01",
+   "effectiveTo": null,
+   "value": [
+    "41597",
+    "41463",
+    "41310"
+   ],
+   "unit": "법정동 시군구코드",
+   "sourceName": "금융위원회 규제지역 추가 지정 관련 긴급 가계부채 점검회의(2026.6.30)",
+   "sourceUrl": "https://www.fsc.go.kr/no010101/87222",
+   "checkedAt": "2026-12-26",
+   "status": "confirmed",
+   "note": ""
+  }
+ ]
+}

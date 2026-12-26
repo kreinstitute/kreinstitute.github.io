@@ -48,12 +48,12 @@ class MolitFetchTests(unittest.TestCase):
 
  def run_collection(self,failures,districts=2):
   """Run main() with fetch_page raising each code's queued errors before succeeding."""
-  import json, os
+  import json, os, threading
   import fetch_molit_apt_trade as module
   xml=b'<response><header><resultCode>000</resultCode><resultMsg>OK</resultMsg></header><body><totalCount>1</totalCount><items><item/></items></body></response>'
   calls=[]
   def fetch_page(key,code,month,page,num_rows):
-   calls.append(code)
+   calls.append(code); threading.Event().wait(.002)  # time.sleep is patched; keep requests slower than bookkeeping
    if failures.get(code): raise failures[code].pop(0)
    return xml
   with tempfile.TemporaryDirectory() as d:
@@ -83,10 +83,29 @@ class MolitFetchTests(unittest.TestCase):
   code,manifest,calls=self.run_collection({"11111":[RuntimeError("API result 22: LIMIT")]})
   self.assertEqual(code,1); self.assertEqual(calls.count("11111"),1)
 
- def test_skips_recovery_during_wide_outage(self):
+ def test_stops_early_during_wide_outage(self):
   from fetch_molit_apt_trade import TransientFetchError
-  failures={str(11110+i):[TransientFetchError("closed")] for i in range(31)}
-  code,manifest,calls=self.run_collection(failures,districts=31)
-  self.assertEqual(code,1); self.assertEqual(len(manifest["failures"]),31); self.assertEqual(len(calls),31)
+  failures={str(11110+i):[TransientFetchError("closed")]*9 for i in range(1,200)}
+  code,manifest,calls=self.run_collection(failures,districts=200)
+  self.assertEqual(code,1); self.assertEqual(len(manifest["failures"]),31); self.assertLess(len(calls),200)
+  self.assertEqual(len(calls),len(set(calls)))
+
+ def test_recovers_when_failures_stay_within_limit(self):
+  from fetch_molit_apt_trade import TransientFetchError
+  failures={str(11110+i):[TransientFetchError("closed")] for i in range(1,31)}
+  code,manifest,calls=self.run_collection(failures,districts=40)
+  self.assertEqual(code,0); self.assertEqual(manifest["failures"],[]); self.assertEqual(len(manifest["records"]),40)
+
+ def test_stops_after_first_district_when_api_is_unreachable(self):
+  from fetch_molit_apt_trade import TransientFetchError
+  failures={str(11110+i):[TransientFetchError("timed out")]*9 for i in range(50)}
+  code,manifest,calls=self.run_collection(failures,districts=50)
+  self.assertEqual(code,1); self.assertEqual(calls,["11110"]*3); self.assertEqual(len(manifest["failures"]),1)
+
+ def test_continues_when_connection_returns_during_check(self):
+  from fetch_molit_apt_trade import TransientFetchError
+  code,manifest,calls=self.run_collection({"11110":[TransientFetchError("timed out")]*2},districts=5)
+  self.assertEqual(code,0); self.assertEqual(len(manifest["records"]),5); self.assertEqual(calls.count("11110"),3)
+
 
 if __name__=="__main__": unittest.main()

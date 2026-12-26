@@ -262,6 +262,7 @@
     "전매제한":"Resale Restriction","거주의무":"Mandatory Residence Period","재당첨 제한":"Re-subscription Restriction",
     "발코니 확장비":"Balcony Extension Cost","계약금·중도금·잔금":"Initial Deposit · Interim Payments · Final Balance",
     "중도금 대출":"Interim Payment Loan","예비입주자 선정":"Preliminary Resident Selection",
+    "일반공급 1순위 접수":"General Supply, Priority 1","일반공급 2순위 접수":"General Supply, Priority 2","규제지역":"Regulated Area","1순위 청약통장":"Priority 1 Subscription Account","청약홈":"Applyhome","공식 공고정보":"Official notice data","원문 확인 필요":"Check the original",
     "가점제·추첨제":"Points-based / Lottery-based Allocation","지역우선":"Local Priority",
     "1순위 자격":"Priority 1 Eligibility","2순위 일정":"Priority 2 Schedule","입주예정":"Expected Move-in",
     " · OCR 행 후보":" · OCR row candidate","발코니 확장비·유상옵션":"Balcony Extension Cost & Paid Options",

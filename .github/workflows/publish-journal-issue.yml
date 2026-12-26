@@ -1,0 +1,72 @@
+name: Prepare KREI Journal Issue
+# Started from the admin page with an approved issue. Builds the pages and PDF and opens a pull request.
+# Nothing reaches the website until that pull request is merged.
+
+on:
+  workflow_dispatch:
+    inputs:
+      issue:
+        description: "Issue month (YYYY-MM)"
+        required: true
+        type: string
+      payload:
+        description: "Approved issue, sent by the admin page"
+        required: true
+        type: string
+
+permissions:
+  contents: write
+  pull-requests: write
+
+concurrency:
+  group: publish-journal-issue
+  cancel-in-progress: false
+
+jobs:
+  prepare:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Write the issue files
+        run: |
+          PDF="$(python journal/scripts/receive_issue.py --event "$GITHUB_EVENT_PATH")"
+          MONTH="$(basename "$(dirname "$PDF")")"
+          echo "PDF=$PDF" >> "$GITHUB_ENV"
+          echo "MONTH=$MONTH" >> "$GITHUB_ENV"
+      - name: Check sources and build pages
+        run: |
+          python journal/scripts/validate_sources.py "journal/issues/$MONTH/sources.json"
+          python journal/scripts/build_journal_site.py
+          python journal/scripts/build_journal_site.py --check
+      - name: Print the PDF
+        run: |
+          sudo apt-get update -qq && sudo apt-get install -y -qq fonts-noto-cjk
+          python journal/scripts/build_journal_site.py --print "$MONTH=$RUNNER_TEMP/issue.html"
+          google-chrome --headless=new --no-sandbox --disable-gpu --virtual-time-budget=30000 --no-pdf-header-footer --print-to-pdf="$RUNNER_TEMP/issue.pdf" "file://$RUNNER_TEMP/issue.html"
+          if [[ "$(head -c 5 "$RUNNER_TEMP/issue.pdf")" != "%PDF-" || "$(stat -c %s "$RUNNER_TEMP/issue.pdf")" -lt 50000 ]]; then
+            echo "The PDF was not printed correctly."
+            exit 1
+          fi
+          mv "$RUNNER_TEMP/issue.pdf" "$PDF"
+      - name: Open a pull request
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          BRANCH="journal/$MONTH-${GITHUB_RUN_NUMBER}"
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git checkout -b "$BRANCH"
+          git add journal
+          if git diff --cached --quiet; then echo "The website already has this issue."; exit 0; fi
+          git commit -m "Prepare KREI JOURNAL $MONTH"
+          git push origin "$BRANCH"
+          printf '%s\n\n%s\n' "관리자 화면에서 승인한 ${MONTH}호입니다. 페이지와 PDF를 확인한 뒤 병합하면 사이트에 실립니다." "출처 검사, 페이지 생성 검사, PDF 인쇄를 통과했습니다." > "$RUNNER_TEMP/body.md"
+          if ! gh pr create --base main --head "$BRANCH" --title "KREI 저널 ${MONTH}호 게시" --body-file "$RUNNER_TEMP/body.md"; then
+            echo "::warning::The branch $BRANCH is ready, but this repository does not let workflows open pull requests. Open it from the branch page."
+          fi

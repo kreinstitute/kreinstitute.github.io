@@ -5,6 +5,7 @@ on:
     paths:
       - "apps/subscription-insight/**"
       - "tests/home-planner/**"
+      - "tests/journal-admin/**"
       - "navigation.js"
       - ".github/workflows/validate-subscription-insight.yml"
   push:
@@ -12,6 +13,7 @@ on:
     paths:
       - "apps/subscription-insight/**"
       - "tests/home-planner/**"
+      - "tests/journal-admin/**"
       - "navigation.js"
       - ".github/workflows/validate-subscription-insight.yml"
 
@@ -46,6 +48,10 @@ jobs:
           node tests/home-planner/admin-policy-api.test.mjs
           node --check apps/subscription-insight/site-menu.js
           node tests/home-planner/site-menu.test.js
+      - name: Test journal draft API and editor syntax
+        run: |
+          node --check apps/subscription-insight/admin-journal.js
+          node tests/journal-admin/journal-api.test.mjs
       - name: Check API module syntax
         run: node --input-type=module --check < apps/subscription-insight/api/market-insight.js
       - name: Check admin and archive API syntax
@@ -78,3 +84,7 @@ jobs:
         env:
           PGPASSWORD: local-test-only
         run: psql -h localhost -U postgres -d postgres -q -f tests/home-planner/rls.sql
+      - name: Test journal draft access rules
+        env:
+          PGPASSWORD: local-test-only
+        run: psql -h localhost -U postgres -d postgres -q -f tests/journal-admin/rls.sql

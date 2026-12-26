@@ -1,135 +1,277 @@
-/* 청약 인사이트의 모든 페이지에 전체 메뉴를 넣는다.
- * 연구회 홈페이지 메뉴(navigation.js)와 같은 항목을 유지한다. */
 (function () {
   "use strict";
+  const nav = document.querySelector(".main-nav");
+  const toggle = document.querySelector(".menu-toggle");
+  if (!nav) return;
+
+  // 메뉴는 이 목록 하나로 관리한다. 여기를 고치면 모든 페이지에 반영된다.
+  // apps/subscription-insight/site-menu.js는 이 파일의 사본이다. 고친 뒤 그대로 복사한다(다르면 자동 검사가 실패한다).
+  // 다른 주소에서 쓰는 사본은 script 태그의 data-home으로 연구회 홈페이지 주소를 받는다.
+  const home = document.currentScript?.dataset.home || "";
   const MENU = {
     "ko": [
       [
-        "연구회 홈",
-        "https://kreinstitute.github.io/"
+        "연구회 소개",
+        [
+          [
+            "연구회 소개",
+            "/#about"
+          ],
+          [
+            "연구 분야",
+            "/#research"
+          ],
+          [
+            "주요 활동",
+            "/#activities"
+          ],
+          [
+            "문의하기",
+            "/#contact"
+          ]
+        ]
       ],
       [
-        "청약 인사이트",
-        "/"
+        "연구·자료",
+        [
+          [
+            "공지사항",
+            "/#notices"
+          ],
+          [
+            "연구자료실",
+            "/#library"
+          ],
+          [
+            "인사이트·칼럼",
+            "/#columns"
+          ]
+        ]
       ],
       [
-        "부동산 지도",
-        "/map.html"
+        "부동산 데이터",
+        [
+          [
+            "청약 인사이트",
+            "https://krei-subscription-insight.vercel.app/"
+          ],
+          [
+            "내 집 마련 설계",
+            "https://krei-subscription-insight.vercel.app/planner.html"
+          ],
+          [
+            "부동산 지도·투자 계산기",
+            "https://krei-subscription-insight.vercel.app/map.html"
+          ],
+          [
+            "지역별 시장동향",
+            "/market-insight/"
+          ],
+          [
+            "아파트 가격지수",
+            "/journal/price-indices.html"
+          ],
+          [
+            "데이터 수집 현황",
+            "/journal/data-pipeline.html"
+          ],
+          [
+            "데이터 출처 안내",
+            "/journal/data-sources.html"
+          ]
+        ]
       ],
       [
-        "시장동향",
-        "https://kreinstitute.github.io/market-insight/"
+        "간행물",
+        [
+          [
+            "KREI 저널",
+            "/journal/"
+          ],
+          [
+            "지난 호 보기",
+            "/journal/#archive"
+          ]
+        ]
       ],
       [
-        "가격지수",
-        "https://kreinstitute.github.io/journal/price-indices.html"
-      ],
-      [
-        "수집 현황",
-        "https://kreinstitute.github.io/journal/data-pipeline.html"
-      ],
-      [
-        "자료 출처",
-        "https://kreinstitute.github.io/journal/data-sources.html"
-      ],
-      [
-        "내 집 마련 설계",
-        "/planner.html"
-      ],
-      [
-        "KREI 저널",
-        "https://kreinstitute.github.io/journal/"
-      ],
-      [
-        "회원",
-        "/member.html"
+        "회원·참여",
+        [
+          [
+            "회원가입·로그인",
+            "https://krei-subscription-insight.vercel.app/member.html"
+          ],
+          [
+            "회원 안내",
+            "/#membership"
+          ]
+        ]
       ]
     ],
     "en": [
       [
-        "KREI Home",
-        "https://kreinstitute.github.io/en/"
+        "About",
+        [
+          [
+            "About the Institute",
+            "/en/#about"
+          ],
+          [
+            "Research Areas",
+            "/en/#research"
+          ],
+          [
+            "Contact",
+            "/en/#contact"
+          ]
+        ]
       ],
       [
-        "Subscription Insight",
-        "/en/"
+        "Research",
+        [
+          [
+            "Notices",
+            "/en/#notices"
+          ],
+          [
+            "Research Library",
+            "/en/#library"
+          ],
+          [
+            "Insights & Columns",
+            "/en/#columns"
+          ]
+        ]
       ],
       [
-        "Map",
-        "/map.html"
+        "Real Estate Data",
+        [
+          [
+            "Subscription Insight",
+            "https://krei-subscription-insight.vercel.app/en/"
+          ],
+          [
+            "Home Planner (Korean)",
+            "https://krei-subscription-insight.vercel.app/planner.html"
+          ],
+          [
+            "Property Map (Korean)",
+            "https://krei-subscription-insight.vercel.app/map.html"
+          ],
+          [
+            "Regional Market Trends",
+            "/market-insight/en/"
+          ],
+          [
+            "Price Indices (Korean)",
+            "/journal/price-indices.html"
+          ],
+          [
+            "Data Collection Status (Korean)",
+            "/journal/data-pipeline.html"
+          ],
+          [
+            "Data Sources (Korean)",
+            "/journal/data-sources.html"
+          ]
+        ]
       ],
       [
-        "Market Trends",
-        "https://kreinstitute.github.io/market-insight/en/"
-      ],
-      [
-        "Price Indices",
-        "https://kreinstitute.github.io/journal/price-indices.html"
-      ],
-      [
-        "Data Status",
-        "https://kreinstitute.github.io/journal/data-pipeline.html"
-      ],
-      [
-        "Data Sources",
-        "https://kreinstitute.github.io/journal/data-sources.html"
-      ],
-      [
-        "Home Planner",
-        "/planner.html"
-      ],
-      [
-        "KREI JOURNAL",
-        "https://kreinstitute.github.io/journal/en/"
+        "Publications",
+        [
+          [
+            "KREI JOURNAL",
+            "/journal/en/"
+          ],
+          [
+            "Issue Archive",
+            "/journal/en/#archive"
+          ]
+        ]
       ],
       [
         "Membership",
-        "/en/member.html"
+        [
+          [
+            "Sign up · Log in",
+            "https://krei-subscription-insight.vercel.app/en/member.html"
+          ],
+          [
+            "Membership Guide",
+            "/en/#membership"
+          ]
+        ]
       ]
     ]
   };
-  const header = document.querySelector(".header");
-  if (!header || document.querySelector(".site-menu")) return;
-  const english = document.documentElement.lang.startsWith("en");
-  const style = document.createElement("style");
-  style.textContent = `
-.site-menu{background:#14283f;font-size:13.5px}
-.site-menu button{display:none}
-.site-menu ul{list-style:none;margin:0 auto;padding:0 20px;max-width:1240px;display:flex;flex-wrap:wrap;justify-content:center;gap:0 20px}
-.site-menu a{display:block;padding:9px 0;color:#e3e8ed;text-decoration:none;white-space:nowrap;line-height:1.5}
-.site-menu a:hover{color:#fff;text-decoration:underline;text-underline-offset:4px}
-.site-menu a[aria-current]{color:#e6cf9c;font-weight:700}
-.site-menu a:focus-visible,.site-menu button:focus-visible{outline:2px solid #e6cf9c;outline-offset:2px}
-@media(max-width:760px){
-.site-menu button{display:flex;justify-content:space-between;align-items:center;width:100%;min-height:44px;padding:0 16px;border:0;background:none;color:#fff;font:600 14px/1.5 inherit;font-family:inherit;cursor:pointer}
-.site-menu button:after{content:"";width:8px;height:8px;border:solid #e6cf9c;border-width:0 2px 2px 0;transform:rotate(45deg) translate(-2px,-2px)}
-.site-menu button[aria-expanded=true]:after{transform:rotate(225deg) translate(-2px,-2px)}
-.site-menu ul{display:none;grid-template-columns:1fr 1fr;gap:0 16px;padding:0 16px 12px}
-.site-menu button[aria-expanded=true]+ul{display:grid}
-.site-menu a{padding:11px 0;white-space:normal;border-top:1px solid #2c4058}}
-@media print{.site-menu{display:none!important}}`;
-  document.head.append(style);
-  const nav = document.createElement("nav");
-  nav.className = "site-menu";
-  nav.setAttribute("aria-label", english ? "All menus" : "전체 메뉴");
-  const button = document.createElement("button");
-  button.type = "button";
-  button.textContent = english ? "All menus" : "전체 메뉴";
-  button.setAttribute("aria-expanded", "false");
-  button.setAttribute("aria-controls", "site-menu-list");
-  button.addEventListener("click", () => button.setAttribute("aria-expanded", String(button.getAttribute("aria-expanded") !== "true")));
-  const list = document.createElement("ul");
-  list.id = "site-menu-list";
-  const path = location.pathname.replace(/index\.html$/, "");
-  MENU[english ? "en" : "ko"].forEach(([label, href]) => {
-    const item = document.createElement("li");
+  const lang = document.documentElement.lang.startsWith("en") ? "en" : "ko";
+  const here = new URL(location.href);
+  const link = (label, href, className) => {
     const node = document.createElement("a");
+    if (href.startsWith("/")) href = home + href;
     node.href = href;
     node.textContent = label;
-    if (href === path) node.setAttribute("aria-current", "page");
-    item.append(node);
-    list.append(item);
+    if (className) node.className = className;
+    const target = new URL(href, here);
+    if (!target.hash && target.origin === here.origin && target.pathname === here.pathname.replace(/index\.html$/, "")) node.setAttribute("aria-current", "page");
+    return node;
+  };
+  nav.replaceChildren(...MENU[lang].map(([label, items]) => {
+    if (typeof items === "string") return link(label, items, "nav-direct");
+    const group = document.createElement("details");
+    group.className = "nav-group";
+    group.setAttribute("name", "krei-navigation");
+    const summary = document.createElement("summary");
+    const chevron = document.createElement("span");
+    chevron.className = "nav-chevron";
+    chevron.setAttribute("aria-hidden", "true");
+    summary.append(label, chevron);
+    const panel = document.createElement("div");
+    panel.className = "nav-panel";
+    panel.append(...items.map(([text, href]) => link(text, href)));
+    group.append(summary, panel);
+    return group;
+  }));
+
+  const groups = Array.from(nav.querySelectorAll(".nav-group"));
+  groups.forEach((group) => {
+    group.addEventListener("toggle", () => {
+      if (!group.open) return;
+      groups.forEach((other) => {
+        if (other !== group) other.open = false;
+      });
+    });
   });
-  nav.append(button, list);
-  header.before(nav);
+
+  if (toggle) {
+    toggle.addEventListener("click", () => {
+      const open = nav.classList.toggle("open");
+      toggle.setAttribute("aria-expanded", String(open));
+    });
+  }
+
+  document.addEventListener("click", (event) => {
+    if (!nav.contains(event.target) && !toggle?.contains(event.target)) {
+      groups.forEach((group) => { group.open = false; });
+      nav.classList.remove("open");
+      toggle?.setAttribute("aria-expanded", "false");
+    }
+  });
+
+  document.addEventListener("keydown", (event) => {
+    if (event.key === "Escape") {
+      groups.forEach((group) => { group.open = false; });
+      nav.classList.remove("open");
+      toggle?.setAttribute("aria-expanded", "false");
+      toggle?.focus();
+    }
+  });
+
+  nav.querySelectorAll(".nav-panel a").forEach((link) => {
+    link.addEventListener("click", () => {
+      groups.forEach((group) => { group.open = false; });
+      nav.classList.remove("open");
+      toggle?.setAttribute("aria-expanded", "false");
+    });
+  });
 })();

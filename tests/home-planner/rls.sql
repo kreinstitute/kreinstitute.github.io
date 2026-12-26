@@ -72,4 +72,36 @@ select public.expect_error($$delete from public.home_planner_policies$$, '42501'
 reset role;
 delete from auth.users where id = '00000000-0000-0000-0000-00000000000a';
 select public.expect((select count(*) from public.home_planner_plans) + (select count(*) from public.home_planner_reports) = 0, '탈퇴 시 삭제');
+
+-- 관심목록(아파트, 지역, 청약공고). 예전 형태의 표가 이미 있어도 자료를 지우지 않고 바뀌어야 한다.
+reset role;
+insert into auth.users values ('00000000-0000-0000-0000-00000000000a');
+create table public.member_watchlist (
+  id uuid primary key default gen_random_uuid(), user_id uuid not null references auth.users(id) on delete cascade,
+  item_type text not null check (item_type in ('apartment', 'region')), name text not null, region text not null default '',
+  address text, memo text, created_at timestamptz not null default now(),
+  constraint member_watchlist_unique_item unique (user_id, item_type, name, region));
+insert into public.member_watchlist (user_id, item_type, name, region) values ('00000000-0000-0000-0000-00000000000b', 'region', '기존 지역', '기존 지역');
+\ir ../../apps/subscription-insight/supabase/watchlist.sql
+\ir ../../apps/subscription-insight/supabase/watchlist.sql
+select public.expect((select count(*) from public.member_watchlist) = 1, '기존 관심목록이 남아 있다');
+
+set role authenticated; set request.jwt.claim.sub = '00000000-0000-0000-0000-00000000000a';
+insert into public.member_watchlist (user_id, item_type, name, region, ref, starts_on, ends_on) values ('00000000-0000-0000-0000-00000000000a', 'notice', '같은 단지', '서울', '2026000001-2026000001', '2026-12-28', '2026-12-30');
+insert into public.member_watchlist (user_id, item_type, name, region, ref) values ('00000000-0000-0000-0000-00000000000a', 'notice', '같은 단지', '서울', '2026000002-2026000002');
+insert into public.member_watchlist (user_id, item_type, name, region) values ('00000000-0000-0000-0000-00000000000a', 'apartment', '같은 단지', '서울');
+select public.expect((select count(*) from public.member_watchlist) = 3, 'A는 자기 관심목록만 읽는다');
+select public.expect_error($$insert into public.member_watchlist (user_id, item_type, name, ref) values ('00000000-0000-0000-0000-00000000000a', 'notice', 'x', '2026000001-2026000001')$$, '23505');
+select public.expect_error($$insert into public.member_watchlist (user_id, item_type, name, region) values ('00000000-0000-0000-0000-00000000000a', 'apartment', '같은 단지', '서울')$$, '23505');
+select public.expect_error($$insert into public.member_watchlist (user_id, item_type, name) values ('00000000-0000-0000-0000-00000000000a', 'notice', '번호 없음')$$, '23514');
+select public.expect_error($$insert into public.member_watchlist (user_id, item_type, name) values ('00000000-0000-0000-0000-00000000000b', 'region', 'x')$$, '42501');
+select public.expect_error($$update public.member_watchlist set name = 'x'$$, '42501');
+insert into public.member_watchlist (user_id, item_type, name) select '00000000-0000-0000-0000-00000000000a', 'region', 'r' || n from generate_series(1, 97) n;
+select public.expect_error($$insert into public.member_watchlist (user_id, item_type, name) values ('00000000-0000-0000-0000-00000000000a', 'region', '101번째')$$, 'P0001');
+set request.jwt.claim.sub = '00000000-0000-0000-0000-00000000000b';
+delete from public.member_watchlist where item_type = 'notice';
+reset role; set role anon; set request.jwt.claim.sub = '';
+select public.expect_error($$select * from public.member_watchlist$$, '42501');
+reset role;
+select public.expect((select count(*) from public.member_watchlist where item_type = 'notice') = 2, 'B는 A의 관심 공고를 지울 수 없다');
 \echo '권한 검사 통과'

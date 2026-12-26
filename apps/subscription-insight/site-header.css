@@ -1,0 +1,92 @@
+/* 연구회 홈페이지(style.css)의 상단 메뉴와 같은 모양. app.css의 .brand 등과 겹치지 않도록 .site-header 안으로 범위를 좁혔다. */
+.site-header{line-height:1.7;color:#172638}
+.site-header a{color:inherit;text-decoration:none}
+.site-header .container{width:min(1160px,calc(100% - 48px));margin:0 auto}
+header.site-header details{margin:0;border:0}
+header.site-header summary{padding:0}
+.site-header .menu-toggle{font-size:13.3333px;line-height:normal}
+.site-header .brand-copy strong{display:block}
+.site-header .brand-copy small{display:block}
+@media(max-width:720px){.site-header .container{width:min(100% - 36px,560px)}}
+@media print{.site-header{display:none!important}}
+.site-header{height:82px;background:#fff;position:sticky;top:0;z-index:20;border-bottom:1px solid rgba(20,40,63,.08)}
+.site-header .header-inner{height:100%;display:flex;align-items:center;justify-content:space-between;gap:28px}
+.site-header .brand{display:flex;align-items:center;gap:12px;min-width:260px}
+.site-header .brand-mark{font-family:"Playfair Display",Georgia,serif;font-size:28px;font-weight:700;letter-spacing:-2px;color:var(--navy);line-height:1}
+.site-header .brand-mark span{color:var(--gold)}
+.site-header .brand-copy{display:flex;flex-direction:column;line-height:1.35}
+.site-header .brand-copy strong{font-size:15px;letter-spacing:-.5px}
+.site-header .brand-copy small{font-family:"Noto Sans KR",sans-serif;line-height:inherit;font-size:8px;letter-spacing:.65px;color:#82909c;margin-top:4px}
+.site-header .main-nav{display:flex;align-items:center;gap:28px}
+.site-header .main-nav a{font-size:13px;font-weight:600;color:#4b5865;transition:.2s}
+.site-header .main-nav a:hover{color:var(--gold)}
+.site-header .menu-toggle{display:none;background:none;border:0;padding:8px;flex-direction:column;align-items:center;justify-content:center;gap:5px;width:44px;height:44px;flex:0 0 44px}
+.site-header .menu-toggle span{display:block;width:24px;height:2px;background:var(--navy);margin:0;flex:0 0 2px;border-radius:2px;transition:transform .18s,opacity .18s}
+.site-header .menu-toggle[aria-expanded="true"] span:first-child{transform:translateY(7px) rotate(45deg)}
+.site-header .menu-toggle[aria-expanded="true"] span:nth-child(2){opacity:0}
+.site-header .menu-toggle[aria-expanded="true"] span:last-child{transform:translateY(-7px) rotate(-45deg)}
+@media(max-width:980px){
+  .site-header .main-nav{gap:15px}
+  .site-header .main-nav a{font-size:12px}
+  .site-header .brand{min-width:220px}
+  .site-header .brand-copy small{font-size:7px}
+}
+@media(max-width:720px){
+  .site-header{height:70px}
+  .site-header .brand{min-width:0}
+  .site-header .brand-mark{font-size:25px}
+  .site-header .brand-copy strong{font-size:13px}
+  .site-header .brand-copy small{font-size:6px;letter-spacing:.3px}
+  .site-header .menu-toggle{display:flex;order:3}
+  .site-header .main-nav{display:none;position:absolute;top:70px;left:0;right:0;background:white;padding:18px 24px 22px;border-bottom:1px solid var(--line);flex-direction:column;align-items:stretch;gap:0;box-shadow:0 12px 20px rgba(20,40,63,.08)}
+  .site-header .main-nav.open{display:flex}
+  .site-header .main-nav a{padding:12px 0;border-bottom:1px solid #f0f1f1;font-size:13px}
+}
+@media(max-width:390px){
+  .site-header .brand-copy small{max-width:190px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+}
+.site-header .main-nav{gap:clamp(12px,1.55vw,23px)}
+.site-header .nav-group{position:relative;flex:0 0 auto}
+.site-header .nav-group>summary{display:flex;align-items:center;gap:8px;list-style:none;cursor:pointer;white-space:nowrap;font-size:13px;font-weight:600;color:#4b5865;transition:color .2s;outline-offset:5px}
+.site-header .nav-group>summary::-webkit-details-marker{display:none}
+.site-header .nav-group>summary:hover,.site-header .nav-group[open]>summary{color:#a18049}
+.site-header .nav-chevron{width:7px;height:7px;border-right:1.5px solid currentColor;border-bottom:1.5px solid currentColor;transform:rotate(45deg) translateY(-2px);transition:transform .18s}
+.site-header .nav-group[open]>.nav-chevron,.site-header .nav-group[open]>summary .nav-chevron{transform:rotate(225deg) translate(-1px,-1px)}
+.site-header .nav-panel{display:none;position:absolute;z-index:40;top:calc(100% + 19px);left:-14px;min-width:218px;padding:8px;background:#fff;border:1px solid #e6e9eb;border-top:2px solid var(--gold);border-radius:0 0 8px 8px;box-shadow:0 16px 34px rgba(20,40,63,.14);flex-direction:column}
+.site-header .nav-group[open]>.nav-panel{display:flex}
+.site-header .nav-panel a{display:block;padding:11px 12px;border-bottom:1px solid #f0f2f3;font-size:12px;font-weight:500;color:#4b5865;line-height:1.45;transition:background .18s,color .18s}
+.site-header .nav-panel a:last-child{border-bottom:0}
+.site-header .nav-panel a:hover{background:#f7f5f0;color:#9a7844}
+@media(max-width:980px){
+  .site-header .main-nav{gap:11px}
+  .site-header .nav-group>summary{font-size:11.5px;gap:6px}
+  .site-header .brand{min-width:205px}
+}
+@media(max-width:720px){
+  .site-header .main-nav.open{display:flex}
+  .site-header .nav-group{width:100%;border-bottom:1px solid #edf0f1}
+  .site-header .nav-group>summary{padding:13px 0;font-size:13px;justify-content:space-between}
+  .site-header .nav-chevron{margin-right:4px}
+  .site-header .nav-panel{position:static;min-width:0;padding:0 0 8px 12px;border:0;border-left:2px solid #d9c69e;border-radius:0;box-shadow:none;background:transparent}
+  .site-header .nav-panel a{padding:10px 12px;border-bottom:0;font-size:12px}
+  .site-header .nav-group[open]>.nav-panel{display:flex}
+}
+.site-header .main-nav .nav-direct{flex:0 0 auto;white-space:nowrap;font-size:13px;font-weight:600;color:#4b5865;line-height:1.7}
+.site-header .main-nav .nav-direct:hover{color:#a18049}
+@media(max-width:980px){
+  .site-header .main-nav .nav-direct{font-size:11.5px}
+}
+@media(max-width:720px){
+  .site-header .main-nav .nav-direct{width:100%;padding:13px 0;font-size:13px;border-bottom:1px solid #edf0f1}
+}
+.site-header .nav-panel a[aria-current],.site-header .main-nav .nav-direct[aria-current]{color:#9a7844;font-weight:700}
+@media(min-width:721px) and (max-width:900px){
+  .site-header .brand{min-width:0}
+  .site-header .brand-copy small{display:none}
+  .site-header .main-nav{gap:9px}
+}
+html[lang=en] .site-header .brand-copy strong{font-size:13px}
+@media(min-width:721px){html[lang=en] .site-header .main-nav{gap:20px}html[lang=en] .site-header .main-nav a{font-size:12px}}
+@media(min-width:721px) and (max-width:980px){html[lang=en] .site-header .main-nav{gap:11px}html[lang=en] .site-header .main-nav a{font-size:11px}}
+
+html{background:#fff}

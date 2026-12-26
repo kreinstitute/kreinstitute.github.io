@@ -48,7 +48,7 @@
       if (!state.user || state.error || !state.reports) return null; if (!state.reports.length) return small("보관한 리포트가 없습니다.");
       return el("ul", { class: "hp-saved" }, state.reports.map((x) => el("li", {}, el("div", {}, el("b", {}, x.title), el("small", {}, day(x.created_at) + " 작성, 계산 기준일 " + x.basis_date)), el("div", { class: "hp-acts" }, el("button", { type: "button", class: "hp-link", onclick: () => openReport(x.id) }, "열기"), el("button", { type: "button", class: "hp-link", onclick: () => remove(REPORTS, x) }, "삭제")))));
     }
-    const login = (what) => el("p", {}, what + " 로그인이 필요합니다. ", el("a", { href: "./member.html" }, "로그인·무료 가입"));
+    const login = (what) => el("p", {}, what + " 로그인이 필요합니다. ", el("a", { href: "./member.html?next=" + encodeURIComponent("./planner.html") }, "로그인·무료 가입"));
     /* 저장과 리포트 탭 */
     function panel(m) {
       const plan = ui.plan(), r = m.result, fallback = ui.regionName(r.region.code) + " " + won(r.target ? r.target.price : r.max ? r.max.price : 0);

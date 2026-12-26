@@ -45,7 +45,7 @@
   }
 
   root.innerHTML =
-    '<div class="trend-head"><div><p class="eyebrow">REGIONAL MARKET TREND</p><h2 id="trend-title">' + T("지역별 시장 흐름", "Regional market trend") + '</h2></div>' +
+    '<div class="trend-head"><div><p class="eyebrow">' + T("지역 시장동향", "Regional market trend") + '</p><h2 id="trend-title">' + T("지역별 시장 흐름", "Regional market trend") + '</h2></div>' +
     '<div class="trend-search"><label for="trend-region">' + T("지역 검색", "Search region") + '</label><input id="trend-region" type="text" role="combobox" aria-expanded="false" aria-autocomplete="list" aria-controls="trend-options" autocomplete="off" placeholder="' + T("예: 강남구, 해운대, 수원 영통", "e.g. 강남구 (Korean name)") + '"><ul id="trend-options" role="listbox" hidden></ul></div></div>' +
     '<div class="trend-tools"><div class="trend-periods" role="group" aria-label="' + T("기간", "Period") + '">' + PERIODS.map(p => '<button type="button" data-period="' + p[0] + '">' + p[1] + '</button>').join("") + '</div>' +
     '<div class="trend-periods" role="group" aria-label="' + T("보기 방식", "View") + '"><button type="button" data-overlay="0">' + T("실제 값", "Values") + '</button><button type="button" data-overlay="1">' + T("시작점=100 비교", "Indexed (start=100)") + '</button></div></div>' +

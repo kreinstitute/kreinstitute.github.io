@@ -1,4 +1,4 @@
-@page{size:A4;margin:18mm 18mm 20mm;@bottom-left{content:"KREI 저널";font:8pt sans-serif;color:#5b6872}@bottom-right{content:counter(page);font:8pt sans-serif;color:#5b6872}}
+@page{size:A4;margin:18mm 18mm 20mm;@bottom-left{content:"KREI 저널";font:8pt "Noto Sans KR",sans-serif;color:#5b6872}@bottom-right{content:counter(page);font:8pt "Noto Sans KR",sans-serif;color:#5b6872}}
 @page :first{margin:0;@bottom-left{content:none}@bottom-right{content:none}}
 .pr{background:#fff;font-size:10pt;-webkit-print-color-adjust:exact;print-color-adjust:exact}
 .mz.pr main{width:auto;max-width:none;margin:0;padding:0}

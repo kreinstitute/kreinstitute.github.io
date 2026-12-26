@@ -1,6 +1,5 @@
 (() => {
- const input=document.getElementById("pdf-file"),status=document.getElementById("upload-status"),fileName=document.getElementById("file-name"),progress=document.getElementById("progress"),result=document.getElementById("analysis-result"),grid=document.getElementById("result-grid"),preview=document.getElementById("source-preview"),download=document.getElementById("download-json");
- let report=null,matchSource=null;
+ let matchSource=null;
  // 어느 경로로 분석했든 가장 최근 공고문을 '내 조건 대조'에 넘긴다.
  function useForMatch(source){
    matchSource=source;
@@ -206,10 +205,6 @@
    candidates.forEach(item=>unique.set(item.page+"|"+item.title,item));
    return [...unique.values()].slice(0,12);
  }
- function render(){document.getElementById("result-title").textContent=report.fields[0].value==="원문에서 자동 추출되지 않음"?"입주자모집공고 분석 결과":report.fields[0].value;document.getElementById("result-meta").textContent=report.fileName+" · "+report.pageCount+"페이지 · 브라우저 내 텍스트 추출";grid.replaceChildren();report.fields.forEach(f=>{const card=document.createElement("div");card.className="field";const label=document.createElement("small"),value=document.createElement("b"),page=document.createElement("em");label.textContent=f.label;value.textContent=f.value;page.textContent=f.pageNumberLabel+(f.sourceType?" · "+f.sourceType:"")+(f.evidence?" · "+f.evidence:"");card.append(label,value,page);grid.append(card)});preview.textContent=report.text.slice(0,6500)||"추출된 텍스트가 없습니다. 스캔형 PDF일 수 있습니다.";result.hidden=false;result.scrollIntoView({behavior:"smooth",block:"start"})}
- input.addEventListener("change",async()=>{const file=input.files&&input.files[0];if(!file)return;if(file.type!=="application/pdf"&&!file.name.toLowerCase().endsWith(".pdf")){status.textContent="PDF 파일만 업로드할 수 있습니다.";return}if(file.size>20*1024*1024){status.textContent="파일 크기는 20MB 이하로 제한됩니다.";return}fileName.textContent=file.name;result.hidden=true;progress.hidden=false;status.textContent="PDF 페이지를 읽고 있습니다.";try{const data=await parse(file);if(data.pages.some(page=>String(page||"").replace(/\s/g,"").length<35)){try{await ocrSparsePages(data,message=>{status.textContent=message})}catch(ocrError){status.textContent="일부 페이지 OCR 실패 · 텍스트 기반 추출을 계속합니다."}}const text=data.pages.join("\n");report={service:"KREI 청약 인사이트",reportType:"local-pdf-text-extraction",fileName:file.name,pageCount:data.total,analyzedAt:new Date().toISOString(),fields:noticeFields(data),tables:extractTableCandidates(data),reviewChecks:[],ocrPages:data.ocrPages,text};if(data.pdf?.destroy)data.pdf.destroy();render();useForMatch({parsed:data,fileName:file.name});const found=report.fields.filter(x=>x.value!=="원문에서 자동 추출되지 않음").length;status.textContent="텍스트/OCR 추출 완료 · "+data.total+"페이지 · OCR "+data.ocrPages.length+"페이지 · 항목 후보 "+found+"/"+report.fields.length+"개. 원문 대조가 필요합니다."}catch(e){status.textContent=e.message||"PDF를 분석하지 못했습니다."}finally{progress.hidden=true}});
- download.addEventListener("click",()=>{if(!report)return;const blob=new Blob([JSON.stringify(report,null,2)],{type:"application/json;charset=utf-8"}),url=URL.createObjectURL(blob),a=document.createElement("a");a.href=url;a.download="krei-subscription-analysis.json";a.click();URL.revokeObjectURL(url)});
- const zone=document.getElementById("drop-zone");["dragenter","dragover"].forEach(t=>zone.addEventListener(t,e=>{e.preventDefault();zone.style.borderColor="#b3925c"}));["dragleave","drop"].forEach(t=>zone.addEventListener(t,e=>{e.preventDefault();zone.style.borderColor=""}));zone.addEventListener("drop",e=>{const f=e.dataTransfer.files[0];if(!f)return;const dt=new DataTransfer();dt.items.add(f);input.files=dt.files;input.dispatchEvent(new Event("change",{bubbles:true}))});
 
  // Official Korea Real Estate Board Applyhome APT notice API (server-side key proxy)
  const noticeList=document.getElementById("notice-list"),noticeStatus=document.getElementById("notice-status");
@@ -295,6 +290,21 @@
  const analysisDetail=document.createElement("section");
  analysisDetail.id="pdf-analysis-detail";analysisDetail.className="section divider pdf-analysis-detail";analysisDetail.hidden=true;
  document.querySelector("main").append(analysisDetail);
+ // 관심 공고 저장은 member.js가 맡고, 여기서는 버튼만 둔다.
+ let refreshNoticeSave=()=>{};
+ document.addEventListener("krei:saved-notices",()=>refreshNoticeSave());
+ function saveNoticeControl(notice){
+   const english=document.documentElement.lang==="en",box=document.createElement("div"),button=document.createElement("button"),status=document.createElement("small");
+   box.className="notice-save";button.type="button";button.className="button";status.setAttribute("role","status");
+   const label=()=>{const saved=window.KREI_SAVED_NOTICES;button.textContent=!saved?.signedIn()?(english?"Sign In to Save Notice":"로그인하고 관심 공고 저장"):saved.has(notice.ref)?(english?"Remove Saved Notice":"관심 공고에서 지우기"):(english?"Save Notice":"관심 공고 저장")};
+   button.addEventListener("click",async()=>{
+     const saved=window.KREI_SAVED_NOTICES;
+     if(!saved?.signedIn()){saved?.signIn("?notice="+encodeURIComponent(notice.ref)+"#notices");return}
+     button.disabled=true;status.textContent=await saved.toggle(notice);button.disabled=false;label();
+   });
+   refreshNoticeSave=label;label();
+   box.append(button,status);return box;
+ }
  async function openNoticeDetail(item){
    analysisDetail.hidden=true;analysisDetail.replaceChildren();
    detailHost.hidden=false;detailHost.replaceChildren();
@@ -315,7 +325,7 @@
      const title=document.createElement("h2");title.textContent=value(d,"HOUSE_NM");
      const sub=document.createElement("p");sub.textContent=value(d,"HSSPLY_ADRES")+" · 모집공고일 "+formatDate(d.RCRIT_PBLANC_DE);
      const close=document.createElement("button");close.className="button secondary";close.textContent="목록으로 돌아가기";close.onclick=()=>{detailHost.hidden=true;analysisDetail.hidden=true};
-     top.append(eyebrow,title,sub,close);detailHost.append(top);
+     top.append(eyebrow,title,sub,close,saveNoticeControl({ref:houseManageNo+"-"+pblancNo,name:safe(d.HOUSE_NM)||safe(item.HOUSE_NM),region:safe(d.SUBSCRPT_AREA_CODE_NM)||safe(item.SUBSCRPT_AREA_CODE_NM),address:safe(d.HSSPLY_ADRES),start:d.SPSPLY_RCEPT_BGNDE||d.GNRL_RCEPT_BGNDE||d.RCEPT_BGNDE,end:d.GNRL_RCEPT_ENDDE||d.RCEPT_ENDDE}));detailHost.append(top);
 
      // First screen: quick summary from official API, before the detailed tables.
      const priceValues=models.map(m=>Number(String(m.LTTOT_TOP_AMOUNT??"").replace(/,/g,""))).filter(n=>Number.isFinite(n)&&n>0);
@@ -673,6 +683,8 @@
  const searchNotices=()=>{noticePage=1;fetchNotices()};
  noticeSearch?.addEventListener("input",()=>{clearTimeout(noticeSearchTimer);noticeSearchTimer=setTimeout(searchNotices,500)});
  noticeSearch?.addEventListener("keydown",e=>{if(e.key==="Enter"&&!e.isComposing){e.preventDefault();searchNotices()}});
+ const savedRef=/^(\d{1,20})-(\d{1,20})$/.exec(new URLSearchParams(location.search).get("notice")||"");
+ if(savedRef)openNoticeDetail({HOUSE_MANAGE_NO:savedRef[1],PBLANC_NO:savedRef[2]});
  loadNotices.addEventListener("click",()=>{noticePage=1;fetchNotices()});
  noticePrev.addEventListener("click",()=>{if(noticePage>1){noticePage--;fetchNotices()}});
  noticeNext.addEventListener("click",()=>{if(noticePage<noticeTotalPages){noticePage++;fetchNotices()}});

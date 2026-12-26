@@ -1,6 +1,26 @@
 <!doctype html>
-<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#14283f"><meta name="description" content="English Associate membership registration and sign-in for KREI Subscription Insight"><title>Associate Registration & Sign-in | KREI Subscription Insight</title><link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;600;700;800&family=Playfair+Display:wght@600;700&display=swap" rel="stylesheet"><link rel="stylesheet" href="../app.css"><script defer src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script><script defer src="../member.js"></script><link rel="canonical" href="https://krei-subscription-insight.vercel.app/en/member.html"><link rel="alternate" hreflang="ko" href="https://krei-subscription-insight.vercel.app/member.html"><script defer src="./i18n.js"></script><script defer src="../site-menu.js"></script></head>
-<body><div class="topline"></div><header class="header"><a class="brand" href="./"><span class="mark">K<span>R</span>I</span><span><b>Subscription Insight</b><small>KREI SUBSCRIPTION INSIGHT</small></span></a><a class="pill header-home-link" href="./" aria-label="Return to Subscription Insight">← Subscription Insight</a><a class="pill header-member-link" href="https://kreinstitute.github.io/en/">KREI Home</a></header>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#14283f"><meta name="description" content="English Associate membership registration and sign-in for KREI Subscription Insight"><title>Associate Registration & Sign-in | KREI Subscription Insight</title><link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;600;700;800&family=Playfair+Display:wght@700&display=swap" rel="stylesheet"><link rel="stylesheet" href="../app.css"><link rel="stylesheet" href="../site-header.css"><script defer src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script><script defer src="../member.js"></script><link rel="canonical" href="https://krei-subscription-insight.vercel.app/en/member.html"><link rel="alternate" hreflang="ko" href="https://krei-subscription-insight.vercel.app/member.html"><script defer src="./i18n.js"></script><script defer src="../site-menu.js" data-home="https://kreinstitute.github.io"></script></head>
+<body><div class="topline"></div><header class="site-header">
+    <div class="container header-inner">
+      <a class="brand" href="https://kreinstitute.github.io/en/" aria-label="KREI home">
+        <span class="brand-mark">K<span>R</span>I</span>
+        <span class="brand-copy">
+          <strong>Korea Real Estate Investment Research Institute</strong>
+          <small>KREI · THINK · RESEARCH · SHARE</small>
+        </span>
+      </a>
+      <button class="menu-toggle" type="button" aria-label="Open menu" aria-expanded="false">
+        <span></span><span></span><span></span>
+      </button>
+      <nav class="main-nav" aria-label="Main navigation">
+        <details class="nav-group" name="krei-navigation"><summary>About<span class="nav-chevron" aria-hidden="true"></span></summary><div class="nav-panel"><a href="https://kreinstitute.github.io/en/#about">About the Institute</a><a href="https://kreinstitute.github.io/en/#research">Research Areas</a><a href="https://kreinstitute.github.io/en/#contact">Contact</a></div></details>
+        <details class="nav-group" name="krei-navigation"><summary>Research<span class="nav-chevron" aria-hidden="true"></span></summary><div class="nav-panel"><a href="https://kreinstitute.github.io/en/#notices">Notices</a><a href="https://kreinstitute.github.io/en/#library">Research Library</a><a href="https://kreinstitute.github.io/en/#columns">Insights &amp; Columns</a></div></details>
+        <details class="nav-group" name="krei-navigation"><summary>Real Estate Data<span class="nav-chevron" aria-hidden="true"></span></summary><div class="nav-panel"><a href="https://krei-subscription-insight.vercel.app/en/">Subscription Insight</a><a href="https://krei-subscription-insight.vercel.app/planner.html">Home Planner (Korean)</a><a href="https://krei-subscription-insight.vercel.app/map.html">Property Map (Korean)</a><a href="https://kreinstitute.github.io/market-insight/en/">Regional Market Trends</a><a href="https://kreinstitute.github.io/journal/price-indices.html">Price Indices (Korean)</a><a href="https://kreinstitute.github.io/journal/data-pipeline.html">Data Collection Status (Korean)</a><a href="https://kreinstitute.github.io/journal/data-sources.html">Data Sources (Korean)</a></div></details>
+        <details class="nav-group" name="krei-navigation"><summary>Publications<span class="nav-chevron" aria-hidden="true"></span></summary><div class="nav-panel"><a href="https://kreinstitute.github.io/journal/en/">KREI JOURNAL</a><a href="https://kreinstitute.github.io/journal/en/#archive">Issue Archive</a></div></details>
+        <details class="nav-group" name="krei-navigation"><summary>Membership<span class="nav-chevron" aria-hidden="true"></span></summary><div class="nav-panel"><a href="https://krei-subscription-insight.vercel.app/en/member.html">Sign up · Log in</a><a href="https://kreinstitute.github.io/en/#membership">Membership Guide</a></div></details>
+      </nav>
+    </div>
+  </header>
 <main><section class="section divider" id="member">
  <div class="heading"><div><p class="eyebrow">01 / KREI MEMBERSHIP</p><h2>Membership · My Subscription Profile</h2></div><p>Create a free Associate account to securely save your subscription profile, estimated score and funding information, and retrieve them whenever you need.</p></div>
  <div class="member-intro-grid">
@@ -50,6 +70,7 @@
     <div class="member-dashboard-grid">
      <div><span>Subscription Profile</span><b id="member-profile-state">Checking</b><small id="member-profile-updated">Checking your saved profile status.</small></div>
      <div><span>Membership Tier</span><b id="member-dashboard-tier">Associate</b><small>Free member services</small></div>
+     <div><span>Home Purchase Plans</span><b id="member-plan-count">Checking</b><small id="member-plan-note">Checking your saved plans.</small></div>
     </div>
     <div class="member-dashboard-actions">
      <a class="button member-dashboard-link" href="./index.html#my-profile">Manage My Profile</a>
@@ -57,7 +78,7 @@
     </div>
    </div>
    <section class="member-watchlist" aria-labelledby="watchlist-title">
-    <div class="member-watchlist-heading"><div><h4 id="watchlist-title">Watchlist: Apartments & Regions</h4><p>Save apartment complexes and regions to build your personal property watchlist.</p></div><span id="watchlist-count">0</span></div>
+    <div class="member-watchlist-heading"><div><h4 id="watchlist-title">Watchlist: Notices, Apartments & Regions</h4><p>Save subscription notices, apartment complexes and regions to build your personal property watchlist.</p></div><span id="watchlist-count">0</span></div>
     <div class="watchlist-forms">
      <form id="watch-apartment-form" class="watchlist-form">
       <h5>Add an Apartment</h5>
@@ -75,6 +96,7 @@
       <button class="button member-submit" type="submit">Save Region</button>
      </form>
     </div>
+    <div class="watchlist-notices"><h5>My Notices</h5><div id="watch-notice-list" class="watchlist-list"><p class="watchlist-empty">No saved notices yet.</p></div></div>
     <div class="watchlist-results">
      <div><h5>My Apartments</h5><div id="watch-apartment-list" class="watchlist-list"><p class="watchlist-empty">No saved apartments yet.</p></div></div>
      <div><h5>My Regions</h5><div id="watch-region-list" class="watchlist-list"><p class="watchlist-empty">No saved regions yet.</p></div></div>
@@ -85,7 +107,7 @@
   </div>
   <p class="member-message" id="member-message" role="status" aria-live="polite">Checking the membership service connection.</p>
  </div>
- <p class="footnote">Registration will be enabled once the Supabase authentication and database configuration are complete. Passwords are managed by the authentication provider and are not stored in the KREI website database. Do not enter sensitive personal or financial information such as a Korean resident registration number, bank account number, digital certificate or identity document.</p>
+ <p class="footnote">Passwords are managed by the authentication provider and are not stored in the KREI website database. Do not enter sensitive personal or financial information such as a Korean resident registration number, bank account number, digital certificate or identity document.</p>
 </section></main>
 <footer><div class="footer-brand"><span class="mark">K<span>R</span>I</span><b>Korea Real Estate Investment Research Institute · Subscription Insight</b></div><p>Helping users understand Korean housing subscriptions and make informed decisions.</p><small>For your privacy, do not enter sensitive information such as a resident registration number, bank account number, digital certificate or identity document.</small><nav class="language-switch-bottom" aria-label="Language selection"><span class="language-caption">LANGUAGE</span><a href="https://krei-subscription-insight.vercel.app/member.html" lang="ko">한국어</a><span class="separator" aria-hidden="true">|</span><a href="https://krei-subscription-insight.vercel.app/en/member.html" lang="en" aria-current="page">English</a></nav>
 </footer>

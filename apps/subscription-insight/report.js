@@ -430,7 +430,7 @@ html.krei-report-open body>*:not(#krei-report){display:none!important}
 .kr-bar{position:sticky;top:0;z-index:2;display:flex;gap:8px;align-items:center;justify-content:flex-end;padding:10px 14px;background:#14283f;color:#fff;font:500 13px "Noto Sans KR",sans-serif}
 .kr-bar span{margin-right:auto}.kr-bar button{white-space:nowrap}.kr-bar button{min-height:40px;padding:0 16px;border:1px solid #b3925c;background:#b3925c;color:#fff;font:700 13px "Noto Sans KR",sans-serif;cursor:pointer}.kr-bar button+button{background:transparent}
 .kr-pages{width:210mm;margin:0 auto;transform-origin:0 0}
-.kr-page{position:relative;width:210mm;height:296mm;margin:14px 0;padding:25mm 15mm 17mm;overflow:hidden;background:#fff;color:#2f3a45;font:400 9pt/1.5 "Noto Sans KR","Apple SD Gothic Neo","Malgun Gothic",sans-serif;word-break:keep-all;overflow-wrap:anywhere;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+.kr-page{position:relative;width:210mm;height:296mm;margin:14px 0;padding:25mm 15mm 17mm;overflow:hidden;background:#fff;color:#2f3a45;font:400 9pt/1.5 "Noto Sans KR",sans-serif;word-break:keep-all;overflow-wrap:anywhere;-webkit-print-color-adjust:exact;print-color-adjust:exact}
 .kr-head{position:absolute;left:15mm;right:15mm;top:9mm;height:10mm;display:flex;align-items:center;gap:8px;border-bottom:1.2pt solid #14283f;font-size:8pt;color:#14283f}
 .kr-mark{font:700 15pt/1 "Playfair Display",Georgia,serif;color:#14283f}.kr-mark span{color:#b3925c}.kr-head b{font-weight:700}.kr-head em{margin-left:auto;font-style:normal;color:#5d6a76}
 .kr-foot{position:absolute;left:15mm;right:15mm;bottom:8mm;display:flex;justify-content:space-between;border-top:.5pt solid #c9d0d7;padding-top:4px;font-size:7.5pt;color:#5d6a76}

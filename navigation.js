@@ -4,8 +4,10 @@
   const toggle = document.querySelector(".menu-toggle");
   if (!nav) return;
 
-  // 메뉴는 이 목록 하나로 관리한다. 여기를 고치면 연구회 홈페이지의 모든 페이지에 반영된다.
-  // 청약 인사이트 쪽 메뉴(apps/subscription-insight/site-menu.js)도 함께 고친다.
+  // 메뉴는 이 목록 하나로 관리한다. 여기를 고치면 모든 페이지에 반영된다.
+  // apps/subscription-insight/site-menu.js는 이 파일의 사본이다. 고친 뒤 그대로 복사한다(다르면 자동 검사가 실패한다).
+  // 다른 주소에서 쓰는 사본은 script 태그의 data-home으로 연구회 홈페이지 주소를 받는다.
+  const home = document.currentScript?.dataset.home || "";
   const MENU = {
     "ko": [
       [
@@ -54,6 +56,10 @@
             "https://krei-subscription-insight.vercel.app/"
           ],
           [
+            "내 집 마련 설계",
+            "https://krei-subscription-insight.vercel.app/planner.html"
+          ],
+          [
             "부동산 지도·투자 계산기",
             "https://krei-subscription-insight.vercel.app/map.html"
           ],
@@ -74,10 +80,6 @@
             "/journal/data-sources.html"
           ]
         ]
-      ],
-      [
-        "내 집 마련 설계",
-        "https://krei-subscription-insight.vercel.app/planner.html"
       ],
       [
         "간행물",
@@ -149,6 +151,10 @@
             "https://krei-subscription-insight.vercel.app/en/"
           ],
           [
+            "Home Planner (Korean)",
+            "https://krei-subscription-insight.vercel.app/planner.html"
+          ],
+          [
             "Property Map (Korean)",
             "https://krei-subscription-insight.vercel.app/map.html"
           ],
@@ -169,10 +175,6 @@
             "/journal/data-sources.html"
           ]
         ]
-      ],
-      [
-        "Home Planner (Korean)",
-        "https://krei-subscription-insight.vercel.app/planner.html"
       ],
       [
         "Publications",
@@ -206,6 +208,7 @@
   const here = new URL(location.href);
   const link = (label, href, className) => {
     const node = document.createElement("a");
+    if (href.startsWith("/")) href = home + href;
     node.href = href;
     node.textContent = label;
     if (className) node.className = className;

@@ -28,6 +28,7 @@ SECTION["publisher"] = ("publisher", "", "Publisher's Note", "발행인의 글",
 SECTION["reference"] = ("reference", "", "Data Sources & References", "자료와 방법론", "")
 ORDER = ["publisher"] + [s[0] for s in SECTIONS] + ["reference"]
 E_ = html.escape
+FONTS = '<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;600;700;800&amp;family=Playfair+Display:wght@700&amp;display=swap" rel="stylesheet">'
 
 HEADER = {"ko": r'''<div class="topline"></div>
   <header class="site-header">
@@ -37,8 +38,7 @@ HEADER = {"ko": r'''<div class="topline"></div>
 <nav class="main-nav" aria-label="주요 메뉴">
         <details class="nav-group" name="krei-navigation"><summary>연구회 소개<span class="nav-chevron" aria-hidden="true"></span></summary><div class="nav-panel"><a href="/#about">연구회 소개</a><a href="/#research">연구 분야</a><a href="/#activities">주요 활동</a><a href="/#contact">문의하기</a></div></details>
         <details class="nav-group" name="krei-navigation"><summary>연구·자료<span class="nav-chevron" aria-hidden="true"></span></summary><div class="nav-panel"><a href="/#notices">공지사항</a><a href="/#library">연구자료실</a><a href="/#columns">인사이트·칼럼</a></div></details>
-        <details class="nav-group" name="krei-navigation"><summary>부동산 데이터<span class="nav-chevron" aria-hidden="true"></span></summary><div class="nav-panel"><a href="https://krei-subscription-insight.vercel.app/">청약 인사이트</a><a href="https://krei-subscription-insight.vercel.app/map.html">부동산 지도·투자 계산기</a><a href="/market-insight/">지역별 시장동향</a><a href="/journal/price-indices.html">아파트 가격지수</a><a href="/journal/data-pipeline.html">데이터 수집 현황</a><a href="/journal/data-sources.html">데이터 출처 안내</a></div></details>
-        <a class="nav-direct" href="https://krei-subscription-insight.vercel.app/planner.html">내 집 마련 설계</a>
+        <details class="nav-group" name="krei-navigation"><summary>부동산 데이터<span class="nav-chevron" aria-hidden="true"></span></summary><div class="nav-panel"><a href="https://krei-subscription-insight.vercel.app/">청약 인사이트</a><a href="https://krei-subscription-insight.vercel.app/planner.html">내 집 마련 설계</a><a href="https://krei-subscription-insight.vercel.app/map.html">부동산 지도·투자 계산기</a><a href="/market-insight/">지역별 시장동향</a><a href="/journal/price-indices.html">아파트 가격지수</a><a href="/journal/data-pipeline.html">데이터 수집 현황</a><a href="/journal/data-sources.html">데이터 출처 안내</a></div></details>
         <details class="nav-group" name="krei-navigation"><summary>간행물<span class="nav-chevron" aria-hidden="true"></span></summary><div class="nav-panel"><a href="/journal/">KREI 저널</a><a href="/journal/#archive">지난 호 보기</a></div></details>
         <details class="nav-group" name="krei-navigation"><summary>회원·참여<span class="nav-chevron" aria-hidden="true"></span></summary><div class="nav-panel"><a href="https://krei-subscription-insight.vercel.app/member.html">회원가입·로그인</a><a href="/#membership">회원 안내</a></div></details>
       </nav>
@@ -51,8 +51,7 @@ HEADER = {"ko": r'''<div class="topline"></div>
 <nav class="main-nav" aria-label="Main menu">
         <details class="nav-group" name="krei-navigation"><summary>About<span class="nav-chevron" aria-hidden="true"></span></summary><div class="nav-panel"><a href="/en/#about">About the Institute</a><a href="/en/#research">Research Areas</a><a href="/en/#contact">Contact</a></div></details>
         <details class="nav-group" name="krei-navigation"><summary>Research<span class="nav-chevron" aria-hidden="true"></span></summary><div class="nav-panel"><a href="/en/#notices">Notices</a><a href="/en/#library">Research Library</a><a href="/en/#columns">Insights &amp; Columns</a></div></details>
-        <details class="nav-group" name="krei-navigation"><summary>Real Estate Data<span class="nav-chevron" aria-hidden="true"></span></summary><div class="nav-panel"><a href="https://krei-subscription-insight.vercel.app/en/">Subscription Insight</a><a href="https://krei-subscription-insight.vercel.app/map.html">Property Map (Korean)</a><a href="/market-insight/en/">Regional Market Trends</a><a href="/journal/price-indices.html">Price Indices (Korean)</a><a href="/journal/data-pipeline.html">Data Collection Status (Korean)</a><a href="/journal/data-sources.html">Data Sources (Korean)</a></div></details>
-        <a class="nav-direct" href="https://krei-subscription-insight.vercel.app/planner.html">Home Planner (Korean)</a>
+        <details class="nav-group" name="krei-navigation"><summary>Real Estate Data<span class="nav-chevron" aria-hidden="true"></span></summary><div class="nav-panel"><a href="https://krei-subscription-insight.vercel.app/en/">Subscription Insight</a><a href="https://krei-subscription-insight.vercel.app/planner.html">Home Planner (Korean)</a><a href="https://krei-subscription-insight.vercel.app/map.html">Property Map (Korean)</a><a href="/market-insight/en/">Regional Market Trends</a><a href="/journal/price-indices.html">Price Indices (Korean)</a><a href="/journal/data-pipeline.html">Data Collection Status (Korean)</a><a href="/journal/data-sources.html">Data Sources (Korean)</a></div></details>
         <details class="nav-group" name="krei-navigation"><summary>Publications<span class="nav-chevron" aria-hidden="true"></span></summary><div class="nav-panel"><a href="/journal/en/">KREI JOURNAL</a><a href="/journal/en/#archive">Issue Archive</a></div></details>
         <details class="nav-group" name="krei-navigation"><summary>Membership<span class="nav-chevron" aria-hidden="true"></span></summary><div class="nav-panel"><a href="https://krei-subscription-insight.vercel.app/en/member.html">Sign up · Log in</a><a href="/en/#membership">Membership Guide</a></div></details>
       </nav>
@@ -303,7 +302,7 @@ def page(lang, title, desc, path, body, *, og_type="article", image=None, robots
 {img}<meta name="twitter:card" content="{'summary_large_image' if image else 'summary'}">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;600;700&amp;family=Noto+Serif+KR:wght@500;600;700&amp;family=Playfair+Display:wght@500;600;700&amp;display=swap" rel="stylesheet">
+{FONTS}
 <link rel="stylesheet" href="/style.css">
 <link rel="stylesheet" href="/journal/magazine.css">
 </head>
@@ -529,7 +528,7 @@ def print_page(issue):
             refs = '<p class="pr-refs">출처: ' + "; ".join(f'[{n}] {E_(s["publisher"])}' for n, s in zip(a["sources"], names)) + "</p>"
         body.append(f'<article id="{a["slug"]}" class="pr-{a["section"]}"><header><p class="pr-label">{f"<b>{num}</b> " if num else ""}{E_(ko)}</p><h1>{E_(a["title"])}</h1><p class="mz-dek">{E_(a["dek"])}</p><p class="mz-standfirst">{E_(a["summary"])}</p></header>{prose}{refs}</article>')
     return f'''<!doctype html>
-<html lang="ko"><head><meta charset="utf-8"><title>KREI 저널 {month_label(issue)} | {E_(issue["title"])}</title><style>{css}</style>
+<html lang="ko"><head><meta charset="utf-8"><title>KREI 저널 {month_label(issue)} | {E_(issue["title"])}</title>{FONTS}<style>{css}</style>
 <style>{(ROOT / "journal/print.css").read_text(encoding="utf-8")}</style></head>
 <body class="mz pr"><main>
 <section class="pr-cover">{cover(issue)}<div><p>{E_(issue["edition"])} · {month_label(issue)} · {E_(issue["edition_label"])}</p><p>한국부동산투자연구회</p></div></section>

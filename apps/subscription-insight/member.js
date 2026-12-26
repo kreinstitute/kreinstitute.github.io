@@ -8,7 +8,7 @@
     "f-loan", "f-rate", "f-years",
     "s-date", "s-birth", "s-married", "s-history", "s-free-date", "s-housefree",
     "s-dependents", "s-account-date", "s-spouse-account-date", "s-nationality", "s-region",
-    "s-residence-years"
+    "s-residence-years", "s-head", "s-deposit", "s-won"
   ];
 
   const byId = (id) => document.getElementById(id);
@@ -20,6 +20,9 @@
   const loadButton = byId("load-member-data");
   const dataStatus = byId("member-data-status");
   const isEnglish = document.documentElement.lang === "en";
+  const DRAFT_KEY = "krei-profile-draft";
+  const PROFILE_URL = window.location.pathname.replace(/[^/]*$/, "") + "index.html#my-profile";
+  let savedNotices = [];
   const localize = (value) => window.KREI_I18N?.translateText ? window.KREI_I18N.translateText(String(value)) : String(value);
 
   // Shared by both the main insight page and the dedicated member page.
@@ -32,8 +35,21 @@
   if (!authForms || !accountPanel) {
     // Main insight page: keep signup/login on member.html while preserving
     // authenticated profile save/load actions on the profile form.
-    const openMemberPage = () => {
-      window.location.href = "./member.html?next=" + encodeURIComponent("./index.html#my-profile");
+    const loginLink = byId("member-login-link");
+    // Keep what was typed so signing in does not wipe the form (this tab only).
+    const keepDraft = () => {
+      try { sessionStorage.setItem(DRAFT_KEY, JSON.stringify(collectProfile())); } catch (_) {}
+    };
+    const openMemberPage = (where) => {
+      keepDraft();
+      window.location.href = "./member.html?next=" + encodeURIComponent(typeof where === "string" ? PROFILE_URL.replace("#my-profile", where) : PROFILE_URL);
+    };
+    if (loginLink) loginLink.addEventListener("click", (event) => { event.preventDefault(); openMemberPage(); });
+    restoreDraft();
+    window.KREI_SAVED_NOTICES = { has: (ref) => savedNotices.some((item) => item.ref === ref), toggle: toggleNotice, signedIn: () => Boolean(currentUser), signIn: openMemberPage };
+    const showSession = () => {
+      if (loginLink) loginLink.hidden = Boolean(currentUser);
+      loadSavedNotices();
     };
     if (loadButton) {
       loadButton.disabled = false;
@@ -62,11 +78,15 @@
         currentUser = data.session?.user || null;
         setDataButtonsEnabled(Boolean(currentUser));
         if (loadButton && !currentUser) loadButton.disabled = false;
+        showSession();
         setDataStatus(currentUser
           ? "로그인 완료 · 저장된 정보 불러오기 또는 내 정보 저장을 이용하세요."
           : "저장된 정보를 불러오려면 준회원 로그인이 필요합니다. ‘저장된 정보 불러오기’를 눌러주세요.");
         client.auth.onAuthStateChange((_event, session) => {
+          const before = currentUser?.id;
           currentUser = session?.user || null;
+          if (before === currentUser?.id) return;
+          setTimeout(showSession, 0);
           setDataButtonsEnabled(Boolean(currentUser));
           if (!currentUser && loadButton) loadButton.disabled = false;
           setDataStatus(currentUser
@@ -83,12 +103,106 @@
     return;
   }
 
+  function restoreDraft() {
+    try {
+      const draft = sessionStorage.getItem(DRAFT_KEY);
+      sessionStorage.removeItem(DRAFT_KEY);
+      if (draft) applyProfile(JSON.parse(draft));
+    } catch (_) {}
+  }
+
+  function isoDate(value) {
+    const text = String(value || "").trim().replace(/^(\d{4})(\d{2})(\d{2})$/, "$1-$2-$3");
+    return /^\d{4}-\d{2}-\d{2}$/.test(text) ? text : null;
+  }
+
+  function savedListError(error) {
+    if (/WATCHLIST_LIMIT/.test(error?.message || "")) return isEnglish ? "You can save up to 100 items. Remove some and try again." : "관심목록은 100건까지 저장할 수 있습니다. 쓰지 않는 항목을 지워 주세요.";
+    if (["42P01", "42703", "PGRST204", "PGRST205"].includes(error?.code)) return isEnglish ? "Saving to your watchlist is not available yet." : "관심목록 저장 기능을 준비하고 있습니다.";
+    return isEnglish ? "This could not be completed. Please try again shortly." : "처리하지 못했습니다. 잠시 후 다시 시도해 주세요.";
+  }
+
+  function noticeCard(item, onRemove) {
+    const card = document.createElement("article");
+    card.className = "watchlist-item";
+    const title = document.createElement("strong");
+    const link = document.createElement("a");
+    link.href = "./index.html?notice=" + encodeURIComponent(item.ref) + "#notices";
+    link.textContent = item.name;
+    title.append(link);
+    const place = document.createElement("span");
+    place.textContent = [item.region, item.address].filter(Boolean).join(" · ");
+    const period = document.createElement("span");
+    const today = new Date(Date.now() + 9 * 3600000).toISOString().slice(0, 10);
+    const state = !item.ends_on ? "" : item.ends_on < today ? (isEnglish ? "Closed" : "접수 마감") : item.starts_on && item.starts_on > today ? (isEnglish ? "Upcoming" : "접수 예정") : (isEnglish ? "Open" : "접수 중");
+    period.textContent = (isEnglish ? "Applications: " : "청약접수 ") + (item.starts_on || (isEnglish ? "see notice" : "공고문 확인 필요")) + (item.ends_on ? " ~ " + item.ends_on : "") + (state ? " · " + state : "");
+    const remove = document.createElement("button");
+    remove.type = "button";
+    remove.className = "watchlist-remove";
+    remove.textContent = isEnglish ? "Remove" : "삭제";
+    remove.addEventListener("click", onRemove);
+    card.append(title, place, period, remove);
+    return card;
+  }
+
+  // Main page only: saved notices under the profile storage bar.
+  async function loadSavedNotices() {
+    const box = byId("saved-notices");
+    const list = byId("saved-notice-list");
+    const user = currentUser?.id;
+    let text = "";
+    let rows = [];
+    if (client && user) {
+      try {
+        const { data, error } = await client.from("member_watchlist")
+          .select("id,name,region,address,ref,starts_on,ends_on")
+          .eq("item_type", "notice").order("created_at", { ascending: false });
+        if (error) throw error;
+        rows = data || [];
+        if (!rows.length) text = isEnglish ? "No saved notices yet. Open a notice and choose Save Notice." : "저장한 공고가 없습니다. 공고 상세에서 ‘관심 공고 저장’을 눌러 보세요.";
+      } catch (error) {
+        text = savedListError(error);
+      }
+    }
+    if (user !== currentUser?.id) return;
+    savedNotices = rows;
+    if (box && list) {
+      box.hidden = !user;
+      list.replaceChildren(...rows.map((item) => noticeCard(item, () => toggleNotice({ ref: item.ref }))));
+      byId("saved-notice-status").textContent = text;
+    }
+    document.dispatchEvent(new Event("krei:saved-notices"));
+  }
+
+  // Returns a message for the caller to show.
+  async function toggleNotice(notice) {
+    if (!client || !currentUser) return isEnglish ? "Please sign in first." : "먼저 로그인해 주세요.";
+    const saved = savedNotices.find((item) => item.ref === notice.ref);
+    try {
+      const table = client.from("member_watchlist");
+      const { error } = await (saved ? table.delete().eq("id", saved.id) : table.insert({
+        user_id: currentUser.id, item_type: "notice", ref: notice.ref,
+        name: String(notice.name || "").trim().slice(0, 100), region: String(notice.region || "").trim().slice(0, 100),
+        address: String(notice.address || "").trim().slice(0, 200) || null,
+        starts_on: isoDate(notice.start), ends_on: isoDate(notice.end)
+      }));
+      if (error && error.code !== "23505") throw error;
+      await loadSavedNotices();
+      return saved ? (isEnglish ? "Removed from saved notices." : "관심 공고에서 지웠습니다.") : (isEnglish ? "Saved. You can find it under My Saved Subscription Profile." : "관심 공고에 저장했습니다. ‘내 청약정보’와 회원 페이지에서 볼 수 있습니다.");
+    } catch (error) {
+      const text = savedListError(error);
+      if (byId("saved-notice-status")) byId("saved-notice-status").textContent = text;
+      return text;
+    }
+  }
+
   function setMessage(text, kind = "") {
     message.textContent = localize(text);
     message.className = "member-message" + (kind ? " " + kind : "");
   }
 
   function setDataStatus(text, kind = "") {
+    if (!dataStatus) return; // the member page has no profile form
     dataStatus.textContent = localize(text);
     dataStatus.dataset.kind = kind;
   }
@@ -184,6 +298,15 @@
       : "무료 준회원 계정입니다. 내 청약 조건과 가점·자금 정보를 저장하고 불러올 수 있습니다.";
   }
 
+  async function refreshPlanStatus() {
+    const count = byId("member-plan-count");
+    const note = byId("member-plan-note");
+    if (!count || !note) return;
+    const { data, error } = await client.from("home_planner_plans").select("title,updated_at").order("updated_at", { ascending: false });
+    count.textContent = error ? (isEnglish ? "Unavailable" : "확인 불가") : isEnglish ? String(data.length) : data.length + "건";
+    note.textContent = error ? savedListError(error).replace("관심목록 ", "") : data.length ? (isEnglish ? "Latest: " : "최근 저장: ") + data[0].title : (isEnglish ? "No saved plans yet." : "저장한 계획이 없습니다.");
+  }
+
   async function refreshProfileStatus() {
     const state = byId("member-profile-state");
     const updated = byId("member-profile-updated");
@@ -193,11 +316,11 @@
     state.textContent = isEnglish ? "Checking" : "확인 중";
     try {
       const { data, error } = await client.from("member_profiles")
-        .select("updated_at")
+        .select("profile_data,updated_at")
         .eq("user_id", currentUser.id)
         .maybeSingle();
       if (error) throw error;
-      if (!data) {
+      if (!data?.profile_data?.values) {
         state.textContent = isEnglish ? "Not saved yet" : "아직 저장 전";
         updated.textContent = isEnglish ? "Enter your details and save them on the profile page." : "청약정보 페이지에서 조건을 입력하고 저장해 주세요.";
         return;
@@ -600,13 +723,21 @@
     setWatchlistStatus(isEnglish ? "Loading your watchlist..." : "관심 목록을 불러오고 있습니다.");
     try {
       const { data, error } = await client.from("member_watchlist")
-        .select("id,item_type,name,region,address,memo,created_at")
+        .select("*")
         .eq("user_id", currentUser.id)
         .order("created_at", { ascending: false })
         .limit(100);
       if (error) throw error;
       const apartments = (data || []).filter(item => item.item_type === "apartment");
       const regions = (data || []).filter(item => item.item_type === "region");
+      const notices = (data || []).filter(item => item.item_type === "notice");
+      const noticeList = byId("watch-notice-list");
+      if (noticeList) {
+        const emptyNotice = document.createElement("p");
+        emptyNotice.className = "watchlist-empty";
+        emptyNotice.textContent = isEnglish ? "No saved notices yet." : "저장한 공고가 없습니다.";
+        noticeList.replaceChildren(...(notices.length ? notices.map(item => noticeCard(item, () => removeWatchlistItem(item.id))) : [emptyNotice]));
+      }
       const emptyApartment = document.createElement("p");
       emptyApartment.className = "watchlist-empty";
       emptyApartment.textContent = isEnglish ? "No saved apartments yet." : "저장한 아파트가 없습니다.";
@@ -622,10 +753,7 @@
       setWatchlistStatus(isEnglish ? "Your watchlist is up to date." : "관심 목록을 불러왔습니다.", "success");
     } catch (error) {
       console.error("KREI watchlist load failed:", error);
-      const text = /member_watchlist|relation .* does not exist/i.test(error.message || "")
-        ? (isEnglish ? "Watchlist database setup is required. Please run the SQL file in the repository's Supabase folder." : "관심 목록 데이터베이스 설정이 필요합니다. 저장소의 Supabase SQL 파일을 실행해 주세요.")
-        : (isEnglish ? "Could not load your watchlist. Check your account permissions and try again." : "관심 목록을 불러오지 못했습니다. 계정 권한을 확인해 주세요.");
-      setWatchlistStatus(text, "error");
+      setWatchlistStatus(savedListError(error), "error");
     }
   }
 
@@ -662,7 +790,7 @@
         ? (isEnglish ? "This item is already in your watchlist." : "이미 관심 목록에 등록된 항목입니다.")
         : error.message === "INVALID_WATCHLIST_REGION"
           ? (isEnglish ? "Choose an official city/district name from the region suggestions." : "지역은 자동완성 목록의 공식 시·군·구 명칭 중에서 선택해 주세요.")
-          : (isEnglish ? "Could not save this item. The watchlist database may not be configured yet." : "저장하지 못했습니다. 관심 목록 데이터베이스 설정을 확인해 주세요.");
+          : savedListError(error);
       setWatchlistStatus(statusText, "error");
       return false;
     }
@@ -748,6 +876,7 @@
       const regionList = byId("watch-region-list");
       if (apartmentList) apartmentList.replaceChildren();
       if (regionList) regionList.replaceChildren();
+      if (byId("watch-notice-list")) byId("watch-notice-list").replaceChildren();
       if (byId("watchlist-count")) byId("watchlist-count").textContent = "0";
       setWatchlistStatus(isEnglish ? "Sign in to view and manage your watchlist." : "로그인하면 관심 목록을 확인하고 관리할 수 있습니다.");
       setDataStatus("로그인하면 저장 기능을 사용할 수 있습니다.");
@@ -758,9 +887,8 @@
     byId("member-account-name").textContent = displayName + (isEnglish ? "" : "님");
     byId("member-account-email").textContent = currentUser.email || "";
     await refreshTier();
-    await refreshProfileStatus();
-    await loadWatchlist();
-    setMessage("로그인되었습니다. 내 청약정보 영역에서 저장 또는 불러오기를 이용하세요.", "success");
+    await Promise.all([refreshProfileStatus(), refreshPlanStatus(), loadWatchlist()]);
+    setMessage("로그인되었습니다. 청약 조건, 관심 공고, 내 집 마련 계획을 저장하고 불러올 수 있습니다.", "success");
     setDataStatus("로그인 완료 · 저장된 정보가 있으면 불러오기를 눌러 확인하세요.", "success");
   }
 
@@ -834,7 +962,7 @@
         .eq("user_id", currentUser.id)
         .maybeSingle();
       if (error) throw error;
-      if (!data?.profile_data) {
+      if (!data?.profile_data?.values) {
         setDataStatus("저장된 정보가 없습니다. 조건을 입력한 뒤 '내 정보 저장'을 눌러주세요.");
         return;
       }

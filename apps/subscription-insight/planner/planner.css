@@ -2,7 +2,7 @@
 .hp main{max-width:1080px;margin:0 auto;padding:0 24px 64px;display:block}
 .hp h1,.hp h2,.hp h3,.hp p{margin:0}.hp [hidden]{display:none!important}
 .hp-intro{display:grid;grid-template-columns:1.25fr 1fr;gap:56px;align-items:center;padding:72px 0 64px}
-.hp-name{font-family:"Playfair Display","Noto Serif KR",serif;font-weight:700;font-size:20px;color:var(--hp-gold-text)}
+.hp-name{font-family:"Noto Sans KR",sans-serif;font-weight:700;font-size:20px;color:var(--hp-gold-text)}
 .hp-intro h1{font-size:40px;line-height:1.35;font-weight:700;letter-spacing:-.02em;color:var(--navy);margin:14px 0 18px;word-break:keep-all}
 .hp-lead{font-size:17px;line-height:1.7;color:var(--hp-body)}
 .hp-actions{display:flex;flex-wrap:wrap;gap:10px;margin-top:30px}
@@ -11,7 +11,7 @@
 .hp-primary{background:var(--navy);color:#fff}.hp-primary:hover{background:#0c1c2e}.hp-secondary{background:#fff;color:var(--navy)}.hp-secondary:hover{background:var(--hp-soft)}
 .hp-flow{list-style:none;counter-reset:f;margin:0;padding:0;border-top:2px solid var(--navy)}
 .hp-flow li{counter-increment:f;display:grid;grid-template-columns:32px 1fr;padding:13px 0;border-bottom:1px solid var(--line)}
-.hp-flow li:before{content:counter(f);grid-row:1/3;font-family:"Playfair Display",serif;font-size:20px;color:var(--hp-gold-text)}
+.hp-flow li:before{content:counter(f);grid-row:1/3;font-family:"Noto Sans KR",sans-serif;font-size:20px;color:var(--hp-gold-text)}
 .hp-flow b{font-size:16px}.hp-flow span{font-size:14px;color:var(--hp-body)}
 .hp-work{padding-top:36px}
 .hp-progress ol{list-style:none;display:grid;grid-template-columns:repeat(5,1fr);margin:0;padding:0;gap:8px}
@@ -51,7 +51,7 @@
 @media(max-width:560px){.hp-grid{grid-template-columns:1fr}.hp-top{grid-template-columns:1fr}.hp-top>div{padding:20px 0}.hp-top>div+div{border-left:0;border-top:1px solid #cfd6db;padding-left:0}.hp-top strong{font-size:31px}.hp-row{grid-template-columns:76px 1fr 92px;gap:8px}.hp-nav button{flex:1}.hp th,.hp td{padding-right:8px}.hp-actions button{width:100%}}
 @media(prefers-reduced-motion:reduce){.hp-bar i{transition:none}}
 .hp-foot p{color:#5b6974!important;font-size:14px!important}
-.hp .header nav a{font-size:14px}.hp .header .pill{font-size:13px}
+
 .hp .hp-in input:not([type=checkbox]){padding-right:54px}
 .hp-top strong span{white-space:nowrap}
 .hp-tabs{display:flex;gap:4px;border-bottom:1px solid #cfd6db;margin:4px 0 28px;overflow-x:auto;scrollbar-width:none}.hp-tabs::-webkit-scrollbar{display:none}

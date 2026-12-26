@@ -2,7 +2,7 @@
 .hp main{max-width:1080px;margin:0 auto;padding:0 24px 64px;display:block}
 .hp h1,.hp h2,.hp h3,.hp p{margin:0}.hp [hidden]{display:none!important}
 .hp-intro{display:grid;grid-template-columns:1.25fr 1fr;gap:56px;align-items:center;padding:72px 0 64px}
-.hp-name{font-family:"Playfair Display",serif;font-weight:700;font-size:20px;color:var(--hp-gold-text)}
+.hp-name{font-family:"Playfair Display","Noto Serif KR",serif;font-weight:700;font-size:20px;color:var(--hp-gold-text)}
 .hp-intro h1{font-size:40px;line-height:1.35;font-weight:700;letter-spacing:-.02em;color:var(--navy);margin:14px 0 18px;word-break:keep-all}
 .hp-lead{font-size:17px;line-height:1.7;color:var(--hp-body)}
 .hp-actions{display:flex;flex-wrap:wrap;gap:10px;margin-top:30px}

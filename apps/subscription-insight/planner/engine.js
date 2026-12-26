@@ -45,6 +45,8 @@
       date, policy,
       get(id) { const r = find(id); used.set(id, r); return r.value; },
       peek(id) { return find(id); },
+      // 가격을 탐색하는 동안 스친 기준은 적용 기준으로 기록하지 않는다.
+      silent() { return { date, policy, get: (id) => find(id).value, peek: find }; },
       used() { return Array.from(used.values()); }
     };
   }
@@ -187,8 +189,8 @@
     const reliefAmount = first ? Math.min(relief.relief, gross) : 0;
     const e = rules.get("tax.education");
     const education = p * (tier && !first ? e.heavy : baseRate * e.shareOfRate / 100) / 100;
-    const rural = o.areaOver85 ? p * rules.get("tax.rural")[tier && !first ? tier : "base"] / 100 : 0;
-    const fee = rules.get("fee.broker").find((x) => x.below === null || p < x.below);
+    const rural = o.areaOver85 ? p * (tier && !first ? rules.get("tax.rural.heavy")[tier] : rules.get("tax.rural")) / 100 : 0;
+    const fee = rules.get(p < 20000 ? "fee.broker.low" : "fee.broker").find((x) => x.below === null || p < x.below);
     const broker = o.noBroker ? 0 : fee.max === null ? p * fee.rate / 100 : Math.min(fee.max, p * fee.rate / 100);
     const extra = amount(o.legal, "legal", "법무·등기 비용") + amount(o.moving, "moving", "이사 비용") + amount(o.repair, "repair", "수리·인테리어 비용") + amount(o.otherCost, "otherCost", "기타 비용");
     const tax = gross - reliefAmount + education + rural;
@@ -209,12 +211,13 @@
   }
   function solve(ctx, loanLimit) {
     const own = ctx.equity.available, step = 100;
+    const probe = Object.assign({}, ctx, { rules: ctx.rules.silent() });
     // 필요한 자기자본은 가격이 오를수록 커지므로 100만원 단위 이분 탐색으로 상한을 찾는다.
     let lo = 0, hi = Math.floor(MAX_AMOUNT / step);
-    if (plan(step, ctx, loanLimit).needEquity > own) return null;
+    if (plan(step, probe, loanLimit).needEquity > own) return null;
     while (lo < hi) {
       const mid = Math.ceil((lo + hi) / 2);
-      if (plan(mid * step, ctx, loanLimit).needEquity <= own) lo = mid; else hi = mid - 1;
+      if (plan(mid * step, probe, loanLimit).needEquity <= own) lo = mid; else hi = mid - 1;
     }
     return lo ? plan(lo * step, ctx, loanLimit) : null;
   }

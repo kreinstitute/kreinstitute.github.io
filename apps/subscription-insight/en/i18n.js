@@ -156,6 +156,8 @@
     "월 원리금 균등상환액":"Estimated Monthly Principal & Interest Payment",
     "대출 ":"Loan "," · 연 ":" · annual rate ","% · ":"% · ",
     "년 가정":"-year assumption","총 이자 추정":"Estimated Total Interest",
+    "대출 총상환액":"Total Loan Repayment","대출 원금 + 총 이자 추정":"Loan principal + estimated total interest",
+    "이자 포함 총금액":"Total Cost Including Interest","분양가 + 추가비용 + 총 이자 추정":"Presale price + additional costs + estimated total interest",
     "거치기간·중도금 이자·변동금리·수수료 제외":"Excludes any grace period, interim-payment interest, variable-rate changes and fees",
     "주의: 계약금·중도금·잔금은 분양가 기준 단순 배분이며 실제 납부 회차와 일정은 공고문을 따릅니다. 대출액은 사용자가 입력한 가정으로, 규제 한도나 대출 가능액을 산출한 값이 아닙니다. 취득세·등기비·이사비 등 기타 비용은 포함하지 않았습니다.":"Important: Initial, interim and final payments are simplified allocations based on the sale price. Actual payment instalments and dates are specified in the recruitment notice. The loan amount is an assumption entered by the user; it is not an estimate of regulatory lending limits or actual borrowing capacity. Acquisition tax, registration fees, moving expenses and other costs are excluded.",
     "가점 기준일, 생년월일, 본인 청약통장 최초 가입일을 입력하세요.":"Enter the score reference date, date of birth and original opening date of your subscription savings account.",

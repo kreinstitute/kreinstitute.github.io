@@ -66,19 +66,17 @@ async function status(req, res) {
   return json(res, 200, { authorized: true, email: admin.email });
 }
 
+function sameOrigin(req) {
+  try { return Boolean(req.headers.origin) && new URL(req.headers.origin).host === req.headers.host; }
+  catch { return false; }
+}
+
 async function dispatch(req, res) {
   if (req.method !== "POST") {
     res.setHeader("Allow", "POST");
     return json(res, 405, { error: "METHOD_NOT_ALLOWED" });
   }
-  try {
-    const origin = req.headers.origin;
-    if (!origin || new URL(origin).host !== req.headers.host) {
-      return json(res, 403, { error: "ORIGIN_NOT_ALLOWED" });
-    }
-  } catch {
-    return json(res, 403, { error: "ORIGIN_NOT_ALLOWED" });
-  }
+  if (!sameOrigin(req)) return json(res, 403, { error: "ORIGIN_NOT_ALLOWED" });
 
   const admin = await verifyAdmin(req, res, { requireGithubToken: true });
   if (!admin) return;
@@ -145,10 +143,120 @@ async function dispatch(req, res) {
   }
 }
 
+/* ── 내 집 마련 설계의 계산 기준 ──
+ * 기준은 고칠 때마다 새 행으로 쌓아 이력을 남긴다. 비밀키는 서버에서만 쓴다. */
+const POLICY_TABLE = "home_planner_policies";
+
+function policyStore() {
+  const url = String(process.env.SUPABASE_URL || "").trim().replace(/\/$/, "");
+  const secret = String(process.env.SUPABASE_SECRET_KEY || "").trim();
+  if (!/^https:\/\//i.test(url) || !secret) return null;
+  const headers = { apikey: secret, "Content-Type": "application/json" };
+  if (secret.startsWith("eyJ")) headers.Authorization = "Bearer " + secret;
+  return (query, init = {}) => fetch(url + "/rest/v1/" + POLICY_TABLE + query, {
+    ...init, headers: { ...headers, ...(init.headers || {}) }, signal: AbortSignal.timeout(10000)
+  });
+}
+
+const isDate = value => typeof value === "string" && /^\d{4}-\d{2}-\d{2}$/.test(value) && !Number.isNaN(Date.parse(value));
+const isText = (value, max) => typeof value === "string" && value.trim().length > 0 && value.length <= max;
+
+function policyProblem(policy) {
+  if (!policy || typeof policy !== "object" || policy.schema !== "krei.home-planner-policy.v1") return "schema";
+  if (!/^\d{4}-\d{2}-\d{2}(\.\d{1,3})?$/.test(policy.version || "")) return "version";
+  if (!Array.isArray(policy.metroPrefixes) || !policy.metroPrefixes.every(code => /^\d{2}$/.test(code))) return "metroPrefixes";
+  if (!Array.isArray(policy.rules) || policy.rules.length < 1 || policy.rules.length > 300) return "rules";
+  for (const rule of policy.rules) {
+    const where = String(rule?.id || "rule").slice(0, 40);
+    if (!/^[a-zA-Z0-9.]{3,40}$/.test(rule?.id || "")) return where + ": id";
+    if (!isText(rule.name, 100) || rule.value === undefined || rule.value === null) return where + ": value";
+    if (!["confirmed", "needs_check"].includes(rule.status)) return where + ": status";
+    if (!isDate(rule.effectiveFrom) || (rule.effectiveTo && (!isDate(rule.effectiveTo) || rule.effectiveTo < rule.effectiveFrom))) return where + ": period";
+    if (!isText(rule.sourceName, 200) || !/^https:\/\/\S+$/.test(rule.sourceUrl || "") || !isDate(rule.checkedAt)) return where + ": source";
+  }
+  return null;
+}
+
+// 계산 화면이 읽는 최신 기준. 회원 자료는 들어 있지 않다. 저장된 기준이 없으면 사이트의 policy.json을 쓴다.
+async function plannerPolicy(req, res) {
+  if (req.method === "POST") return savePlannerPolicy(req, res);
+  if (req.method !== "GET") {
+    res.setHeader("Allow", "GET, POST");
+    return json(res, 405, { error: "METHOD_NOT_ALLOWED" });
+  }
+  const store = policyStore();
+  if (!store) return json(res, 200, { policy: null });
+  try {
+    const response = await store("?select=policy&order=id.desc&limit=1");
+    if (!response.ok) {
+      const detail = await response.json().catch(() => ({}));
+      const missing = response.status === 404 || detail.code === "PGRST205" || detail.code === "42P01";
+      return json(res, missing ? 200 : 502, missing ? { policy: null } : { error: "POLICY_READ_FAILED" });
+    }
+    const rows = await response.json();
+    res.setHeader("Cache-Control", "public, max-age=0, s-maxage=60");
+    return json(res, 200, { policy: rows[0]?.policy || null });
+  } catch (error) {
+    console.error("KREI planner policy read failed:", error?.message || "unknown error");
+    return json(res, 502, { error: "POLICY_READ_FAILED" });
+  }
+}
+
+async function savePlannerPolicy(req, res) {
+  if (!sameOrigin(req)) return json(res, 403, { error: "ORIGIN_NOT_ALLOWED" });
+  const admin = await verifyAdmin(req, res);
+  if (!admin) return;
+  const store = policyStore();
+  if (!store) return json(res, 503, { error: "POLICY_STORE_NOT_CONFIGURED" });
+  const { policy, note, baseVersion } = req.body || {};
+  const problem = policyProblem(policy);
+  if (problem) return json(res, 400, { error: "INVALID_POLICY", detail: problem });
+  if (!isText(note, 500)) return json(res, 400, { error: "NOTE_REQUIRED" });
+  if (JSON.stringify(policy).length > 200000) return json(res, 400, { error: "POLICY_TOO_LARGE" });
+  try {
+    const latest = await store("?select=version&order=id.desc&limit=1");
+    if (!latest.ok) return json(res, 503, { error: "POLICY_TABLE_MISSING" });
+    const current = (await latest.json())[0]?.version;
+    // 다른 창에서 먼저 저장한 기준을 모르고 덮어쓰지 않게 한다.
+    if (current && current !== baseVersion && current > String(baseVersion || "")) return json(res, 409, { error: "POLICY_CHANGED", version: current });
+    const saved = await store("", { method: "POST", headers: { Prefer: "return=minimal" }, body: JSON.stringify({ version: policy.version, policy, note: note.trim() }) });
+    if (saved.status === 409) return json(res, 409, { error: "POLICY_CHANGED" });
+    if (!saved.ok) {
+      console.error("KREI planner policy save failed:", saved.status);
+      return json(res, 502, { error: "POLICY_SAVE_FAILED" });
+    }
+    return json(res, 200, { saved: true, version: policy.version });
+  } catch (error) {
+    console.error("KREI planner policy save failed:", error?.message || "unknown error");
+    return json(res, 502, { error: "POLICY_SAVE_FAILED" });
+  }
+}
+
+async function plannerPolicyHistory(req, res) {
+  if (req.method !== "GET") {
+    res.setHeader("Allow", "GET");
+    return json(res, 405, { error: "METHOD_NOT_ALLOWED" });
+  }
+  const admin = await verifyAdmin(req, res);
+  if (!admin) return;
+  const store = policyStore();
+  if (!store) return json(res, 503, { error: "POLICY_STORE_NOT_CONFIGURED" });
+  try {
+    const response = await store("?select=version,note,created_at&order=id.desc&limit=50");
+    if (!response.ok) return json(res, 503, { error: "POLICY_TABLE_MISSING" });
+    return json(res, 200, { history: await response.json() });
+  } catch (error) {
+    console.error("KREI planner policy history failed:", error?.message || "unknown error");
+    return json(res, 502, { error: "POLICY_READ_FAILED" });
+  }
+}
+
 export default async function handler(req, res) {
   setHeaders(res);
   const action = getAction(req);
   if (action === "status") return status(req, res);
   if (action === "dispatch") return dispatch(req, res);
+  if (action === "planner-policy") return plannerPolicy(req, res);
+  if (action === "planner-policy-history") return plannerPolicyHistory(req, res);
   return json(res, 404, { error: "NOT_FOUND" });
 }

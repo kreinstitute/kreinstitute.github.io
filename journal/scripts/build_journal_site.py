@@ -16,12 +16,12 @@ ROOT = Path(__file__).resolve().parents[2]
 SITE = "https://kreinstitute.github.io"
 STATUSES = {"DRAFT", "REVIEW", "PUBLISHED", "ARCHIVED"}
 SECTIONS = [
-    ("national", "01", "National Market Review", "전국 아파트 매매 동향", "매매가격과 거래량, 전월세, 공급과 금융 여건을 공식 통계로 읽습니다."),
-    ("regional", "02", "Regional Focus", "이달의 지역분석", "한두 지역을 골라 가격과 거래, 공급과 인구를 깊이 살펴봅니다."),
-    ("news", "03", "Real Estate News", "이달의 주요 부동산 뉴스", "원문과 보도일을 확인한 뉴스에 연구회의 해설을 덧붙입니다."),
-    ("policy", "04", "Policy & Regulation", "달라지는 부동산 정책과 제도", "발표일과 시행일, 확정과 검토를 구분해 정리합니다."),
-    ("history", "05", "Real Estate & History", "부동산과 역사", "도시와 집, 땅의 제도가 지금의 모습이 된 과정을 돌아봅니다."),
-    ("life", "06", "KREI Life & Insight", "생활과 관점", "집을 구하고 살아가는 데 도움이 되는 짧은 글을 모았습니다."),
+    ("national", "01", "National Market Review", "전국 아파트 매매 동향", "매매가격과 거래량, 임대차, 공급 및 금융 여건을 공식 통계에 근거해 분석한다."),
+    ("regional", "02", "Regional Focus", "이달의 지역분석", "주요 지역을 선정하여 가격·거래·공급·인구 구조를 심층 분석한다."),
+    ("news", "03", "Real Estate News", "이달의 주요 부동산 뉴스", "원문과 보도일이 확인된 주요 현안을 선별하고 연구회의 논평을 더한다."),
+    ("policy", "04", "Policy & Regulation", "달라지는 부동산 정책과 제도", "정책의 발표일과 시행일, 확정 여부를 구분하여 제도 변화의 영향을 검토한다."),
+    ("history", "05", "Real Estate & History", "부동산과 역사", "도시와 주거, 토지제도의 형성 과정을 역사적 관점에서 고찰한다."),
+    ("life", "06", "KREI Life & Insight", "생활과 관점", "주거와 자산에 관한 실용적 논점과 단상을 수록한다."),
 ]
 SECTION = {s[0]: s for s in SECTIONS}
 SECTION["publisher"] = ("publisher", "", "Publisher's Note", "발행인의 글", "")
@@ -287,7 +287,7 @@ def og_image(issue):
 def review_note(issue):
     if issue["status"] != "REVIEW":
         return ""
-    return ('<p class="mz-review"><strong>편집 검토본</strong> 운영진의 최종 승인 전 원고입니다. 인용하거나 투자 판단의 근거로 쓰지 마십시오. '
+    return ('<p class="mz-review"><strong>편집 검토본</strong> 운영진의 최종 승인을 거치지 않은 원고로, 인용 및 투자 판단의 근거로 활용할 수 없다. '
             f'<span>자료 기준일 {issue["as_of"].replace("-", ".")}</span></p>')
 
 
@@ -318,7 +318,7 @@ def article_page(issue, position):
     comment = f'<aside class="mz-comment"><h2>KREI COMMENT</h2><p>{inline(a["news"]["comment"])}</p></aside>' if a.get("news") else ""
     sources = f'<section class="mz-refs"><h2>참고자료 및 출처</h2><ol>{source_items(issue, a["sources"])}</ol></section>' if a["sources"] else ""
     links = []
-    for step, label in ((-1, "이전 글"), (1, "다음 글")):
+    for step, label in ((-1, "이전 논고"), (1, "다음 논고")):
         if 0 <= position + step < len(issue["articles"]):
             o = issue["articles"][position + step]
             links.append(f'<a class="{"prev" if step < 0 else "next"}" href="{article_url(issue, o)}"><small>{label}</small>{E_(o["title"])}</a>')
@@ -329,15 +329,15 @@ def article_page(issue, position):
 <h1>{E_(a["title"])}</h1>
 <p class="mz-dek">{E_(a["dek"])}</p>
 <p class="mz-standfirst">{E_(a["summary"])}</p>
-<dl class="mz-meta"><div><dt>글</dt><dd>한국부동산투자연구회 편집부</dd></div><div><dt>자료 기준일</dt><dd>{issue["as_of"].replace("-", ".")}</dd></div>{regions}</dl>
+<dl class="mz-meta"><div><dt>집필</dt><dd>한국부동산투자연구회 편집부</dd></div><div><dt>자료 기준일</dt><dd>{issue["as_of"].replace("-", ".")}</dd></div>{regions}</dl>
 {review_note(issue)}</header>
 <div class="mz-prose">
 {extra}
 {render_body(issue, a["body"])}
 {comment}</div>
 {sources}
-<nav class="mz-pager" aria-label="이 호의 다른 글">{"".join(links)}</nav>
-<p class="mz-disclaimer">일반적인 시장 정보와 통계 해설이며 특정 부동산이나 금융상품의 거래를 권유하지 않습니다. <a href="{issue_url(issue)}#disclaimer">면책 및 편집 안내</a></p>
+<nav class="mz-pager" aria-label="본 호의 다른 논고">{"".join(links)}</nav>
+<p class="mz-disclaimer">본고는 일반적인 시장 정보와 통계 해설을 제공하며, 특정 부동산 또는 금융상품의 거래를 권유하지 않는다. <a href="{issue_url(issue)}#disclaimer">면책 및 편집 안내</a></p>
 </main>'''
     robots = '<meta name="robots" content="noindex">\n' if issue["status"] == "REVIEW" else ""
     return page("ko", f'{a["title"]} | KREI JOURNAL {month_label(issue)}', a["summary"], article_url(issue, a), body, image=og_image(issue), robots=robots)
@@ -355,7 +355,7 @@ def toc(issue):
         if not items and not num:
             continue
         rows = "".join(f'<li><a href="{article_url(issue, a)}"><strong>{E_(a["title"])}</strong><span>{E_(a["summary"])}</span></a></li>' for a in items)
-        rows = f"<ul>{rows}</ul>" if rows else f'<p class="mz-pending">{E_(about)} 이 호의 원고는 준비 중입니다.</p>'
+        rows = f"<ul>{rows}</ul>" if rows else f'<p class="mz-pending">{E_(about)} 해당 원고는 편집 중이다.</p>'
         out.append(f'<section id="{key}"><h2>{f"<b>{num}</b>" if num else ""}<span lang="en">{E_(en)}</span><small>{E_(ko)}</small></h2>{rows}</section>')
     return "".join(out)
 
@@ -363,8 +363,8 @@ def toc(issue):
 def buttons(issue, lang="ko", read=True):
     base = issue_url(issue)
     ko = lang == "ko"
-    first = f'<a class="mz-button" href="{base}">{"이번 호 읽기" if ko else "Read the issue"}</a>' if read else ""
-    return (f'<p class="mz-actions">{first}<a class="mz-button{" ghost" if read else ""}" href="{base}{issue["pdf"]}" target="_blank" rel="noopener">{"PDF 보기" if ko else "Open PDF"}</a>'
+    first = f'<a class="mz-button" href="{base}">{"본문 열람" if ko else "Read the issue"}</a>' if read else ""
+    return (f'<p class="mz-actions">{first}<a class="mz-button{" ghost" if read else ""}" href="{base}{issue["pdf"]}" target="_blank" rel="noopener">{"PDF 열람" if ko else "Open PDF"}</a>'
             f'<a class="mz-button ghost" href="{base}{issue["pdf"]}" download>{"PDF 내려받기" if ko else "Download PDF"}</a></p>')
 
 
@@ -382,10 +382,10 @@ def issue_page(issue):
 {review_note(issue)}</div></header>
 {figures(issue)}
 <div class="mz-issue-body"><div class="mz-toc" id="contents">{toc(issue)}</div>
-<aside class="mz-side"><h2>이 호를 읽기 전에</h2>{paragraphs}
+<aside class="mz-side"><h2>일러두기</h2>{paragraphs}
 <h2>자료</h2><ul><li><a href="{base}{issue["metrics"]}">분석 지표 데이터(JSON)</a></li><li><a href="{base}{issue["sources"]}">출처와 방법론(JSON)</a></li></ul>
-<p>PDF는 개편 전 구성으로 만든 판입니다. 글의 순서가 웹과 다릅니다.</p></aside></div>
-<details class="mz-pdf"><summary>이 페이지에서 PDF 미리보기</summary><object data="{pdf}#view=FitH" type="application/pdf" aria-label="KREI JOURNAL {E_(issue["edition"])} PDF"><p>이 기기에서는 미리보기를 지원하지 않습니다. <a href="{pdf}">PDF 열기</a></p></object></details>
+<p>PDF는 개편 이전의 판본으로, 구성과 문안이 웹 게재본과 다르다.</p></aside></div>
+<details class="mz-pdf"><summary>PDF 미리보기</summary><object data="{pdf}#view=FitH" type="application/pdf" aria-label="KREI JOURNAL {E_(issue["edition"])} PDF"><p>이 기기에서는 미리보기가 지원되지 않는다. <a href="{pdf}">PDF 열기</a></p></object></details>
 <section class="mz-refs" id="sources"><h2>참고자료 및 출처</h2><ol>{source_items(issue, range(1, len(issue["source_list"]) + 1))}</ol></section>
 <section class="mz-refs" id="disclaimer"><h2>면책 및 편집 안내</h2>{render_body(issue, issue["disclaimer"])}</section>
 </main>'''
@@ -393,17 +393,17 @@ def issue_page(issue):
 
 
 TEXT = {
-    "ko": dict(title="KREI JOURNAL | 한국부동산투자연구회", desc="한국부동산투자연구회가 발간하는 월간 부동산 연구·교양 매거진. 시장 분석, 정책 해설, 부동산과 역사를 다룹니다.",
-               slogan="부동산 시장을 읽고, 자산의 방향을 생각하다.", left="월간 · 매월 10일 발간 예정", right="무료 공개", latest="최신호", cover="커버스토리", pending="이 호의 원고는 준비 중입니다.",
-               archive="지난 호와 글 찾기", archive_lead="발행 연월, 섹션, 지역, 키워드로 모든 호의 글을 찾을 수 있습니다.", year="연도", month="월", section="섹션", region="지역", keyword="키워드", all="전체", reset="조건 지우기",
-               issue="호", web="웹으로 읽기", pdf="PDF", about="시장 정보를 넘어, 의사결정에 도움이 되는 연구", more="이 호의 전체 차례",
-               about_body=["KREI JOURNAL은 전국 주택시장과 정책의 변화를 데이터로 살피고, 부동산과 도시의 역사까지 함께 읽는 월간 간행물입니다.", "일반 독자도 이해할 수 있게 설명하며, 모든 자료에 기준 시점과 출처를 밝힙니다."],
-               rules=[("공식 출처 우선", "정부와 공공기관 등 신뢰할 수 있는 1차 자료를 먼저 확인합니다."), ("기준 시점 명시", "통계의 기준일과 발표일, 잠정과 확정을 구분합니다."), ("사람의 최종 검수", "AI는 조사와 초안 작성을 보조하며, 운영진이 검수합니다.")]),
+    "ko": dict(title="KREI JOURNAL | 한국부동산투자연구회", desc="한국부동산투자연구회가 발간하는 월간 부동산 연구 저널. 주택시장 분석과 정책 해설, 부동산의 역사를 다룬다.",
+               slogan="부동산 시장을 읽고, 자산의 방향을 생각하다.", left="월간 · 매월 10일 발간 예정", right="무료 공개", latest="최신호", cover="커버스토리", pending="해당 원고는 편집 중이다.",
+               archive="발행호 및 논고 검색", archive_lead="발행 연월, 섹션, 지역, 핵심어를 기준으로 전체 발행호의 논고를 검색할 수 있다.", year="연도", month="월", section="섹션", region="지역", keyword="핵심어", all="전체", reset="초기화",
+               issue="호", web="본문 열람", pdf="PDF", about="근거에 기반한 부동산 시장 연구", more="전체 목차",
+               about_body=["KREI JOURNAL은 전국 주택시장과 정책의 변화를 실증 자료에 근거해 분석하고, 부동산과 도시의 역사를 함께 고찰하는 월간 연구 간행물이다.", "전문적 분석을 명료하게 전달하는 것을 지향하며, 모든 자료에 기준 시점과 출처를 명시한다."],
+               rules=[("공식 출처 우선", "정부와 공공기관이 공표한 1차 자료를 우선적으로 활용한다."), ("기준 시점 명시", "통계의 기준일과 공표일, 잠정치와 확정치를 구분하여 표기한다."), ("편집진의 최종 검수", "AI는 조사와 초안 작성을 보조하며, 최종 검수는 운영진이 담당한다.")]),
     "en": dict(title="KREI JOURNAL | Korea Real Estate Investment Research Institute", desc="KREI JOURNAL is the monthly real estate review of the Korea Real Estate Investment Research Institute.",
-               slogan="Read the property market. Consider where assets are heading.", left="Monthly · Planned for the 10th", right="Free to read", latest="Latest issue", cover="Cover story", pending="In preparation for this issue.",
+               slogan="Reading the property market, considering the direction of assets.", left="Monthly · Planned for the 10th", right="Free to read", latest="Latest issue", cover="Cover story", pending="In preparation for this issue.",
                archive="Find past issues and articles", archive_lead="Search every issue by date, section, region or keyword. Articles are published in Korean.", year="Year", month="Month", section="Section", region="Region", keyword="Keyword", all="All", reset="Clear",
-               issue="Issue", web="Read online", pdf="PDF", about="Research that supports better decisions", more="Full contents of this issue",
-               about_body=["KREI JOURNAL is a monthly publication that follows Korea's housing market and policy through data, and reads the history of property and cities alongside them.", "We write for general readers, and state the reference date and source of every figure."],
+               issue="Issue", web="Read online", pdf="PDF", about="Evidence-based research on the housing market", more="Full contents of this issue",
+               about_body=["KREI JOURNAL is a monthly research publication that examines Korea's housing market and policy on the basis of evidence, alongside the history of property and cities.", "It aims for clarity as well as rigour, and states the reference date and source of its data."],
                rules=[("Official sources first", "We start from primary sources such as government and public institutions."), ("Clear reference dates", "We separate reference dates from publication dates, and provisional from confirmed figures."), ("Human editorial review", "AI may support research and drafting. The editorial team reviews the content.")]),
 }
 ABOUT_EN = {"national": "Prices, transactions, leases, supply and credit, read through official statistics.", "regional": "One or two regions a month: prices, transactions, supply and population.",

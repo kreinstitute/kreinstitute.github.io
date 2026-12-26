@@ -68,8 +68,10 @@ journal/issues/YYYY-MM/
   issue.json      # 웹 게재본의 원본. 수정 후 journal/scripts/build_journal_site.py 실행
   index.html      # 자동 생성
   <논고>.html     # 자동 생성
-  article.md      # 개편 이전 PDF의 원고
+  article.md      # 개편 이전 PDF의 원고(보관용, 현재 PDF에는 쓰지 않음)
   sources.json
   data/metrics.json
   KREI-JOURNAL-YYYY-MM.pdf
 ```
+
+PDF는 `build_journal_site.py --print YYYY-MM=파일.html`로 만든 인쇄용 문서를 크롬에서 PDF로 저장해 만든다. 원고를 고치면 웹 페이지와 PDF를 함께 다시 만든다.

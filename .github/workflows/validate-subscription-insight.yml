@@ -5,12 +5,14 @@ on:
     paths:
       - "apps/subscription-insight/**"
       - "tests/home-planner/**"
+      - "navigation.js"
       - ".github/workflows/validate-subscription-insight.yml"
   push:
     branches: [main]
     paths:
       - "apps/subscription-insight/**"
       - "tests/home-planner/**"
+      - "navigation.js"
       - ".github/workflows/validate-subscription-insight.yml"
 
 permissions:
@@ -34,10 +36,12 @@ jobs:
           for file in apps/subscription-insight/app.js apps/subscription-insight/report.js apps/subscription-insight/en/i18n.js; do
             node --check "$file"
           done
-      - name: Test HOME PLANNER calculation engine
+      - name: Test home planner engine and site menu
         run: |
           node --check apps/subscription-insight/planner/planner.js
           node tests/home-planner/planner-engine.test.js
+          node --check apps/subscription-insight/site-menu.js
+          node tests/home-planner/site-menu.test.js
       - name: Check API module syntax
         run: node --input-type=module --check < apps/subscription-insight/api/market-insight.js
       - name: Check admin and archive API syntax

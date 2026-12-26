@@ -22,3 +22,6 @@
 .pr .mz-comment{margin-top:5mm;padding:4mm 5mm;break-inside:avoid}.mz.pr main .mz-comment h2{font-size:10.5pt;margin:0 0 1mm}
 .mz.pr main .pr-refs{font-size:8.3pt;color:#5b6872;border-top:1px solid #dfe3e6;margin-top:4mm;padding-top:2mm;break-before:avoid}
 .pr .mz-refs{max-width:none;font-size:8.8pt;margin:0;border:0;padding:0}.pr .mz-refs li{break-inside:avoid;margin-bottom:1.6mm}
+
+/* 긴 표는 행 단위로 다음 쪽에 이어지고, 머리글을 되풀이한다 */
+.pr article .mz-table:has(tbody tr:nth-child(9)){break-inside:auto}.pr article .mz-table tr{break-inside:avoid}

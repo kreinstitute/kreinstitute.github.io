@@ -90,6 +90,19 @@ def recover_failed_districts(results,key,month,output_dir,num_rows):
             x=results[i]; results[i]=attempt_district(key,x["lawd_cd"],x["region_name"],month,output_dir,num_rows)
             print(f"Recovery {x['lawd_cd']} ({x['region_name']}): {results[i]['status']}",flush=True)
 
+def check_connection(key,code,name,month,output_dir,num_rows):
+    """Collect the first district before the rest, so an unreachable API ends the run early.
+
+    A district that stays unreachable through every pause would fail the month anyway.
+    """
+    result=attempt_district(key,code,name,month,output_dir,num_rows)
+    for number,delay in enumerate(RECOVERY_DELAYS,1):
+        if result["status"]!="failed" or not result["transient"]: break
+        print(f"Connection check {number}/{len(RECOVERY_DELAYS)}: {code} ({name}) is unreachable; trying again in {delay}s.",flush=True)
+        time.sleep(delay)
+        result=attempt_district(key,code,name,month,output_dir,num_rows)
+    return result
+
 def main():
     p=argparse.ArgumentParser(description=__doc__); p.add_argument("--month",required=True); p.add_argument("--codes",type=Path,required=True); p.add_argument("--output-dir",type=Path,required=True); p.add_argument("--num-rows",type=int,default=1000); p.add_argument("--workers",type=int,default=6,help="Concurrent district requests (1-12)"); a=p.parse_args()
     if len(a.month)!=6 or not a.month.isdigit() or not 1<=int(a.month[4:])<=12: raise SystemExit("ERROR: --month must be a valid YYYYMM")
@@ -99,14 +112,21 @@ def main():
     if not key: raise SystemExit("ERROR: set MOLIT_SERVICE_KEY as a GitHub Actions secret/environment variable")
     try: districts=read_codes(a.codes)
     except (OSError,ValueError) as exc: raise SystemExit(f"ERROR: {exc}") from exc
-    outdir=a.output_dir/a.month; outdir.mkdir(parents=True,exist_ok=True); results=[]
+    outdir=a.output_dir/a.month; outdir.mkdir(parents=True,exist_ok=True)
+    first=check_connection(key,*districts[0],a.month,outdir,a.num_rows); results=[first]
+    unreachable=first["status"]=="failed" and first["transient"]
+    if unreachable: print("The API is unreachable from this runner; the remaining districts are not requested. Re-run the job to get a new runner.",file=sys.stderr,flush=True)
     with ThreadPoolExecutor(max_workers=a.workers) as executor:
-        futures=[executor.submit(attempt_district,key,code,name,a.month,outdir,a.num_rows) for code,name in districts]
-        for idx,future in enumerate(as_completed(futures),1):
+        futures=[executor.submit(attempt_district,key,code,name,a.month,outdir,a.num_rows) for code,name in ([] if unreachable else districts[1:])]
+        for idx,future in enumerate(as_completed(futures),2):
             results.append(future.result())
             if idx%25==0 or idx==len(districts):
                 print(f"Processed {idx}/{len(districts)}; with data {sum(x['status']=='collected' for x in results)}; no data {sum(x['status']=='no_data' for x in results)}; failed {sum(x['status']=='failed' for x in results)}.",flush=True)
-    recover_failed_districts(results,key,a.month,outdir,a.num_rows)
+            if sum(x["status"]=="failed" and x["transient"] for x in results)>MAX_RECOVERY_DISTRICTS:
+                print(f"Stopped after {idx}/{len(districts)} districts: too many temporary failures to recover.",file=sys.stderr,flush=True)
+                for pending in futures: pending.cancel()
+                break
+    if not unreachable: recover_failed_districts(results,key,a.month,outdir,a.num_rows)
     results.sort(key=lambda x:x["lawd_cd"]); records=[r for x in results for r in x["records"]]
     failures=[f"{x['lawd_cd']} ({x['region_name']}): {x.get('error','unknown error')}" for x in results if x["status"]=="failed"]
     manifest={"month":a.month,"district_count":len(districts),"workers":a.workers,"districts":[{k:v for k,v in x.items() if k not in ("records","transient")} for x in results],"records":records,"failures":failures}

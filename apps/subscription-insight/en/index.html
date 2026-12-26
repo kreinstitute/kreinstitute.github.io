@@ -55,6 +55,9 @@
     <label>Applicant Nationality / Status<select id="s-nationality"><option value="" selected>Select nationality</option><option value="kr">Korean national</option><option value="foreign">Foreign national</option></select></label>
     <label>Current Residential Area (For Notice Comparison)<select id="s-region"><option value="">Select</option><option value="서울">Seoul</option><option value="경기">Gyeonggi-do</option><option value="인천">Incheon</option><option value="부산">Busan</option><option value="대구">Daegu</option><option value="광주">Gwangju</option><option value="대전">Daejeon</option><option value="울산">Ulsan</option><option value="세종">Sejong</option><option value="강원">Gangwon State</option><option value="충북">North Chungcheong</option><option value="충남">South Chungcheong</option><option value="전북">North Jeolla</option><option value="전남">South Jeolla</option><option value="경북">North Gyeongsang</option><option value="경남">South Gyeongsang</option><option value="제주">Jeju</option></select></label>
     <label>Years of Residence in This Area<input id="s-residence-years" type="number" min="0" max="100" value="0"></label>
+    <label>Registered Head of Household<select id="s-head"><option value="unknown">Needs verification</option><option value="yes">Yes</option><option value="no">No, household member</option></select></label>
+    <label>Subscription Account Deposit (KRW 10,000 units)<input id="s-deposit" type="number" min="0" placeholder="e.g. 300"></label>
+    <label>Any Household Member Won a Subscription in the Past 5 Years<select id="s-won"><option value="unknown">Needs verification</option><option value="no">No</option><option value="yes">Yes</option></select></label>
    </div>
    <button class="button" id="score-calc" type="button">Calculate Score & Compare with Notice</button>
    <div id="score-results" class="score-results" aria-live="polite"><p>Enter your information to view the estimated points by category and the calculation basis.</p></div>

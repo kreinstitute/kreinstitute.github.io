@@ -487,3 +487,4 @@
 .krei-roi-note{padding:7px;background:#f2f4f1;color:#435b4d}
 .krei-roi-footnote{color:#87929a}
 @media(max-width:640px){.krei-roi-inputs{gap:6px}.krei-roi-inputs input,.krei-roi-inputs select{font-size:8px}.krei-roi-results strong{font-size:9px}}
+html[lang=ko] .eyebrow{font-size:13px;letter-spacing:.02em}html[lang=ko] .brand small{font:11px/1.4 "Noto Sans KR",sans-serif;letter-spacing:0}html[lang=ko] .hero-note,html[lang=ko] .hero-index{font-family:"Noto Sans KR",sans-serif;letter-spacing:.02em}

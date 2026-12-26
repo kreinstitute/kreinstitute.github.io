@@ -311,7 +311,7 @@
 
      const officialUrl="https://www.applyhome.co.kr/ai/aia/selectAPTLttotPblancDetail.do?"+new URLSearchParams({houseManageNo,pblancNo}).toString();
      const top=document.createElement("div");top.className="detail-top";
-     const eyebrow=document.createElement("p");eyebrow.className="eyebrow";eyebrow.textContent="KREI · SUBSCRIPTION NOTICE ANALYSIS";
+     const eyebrow=document.createElement("p");eyebrow.className="eyebrow";eyebrow.textContent="KREI · 입주자모집공고 분석";
      const title=document.createElement("h2");title.textContent=value(d,"HOUSE_NM");
      const sub=document.createElement("p");sub.textContent=value(d,"HSSPLY_ADRES")+" · 모집공고일 "+formatDate(d.RCRIT_PBLANC_DE);
      const close=document.createElement("button");close.className="button secondary";close.textContent="목록으로 돌아가기";close.onclick=()=>{detailHost.hidden=true;analysisDetail.hidden=true};

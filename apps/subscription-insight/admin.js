@@ -14,7 +14,7 @@ async function verify(token){
 function showAdmin(ok,email=""){
  loginPanel.classList.toggle("admin-hidden",ok);dashboard.classList.toggle("admin-hidden",!ok);
  $("admin-email-label").textContent=email;
- if(ok&&!policyLoaded&&window.KREI_POLICY_ADMIN){policyLoaded=true;window.KREI_POLICY_ADMIN.load();}
+ if(ok&&!policyLoaded&&window.KREI_POLICY_ADMIN){policyLoaded=true;window.KREI_POLICY_ADMIN.load();window.KREI_JOURNAL_ADMIN?.load();}
 }
 async function init(){
  try{
@@ -31,7 +31,6 @@ async function init(){
 $("admin-login-form").addEventListener("submit",async e=>{
  e.preventDefault();if(!supabase)return;
  const email=$("admin-email").value.trim().toLowerCase();
- if(email!=="loveducks1@gmail.com"){say(loginMessage,"허용되지 않은 관리자 이메일입니다.","error");return;}
  say(loginMessage,"로그인 링크를 발송하고 있습니다.");
  try{const {error}=await supabase.auth.signInWithOtp({email,options:{shouldCreateUser:false,emailRedirectTo:location.origin+"/admin.html"}});if(error)throw error;say(loginMessage,"로그인 링크를 발송했어. 이메일을 확인하고 링크를 열어줘.","success");}
  catch(err){say(loginMessage,"로그인 링크 발송 실패: "+(err.message||"인증 설정을 확인해 주세요."),"error")}

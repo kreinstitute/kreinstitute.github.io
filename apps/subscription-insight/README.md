@@ -281,7 +281,7 @@ where user_id = '회원의-auth-user-uuid';
 
 Vercel Production 환경변수에 다음 값을 등록해야 합니다.
 
-- `KREI_ADMIN_EMAIL`: 허용할 관리자 이메일. 현재 지정 주소는 `loveducks1@gmail.com`입니다.
+- `KREI_ADMIN_EMAIL`: 허용할 관리자 이메일. 주소는 저장소에 적지 않습니다.
 - `KREI_GITHUB_ACTIONS_TOKEN`: GitHub fine-grained personal access token. 대상 저장소 `kreinstitute/kreinstitute.github.io`에 한정하고 Actions: Read and write 권한을 부여합니다. 토큰은 브라우저나 GitHub 저장소 코드에 절대 넣지 않습니다.
 - 기존 `SUPABASE_URL`, `SUPABASE_ANON_KEY`: 관리자 이메일 매직링크 인증과 서버 측 토큰 검증에 사용합니다.
 
@@ -309,3 +309,16 @@ Supabase Authentication에서 이메일 로그인을 활성화하고 Redirect UR
 매매·전월세 과거 적재 workflow는 최대 252개월(21년) 범위를 입력받고, 실제 실행은 3개월씩 나눠 순차 처리합니다. 각 구간이 완전히 수집·검증·아카이브된 뒤에만 다음 3개월 workflow를 자동 예약합니다. 하나의 구간에서 실패하면 후속 구간을 예약하지 않으므로 실패 월을 확인하고 다시 실행해야 합니다. 시작월은 2006년 1월로 제한하고 미완료인 현재 계약월은 허용하지 않으며, 가장 최근 완료월까지만 수집합니다. 현재 공식 시군구 코드 목록을 기준으로 수집하므로 행정구역 통폐합·코드 변경 이전의 역사적 관할구역 누락 가능성은 별도 검증이 필요합니다. 전 기간이 자동으로 완전 수집되었다고 간주하지 않습니다.
 
 Git 저장소에는 대용량 월별 CSV를 커밋하지 않습니다.
+
+### KREI 저널 원고 관리
+
+1. Supabase SQL Editor에서 `supabase/journal.sql`을 한 번 실행합니다. 초안은 `journal_drafts` 표에만 저장되며 브라우저에서 직접 읽을 수 없습니다.
+2. 관리자 화면의 "KREI 저널 원고"에서 새 호를 만들거나 사이트에 실린 호를 불러와 고칩니다. 저장할 때마다 새 판이 쌓입니다.
+3. 뉴스와 정책 글의 출처, 보도일, 시행일 등이 빠지면 검수나 승인으로 저장할 수 없습니다.
+4. 승인한 판을 보내면 `publish-journal-issue.yml`이 웹 페이지와 PDF를 만들어 PR을 올립니다. PR을 병합해야 사이트에 실립니다. 저장소가 공개되어 있으므로 보낸 원고는 누구나 볼 수 있습니다.
+
+보내기에는 `KREI_GITHUB_ACTIONS_TOKEN`이 필요합니다. PR이 자동으로 열리지 않으면 저장소 Settings > Actions > General의 "Allow GitHub Actions to create and approve pull requests"를 확인하거나, 만들어진 `journal/` 브랜치에서 직접 엽니다.
+
+### Vercel 배포 횟수
+
+무료 요금제는 하루 100회까지 배포할 수 있고, 건너뛴 빌드도 횟수에 들어갈 수 있습니다. 그래서 `vercel.json`에서 `main`만 자동 배포합니다. 미리보기가 필요하면 브랜치 이름을 `preview/`로 시작합니다.

@@ -119,7 +119,7 @@ export default async function handler(req,res){
       const tx=grouped[i]||[];
       if(kind==="rent"){
         const jeonse=tx.filter(x=>x.monthlyRent===0);const monthly=tx.filter(x=>x.monthlyRent>0);const deposits=tx.map(x=>x.deposit);const rents=monthly.map(x=>x.monthlyRent);
-        return {month:ym.slice(0,4)+"-"+ym.slice(4,6),count:tx.length,jeonseCount:jeonse.length,monthlyCount:monthly.length,medianDeposit:median(deposits)==null?null:Math.round(median(deposits)),medianJeonseDeposit:median(jeonse.map(x=>x.deposit))==null?null:Math.round(median(jeonse.map(x=>x.deposit))),medianMonthlyDeposit:median(monthly.map(x=>x.deposit))==null?null:Math.round(median(monthly.map(x=>x.deposit))),medianMonthlyRent:median(rents)==null?null:Math.round(median(rents))};
+        return {month:ym.slice(0,4)+"-"+ym.slice(4,6),count:tx.length,jeonseCount:jeonse.length,monthlyCount:monthly.length,medianDeposit:median(deposits)==null?null:Math.round(median(deposits)),medianJeonseDeposit:median(jeonse.map(x=>x.deposit))==null?null:Math.round(median(jeonse.map(x=>x.deposit))),medianMonthlyDeposit:median(monthly.map(x=>x.deposit))==null?null:Math.round(median(monthly.map(x=>x.deposit))),medianMonthlyRent:median(rents)==null?null:Math.round(median(rents)),medianJeonsePerSqm:median(jeonse.map(x=>x.deposit/x.area))==null?null:Math.round(median(jeonse.map(x=>x.deposit/x.area))*10)/10};
       }
       const perSqm=tx.map(x=>x.amount/x.area);const amounts=tx.map(x=>x.amount);
       return {month:ym.slice(0,4)+"-"+ym.slice(4,6),count:tx.length,medianPricePerSqm:median(perSqm)==null?null:Math.round(median(perSqm)*10)/10,medianDealAmount:median(amounts)==null?null:Math.round(median(amounts))};

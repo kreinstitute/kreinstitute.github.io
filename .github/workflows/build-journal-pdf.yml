@@ -1,4 +1,5 @@
 name: Build KREI Journal PDFs
+# Vol.01 (2027-01) onwards: the PDF is printed from build_journal_site.py --print, not built here.
 
 on:
   push:
@@ -6,10 +7,7 @@ on:
     paths:
       - "journal/issues/2026-12/article.md"
       - "journal/issues/2026-12/data/metrics.json"
-      - "journal/issues/2027-01/article.md"
-      - "journal/issues/2027-01/data/metrics.json"
       - "journal/scripts/build_issue_pdf.py"
-      - "journal/scripts/build_regular_issue_pdf.py"
       - ".github/workflows/build-journal-pdf.yml"
   workflow_dispatch:
 
@@ -33,17 +31,11 @@ jobs:
             --manuscript journal/issues/2026-12/article.md \
             --metrics journal/issues/2026-12/data/metrics.json \
             --output journal/issues/2026-12/KREI-JOURNAL-2026-12.pdf
-      - name: Build January 2027 Vol.01 PDF
-        run: |
-          python journal/scripts/build_regular_issue_pdf.py \
-            --manuscript journal/issues/2027-01/article.md \
-            --metrics journal/issues/2027-01/data/metrics.json \
-            --output journal/issues/2027-01/KREI-JOURNAL-VOL01-2027-01.pdf
       - name: Commit generated PDFs to the repository
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add journal/issues/2026-12/KREI-JOURNAL-2026-12.pdf journal/issues/2027-01/KREI-JOURNAL-VOL01-2027-01.pdf
+          git add journal/issues/2026-12/KREI-JOURNAL-2026-12.pdf
           if ! git diff --cached --quiet; then
             git commit -m "Build KREI JOURNAL issue PDFs"
             for attempt in 1 2 3; do
@@ -58,12 +50,6 @@ jobs:
               sleep 2
             done
           fi
-      - name: Upload January 2027 Vol.01 PDF
-        uses: actions/upload-artifact@v4
-        with:
-          name: krei-journal-vol01-2027-01
-          path: journal/issues/2027-01/KREI-JOURNAL-VOL01-2027-01.pdf
-          retention-days: 30
       - name: Upload December 2026 pilot PDF
         uses: actions/upload-artifact@v4
         with:

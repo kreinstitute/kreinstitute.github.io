@@ -444,6 +444,19 @@
       '<h4>최근 전월세 거래</h4><div class="krei-detail-transactions">'+rentTransactionList+'</div>'+rentNotice+
       '<p class="krei-detail-footnote">매매·전월세 신고자료는 같은 단지명·읍면동·지번으로 매칭한 최근 12개월 자료입니다. 면적 구간은 1㎡ 단위 반올림이며, 전세가율은 동일 면적 구간 중위값의 단순 비교입니다. 시세·감정평가·보증금 반환 가능성을 보장하지 않습니다.</p></div>';
   }
+  // 내 집 마련 설계에서 계산한 예산(이 브라우저에만 저장)과 같은 지역일 때 단지 가격을 견준다.
+  function renderBudget(sale,regionCode) {
+    let saved=null;try{saved=JSON.parse(localStorage.getItem("krei.homeplanner.budget.v1")||"null");}catch(_){/* 저장소를 쓸 수 없는 브라우저 */}
+    const areas=(sale?.areaStats||[]).filter(row=>Number(row.medianDealAmount)>0);
+    const link='<p class="krei-detail-footnote"><a href="./planner.html">내 집 마련 설계</a>에서 이 지역의 예산을 계산하면 여기에서 바로 비교할 수 있습니다.</p>';
+    const max=Number(saved?.max)||0;
+    if(!areas.length)return "";
+    if(!max||saved.code!==regionCode)return link;
+    const low=Number(saved.low)||null,high=Number(saved.high)||null;
+    const judge=price=>price>max?"예산 범위 초과":high&&price>high?"추가 자금 확보 필요":low&&price>low?"예산 상단에 가까움":"예산 내 구매 검토 가능";
+    return '<div class="krei-complex-detail"><h4>내 예산과 비교</h4>'+areas.map(row=>'<div class="krei-tenure-row"><span>전용 '+Number(row.areaKey)+'㎡ 중위 '+escapeHtml(formatPrice(row.medianDealAmount))+'</span><strong>'+judge(Number(row.medianDealAmount))+'</strong></div>').join("")+
+      '<p class="krei-detail-footnote">'+escapeHtml(String(saved.date||""))+' 계산 기준. 구매 가능 금액 '+escapeHtml(formatPrice(max))+(high?', 권장 예산 상단 '+escapeHtml(formatPrice(high)):"")+'. 대출 승인을 뜻하지 않습니다.</p></div>';
+  }
   function showComplexInfo(complex,marker,regionCode,regionName) {
     naver.maps.Event.addListener(marker,"click",()=>{
       const requestId=++activeInfoRequest;
@@ -451,7 +464,7 @@
       infoWindow.open(map,marker);
       fetchComplexDetail(complex,regionCode,regionName).then((payload)=>{
         if(requestId!==activeInfoRequest)return;
-        infoWindow.setContent(renderComplexDetail(complex,payload.sale,payload.rent,payload.rentError));
+        infoWindow.setContent(renderComplexDetail(complex,payload.sale,payload.rent,payload.rentError)+renderBudget(payload.sale,regionCode));
       }).catch((error)=>{
         if(requestId!==activeInfoRequest)return;
         infoWindow.setContent('<div class="krei-complex-loading"><b>'+escapeHtml(complex.name)+'</b><span class="krei-detail-warning">'+escapeHtml(error.message||"상세자료 조회에 실패했습니다.")+'</span></div>');

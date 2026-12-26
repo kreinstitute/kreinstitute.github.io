@@ -3,12 +3,13 @@
 <head>
   <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
   <meta name="theme-color" content="#14283f">
-  <meta name="description" content="자산과 부채, 소득을 입력하면 LTV와 DSR을 반영한 구매 가능 금액과 권장 예산을 계산하는 KREI 내 집 마련 설계">
+  <meta name="description" content="자산과 부채, 소득을 입력하면 구매 가능 금액을 계산하고 매수, 청약, 전세 전략과 예산에 맞는 아파트를 비교하는 KREI 내 집 마련 설계">
   <title>내 집 마련 설계 | KREI</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;600;700;800&family=Noto+Serif+KR:wght@600&family=Playfair+Display:wght@600;700&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="./app.css"><link rel="stylesheet" href="./planner/planner.css">
-  <script defer src="./planner/engine.js"></script><script defer src="./planner/planner.js"></script>
+  <link rel="stylesheet" href="./app.css"><link rel="stylesheet" href="./planner/planner.css"><link rel="stylesheet" href="./planner/report.css">
+  <script defer src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script defer src="./planner/engine.js"></script><script defer src="./planner/strategy.js"></script><script defer src="./planner/panels.js"></script><script defer src="./planner/account.js"></script><script defer src="./planner/report.js"></script><script defer src="./planner/planner.js"></script>
 <script defer src="./site-menu.js"></script></head>
 <body class="hp">
   <div class="topline"></div>
@@ -24,15 +25,16 @@
         <p class="hp-lead">나의 재무 상황을 분석하고 현실적인 주택 구매 계획을 세워보세요.</p>
         <div class="hp-actions"><button type="button" class="hp-primary" id="start">내 집 마련 시작하기</button><button type="button" class="hp-secondary" id="resume" hidden>기존 분석 이어하기</button></div>
       </div>
-      <ol class="hp-flow"><li><b>기본 정보</b><span>가구와 주택 보유 현황</span></li><li><b>자산과 부채</b><span>실제로 쓸 수 있는 자금</span></li><li><b>소득과 지출</b><span>매달 상환할 수 있는 금액</span></li><li><b>주거 목표</b><span>지역, 가격, 대출 조건</span></li><li><b>분석 결과</b><span>구매 가능 금액과 권장 예산</span></li></ol>
+      <ol class="hp-flow"><li><b>기본 정보</b><span>가구와 주택 보유 현황</span></li><li><b>자산과 부채</b><span>실제로 쓸 수 있는 자금</span></li><li><b>소득과 지출</b><span>매달 상환할 수 있는 금액</span></li><li><b>주거 목표</b><span>지역, 가격, 대출 조건</span></li><li><b>분석 결과</b><span>전략 비교, 아파트 찾기, 자금계획, 리포트</span></li></ol>
     </section>
+    <div id="saved" hidden></div>
     <section class="hp-work" id="work" hidden>
       <div class="hp-progress"><ol id="steps"></ol><div class="hp-bar" role="progressbar" aria-valuemin="1" aria-valuemax="5" aria-valuenow="1" aria-label="입력 진행률"><i id="bar"></i></div></div>
       <p class="hp-alert" id="alert" role="alert" hidden></p>
       <form id="form" novalidate></form>
       <div id="result" hidden></div>
       <div class="hp-nav"><button type="button" class="hp-secondary" id="prev">이전</button><button type="button" class="hp-primary" id="next">다음</button></div>
-      <p class="hp-store"><span id="store-note">입력값은 서버로 보내지 않고 이 브라우저에만 저장합니다. 함께 쓰는 기기라면 이용 후 지워 주세요.</span> <button type="button" id="clear">입력값 모두 지우기</button></p>
+      <p class="hp-store"><span id="store-note">입력값은 이 브라우저에만 저장하며, 회원이 저장 버튼을 누를 때만 계정으로 보냅니다. 함께 쓰는 기기라면 이용 후 지워 주세요.</span> <button type="button" id="clear">입력값 모두 지우기</button></p>
     </section>
     <noscript><p class="hp-alert">계산하려면 자바스크립트를 켜 주세요.</p></noscript>
   </main>

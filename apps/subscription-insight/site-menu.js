@@ -21,14 +21,6 @@
         "https://kreinstitute.github.io/market-insight/"
       ],
       [
-        "매매 실거래",
-        "https://kreinstitute.github.io/journal/market-data.html"
-      ],
-      [
-        "전월세",
-        "https://kreinstitute.github.io/journal/rent-data.html"
-      ],
-      [
         "가격지수",
         "https://kreinstitute.github.io/journal/price-indices.html"
       ],
@@ -69,14 +61,6 @@
       [
         "Market Trends",
         "https://kreinstitute.github.io/market-insight/en/"
-      ],
-      [
-        "Sales",
-        "https://kreinstitute.github.io/journal/market-data.html"
-      ],
-      [
-        "Rentals",
-        "https://kreinstitute.github.io/journal/rent-data.html"
       ],
       [
         "Price Indices",

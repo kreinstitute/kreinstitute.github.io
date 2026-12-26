@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<rss version="2.0" xmlns:atom="http://www.w3.org/2005/Atom">
+<channel>
+<title>KREI 저널</title>
+<link>https://kreinstitute.github.io/journal/</link>
+<atom:link href="https://kreinstitute.github.io/journal/rss.xml" rel="self" type="application/rss+xml"/>
+<description>한국부동산투자연구회의 월간 부동산 연구지</description>
+<language>ko-KR</language>
+</channel>
+</rss>

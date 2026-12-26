@@ -10,6 +10,8 @@ import html
 import json
 import re
 import sys
+from datetime import datetime, timedelta, timezone
+from email.utils import format_datetime
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
@@ -281,7 +283,7 @@ def cover(issue, tag="div", lang="ko"):
 
 def page(lang, title, desc, path, body, *, og_type="article", image=None, robots="", alternates=False, script=""):
     url = SITE + path
-    alt = (f'<link rel="alternate" hreflang="ko" href="{SITE}/journal/">\n<link rel="alternate" hreflang="en" href="{SITE}/journal/en/">\n' if alternates else "")
+    alt = (f'<link rel="alternate" hreflang="ko" href="{SITE}/journal/">\n<link rel="alternate" hreflang="en" href="{SITE}/journal/en/">\n<link rel="alternate" type="application/rss+xml" title="KREI 저널 RSS" href="{SITE}/journal/rss.xml">\n' if alternates else "")
     img = f'<meta property="og:image" content="{SITE}{image}">\n<meta property="og:image:width" content="1200">\n<meta property="og:image:height" content="630">\n' if image else ""
     return f'''<!doctype html>
 <html lang="{lang}">
@@ -553,11 +555,37 @@ def search_index(issues):
     return json.dumps(dict(sections=names, articles=out), ensure_ascii=False, separators=(",", ":")) + "\n"
 
 
+def feed(issues):
+    """RSS of published articles. Review drafts are left out until the issue is published."""
+    items = []
+    for i in issues:
+        if i.get("legacy_page") or i["status"] != "PUBLISHED":
+            continue
+        date = format_datetime(datetime.strptime(i["published_at"], "%Y-%m-%d").replace(hour=9, tzinfo=timezone(timedelta(hours=9))))
+        for title, summary, path in [(f'{month_label(i)}: {i["title"]}', i["summary"], issue_url(i)), *((a["title"], a["summary"], article_url(i, a)) for a in i["articles"])]:
+            items.append(f'<item><title>{E_(title)}</title><link>{SITE}{path}</link><guid isPermaLink="true">{SITE}{path}</guid><pubDate>{date}</pubDate><description>{E_(summary)}</description></item>\n')
+    return (f'<?xml version="1.0" encoding="UTF-8"?>\n<rss version="2.0" xmlns:atom="http://www.w3.org/2005/Atom">\n<channel>\n<title>KREI 저널</title>\n<link>{SITE}/journal/</link>\n'
+            f'<atom:link href="{SITE}/journal/rss.xml" rel="self" type="application/rss+xml"/>\n<description>한국부동산투자연구회의 월간 부동산 연구지</description>\n<language>ko-KR</language>\n{"".join(items)}</channel>\n</rss>\n')
+
+
+def sitemap(issues):
+    """Pages search engines may index. Articles under review carry noindex, so they are not listed."""
+    dated = [(i, i["published_at"] or i["as_of"]) for i in issues]
+    rows = [("/journal/", max(d for _, d in dated)), ("/journal/en/", max(d for _, d in dated))]
+    for i, date in dated:
+        rows.append((issue_url(i), date))
+        if i["status"] == "PUBLISHED":
+            rows += [(article_url(i, a), date) for a in i["articles"]]
+    return ('<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n'
+            + "".join(f"<url><loc>{SITE}{path}</loc><lastmod>{date}</lastmod></url>\n" for path, date in rows) + "</urlset>\n")
+
+
 def build():
     folders = sorted((ROOT / "journal/issues").glob("*/issue.json"), reverse=True)
     issues = [load_issue(f.parent) for f in folders]
     need(any(not i.get("legacy_page") for i in issues), "no issue to publish")
-    files = {"journal/index.html": main_page(issues, "ko"), "journal/en/index.html": main_page(issues, "en"), "journal/data/journal-index.json": search_index(issues)}
+    files = {"journal/index.html": main_page(issues, "ko"), "journal/en/index.html": main_page(issues, "en"), "journal/data/journal-index.json": search_index(issues),
+             "journal/rss.xml": feed(issues), "journal/sitemap.xml": sitemap(issues)}
     for issue in issues:
         if issue.get("legacy_page"):
             continue

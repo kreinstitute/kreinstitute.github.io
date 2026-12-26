@@ -486,7 +486,7 @@
       const months=rows.map((row)=>'<div class="map-market-month"><span>'+escapeHtml(row.month)+'</span><b>'+escapeHtml(String(row.count))+'건</b><strong>'+escapeHtml(formatUnitPrice(row.medianPricePerSqm))+'</strong></div>').join("");
       const latest=rows.slice().reverse().find((row)=>row.count>0);
       const warning=payload.dataCoverage?.complete===false?'<p class="map-market-warning">일부 월은 조회 한도에 도달했습니다. 해당 월 수치는 일부 표본일 수 있습니다.</p>':"";
-      marketPanel.innerHTML='<div class="map-market-heading"><div><span>REGIONAL TRANSACTION SNAPSHOT</span><h3>'+escapeHtml(region.region_name)+'</h3></div><button type="button" class="map-market-close" aria-label="닫기">×</button></div>'+
+      marketPanel.innerHTML='<div class="map-market-heading"><div><span>지역 거래 현황</span><h3>'+escapeHtml(region.region_name)+'</h3></div><button type="button" class="map-market-close" aria-label="닫기">×</button></div>'+
         '<p class="map-market-summary">'+(latest?'최근 거래월 '+escapeHtml(latest.month)+' · '+latest.count.toLocaleString("ko-KR")+'건 · 중위 단가 '+escapeHtml(formatUnitPrice(latest.medianPricePerSqm)):"최근 6개월 조회된 매매 거래가 없습니다.")+'</p>'+
         '<div class="map-market-months">'+months+'</div>'+warning+
         '<p class="map-market-source">출처: 국토교통부 아파트 매매 실거래가 자료 · 월별 중위 단가. 공식 시세지수나 개별 단지 평가가격이 아닙니다.</p>';

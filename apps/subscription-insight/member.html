@@ -24,7 +24,7 @@
 <main><section class="section divider" id="member">
  <div class="heading"><div><p class="eyebrow">01 / KREI 회원</p><h2>회원가입 · 나의 청약정보</h2></div><p>무료 준회원으로 가입하고 내 청약 조건과 가점·자금 정보를<br>안전하게 저장해 언제든 다시 불러오세요.</p></div>
  <div class="member-intro-grid">
-  <article class="member-tier-card member-tier-associate"><span class="member-tier-label">무료 · 준회원</span><h3>준회원</h3><strong>무료</strong><p>청약 프로필 저장 및 불러오기, 가점·자금 정보 관리, 기본 청약 분석 도구 이용</p><ul><li>이메일 계정으로 가입</li><li>내 청약정보 개인별 저장</li><li>언제든 다시 접속해 이어서 이용</li></ul></article>
+  <article class="member-tier-card member-tier-associate"><span class="member-tier-label">무료 · 준회원</span><h3>준회원</h3><strong>무료</strong><p>청약 프로필 저장 및 불러오기, 가점·자금 정보 관리, 기본 청약 분석 도구 이용</p><ul><li>이메일 계정으로 가입</li><li>청약 조건, 관심 공고, 내 집 마련 계획 저장</li><li>언제든 다시 접속해 이어서 이용</li></ul></article>
   <article class="member-tier-card"><span class="member-tier-label">유료 · 준비 중</span><h3>정회원</h3><strong>유료 서비스 준비 중</strong><p>심화 분석과 개인별 리포트 등 추가 혜택을 검토하고 있습니다.</p><ul><li>준회원 기능 포함</li><li>확장 분석·리포트 기능 예정</li><li>요금 및 제공 범위 추후 공지</li></ul></article>
  </div>
  <div class="member-auth-wrap">
@@ -70,6 +70,7 @@
     <div class="member-dashboard-grid">
      <div><span>청약 프로필</span><b id="member-profile-state">확인 중</b><small id="member-profile-updated">저장 상태를 확인하고 있습니다.</small></div>
      <div><span>회원 등급</span><b id="member-dashboard-tier">준회원</b><small>무료 회원 서비스</small></div>
+     <div><span>내 집 마련 계획</span><b id="member-plan-count">확인 중</b><small id="member-plan-note">저장한 계획을 확인하고 있습니다.</small></div>
     </div>
     <div class="member-dashboard-actions">
      <a class="button member-dashboard-link" href="./index.html#my-profile">내 청약정보 관리</a>
@@ -78,7 +79,7 @@
     </div>
    </div>
    <section class="member-watchlist" aria-labelledby="watchlist-title">
-    <div class="member-watchlist-heading"><div><h4 id="watchlist-title">관심 아파트·지역</h4><p>관심 단지와 지역을 저장해 나만의 부동산 관찰 목록을 만들어 보세요.</p></div><span id="watchlist-count">0개</span></div>
+    <div class="member-watchlist-heading"><div><h4 id="watchlist-title">관심 공고·아파트·지역</h4><p>관심 있는 청약공고, 단지, 지역을 저장해 나만의 부동산 관찰 목록을 만들어 보세요.</p></div><span id="watchlist-count">0개</span></div>
     <div class="watchlist-forms">
      <form id="watch-apartment-form" class="watchlist-form">
       <h5>관심 아파트 등록</h5>
@@ -96,6 +97,7 @@
       <button class="button member-submit" type="submit">지역 저장</button>
      </form>
     </div>
+    <div class="watchlist-notices"><h5>내 관심 공고</h5><div id="watch-notice-list" class="watchlist-list"><p class="watchlist-empty">저장한 공고가 없습니다.</p></div></div>
     <div class="watchlist-results">
      <div><h5>내 관심 아파트</h5><div id="watch-apartment-list" class="watchlist-list"><p class="watchlist-empty">저장한 아파트가 없습니다.</p></div></div>
      <div><h5>내 관심 지역</h5><div id="watch-region-list" class="watchlist-list"><p class="watchlist-empty">저장한 지역이 없습니다.</p></div></div>
@@ -106,7 +108,7 @@
   </div>
   <p class="member-message" id="member-message" role="status" aria-live="polite">회원 기능 연결을 확인하고 있습니다.</p>
  </div>
- <p class="footnote">회원가입은 Supabase 인증·데이터베이스 설정이 완료된 후 활성화됩니다. 비밀번호는 KREI 사이트 데이터베이스에 저장하지 않으며 인증 제공자가 관리합니다. 주민등록번호, 계좌번호, 인증서, 신분증 등 민감한 식별·금융정보는 입력하지 마세요.</p>
+ <p class="footnote">비밀번호는 KREI 사이트 데이터베이스에 저장하지 않으며 인증 제공자가 관리합니다. 주민등록번호, 계좌번호, 인증서, 신분증 등 민감한 식별·금융정보는 입력하지 마세요.</p>
 </section></main>
 <footer><div class="footer-brand"><span class="mark">K<span>R</span>I</span><b>한국부동산투자연구회 · 청약 인사이트</b></div><p>청약 정보의 이해와 합리적인 의사결정을 돕습니다.</p><small>개인정보 보호를 위해 주민등록번호, 계좌번호, 인증서, 신분증 등 민감정보를 입력하지 마세요.</small><nav class="language-switch-bottom" aria-label="Language selection"><span class="language-caption">LANGUAGE</span><a href="https://krei-subscription-insight.vercel.app/member.html" lang="ko" aria-current="page">한국어</a><span class="separator" aria-hidden="true">|</span><a href="https://krei-subscription-insight.vercel.app/en/member.html" lang="en">English</a></nav>
 </footer>

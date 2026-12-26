@@ -88,3 +88,5 @@ header.site-header summary{padding:0}
 html[lang=en] .site-header .brand-copy strong{font-size:13px}
 @media(min-width:721px){html[lang=en] .site-header .main-nav{gap:20px}html[lang=en] .site-header .main-nav a{font-size:12px}}
 @media(min-width:721px) and (max-width:980px){html[lang=en] .site-header .main-nav{gap:11px}html[lang=en] .site-header .main-nav a{font-size:11px}}
+
+html{background:#fff}

@@ -290,6 +290,21 @@
  const analysisDetail=document.createElement("section");
  analysisDetail.id="pdf-analysis-detail";analysisDetail.className="section divider pdf-analysis-detail";analysisDetail.hidden=true;
  document.querySelector("main").append(analysisDetail);
+ // 관심 공고 저장은 member.js가 맡고, 여기서는 버튼만 둔다.
+ let refreshNoticeSave=()=>{};
+ document.addEventListener("krei:saved-notices",()=>refreshNoticeSave());
+ function saveNoticeControl(notice){
+   const english=document.documentElement.lang==="en",box=document.createElement("div"),button=document.createElement("button"),status=document.createElement("small");
+   box.className="notice-save";button.type="button";button.className="button";status.setAttribute("role","status");
+   const label=()=>{const saved=window.KREI_SAVED_NOTICES;button.textContent=!saved?.signedIn()?(english?"Sign In to Save Notice":"로그인하고 관심 공고 저장"):saved.has(notice.ref)?(english?"Remove Saved Notice":"관심 공고에서 지우기"):(english?"Save Notice":"관심 공고 저장")};
+   button.addEventListener("click",async()=>{
+     const saved=window.KREI_SAVED_NOTICES;
+     if(!saved?.signedIn()){saved?.signIn("?notice="+encodeURIComponent(notice.ref)+"#notices");return}
+     button.disabled=true;status.textContent=await saved.toggle(notice);button.disabled=false;label();
+   });
+   refreshNoticeSave=label;label();
+   box.append(button,status);return box;
+ }
  async function openNoticeDetail(item){
    analysisDetail.hidden=true;analysisDetail.replaceChildren();
    detailHost.hidden=false;detailHost.replaceChildren();
@@ -310,7 +325,7 @@
      const title=document.createElement("h2");title.textContent=value(d,"HOUSE_NM");
      const sub=document.createElement("p");sub.textContent=value(d,"HSSPLY_ADRES")+" · 모집공고일 "+formatDate(d.RCRIT_PBLANC_DE);
      const close=document.createElement("button");close.className="button secondary";close.textContent="목록으로 돌아가기";close.onclick=()=>{detailHost.hidden=true;analysisDetail.hidden=true};
-     top.append(eyebrow,title,sub,close);detailHost.append(top);
+     top.append(eyebrow,title,sub,close,saveNoticeControl({ref:houseManageNo+"-"+pblancNo,name:safe(d.HOUSE_NM)||safe(item.HOUSE_NM),region:safe(d.SUBSCRPT_AREA_CODE_NM)||safe(item.SUBSCRPT_AREA_CODE_NM),address:safe(d.HSSPLY_ADRES),start:d.SPSPLY_RCEPT_BGNDE||d.GNRL_RCEPT_BGNDE||d.RCEPT_BGNDE,end:d.GNRL_RCEPT_ENDDE||d.RCEPT_ENDDE}));detailHost.append(top);
 
      // First screen: quick summary from official API, before the detailed tables.
      const priceValues=models.map(m=>Number(String(m.LTTOT_TOP_AMOUNT??"").replace(/,/g,""))).filter(n=>Number.isFinite(n)&&n>0);
@@ -668,6 +683,8 @@
  const searchNotices=()=>{noticePage=1;fetchNotices()};
  noticeSearch?.addEventListener("input",()=>{clearTimeout(noticeSearchTimer);noticeSearchTimer=setTimeout(searchNotices,500)});
  noticeSearch?.addEventListener("keydown",e=>{if(e.key==="Enter"&&!e.isComposing){e.preventDefault();searchNotices()}});
+ const savedRef=/^(\d{1,20})-(\d{1,20})$/.exec(new URLSearchParams(location.search).get("notice")||"");
+ if(savedRef)openNoticeDetail({HOUSE_MANAGE_NO:savedRef[1],PBLANC_NO:savedRef[2]});
  loadNotices.addEventListener("click",()=>{noticePage=1;fetchNotices()});
  noticePrev.addEventListener("click",()=>{if(noticePage>1){noticePage--;fetchNotices()}});
  noticeNext.addEventListener("click",()=>{if(noticePage<noticeTotalPages){noticePage++;fetchNotices()}});

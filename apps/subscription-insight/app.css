@@ -489,3 +489,11 @@
 @media(max-width:640px){.krei-roi-inputs{gap:6px}.krei-roi-inputs input,.krei-roi-inputs select{font-size:8px}.krei-roi-results strong{font-size:9px}}
 html[lang=ko] .eyebrow{font-size:13px;letter-spacing:.02em}html[lang=ko] .header .brand small{font:11px/1.4 "Noto Sans KR",sans-serif;letter-spacing:0}html[lang=ko] .hero-note,html[lang=ko] .hero-index{font-family:"Noto Sans KR",sans-serif;letter-spacing:.02em}
 button,input,select,textarea,code,pre{font-family:inherit}
+
+.saved-notices{margin:0 0 16px;padding:15px 17px;border:1px solid #dfd8c9;background:#fbfaf7}
+.saved-notices h3{margin:0 0 10px;font-size:13px;color:var(--navy)}
+.watchlist-notices{margin-top:16px}
+.watchlist-notices h5{margin:0 0 8px;color:var(--navy);font-size:11px}
+.watchlist-item strong a{color:inherit;text-decoration:underline;text-underline-offset:2px}
+.notice-save{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin-top:10px}
+.member-data-buttons [hidden]{display:none}

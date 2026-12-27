@@ -29,6 +29,11 @@ on:
         required: false
         default: true
         type: boolean
+      retry:
+        description: "Times this batch was restarted after a connection failure (set automatically)"
+        required: false
+        default: "0"
+        type: string
 
 permissions:
   contents: write
@@ -98,13 +103,16 @@ jobs:
         run: |
           python journal/scripts/build_lawd_codes.py --output journal/data/lawd_codes.csv --manifest journal/data/lawd_codes_manifest.json --fallback-max-age-days 30
       - name: Backfill and archive selected months
+        id: collect
         env:
+          RETRY: ${{ inputs.retry }}
           DATASETS: ${{ steps.range.outputs.datasets }}
           SALE_KEY: ${{ secrets.MOLIT_SERVICE_KEY }}
           RENT_KEY: ${{ secrets.MOLIT_SERVICE_KEY_RENT }}
           GITHUB_TOKEN: ${{ github.token }}
           GITHUB_REPOSITORY: ${{ github.repository }}
         run: |
+          set -o pipefail
           while IFS= read -r MONTH; do
             [[ -z "$MONTH" ]] && continue
             for DATASET in $DATASETS; do
@@ -119,7 +127,13 @@ jobs:
                 echo "::endgroup::"
                 continue
               fi
-              python "journal/scripts/fetch_molit_apt_${NAME}.py" --month "$MONTH" --codes journal/data/lawd_codes.csv --output-dir "$DIR" --workers 2 < /dev/null
+              python "journal/scripts/fetch_molit_apt_${NAME}.py" --month "$MONTH" --codes journal/data/lawd_codes.csv --output-dir "$DIR" --workers 2 < /dev/null 2>&1 | tee /tmp/krei-fetch.log || {
+                # Some runners cannot reach the API at all. A new run gets another runner; other errors need a person.
+                if grep -q "connection failed after" /tmp/krei-fetch.log && [[ "$RETRY" =~ ^[0-4]$ ]]; then
+                  echo "retry=true" >> "$GITHUB_OUTPUT"
+                fi
+                exit 1
+              }
               python "journal/scripts/parse_molit_apt_${NAME}.py" --input-dir "$DIR/$MONTH" --output-dir "$DIR/processed"
               python journal/scripts/archive_molit_to_github_release.py --dataset "$DATASET" --month "$MONTH" --csv "$DIR/processed/molit_apt_${NAME}_${MONTH}.csv" --summary "$DIR/processed/summary.json" --index "$INDEX"
               echo "::endgroup::"
@@ -183,15 +197,24 @@ jobs:
             sleep 2
           done
 
-      - name: Queue next 3-month batch
-        if: steps.range.outputs.next_start != '' && inputs.auto_continue
+      - name: Queue next 3-month batch, or this one again after a connection failure
+        if: ${{ !cancelled() && inputs.auto_continue && ((success() && steps.range.outputs.next_start != '') || (failure() && steps.collect.outputs.retry == 'true')) }}
         env:
           GH_TOKEN: ${{ github.token }}
           DATASET: ${{ inputs.dataset }}
-          NEXT_START: ${{ steps.range.outputs.next_start }}
-          NEXT_END: ${{ steps.range.outputs.next_end }}
+          AGAIN: ${{ steps.collect.outputs.retry }}
+          RETRY: ${{ inputs.retry }}
+          NEXT_START: ${{ steps.collect.outputs.retry == 'true' && inputs.start_month || steps.range.outputs.next_start }}
+          NEXT_END: ${{ steps.collect.outputs.retry == 'true' && inputs.end_month || steps.range.outputs.next_end }}
           NEWEST_FIRST: ${{ inputs.newest_first }}
         run: |
+          NEXT_RETRY=0
+          if [[ "$AGAIN" == "true" ]]; then
+            NEXT_RETRY=$((RETRY + 1))
+            echo "::warning::The API could not be reached; restart $NEXT_RETRY of 5 in $((NEXT_RETRY * 5)) minutes."
+            sleep $((NEXT_RETRY * 300))
+          fi
+          export NEXT_RETRY
           payload="$(python - <<'PY'
           import json, os
           print(json.dumps({
@@ -201,7 +224,8 @@ jobs:
                   "start_month": os.environ["NEXT_START"],
                   "end_month": os.environ["NEXT_END"],
                   "newest_first": os.environ["NEWEST_FIRST"] != "false",
-                  "auto_continue": True
+                  "auto_continue": True,
+                  "retry": os.environ["NEXT_RETRY"]
               }
           }))
           PY
@@ -219,7 +243,7 @@ jobs:
             cat /tmp/dispatch-response.json
             exit 1
           fi
-          echo "Queued the remaining backfill range $NEXT_START to $NEXT_END."
+          echo "Queued the backfill range $NEXT_START to $NEXT_END (restart $NEXT_RETRY)."
 
       - name: Upload review artifacts (temporary fallback)
         if: always()

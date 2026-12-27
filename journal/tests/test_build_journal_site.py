@@ -15,6 +15,8 @@ FOLDER = ROOT / "journal/issues/2027-01"
 class JournalSiteTest(unittest.TestCase):
     def setUp(self):
         self.issue = site.load_issue(FOLDER)
+        # The tests start from a review draft whatever the live issue's status is.
+        self.issue.update(status="REVIEW", published_at="", public_review=True)
 
     def rejects(self, change, words):
         issue = copy.deepcopy(self.issue)

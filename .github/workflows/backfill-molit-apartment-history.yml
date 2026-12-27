@@ -30,7 +30,7 @@ on:
         default: true
         type: boolean
       retry:
-        description: "Times this batch was restarted after a connection failure (set automatically)"
+        description: "Times this batch was restarted after a connection failure or the daily limit (set automatically)"
         required: false
         default: "0"
         type: string
@@ -53,6 +53,48 @@ jobs:
         uses: actions/setup-python@v5
         with:
           python-version: "3.12"
+      - name: Leave part of the daily API requests for the website
+        id: pace
+        if: inputs.auto_continue
+        env:
+          DATASET: ${{ inputs.dataset }}
+          GITHUB_TOKEN: ${{ github.token }}
+        run: |
+          python - <<'PY'
+          import json, os, time, urllib.request
+          from datetime import datetime, timedelta, timezone
+          # The website uses the same service keys. About 33 months (10,000 requests) used up a day on 2026-12-27.
+          MONTHS_PER_DAY, BATCH, LONGEST_WAIT = 24, 3, 12600
+          KST = timezone(timedelta(hours=9))
+          def get(path):
+              request = urllib.request.Request("https://api.github.com/repos/" + os.environ["GITHUB_REPOSITORY"] + path,
+                  headers={"Authorization": "Bearer " + os.environ["GITHUB_TOKEN"], "Accept": "application/vnd.github+json"})
+              with urllib.request.urlopen(request, timeout=60) as response: return json.load(response)
+          def collected_since(dataset, since):
+              release, count, page = get(f"/releases/tags/krei-molit-{dataset}-archive")["id"], 0, 1
+              while True:
+                  assets = get(f"/releases/{release}/assets?per_page=100&page={page}")
+                  count += sum(a["name"].endswith(".csv.gz") and a["created_at"] >= since for a in assets)
+                  if len(assets) < 100: return count
+                  page += 1
+          now = datetime.now(KST)
+          midnight = now.replace(hour=0, minute=0, second=0, microsecond=0)
+          since = midnight.astimezone(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
+          datasets = ["sale", "rent"] if os.environ["DATASET"] == "both" else [os.environ["DATASET"]]
+          try:
+              counts = {name: collected_since(name, since) for name in datasets}
+          except Exception as exc:
+              print(f"::warning::Could not count today's months ({exc}); continuing.")
+              raise SystemExit(0)
+          print("Months collected today:", counts)
+          if max(counts.values()) + BATCH > MONTHS_PER_DAY:
+              seconds = int((midnight + timedelta(days=1, minutes=10) - now).total_seconds())
+              wait = min(seconds, LONGEST_WAIT)
+              print(f"::notice::Today's share is used; waiting {wait // 60} minutes.", flush=True)
+              time.sleep(wait)
+              if seconds > wait:
+                  with open(os.environ["GITHUB_OUTPUT"], "a", encoding="utf-8") as output: output.write("defer=true\n")
+          PY
       - name: Validate total range and select next 3-month batch
         id: range
         env:
@@ -100,10 +142,12 @@ jobs:
               output.write("next_end=" + next_range[1] + "\n")
           PY
       - name: Refresh official nationwide district code list
+        if: steps.pace.outputs.defer != 'true'
         run: |
           python journal/scripts/build_lawd_codes.py --output journal/data/lawd_codes.csv --manifest journal/data/lawd_codes_manifest.json --fallback-max-age-days 30
       - name: Backfill and archive selected months
         id: collect
+        if: steps.pace.outputs.defer != 'true'
         env:
           RETRY: ${{ inputs.retry }}
           DATASETS: ${{ steps.range.outputs.datasets }}
@@ -128,6 +172,14 @@ jobs:
                 continue
               fi
               python "journal/scripts/fetch_molit_apt_${NAME}.py" --month "$MONTH" --codes journal/data/lawd_codes.csv --output-dir "$DIR" --workers 2 < /dev/null 2>&1 | tee /tmp/krei-fetch.log || {
+                # The daily request limit resets at midnight in Korea, so wait for that instead of trying again soon.
+                if grep -q "daily request limit reached" /tmp/krei-fetch.log; then
+                  if [[ "$RETRY" =~ ^[0-9]$ ]]; then
+                    echo "retry=true" >> "$GITHUB_OUTPUT"
+                    echo "limit=true" >> "$GITHUB_OUTPUT"
+                  fi
+                  exit 1
+                fi
                 # Some runners cannot reach the API at all. A new run gets another runner; other errors need a person.
                 if grep -q "connection failed after" /tmp/krei-fetch.log && [[ "$RETRY" =~ ^[0-4]$ ]]; then
                   echo "retry=true" >> "$GITHUB_OUTPUT"
@@ -140,6 +192,7 @@ jobs:
             done
           done < /tmp/krei-months.txt
       - name: Publish archive index before continuing
+        if: steps.pace.outputs.defer != 'true'
         env:
           DATASETS: ${{ steps.range.outputs.datasets }}
         run: |
@@ -197,22 +250,31 @@ jobs:
             sleep 2
           done
 
-      - name: Queue next 3-month batch, or this one again after a connection failure
-        if: ${{ !cancelled() && inputs.auto_continue && ((success() && steps.range.outputs.next_start != '') || (failure() && steps.collect.outputs.retry == 'true')) }}
+      - name: Queue next 3-month batch, or this one again after a temporary failure
+        if: ${{ !cancelled() && inputs.auto_continue && ((success() && (steps.range.outputs.next_start != '' || steps.pace.outputs.defer == 'true')) || (failure() && steps.collect.outputs.retry == 'true')) }}
         env:
           GH_TOKEN: ${{ github.token }}
           DATASET: ${{ inputs.dataset }}
           AGAIN: ${{ steps.collect.outputs.retry }}
+          LIMIT: ${{ steps.collect.outputs.limit }}
           RETRY: ${{ inputs.retry }}
-          NEXT_START: ${{ steps.collect.outputs.retry == 'true' && inputs.start_month || steps.range.outputs.next_start }}
-          NEXT_END: ${{ steps.collect.outputs.retry == 'true' && inputs.end_month || steps.range.outputs.next_end }}
+          NEXT_START: ${{ (steps.collect.outputs.retry == 'true' || steps.pace.outputs.defer == 'true') && inputs.start_month || steps.range.outputs.next_start }}
+          NEXT_END: ${{ (steps.collect.outputs.retry == 'true' || steps.pace.outputs.defer == 'true') && inputs.end_month || steps.range.outputs.next_end }}
           NEWEST_FIRST: ${{ inputs.newest_first }}
         run: |
           NEXT_RETRY=0
           if [[ "$AGAIN" == "true" ]]; then
             NEXT_RETRY=$((RETRY + 1))
-            echo "::warning::The API could not be reached; restart $NEXT_RETRY of 5 in $((NEXT_RETRY * 5)) minutes."
-            sleep $((NEXT_RETRY * 300))
+            if [[ "$LIMIT" == "true" ]]; then
+              # Until 00:10 in Korea, in steps of 3 hours at most to stay inside the job time limit.
+              WAIT=$(( 86400 - ($(date +%s) + 32400 - 600) % 86400 ))
+              if (( WAIT > 10800 )); then WAIT=10800; fi
+              echo "::warning::The daily API request limit is used up; restart $NEXT_RETRY of 10 in $((WAIT / 60)) minutes."
+            else
+              WAIT=$((NEXT_RETRY * 300))
+              echo "::warning::The API could not be reached; restart $NEXT_RETRY of 5 in $((WAIT / 60)) minutes."
+            fi
+            sleep "$WAIT"
           fi
           export NEXT_RETRY
           payload="$(python - <<'PY'

@@ -223,6 +223,8 @@
 .member-account-actions{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
 .member-delete-button{border:0;background:transparent;color:#a04d43;font:10px "Noto Sans KR",sans-serif;text-decoration:underline;cursor:pointer;padding:8px 0}
 .member-delete-button:disabled{opacity:.55;cursor:wait}
+.member-dashboard-grid .member-delete-button{justify-self:start;padding:6px 0 0}
+.member-dashboard,.member-watchlist{grid-column:1/-1}
 
 
 /* Optional social sign-in providers; buttons remain hidden until enabled by deployment config. */
@@ -240,8 +242,8 @@
 
 .member-dashboard{margin:16px 0;padding:16px;border:1px solid #e4e0d5;background:#fbfaf7}
 .member-dashboard h4{margin:0 0 12px;color:var(--navy);font-size:13px}
-.member-dashboard-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
-.member-dashboard-grid>div{display:grid;gap:4px;padding:12px;background:#fff;border:1px solid var(--line)}
+.member-dashboard-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.member-dashboard-grid>div{display:grid;gap:4px;align-content:start;padding:12px;background:#fff;border:1px solid var(--line)}
 .member-dashboard-grid span{font-size:9px;color:#7a8790}
 .member-dashboard-grid b{font-size:13px;color:var(--navy)}
 .member-dashboard-grid small{font-size:9px;line-height:1.5;color:#7a8790}

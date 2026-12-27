@@ -1,3 +1,4 @@
+import io
 import json
 import sys
 import tempfile
@@ -166,6 +167,26 @@ class MolitRentFetchTests(unittest.TestCase):
             collector.recover_failed_districts(results, "key", "202611", Path("."), 1000)
         self.assertEqual([r["status"] for r in results], ["collected", "failed"])
         self.assertEqual([call.args[1] for call in fetch.call_args_list], ["11110", "11110"])
+
+
+    def test_daily_limit_stops_all_further_requests(self):
+        self.addCleanup(collector.daily_limit_reached.clear)
+        body = io.BytesIO(b"<errMsg>LIMITED_NUMBER_OF_SERVICE_REQUESTS_EXCEEDS_ERROR</errMsg>")
+        error = urllib.error.HTTPError("https://example.test", 429, "limit", {}, body)
+        with patch.object(collector.urllib.request, "urlopen", side_effect=error) as opened, patch.object(
+            collector.time, "sleep"
+        ) as slept:
+            for code in ("11110", "11140"):
+                with self.assertRaisesRegex(RuntimeError, "^daily request limit reached$"):
+                    collector.fetch_page("key", code, "202611", 1, 1000)
+        self.assertEqual(opened.call_count, 1)
+        slept.assert_not_called()
+
+    def test_other_http_429_is_still_retried(self):
+        errors = [urllib.error.HTTPError("https://example.test", 429, "busy", {}, io.BytesIO(b"busy")) for _ in range(2)]
+        with patch.object(collector.urllib.request, "urlopen", side_effect=errors), patch.object(collector.time, "sleep"):
+            with self.assertRaisesRegex(RuntimeError, "^connection failed after 2 attempts"):
+                collector.fetch_page("key", "11110", "202611", 1, 1000, attempts=2)
 
 
 if __name__ == "__main__":

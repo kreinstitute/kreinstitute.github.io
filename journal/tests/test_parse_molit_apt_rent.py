@@ -19,6 +19,30 @@ class RentParserTests(unittest.TestCase):
         item=ET.fromstring("<item><dealYear>2026</dealYear><dealMonth>11</dealMonth><dealDay>5</dealDay><excluUseAr>84</excluUseAr><deposit>오류</deposit></item>")
         with self.assertRaises(ValueError): P.parse_item(item,"11680","서울특별시 강남구","202611","raw.xml")
 
+    def item(self, **fields):
+        import xml.etree.ElementTree as ET
+        base = {"dealYear": "2022", "dealMonth": "9", "dealDay": "5", "excluUseAr": "84",
+                "deposit": "30,000", "monthlyRent": "0", "preDeposit": "28,000", "preMonthlyRent": "0"}
+        base.update(fields)
+        return ET.fromstring("<item>" + "".join(f"<{k}>{v}</{k}>" for k, v in base.items()) + "</item>")
+
+    def parse(self, **fields):
+        return P.parse_item(self.item(**fields), "41113", "경기도 수원시 권선구", "202209", "raw.xml")
+
+    def test_negative_previous_amount_is_blank_and_keeps_source_text(self):
+        for field, column in (("preDeposit", "previous_deposit_10k_krw"),
+                              ("preMonthlyRent", "previous_monthly_rent_10k_krw")):
+            row = self.parse(**{field: "-5,200"})
+            self.assertEqual(row[column], "")
+            self.assertEqual(json.loads(row["raw_fields_json"])[field], "-5,200")
+            self.assertEqual(row["deposit_10k_krw"], 30000)
+        self.assertEqual(self.parse()["previous_deposit_10k_krw"], 28000)
+
+    def test_other_invalid_amounts_are_still_rejected(self):
+        for fields in ({"deposit": "-5200"}, {"monthlyRent": "-10"}, {"preDeposit": "오류"}, {"preDeposit": "-"}):
+            with self.assertRaises(ValueError):
+                self.parse(**fields)
+
     def test_cli_builds_summary_and_preserves_zero_rent_and_district_status(self):
         import xml.etree.ElementTree as ET
         with tempfile.TemporaryDirectory() as directory:
@@ -39,7 +63,7 @@ class RentParserTests(unittest.TestCase):
                 "<aptNm>테스트아파트2</aptNm><jibun>2</jibun><excluUseAr>100</excluUseAr>"
                 "<buildYear>2012</buildYear><floor>8</floor><deposit>30,000</deposit>"
                 "<monthlyRent>200</monthlyRent><contractType>신규</contractType>"
-                "<contractTerm>26.01~28.01</contractTerm><preDeposit>0</preDeposit>"
+                "<contractTerm>26.01~28.01</contractTerm><preDeposit>-5200</preDeposit>"
                 "<preMonthlyRent>0</preMonthlyRent></item></items></body></response>"
             )
             (input_dir / "11680_page_0001.xml").write_text(xml, encoding="utf-8")
@@ -71,6 +95,7 @@ class RentParserTests(unittest.TestCase):
                 sys.argv = old_argv
             summary = json.loads((output_dir / "summary.json").read_text(encoding="utf-8"))
             self.assertEqual(summary["transaction_count"], 2)
+            self.assertEqual(summary["negative_previous_amount_counts"], {"preDeposit": 1})
             self.assertEqual(summary["districts_without_transaction_records"], 1)
             self.assertEqual(summary["lease_type_counts"]["전세"], 1)
             self.assertEqual(summary["lease_type_counts"]["월세"], 1)

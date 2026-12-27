@@ -3,6 +3,7 @@ import json
 import sys
 import unittest
 from pathlib import Path
+from xml.etree import ElementTree
 
 ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT / "journal/scripts"))
@@ -14,12 +15,25 @@ FOLDER = ROOT / "journal/issues/2027-01"
 class JournalSiteTest(unittest.TestCase):
     def setUp(self):
         self.issue = site.load_issue(FOLDER)
+        # The tests start from a review draft whatever the live issue's status is.
+        self.issue.update(status="REVIEW", published_at="", public_review=True)
 
     def rejects(self, change, words):
         issue = copy.deepcopy(self.issue)
         change(issue)
         with self.assertRaisesRegex(site.IssueError, words):
             site.validate(issue, FOLDER)
+
+    def test_feed_and_sitemap_hold_back_review_articles(self):
+        article = site.article_url(self.issue, self.issue["articles"][0])
+        review = dict(self.issue, status="REVIEW", published_at="")
+        self.assertNotIn("<item>", site.feed([review]))
+        self.assertNotIn(article, site.sitemap([review]))
+        live = dict(self.issue, status="PUBLISHED", published_at="2027-01-10")
+        root = ElementTree.fromstring(site.feed([live]).encode())
+        self.assertEqual(len(root.findall("channel/item")), len(live["articles"]) + 1)
+        self.assertEqual(root.findtext("channel/item/pubDate"), "Sun, 10 Jan 2027 09:00:00 +0900")
+        self.assertIn(article, "".join(ElementTree.fromstring(site.sitemap([live]).encode()).itertext()))
 
     def test_unapproved_issue_is_rejected(self):
         self.rejects(lambda i: i.update(status="DRAFT"), "drafts")

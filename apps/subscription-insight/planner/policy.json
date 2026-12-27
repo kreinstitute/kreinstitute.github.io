@@ -1,6 +1,6 @@
 {
  "schema": "krei.home-planner-policy.v1",
- "version": "2026-12-26",
+ "version": "2026-12-26.2",
  "engine": "2.0.0",
  "metroPrefixes": [
   "11",
@@ -92,11 +92,11 @@
    "effectiveTo": null,
    "value": 60,
    "unit": "%",
-   "sourceName": "금융위원회 「가계부채 관리 강화 방안」(2025.6.27)",
+   "sourceName": "금융위원회 「가계부채 관리 강화 방안」(2025.6.27), 상호저축은행업감독규정 별표 5(2026.1.2 개정) 제5호",
    "sourceUrl": "https://www.fsc.go.kr/no010101/84824",
    "checkedAt": "2026-12-26",
-   "status": "needs_check",
-   "note": "보유 주택 수와 금융회사에 따라 달라질 수 있음"
+   "status": "confirmed",
+   "note": "금융회사가 자체 기준으로 더 낮게 적용할 수 있음"
   },
   {
    "id": "cap.metro",
@@ -453,11 +453,11 @@
     "top": 1.0
    },
    "unit": "%",
-   "sourceName": "농어촌특별세법(시행 2026.5.12, 법률 제21611호) 제5조",
+   "sourceName": "농어촌특별세법(시행 2026.5.12, 법률 제21611호) 제5조제1항제6호, 지방세법 제13조의2제1항",
    "sourceUrl": "https://www.law.go.kr/법령/농어촌특별세법",
    "checkedAt": "2026-12-26",
-   "status": "needs_check",
-   "note": "세율을 법령 원문에서 직접 확인하지 못함"
+   "status": "confirmed",
+   "note": "표준세율을 2%로 바꾸어 계산한 취득세액(6%, 10%)의 10%"
   },
   {
    "id": "tax.firstRelief",
@@ -582,10 +582,10 @@
    ],
    "unit": "%",
    "sourceName": "찾기쉬운 생활법령정보(공인중개사법 시행규칙 별표 1)",
-   "sourceUrl": "https://www.easylaw.go.kr/CSP/CnpClsMain.laf?csmSeq=649&ccfNo=2&cciNo=2&cnpClsNo=2",
+   "sourceUrl": "https://www.easylaw.go.kr/CSA/template/hwp/csm/649/2-2-2-17/parsed/content.view.html",
    "checkedAt": "2026-12-26",
-   "status": "needs_check",
-   "note": "요율과 한도액을 원문에서 다시 확인해야 함"
+   "status": "confirmed",
+   "note": "시·도 조례에서 정한 요율이 상한이며 중개사와 협의해 정함"
   }
  ],
  "assumptions": {

@@ -1,7 +1,7 @@
 {
   "dataset": "sale",
-  "count": 91,
-  "totalCompressedBytes": 59707293,
+  "count": 94,
+  "totalCompressedBytes": 61051485,
   "months": [
     {
       "month": "202611",
@@ -292,6 +292,21 @@
       "month": "202202",
       "compressedBytes": 422061,
       "downloadUrl": "https://github.com/kreinstitute/kreinstitute.github.io/releases/download/krei-molit-sale-archive/202202.csv.gz"
+    },
+    {
+      "month": "202201",
+      "compressedBytes": 398426,
+      "downloadUrl": "https://github.com/kreinstitute/kreinstitute.github.io/releases/download/krei-molit-sale-archive/202201.csv.gz"
+    },
+    {
+      "month": "202112",
+      "compressedBytes": 441819,
+      "downloadUrl": "https://github.com/kreinstitute/kreinstitute.github.io/releases/download/krei-molit-sale-archive/202112.csv.gz"
+    },
+    {
+      "month": "202111",
+      "compressedBytes": 503947,
+      "downloadUrl": "https://github.com/kreinstitute/kreinstitute.github.io/releases/download/krei-molit-sale-archive/202111.csv.gz"
     },
     {
       "month": "200809",

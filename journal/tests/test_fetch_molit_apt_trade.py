@@ -108,4 +108,17 @@ class MolitFetchTests(unittest.TestCase):
   self.assertEqual(code,0); self.assertEqual(len(manifest["records"]),5); self.assertEqual(calls.count("11110"),3)
 
 
+class DailyLimitTests(unittest.TestCase):
+ def test_daily_limit_ends_the_month_without_more_requests(self):
+  import io, urllib.error
+  import fetch_molit_apt_trade as module
+  self.addCleanup(module.daily_limit_reached.clear)
+  error=urllib.error.HTTPError("https://example.test",429,"limit",{},io.BytesIO(b"<errMsg>LIMITED_NUMBER_OF_SERVICE_REQUESTS_EXCEEDS_ERROR</errMsg>"))
+  with tempfile.TemporaryDirectory() as d, patch("fetch_molit_apt_trade.urllib.request.urlopen",side_effect=error) as opened, patch("fetch_molit_apt_trade.time.sleep") as slept:
+   codes=Path(d)/"codes.csv"; codes.write_text("lawd_cd,region_name\n"+"".join(f"{11110+i},구{i}\n" for i in range(50)),encoding="utf-8")
+   with patch.dict("os.environ",{"MOLIT_SERVICE_KEY":"key"}), patch.object(sys,"argv",["x","--month","202302","--codes",str(codes),"--output-dir",d]), patch("sys.stderr",new_callable=io.StringIO) as err:
+    with self.assertRaises(SystemExit): module.main()
+  self.assertEqual(opened.call_count,1); slept.assert_not_called()
+  self.assertIn("daily request limit reached",err.getvalue()); self.assertNotIn("connection failed after",err.getvalue())
+
 if __name__=="__main__": unittest.main()

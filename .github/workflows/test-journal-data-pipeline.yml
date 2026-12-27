@@ -28,7 +28,7 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - name: Check Python syntax
-        run: python -m py_compile journal/scripts/process_market_data.py journal/scripts/fetch_molit_apt_trade.py journal/scripts/parse_molit_apt_trade.py journal/scripts/fetch_molit_apt_rent.py journal/scripts/parse_molit_apt_rent.py journal/scripts/fetch_reb_price_indices.py journal/scripts/build_lawd_codes.py journal/scripts/validate_sources.py journal/scripts/build_market_series.py journal/scripts/archive_molit_to_github_release.py
+        run: python -m py_compile journal/scripts/process_market_data.py journal/scripts/fetch_molit_apt_trade.py journal/scripts/parse_molit_apt_trade.py journal/scripts/fetch_molit_apt_rent.py journal/scripts/parse_molit_apt_rent.py journal/scripts/fetch_reb_price_indices.py journal/scripts/build_lawd_codes.py journal/scripts/validate_sources.py journal/scripts/build_market_series.py journal/scripts/archive_molit_to_github_release.py journal/scripts/build_monthly_review.py
       - name: Check market insight JavaScript syntax
         run: node --check market-insight/market.js && node --check market-insight/trend.js
       - name: Run pipeline helper tests

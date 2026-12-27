@@ -21,6 +21,8 @@ Maintain the 한국부동산투자연구회 (KREI) public research journal and a
 - `journal/scripts/parse_molit_apt_trade.py` and `parse_molit_apt_rent.py`: normalize XML and produce CSV/summary.
 - `journal/scripts/archive_molit_to_github_release.py`: validate, gzip and publish a completed monthly CSV plus summary/manifest to public GitHub Releases.
 - `.github/workflows/download-molit-apartment-trades.yml` and `download-molit-apartment-rent.yml`: monthly collectors and optional R2 archive upload.
+- `.github/workflows/recollect-closed-month.yml`: on the 12th, collects the month before last again after its 30-day reporting deadline. The corrected copy is stored as `YYYYMM-rYYYYMMDD.csv.gz` beside the original asset, and the static index points to it.
+- `journal/scripts/build_monthly_review.py` and `.github/workflows/build-monthly-review.yml`: on the 21st, compute the figures and chart definitions for the next journal issue in `journal/data/monthly-review/YYYY-MM.json`. Months without data are listed in `missing`, never estimated. Editors write and publish the issue.
 - `.github/workflows/backfill-molit-apartment-history.yml`: manually dispatched historical collection; processes 3 months per run and queues the next batch only after success.
 - `apps/subscription-insight/api/market-insight.js`: MOLIT sale/rent insight endpoints used by the app.
 - `apps/subscription-insight/api/archive-list.js` and `archive-data.js` are legacy R2 endpoints; the journal archive pages use static indexes and direct GitHub Release asset links.

@@ -120,7 +120,19 @@ def ensure_asset(release, assets, name, body, content_type, token):
     assets[name] = uploaded
 
 
-def build_index(path, dataset, month, compressed_bytes, repo, tag):
+def stem(month, revision=None):
+    """Asset name of a month. A revision is stored beside the original, never over it."""
+    return f"{month}-r{revision}" if revision else month
+
+
+def read_entry(path, month):
+    if not path.exists():
+        return {}
+    months = json.loads(path.read_text(encoding="utf-8")).get("months", [])
+    return next((item for item in months if item.get("month") == month), {})
+
+
+def build_index(path, dataset, month, compressed_bytes, repo, tag, revision=None):
     entries = {}
     if path.exists():
         old = json.loads(path.read_text(encoding="utf-8"))
@@ -132,8 +144,10 @@ def build_index(path, dataset, month, compressed_bytes, repo, tag):
     entries[month] = {
         "month": month,
         "compressedBytes": compressed_bytes,
-        "downloadUrl": f"https://github.com/{repo}/releases/download/{tag}/{month}.csv.gz",
+        "downloadUrl": f"https://github.com/{repo}/releases/download/{tag}/{stem(month, revision)}.csv.gz",
     }
+    if revision:
+        entries[month]["revision"] = revision
     months = [entries[key] for key in sorted(entries, reverse=True)]
     total = sum(int(item.get("compressedBytes", 0)) for item in months)
     index = {
@@ -149,16 +163,19 @@ def build_index(path, dataset, month, compressed_bytes, repo, tag):
     temporary.replace(path)
 
 
-def adopt_existing(repo, dataset, month, index, token):
+def adopt_existing(repo, dataset, month, index, token, revision=None):
     """Index a month whose three assets are already released; return False if any is missing."""
+    if read_entry(index, month).get("revision", "") > (revision or ""):
+        return True  # A newer revision is already indexed.
     tag = f"krei-molit-{dataset}-archive"
     status, release = request_json(f"{API_ROOT}/repos/{repo}/releases/tags/{tag}", token)
     if status != 200:
         return False
     assets = release_assets(release, token)
-    if any(f"{month}{suffix}" not in assets for suffix in (".csv.gz", "-summary.json", "-manifest.json")):
+    name = stem(month, revision)
+    if any(f"{name}{suffix}" not in assets for suffix in (".csv.gz", "-summary.json", "-manifest.json")):
         return False
-    build_index(index, dataset, month, int(assets[f"{month}.csv.gz"]["size"]), repo, tag)
+    build_index(index, dataset, month, int(assets[f"{name}.csv.gz"]["size"]), repo, tag, revision)
     return True
 
 
@@ -171,11 +188,15 @@ def main():
     parser.add_argument("--index", type=Path, required=True)
     parser.add_argument("--dry-run", action="store_true", help="Validate and print the release plan")
     parser.add_argument("--adopt-existing", action="store_true", help="Only index a month that is already released; exit 3 if it is not")
+    parser.add_argument("--revision", help="Collection date YYYYMMDD; stores a corrected copy beside the original")
+    parser.add_argument("--previous-summary", type=Path, help="Refuse a revision with clearly fewer rows than this summary")
     args = parser.parse_args()
+    if args.revision and not re.fullmatch(r"\d{8}", args.revision):
+        raise SystemExit("ERROR: --revision must be YYYYMMDD")
     if not re.fullmatch(r"\d{6}", args.month) or not 1 <= int(args.month[4:]) <= 12 or int(args.month[:4]) < 2006:
         raise SystemExit("ERROR: --month must be a valid YYYYMM from 200601 onward")
     if args.adopt_existing:
-        if not adopt_existing(os.environ["GITHUB_REPOSITORY"], args.dataset, args.month, args.index, os.environ["GITHUB_TOKEN"]):
+        if not adopt_existing(os.environ["GITHUB_REPOSITORY"], args.dataset, args.month, args.index, os.environ["GITHUB_TOKEN"], args.revision):
             raise SystemExit(3)
         print(f"Already released: {args.dataset} {args.month}")
         return
@@ -189,6 +210,10 @@ def main():
     transaction_count = int(summary.get("transaction_count", 0))
     if transaction_count <= 0:
         raise SystemExit("ERROR: summary contains no transaction rows")
+    if args.previous_summary and args.previous_summary.is_file():
+        before = int(json.loads(args.previous_summary.read_text(encoding="utf-8")).get("transaction_count", 0))
+        if transaction_count < before * 0.95:
+            raise SystemExit(f"ERROR: only {transaction_count} rows, but {before} were collected before; refusing the revision")
     raw_csv = args.csv.read_bytes()
     if not raw_csv:
         raise SystemExit("ERROR: normalized CSV is empty")
@@ -210,11 +235,12 @@ def main():
         "archive_format": "UTF-8 CSV compressed with gzip",
     }
     summary_body = (json.dumps(summary, ensure_ascii=False, indent=2) + "\n").encode("utf-8")
+    name = stem(args.month, args.revision)
     manifest_body = (json.dumps(manifest, ensure_ascii=False, indent=2) + "\n").encode("utf-8")
     assets = {
-        f"{args.month}.csv.gz": (compressed, "application/gzip"),
-        f"{args.month}-summary.json": (summary_body, "application/json; charset=utf-8"),
-        f"{args.month}-manifest.json": (manifest_body, "application/json; charset=utf-8"),
+        f"{name}.csv.gz": (compressed, "application/gzip"),
+        f"{name}-summary.json": (summary_body, "application/json; charset=utf-8"),
+        f"{name}-manifest.json": (manifest_body, "application/json; charset=utf-8"),
     }
     if args.dry_run:
         print(json.dumps({
@@ -233,10 +259,10 @@ def main():
         raise SystemExit("ERROR: set GITHUB_TOKEN and GITHUB_REPOSITORY")
     tag, release = get_or_create_release(repo, args.dataset, token)
     existing = release_assets(release, token)
-    for name, (body, content_type) in assets.items():
-        ensure_asset(release, existing, name, body, content_type, token)
-        print(f"ARCHIVED {tag}/{name} bytes={len(body)}")
-    build_index(args.index, args.dataset, args.month, len(compressed), repo, tag)
+    for asset, (body, content_type) in assets.items():
+        ensure_asset(release, existing, asset, body, content_type, token)
+        print(f"ARCHIVED {tag}/{asset} bytes={len(body)}")
+    build_index(args.index, args.dataset, args.month, len(compressed), repo, tag, args.revision)
     print(json.dumps({
         "dataset": args.dataset,
         "month": args.month,

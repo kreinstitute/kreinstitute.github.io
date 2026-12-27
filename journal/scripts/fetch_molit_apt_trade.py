@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """Download official MOLIT apartment sale transaction XML by district/month."""
-import argparse, csv, json, os, sys, time, urllib.error, urllib.parse, urllib.request, xml.etree.ElementTree as ET
+import argparse, csv, json, os, sys, threading, time, urllib.error, urllib.parse, urllib.request, xml.etree.ElementTree as ET
 from concurrent.futures import ThreadPoolExecutor, as_completed
 from http.client import IncompleteRead, RemoteDisconnected
 from pathlib import Path
@@ -8,6 +8,13 @@ ENDPOINT="https://apis.data.go.kr/1613000/RTMSDataSvcAptTrade/getRTMSDataSvcAptT
 MAX_ATTEMPTS=5
 RECOVERY_DELAYS=(60,180)
 MAX_RECOVERY_DISTRICTS=30
+
+class DailyLimitError(RuntimeError):
+    """The service key used up its requests for today; no request works until the limit resets."""
+
+DAILY_LIMIT_CODE = b"LIMITED_NUMBER_OF_SERVICE_REQUESTS_EXCEEDS"
+DAILY_LIMIT_MESSAGE = "daily request limit reached"
+daily_limit_reached = threading.Event()
 
 class TransientFetchError(RuntimeError):
     """A district request failed only because of temporary connection or server errors."""
@@ -37,10 +44,14 @@ def fetch_page(service_key,lawd_cd,deal_ymd,page_no,num_rows,attempts=MAX_ATTEMP
     req=urllib.request.Request(build_request_url(service_key,lawd_cd,deal_ymd,page_no,num_rows),headers={"User-Agent":"Mozilla/5.0 (compatible; KREI-JOURNAL/1.2)","Accept":"application/xml,text/xml,*/*","Connection":"close"})
     last=None
     for attempt in range(1,attempts+1):
+        if daily_limit_reached.is_set(): raise DailyLimitError(DAILY_LIMIT_MESSAGE)
         try:
             with urllib.request.urlopen(req,timeout=45) as response: return response.read()
         except urllib.error.HTTPError as exc:
             body=exc.read()
+            if DAILY_LIMIT_CODE in body:
+                daily_limit_reached.set()
+                raise DailyLimitError(DAILY_LIMIT_MESSAGE) from exc
             if exc.code not in (408,429,500,502,503,504):
                 raise RuntimeError(f"HTTP {exc.code}: {body[:500].decode('utf-8',errors='replace')}") from exc
             last=RuntimeError(f"HTTP {exc.code}: {body[:300].decode('utf-8',errors='replace')}")

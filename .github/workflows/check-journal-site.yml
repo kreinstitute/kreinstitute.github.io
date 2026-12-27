@@ -9,6 +9,8 @@ on:
       - "journal/data/journal-index.json"
       - "journal/scripts/build_journal_site.py"
       - "journal/tests/test_build_journal_site.py"
+      - "journal/scripts/receive_issue.py"
+      - "journal/tests/test_receive_issue.py"
       - ".github/workflows/check-journal-site.yml"
   workflow_dispatch:
 
@@ -21,6 +23,6 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - name: Test the page builder
-        run: python -m unittest journal/tests/test_build_journal_site.py
+        run: python -m unittest journal/tests/test_build_journal_site.py journal/tests/test_receive_issue.py
       - name: Confirm pages match their issue.json
         run: python journal/scripts/build_journal_site.py --check

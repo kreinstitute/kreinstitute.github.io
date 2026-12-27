@@ -30,10 +30,12 @@ async function init(){
 }
 $("admin-login-form").addEventListener("submit",async e=>{
  e.preventDefault();if(!supabase)return;
- const email=$("admin-email").value.trim().toLowerCase();
- say(loginMessage,"로그인 링크를 발송하고 있습니다.");
- try{const {error}=await supabase.auth.signInWithOtp({email,options:{shouldCreateUser:false,emailRedirectTo:location.origin+"/admin.html"}});if(error)throw error;say(loginMessage,"로그인 링크를 발송했어. 이메일을 확인하고 링크를 열어줘.","success");}
- catch(err){say(loginMessage,"로그인 링크 발송 실패: "+(err.message||"인증 설정을 확인해 주세요."),"error")}
+ const email=$("admin-email").value.trim().toLowerCase(),password=$("admin-password").value;
+ const button=e.currentTarget.querySelector("button");
+ button.disabled=true;say(loginMessage,"로그인하고 있습니다.");
+ try{const {error}=await supabase.auth.signInWithPassword({email,password});if(error)throw error;$("admin-password").value="";}
+ catch(err){console.error("KREI admin login failed:",err);say(loginMessage,"로그인하지 못했습니다. 이메일과 비밀번호를 확인해 주세요.","error")}
+ finally{button.disabled=false}
 });
 $("admin-logout").addEventListener("click",async()=>{await supabase?.auth.signOut();session=null;showAdmin(false);say(loginMessage,"로그아웃했습니다.")});
 document.querySelectorAll("[data-dataset]").forEach(button=>button.addEventListener("click",async()=>{

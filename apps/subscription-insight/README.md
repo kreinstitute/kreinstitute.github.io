@@ -283,7 +283,7 @@ Vercel Production 환경변수에 다음 값을 등록해야 합니다.
 
 - `KREI_ADMIN_EMAIL`: 허용할 관리자 이메일. 주소는 저장소에 적지 않습니다.
 - `KREI_GITHUB_ACTIONS_TOKEN`: GitHub fine-grained personal access token. 대상 저장소 `kreinstitute/kreinstitute.github.io`에 한정하고 Actions: Read and write 권한을 부여합니다. 토큰은 브라우저나 GitHub 저장소 코드에 절대 넣지 않습니다.
-- 기존 `SUPABASE_URL`, `SUPABASE_ANON_KEY`: 관리자 이메일 매직링크 인증과 서버 측 토큰 검증에 사용합니다.
+- 기존 `SUPABASE_URL`, `SUPABASE_ANON_KEY`: 관리자 이메일·비밀번호 로그인과 서버 측 토큰 검증에 사용합니다.
 
 Supabase Authentication에서 이메일 로그인을 활성화하고 Redirect URLs에 `https://krei-subscription-insight.vercel.app/admin.html`을 추가합니다. 지정 이메일 계정은 Supabase Auth 사용자로 사전 생성/초대하고 이메일 확인을 완료해야 합니다. 관리자 화면은 신규 계정 자동 생성을 허용하지 않습니다.
 
@@ -291,7 +291,7 @@ Supabase Authentication에서 이메일 로그인을 활성화하고 Redirect UR
 
 ### 관리자 기능 및 배포 후 설정
 
-- 관리자 이메일 매직링크 로그인 및 서버 측 이메일 allowlist 검증
+- 관리자 이메일·비밀번호 로그인(회원 계정과 공용) 및 서버 측 이메일 allowlist 검증
 - 매매·전월세 월별 수집, 가격지수 수집 workflow dispatch
 - 매매·전월세 과거자료를 전체 3개월 단위로 분할 수집하고, 성공한 구간 이후 다음 구간을 자동 예약해 공개 GitHub Releases에 적재
 - 보관월 목록은 `journal/data/molit/`의 색인 파일로 게시하고, 월별 CSV는 Releases 링크로 제공

@@ -10,11 +10,6 @@ on:
         description: "Contract month (YYYYMM); leave blank to use the previous month"
         required: false
         default: ""
-  push:
-    branches: [main]
-    paths:
-      - "journal/scripts/fetch_molit_apt_rent.py"
-      - "journal/scripts/parse_molit_apt_rent.py"
 
 permissions:
   contents: write
@@ -40,8 +35,7 @@ jobs:
             exit 1
           fi
           echo "value=$MONTH" >> "$GITHUB_OUTPUT"
-      - name: Refresh official nationwide LAWD codes when not push-triggered
-        if: github.event_name != 'push'
+      - name: Refresh official nationwide LAWD codes
         run: |
           python journal/scripts/build_lawd_codes.py --output journal/data/lawd_codes.csv --manifest journal/data/lawd_codes_manifest.json
           if ! git diff --quiet -- journal/data/lawd_codes.csv journal/data/lawd_codes_manifest.json; then

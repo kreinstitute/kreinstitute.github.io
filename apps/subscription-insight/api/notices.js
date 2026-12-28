@@ -91,6 +91,16 @@ function filterNotices(rows, { startDate, endDate, region }) {
   });
 }
 
+// Notices whose application period has not ended yet (Korean time), earliest opening first.
+const OPEN_LOOKBACK_DAYS = 180;
+const koreanDate = offsetDays => new Date(Date.now() + 9 * 3600000 + offsetDays * 86400000).toISOString().slice(0, 10);
+function openNotices(rows) {
+  const today = koreanDate(0);
+  return rows
+    .filter(item => String(item?.RCEPT_ENDDE ?? "") >= today)
+    .sort((a, b) => String(a.RCEPT_ENDDE).localeCompare(String(b.RCEPT_ENDDE)) || String(a.RCEPT_BGNDE).localeCompare(String(b.RCEPT_BGNDE)));
+}
+
 const normalizeName = value => String(value ?? "").normalize("NFC").replace(/\s+/g, "").toLocaleLowerCase("ko-KR");
 
 export default async function handler(req, res) {
@@ -103,8 +113,9 @@ export default async function handler(req, res) {
     return res.status(503).json({ error: "API_KEY_NOT_CONFIGURED", message: "서버에 공공데이터포털 인증키가 등록되지 않았습니다." });
   }
   const name = normalizeName(String(req.query.name || "").slice(0, 50));
+  const openOnly = !name && req.query.status === "open";
   const page = Math.max(1, Math.min(1000, Number.parseInt(req.query.page || "1", 10) || 1));
-  const perPage = Math.max(1, Math.min(name ? 100 : 30, Number.parseInt(req.query.perPage || "20", 10) || 20));
+  const perPage = Math.max(1, Math.min(name || openOnly ? 100 : 30, Number.parseInt(req.query.perPage || "20", 10) || 20));
   const conditions = { serviceKey, returnType: "JSON" };
   const filters = {};
   if (req.query.startDate && /^\d{4}-\d{2}-\d{2}$/.test(req.query.startDate)) {
@@ -134,6 +145,13 @@ export default async function handler(req, res) {
       const matches = rows.filter(item => normalizeName(item?.HOUSE_NM).includes(name));
       const visible = matches.slice((page - 1) * perPage, page * perPage);
       data = { page, perPage, currentCount: visible.length, matchCount: matches.length, totalCount: matches.length, searchedCount: rows.length, data: visible };
+    } else if (openOnly) {
+      const since = koreanDate(-OPEN_LOOKBACK_DAYS);
+      const recent = { ...filters, startDate: filters.startDate > since ? filters.startDate : since };
+      const snapshot = await getSnapshot();
+      const rows = openNotices(snapshot ? filterNotices(snapshot, recent) : await fetchAllNotices({ ...conditions, "cond[RCRIT_PBLANC_DE::GTE]": recent.startDate }));
+      const visible = rows.slice((page - 1) * perPage, page * perPage);
+      data = { page, perPage, currentCount: visible.length, matchCount: rows.length, totalCount: rows.length, data: visible };
     } else {
       data = await fetchNoticePage(conditions, page, perPage);
     }

@@ -11,6 +11,7 @@ from pathlib import Path
 
 FIRST_MONTH = "200601"
 MIN_PRICE_SAMPLES = 5
+RECENT_MONTHS = 4
 MOVEIN_FIRST_MONTH = "202301"  # Applyhome notices start in 2020-02; earlier move-ins would be incomplete.
 RELEASE_URL = "https://github.com/kreinstitute/kreinstitute.github.io/releases/download/krei-molit-{dataset}-archive/{month}-summary.json"
 NOTICES_URL = "https://krei-subscription-insight.vercel.app/api/notices"
@@ -135,6 +136,21 @@ class Series:
     def months_with(self, field):
         return sorted({m for code, v in self.values.items() if code.endswith("000") for m in v.get(field, {})})
 
+    def recent(self):
+        """Latest four months of every district, for the month-on-month comparison tables."""
+        result = {"regions": {code: {"name": name} for code, name in sorted(self.regions.items())}}
+        for kind, base, fields in (("sale", "sale", ("sale", "price")),
+                                   ("rent", "jeonseCount", ("jeonseCount", "jeonse", "wolseCount", "wolse"))):
+            available = self.months_with(base)
+            months = month_range(FIRST_MONTH, available[-1])[-RECENT_MONTHS:] if available else []
+            result[kind + "Months"] = months
+            result[kind + "Complete"] = len(months) == RECENT_MONTHS and set(months) <= set(available)
+            for code, row in result["regions"].items():
+                for field in fields:
+                    values = self.values.get(code, {}).get(field, {})
+                    row[field] = [values.get(month) for month in months]
+        return result
+
     def write(self, updated=None):
         self.directory.mkdir(parents=True, exist_ok=True)
         last = max((m for v in self.values.values() for f in v.values() for m in f), default=FIRST_MONTH)
@@ -149,6 +165,7 @@ class Series:
             body = {"province": prefix, "name": province, "months": months, "regions": regions,
                     "movein": {c: self.movein[c] for c in codes if self.movein.get(c)}}
             write_json(self.directory / f"{prefix}.json", body)
+        write_json(self.directory / "recent.json", self.recent())
         meta = dict(self.meta)
         meta.update({
             "minPriceSamples": MIN_PRICE_SAMPLES, "moveinFirstMonth": MOVEIN_FIRST_MONTH,

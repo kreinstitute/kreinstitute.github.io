@@ -111,13 +111,3 @@ html[lang=ko] .eyebrow{font-size:13px;letter-spacing:.02em}
 .nav-panel a[aria-current],.main-nav .nav-direct[aria-current]{color:#9a7844;font-weight:700}
 @media(min-width:721px) and (max-width:900px){.brand{min-width:0}.brand-copy small,.header-cta{display:none}.main-nav{gap:9px}}
 button,input,select,textarea,code,pre{font-family:inherit}
-.hero.hero-plain{min-height:0;background:var(--navy);padding:84px 0;display:block}.hero.hero-plain:before,.hero.hero-plain:after{display:none}
-.hero-plain-layout{display:grid;grid-template-columns:1fr 1fr;gap:72px;align-items:center}
-.hero-plain h1{font-size:clamp(30px,3.6vw,44px);line-height:1.4;letter-spacing:-1.2px;margin:0 0 20px}
-.hero-plain .hero-lead{font-size:16px;line-height:1.8;margin:0;max-width:460px;word-break:keep-all}
-.hero-links{border-top:1px solid rgba(255,255,255,.22)}
-.hero-links a{display:block;padding:16px 0;border-bottom:1px solid rgba(255,255,255,.22)}
-.hero-links strong{display:block;font-size:17px;font-weight:600;color:#fff}
-.hero-links span{display:block;font-size:14px;color:#c3ced7;margin-top:2px}
-.hero-links a:hover strong,.hero-links a:focus-visible strong{color:var(--gold);text-decoration:underline;text-underline-offset:4px}
-@media(max-width:720px){.hero.hero-plain{padding:44px 0 36px}.hero-plain-layout{grid-template-columns:1fr;gap:32px}}

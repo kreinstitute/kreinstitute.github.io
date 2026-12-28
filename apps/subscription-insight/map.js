@@ -829,9 +829,10 @@
       ["equity","loan","interest","cash","yield"].forEach((key)=>put(key,"-"));
       note.textContent=mode==="monthly"?"매매가와 월세를 입력해 주세요.":"매매가와 전세보증금을 입력해 주세요.";return;
     }
-    put("equity",result.equity>0?formatPrice(Math.round(result.equity)):"0원 이하");put("loan",result.loan>0?formatPrice(Math.round(result.loan)):"0만원");
-    put("interest",(Math.round(result.monthlyInterest*10)/10).toLocaleString("ko-KR")+"만원");
-    put("cash",(Math.round(result.monthlyCashflow*10)/10).toLocaleString("ko-KR")+"만원");
+    put("equity",result.equity>0?formatPrice(Math.round(result.equity)):"0원 이하");put("loan",result.loan>0?formatPrice(Math.round(result.loan)):"0원");
+    const monthly=(value)=>{const n=Math.round(value*10)/10;return n?n.toLocaleString("ko-KR")+"만원":"0원";};
+    put("interest",monthly(result.monthlyInterest));
+    put("cash",monthly(result.monthlyCashflow));
     put("yield",result.annualYield==null?"계산 불가":result.annualYield.toFixed(2)+"%");
     note.textContent=result.equity<=0?"대출금과 보증금이 매입 비용보다 많습니다. 보증금을 돌려줄 돈을 따로 준비할 수 있는지 확인하세요."
       :result.loan+result.tenantDeposit>result.price*.8?"대출금과 보증금을 더하면 매매가의 80%를 넘습니다. 가격이 내리면 보증금을 돌려주기 어려울 수 있습니다.":"";

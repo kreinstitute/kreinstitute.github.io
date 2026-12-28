@@ -473,3 +473,18 @@ button,input,select,textarea,code,pre{font-family:inherit}
 .watchlist-item strong a{color:inherit;text-decoration:underline;text-underline-offset:2px}
 .notice-save{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin-top:10px}
 .member-data-buttons [hidden]{display:none}
+.map-workspace[hidden],.map-next[hidden],.map-notice[hidden],.map-calc [hidden]{display:none}
+.map-notice{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:14px;margin-bottom:20px;padding:18px 22px;border:1px solid #e0d6c1;background:#fbfaf6;color:#53616c;font-size:14px;line-height:1.7}
+.map-notice p{margin:0}.map-notice b{color:var(--navy)}.map-notice div{display:flex;flex-wrap:wrap;gap:8px}
+.map-notice a{padding:10px 14px;border:1px solid var(--navy);border-radius:3px;color:var(--navy);font-size:13px;font-weight:700;text-decoration:none}
+.map-calc{padding:28px;border:1px solid #dfe4e5;background:#fff}.map-calc h2{margin:4px 0 8px;color:var(--navy);font-size:22px}
+.map-calc-lead{margin:0 0 20px;color:#53616c;font-size:14px;line-height:1.7}
+.map-calc-grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:28px}
+.map-calc-inputs{display:grid;grid-template-columns:1fr 1fr;gap:14px;align-content:start}
+.map-calc-inputs label{display:grid;gap:6px;color:#53616c;font-size:13px;font-weight:700}
+.map-calc-inputs input,.map-calc-inputs select{width:100%;min-width:0;height:46px;box-sizing:border-box;padding:0 12px;border:1px solid #dce1e1;border-radius:3px;background:#fff;color:#24384a;font:16px "Noto Sans KR",sans-serif}
+.map-calc-results{padding:8px 20px 16px;background:#f7f7f5}.map-calc-results dl{margin:0}
+.map-calc-results dl div{display:flex;justify-content:space-between;gap:12px;padding:13px 0;border-bottom:1px solid #e2e6e5}
+.map-calc-results dt{color:#53616c;font-size:14px}.map-calc-results dd{margin:0;color:var(--navy);font-size:16px;font-weight:700;text-align:right}
+.map-calc-results p{margin:12px 0 0;color:#8c5a2b;font-size:13px;line-height:1.7}.map-calc-foot{margin:18px 0 0;color:#6b7780;font-size:12px;line-height:1.8}
+@media(max-width:640px){.map-notice{padding:16px}.map-notice a{flex:1 1 auto;text-align:center}.map-calc{padding:20px 16px}.map-calc-grid{grid-template-columns:1fr;gap:18px}.map-calc-inputs{gap:12px}}

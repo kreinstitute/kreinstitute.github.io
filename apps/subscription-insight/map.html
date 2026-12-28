@@ -37,10 +37,14 @@
   <main class="map-main">
     <section class="map-intro">
       <p class="eyebrow">KREI 입지 분석</p>
-      <h1>지도로 찾고,<br><em>데이터로 판단하다.</em></h1>
-      <p>관심 아파트·지역을 지도에서 찾고, 최근 실거래 흐름을 함께 확인하세요.<br>저장한 관심목록과 지역별 단지 거래를 한 화면에서 살펴볼 수 있습니다.</p>
+      <h1 id="map-title">사기 전에,<br><em>숫자로 먼저 확인하다.</em></h1>
+      <p id="map-lead">필요한 투자금과 매달 남는 돈을 계산해 보세요.</p>
     </section>
-    <section class="map-workspace" aria-label="부동산 지도 탐색">
+    <section class="map-notice" id="map-notice" hidden>
+      <p><b>지도 서비스는 준비 중입니다.</b> 지역별 거래량과 가격은 시장동향에서 먼저 볼 수 있습니다.</p>
+      <div><a href="https://kreinstitute.github.io/market-insight/">지역별 시장동향 보기</a><a href="./planner.html">내 집 마련 설계 시작하기</a></div>
+    </section>
+    <section class="map-workspace" id="map-workspace" aria-label="부동산 지도 탐색" hidden>
       <aside class="map-sidebar">
         <div class="map-search-heading"><div><span>01 / 위치 검색</span><h2>장소·아파트 찾기</h2></div><span class="map-beta">시범 운영</span></div>
         <section class="map-apartment-tools" aria-label="지역별 아파트 단지 표시">
@@ -81,7 +85,29 @@
         <div class="map-attribution">지도 자료 © NAVER</div>
       </div>
     </section>
-    <section class="map-next">
+    <section class="map-calc" id="investment-calculator" aria-labelledby="map-calc-title">
+      <p class="eyebrow">투자 계산기</p>
+      <h2 id="map-calc-title">투자금·임대 현금흐름 계산기</h2>
+      <p class="map-calc-lead">매매가와 임대 조건을 넣으면 필요한 자기자본과 매달 남는 돈을 계산합니다. 금액 단위는 만원입니다.</p>
+      <div class="map-calc-grid">
+        <div class="map-calc-inputs">
+          <label>임대 방식<select data-calc="mode"><option value="jeonse">전세</option><option value="monthly">월세</option></select></label>
+          <label>매매가<input type="number" data-calc="price" min="0" step="100" value="60000" inputmode="decimal"></label>
+          <label>보증금<input type="number" data-calc="deposit" min="0" step="100" value="35000" inputmode="decimal"></label>
+          <label data-calc-rent hidden>월세<input type="number" data-calc="rent" min="0" step="1" value="150" inputmode="decimal"></label>
+          <label>대출비율 (%)<input type="number" data-calc="ltv" min="0" max="90" step="1" value="0" inputmode="decimal"></label>
+          <label>연 대출금리 (%)<input type="number" data-calc="rate" min="0" max="30" step="0.1" value="4" inputmode="decimal"></label>
+          <label>취득·중개·수리비<input type="number" data-calc="cost" min="0" step="100" value="0" inputmode="decimal"></label>
+          <label>월 보유·관리비<input type="number" data-calc="expense" min="0" step="1" value="0" inputmode="decimal"></label>
+        </div>
+        <div class="map-calc-results" aria-live="polite">
+          <dl><div><dt>필요 자기자본</dt><dd data-calc-out="equity">-</dd></div><div><dt>예상 대출금</dt><dd data-calc-out="loan">-</dd></div><div><dt>월 대출이자</dt><dd data-calc-out="interest">-</dd></div><div><dt>월 순현금흐름</dt><dd data-calc-out="cash">-</dd></div><div><dt>자기자본 현금수익률(연)</dt><dd data-calc-out="yield">-</dd></div></dl>
+          <p data-calc-note></p>
+        </div>
+      </div>
+      <p class="map-calc-foot">처음 들어 있는 값은 예시입니다. 필요 자기자본은 매매가에 비용을 더하고 대출금과 보증금을 뺀 값입니다. 보증금은 돌려줘야 하는 돈입니다. 이자만 반영했고 원금상환, 세금, 공실은 넣지 않았습니다. 실제 대출 가능액과 수익을 보장하지 않습니다.</p>
+    </section>
+    <section class="map-next" id="map-next" hidden>
       <p class="eyebrow">KREI 지도 기능</p><h2>관심목록부터 실거래 데이터까지 한 화면에서.</h2>
       <div class="map-next-grid">
         <article><span>01</span><b>관심 아파트·지역 지도</b><p>저장한 관심목록을 구분된 마커로 표시하고 지역별 거래 흐름 확인</p></article>

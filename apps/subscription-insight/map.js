@@ -754,9 +754,12 @@
       await Promise.all([populateRegionSelect(),populateHeatmapProvince(),initializeMemberSession()]);
       const response=await fetch("/api/map-config",{cache:"no-store"}),config=await response.json();
       if(!response.ok||!config.enabled||!config.clientId){
-        setStatus("네이버 지도 API 설정이 아직 필요합니다. 운영자가 Vercel에 NAVER_MAPS_CLIENT_ID를 등록하면 지도가 열립니다.","error");
-        byId("krei-map").innerHTML='<div class="map-config-message"><b>지도 연결 준비 중</b><p>네이버 클라우드 플랫폼에서 Maps JavaScript API를 등록하고 Vercel 환경변수 NAVER_MAPS_CLIENT_ID를 설정해야 합니다.</p></div>';return;
+        // 지도 키(NAVER_MAPS_CLIENT_ID)가 없으면 눌러도 반응하지 않는 버튼 대신 안내와 계산기만 보여준다.
+        byId("map-notice").hidden=false;return;
       }
+      byId("map-workspace").hidden=false;byId("map-next").hidden=false;
+      byId("map-title").innerHTML="지도로 찾고,<br><em>데이터로 판단하다.</em>";
+      byId("map-lead").textContent="관심 아파트와 지역을 지도에서 찾고, 최근 실거래 흐름을 함께 확인하세요.";
       const script=document.createElement("script");
       script.src="https://oapi.map.naver.com/openapi/v3/maps.js?ncpKeyId="+encodeURIComponent(config.clientId)+"&submodules=geocoder";
       script.onload=()=>{
@@ -767,8 +770,28 @@
       };
       script.onerror=()=>setStatus("네이버 지도 스크립트를 불러오지 못했습니다. Client ID와 웹 서비스 URL 등록을 확인해 주세요.","error");
       document.head.append(script);
-    } catch(error){console.error("KREI map initialization failed:",error);setStatus("지도 설정을 불러오지 못했습니다. 잠시 후 다시 시도해 주세요.","error");}
+    } catch(error){console.error("KREI map initialization failed:",error);setStatus("지도 설정을 불러오지 못했습니다. 잠시 후 다시 시도해 주세요.","error");byId("map-notice").hidden=false;}
   }
+  function updateManualCalculator() {
+    const root=byId("investment-calculator"),get=(key)=>root.querySelector('[data-calc="'+key+'"]').value,mode=get("mode");
+    const put=(key,value)=>{root.querySelector('[data-calc-out="'+key+'"]').textContent=value;},note=root.querySelector("[data-calc-note]");
+    root.querySelector("[data-calc-rent]").hidden=mode!=="monthly";
+    const deposit=Math.max(0,Number(get("deposit"))||0),rent=Math.max(0,Number(get("rent"))||0);
+    const result=calculateInvestmentMetrics({price:Number(get("price")),jeonseDeposit:deposit,jeonseCount:1,monthlyDeposit:deposit,monthlyRent:rent,monthlyCount:1},
+      {mode,ltv:get("ltv"),rate:get("rate"),cost:get("cost"),expense:get("expense")});
+    if(!result.valid){
+      ["equity","loan","interest","cash","yield"].forEach((key)=>put(key,"-"));
+      note.textContent=mode==="monthly"?"매매가와 월세를 입력해 주세요.":"매매가와 전세보증금을 입력해 주세요.";return;
+    }
+    put("equity",result.equity>0?formatPrice(Math.round(result.equity)):"0원 이하");put("loan",result.loan>0?formatPrice(Math.round(result.loan)):"0만원");
+    put("interest",(Math.round(result.monthlyInterest*10)/10).toLocaleString("ko-KR")+"만원");
+    put("cash",(Math.round(result.monthlyCashflow*10)/10).toLocaleString("ko-KR")+"만원");
+    put("yield",result.annualYield==null?"계산 불가":result.annualYield.toFixed(2)+"%");
+    note.textContent=result.equity<=0?"대출금과 보증금이 매입 비용보다 많습니다. 보증금을 돌려줄 돈을 따로 준비할 수 있는지 확인하세요."
+      :result.loan+result.tenantDeposit>result.price*.8?"대출금과 보증금을 더하면 매매가의 80%를 넘습니다. 가격이 내리면 보증금을 돌려주기 어려울 수 있습니다.":"";
+  }
+  byId("investment-calculator").addEventListener("input",updateManualCalculator);
+  updateManualCalculator();
   document.addEventListener("input",(event)=>{const root=event.target.closest?.("[data-roi-calculator]");if(root)updateInvestmentCalculator(root);});
   document.addEventListener("change",(event)=>{const root=event.target.closest?.("[data-roi-calculator]");if(root)updateInvestmentCalculator(root);});
   form.addEventListener("submit",(event)=>{event.preventDefault();searchAddress(queryInput.value);});

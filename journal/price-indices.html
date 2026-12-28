@@ -43,7 +43,7 @@
 <div class="section-heading"><div><p class="eyebrow">월별 지수</p><h2>최근 공표 지수</h2></div><p id="generated">데이터 확인 중</p></div>
 <div id="error" class="error" hidden></div>
 <div id="dashboard" hidden>
-<section class="panel"><h2>매매·임대 시장 한눈에 보기</h2><p class="sub">지수, 거래 건수, 수급 심리는 서로 다른 통계입니다. 각 항목의 기준월과 단위를 따로 표시합니다.</p><div class="table-wrap"><table class="data-table market-table"><thead><tr><th>구분</th><th>지표</th><th>기준월</th><th class="num">최근 값</th><th>읽는 법</th></tr></thead><tbody id="market-snapshot"></tbody></table></div><p class="source-mini">실거래 건수는 신고 자료의 월별 건수입니다. 실거래가격지수는 기준시점 대비 가격 변화를 나타내며 원화 평균가격이 아닙니다. 수급동향은 실제 매수·매도 건수가 아닌 설문 기반 심리 지표입니다.</p></section>
+<section class="panel"><h2>매매·임대 시장 한눈에 보기</h2><p class="sub">지수와 거래 건수는 서로 다른 통계입니다. 각 항목의 기준월과 단위를 따로 표시합니다.</p><div class="table-wrap"><table class="data-table market-table"><thead><tr><th>구분</th><th>지표</th><th>기준월</th><th class="num">최근 값</th><th>읽는 법</th></tr></thead><tbody id="market-snapshot"></tbody></table></div><p class="source-mini">실거래 건수는 신고 자료의 월별 건수입니다. 실거래가격지수는 기준시점 대비 가격 변화를 나타내며 원화 평균가격이 아닙니다. 수급동향은 실제 매수·매도 건수가 아닌 설문 기반 심리 지표입니다.</p></section>
 <div class="cards">
 <div class="metric"><small>아파트 매매 실거래가격지수</small><strong id="sale-latest">—</strong><span id="sale-period">기준월 미확인</span></div>
 <div class="metric"><small>아파트 전세 실거래가격지수</small><strong id="jeonse-latest">—</strong><span id="jeonse-period">기준월 미확인</span></div>
@@ -155,12 +155,9 @@ Promise.all([fetchJson("data/reb/latest-data.json","가격지수 원자료"),fet
  const snapshot=[
   row("가격","매매 실거래가격지수",sale?.latest_period||"—",sale?.latest_national_value?fmt(sale.latest_national_value):"자료 없음","지수","기준시점 대비 매매가격 흐름"),
   row("가격","전세 실거래가격지수",jeonse?.latest_period||"—",jeonse?.latest_national_value?fmt(jeonse.latest_national_value):"자료 없음","지수","기준시점 대비 전세가격 흐름"),
-  row("가격","월세 가격지수","—","연결 준비 중","","월세 계약의 가격 흐름",true),
   row("거래량", "아파트 매매 신고 건수",monthLabel(saleTrades.contract_month),fmt(saleTrades.transaction_count||0),"건","해당 월 접수된 매매 실거래"),
   row("거래량", "전세 신고 건수",monthLabel(rentTrades.contract_month),fmt(rentTrades.lease_type_counts?.["전세"]||0),"건","전월세 신고 중 전세 계약"),
   row("거래량", "월세 신고 건수",monthLabel(rentTrades.contract_month),fmt(rentTrades.lease_type_counts?.["월세"]||0),"건","전월세 신고 중 월세 계약"),
-  row("수급 심리","매매 매수·매도 수급동향","—","연결 준비 중","","설문상 매수·매도 문의 우위",true),
-  row("수급 심리","전세 수급동향","—","연결 준비 중","","설문상 전세 수요·공급 균형",true)
  ].join("");
  document.getElementById("market-snapshot").innerHTML=snapshot;
  if(sale){document.getElementById("sale-latest").textContent=sale.latest_national_value==null?"전국 미확인":fmt(sale.latest_national_value);document.getElementById("sale-period").textContent=(sale.latest_period||"")+(sale.latest_national_unit?" · "+sale.latest_national_unit:"");}

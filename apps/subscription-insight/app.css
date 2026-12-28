@@ -499,3 +499,7 @@ button,input,select,textarea,code,pre{font-family:inherit}
 .watchlist-item strong a{color:inherit;text-decoration:underline;text-underline-offset:2px}
 .notice-save{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin-top:10px}
 .member-data-buttons [hidden]{display:none}
+/* iPhone Safari gives date fields their own width and ignores the card, so turn off the native look. */
+input[type="date"],input[type="month"]{-webkit-appearance:none;appearance:none;max-width:100%;min-height:44px}
+/* The narrow-screen rule for the notice search sits above its base rule, so it is repeated here. */
+@media(max-width:760px){.notice-search-tools{grid-template-columns:1fr}.notice-search-tools small{grid-column:1}}

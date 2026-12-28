@@ -23,8 +23,8 @@
     "단지명 미제공":"Complex name not provided","모집공고일 ":"Announcement date: ","공급위치: ":"Location: ",
     "총 공급규모: ":"Total supply: ","청약접수: ":"Application period: ","주택구분: ":"Housing category: ",
     "조회 · 분석 →":"View & Analyse →","페이지":"page","전체 ":"Total ","건":" results",
-    "공고문 원문 확인 필요":"Check the original recruitment notice","Y · 해당":"Yes","N · 해당 없음":"No",
-    "공고문에서 확인":"Check the notice","과열지역(Y)":"Overheated area (Y)","위축지역(D)":"Depressed area (D)",
+    "공고문 원문 확인 필요":"Check the original recruitment notice","해당 없음":"No","해당":"Yes","민영":"Private","국민":"Public (national)","분양주택":"For sale","임대주택":"Rental",
+    "공고문에서 확인":"Check the notice","과열지역":"Overheated area","위축지역":"Depressed area",
     "주택형":"Housing Type","공급면적(㎡)":"Supply Area (㎡)","공급평형":"Supply Area (pyeong)",
     "일반":"General","특별":"Special","기관추천":"Institutional Recommendation","다자녀":"Multi-Child Family",
     "신혼부부":"Newlyweds","노부모":"Elderly Parents","생애최초":"First-Time Homebuyer",
@@ -35,7 +35,7 @@
     "청약홈 공고정보를 불러와 1차 분석을 준비하고 있습니다.":"Retrieving Applyhome announcement data and preparing the initial review.",
     "공고 식별정보가 없어 상세 조회를 진행할 수 없습니다.":"The announcement identifiers are missing, so detailed information cannot be retrieved.",
     "상세정보 조회 실패":"Failed to retrieve detailed information","목록으로 돌아가기":"Back to List",
-    "00. 청약 핵심정보 1차 요약":"00. Initial Summary of Key Subscription Information",
+    "1. 청약 핵심정보 1차 요약":"1. Key Information","분양가는 주택형별 최고가이고, 평당가는 공급면적으로 나눈 참고값입니다.":"Prices are the highest listed for each type. Price per pyeong is a reference value based on supply area.",
     "총 공급세대":"Total Units","주택형 수":"Number of Housing Types","개":" items",
     "주택형별 최고분양가 범위":"Highest Sale Price Range by Housing Type","입주 예정월":"Expected Move-in Month",
     "분양가상한제":"Price Ceiling System","투기과열지구":"Speculative-Overheating Zone",
@@ -305,6 +305,10 @@
     "확인 필요로 입력됨":"Entered as requiring verification",
     "과거 주택 소유 이력, 세대원 요건, 소득세 납부 등 세부 요건을 공고문에서 확인하세요.":"Check the notice for detailed conditions, including previous homeownership, household-member requirements and income tax payment history.",
     "소득·자산":"Income & Assets",
+    "총 필요금액":"Total required",
+    "내 돈 + 대출":"Own funds + loan",
+    "중도금 이자와 취득세·등기비·이사비는 넣지 않았습니다. 실제 납부 회차와 일정은 공고문을 따릅니다.":"Interim loan interest, acquisition tax, registration and moving costs are not included. Follow the notice for actual instalments and dates.",
+    "공급위치 미제공":"Location not provided",
     "공급유형별 소득 산정방식, 자산 기준일·평가항목을 확인해야 합니다.":"Check the income calculation method, asset reference date and assessment items for each supply category."
   };
   const regionNames={"서울":"Seoul","경기":"Gyeonggi-do","인천":"Incheon","부산":"Busan","대구":"Daegu","광주":"Gwangju","대전":"Daejeon","울산":"Ulsan","세종":"Sejong","강원":"Gangwon State","충북":"North Chungcheong","충남":"South Chungcheong","전북":"North Jeolla","전남":"South Jeolla","경북":"North Gyeongsang","경남":"South Gyeongsang","제주":"Jeju"};
@@ -325,7 +329,7 @@
     return value;
   }
   window.KREI_I18N={translateText};
-  const skip = node => node.parentElement?.closest("#krei-report,script,style,noscript,textarea,.source p,.pdf-key-row p,.ai-finding blockquote,.pdf-review blockquote,.pdf-key-rows blockquote,.source-evidence");
+  const skip = node => node.parentElement?.closest(".no-translate,#krei-report,script,style,noscript,textarea,.source p,.pdf-key-row p,.ai-finding blockquote,.pdf-review blockquote,.pdf-key-rows blockquote,.source-evidence");
   function scan(root=document){
     const walker=document.createTreeWalker(root,NodeFilter.SHOW_TEXT);
     let node;

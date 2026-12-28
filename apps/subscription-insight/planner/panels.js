@@ -18,7 +18,7 @@
   function pathChart(plan, sc, w) {
     const h = 300, ys = sc.years, n = ys.length - 1, max = Math.max(...ys.map((v) => Math.max(v.price, v.need, v.equity))), f = frame(n, max, w || 720, h, sc.name + " 가정의 연도별 주택 가격, 필요 자기자본, 내 자기자본 선그래프. 값은 아래 표와 같습니다.");
     const every = n > 14 && f.w < 500 ? 5 : n > 10 || f.w < 500 ? 2 : 1; for (let k = 0; k <= n; k += every) f.root.append(svg("text", { x: f.x(k), y: h - 8, "text-anchor": "middle", class: "ax" }, k ? k + "년" : "지금"));
-    const mark = (month, text, dash) => { const at = f.x(month / 12); if (month / 12 > n) return; f.root.append(svg("line", { x1: at, x2: at, y1: f.T, y2: h - f.B, stroke: "#6b7781", "stroke-width": 1, "stroke-dasharray": dash })); const right = at > f.w * 0.72; f.root.append(svg("text", { x: at + (right ? -6 : 6), y: f.T + (dash === "4 3" ? 10 : 25), "text-anchor": right ? "end" : "start", class: "mk" }, text)); };
+    const mark = (month, text, dash) => { const at = f.x(month / 12); if (month / 12 > n) return; f.root.append(svg("line", { x1: at, x2: at, y1: f.T, y2: h - f.B, stroke: "#6b7781", "stroke-width": 1, "stroke-dasharray": dash })); const right = at + 12 + text.length * 12 > f.w; f.root.append(svg("text", { x: at + (right ? -6 : 6), y: f.T + (dash === "4 3" ? 10 : 25), "text-anchor": right ? "end" : "start", class: "mk" }, text)); };
     mark(plan.when, "목표 시점", "4 3"); if (sc.reachMonth) mark(sc.reachMonth, "자기자본을 채우는 시점", "1 3");
     ["price", "need", "equity"].forEach((key) => { f.root.append(svg("polyline", { points: ys.map((v, k) => f.x(k) + "," + f.y(v[key])).join(" "), fill: "none", stroke: COLOR[key], "stroke-width": key === "equity" ? 3 : 2, "stroke-linejoin": "round" })); ys.forEach((v, k) => { if (k % every === 0) f.root.append(svg("circle", { cx: f.x(k), cy: f.y(v[key]), r: 3.5, fill: COLOR[key], stroke: "#fff", "stroke-width": 1.5 })); }); });
     ys.forEach((v, k) => { const half = (f.w - f.L - f.R) / n / 2, hit = svg("rect", { x: f.x(k) - half, y: f.T, width: half * 2, height: h - f.T - f.B, fill: "transparent" }); hit.append(svg("title", {}, (k ? k + "년 뒤" : "지금") + "\n주택 가격 " + eok(v.price) + "\n필요 자기자본 " + eok(v.need) + "\n내 자기자본 " + eok(v.equity))); f.root.append(hit); });
@@ -38,7 +38,11 @@
     const $ = (id) => document.getElementById(id), v = () => ui.values();
     const small = (t) => el("p", { class: "hp-hint" }, t), list = (items) => el("ul", { class: "hp-list" }, items.filter(Boolean).map((x) => el("li", {}, x)));
     const legend = (items) => el("ul", { class: "hp-legend" }, items.map(([c, t]) => { const i = el("i"); i.style.background = c; return el("li", {}, i, t); }));
-    const group = (title, fields) => el("fieldset", {}, el("legend", {}, title), el("div", { class: "hp-grid" }, fields.map(field)));
+    const group = (title, fields, ...rest) => el("fieldset", {}, el("legend", {}, title), el("div", { class: "hp-grid" }, fields.map(field)), rest);
+    // 자주 바꾸지 않는 값은 접어 둔다. 입력 뒤 화면을 다시 그려도 펼친 상태를 유지한다.
+    const opened = {};
+    const more = (id, title, ...kids) => { const d = el("details", { class: "hp-more", open: opened[id] }, el("summary", {}, title), kids.flat()); d.addEventListener("toggle", () => { opened[id] = d.open; }); return d; };
+    const grid = (fields) => el("div", { class: "hp-grid" }, fields.map(field));
     const after = (k) => (k === 0 ? "지금" : (k >= 12 ? Math.floor(k / 12) + "년" + (k % 12 ? " " + k % 12 + "개월" : "") : k + "개월") + " 뒤(" + ui.monthName(k) + ")");
     const attempt = (fn) => { try { return { value: fn() }; } catch (e) { if (e.name !== "InputError") throw e; return { error: e.message, field: e.field }; } };
     const width = () => (window.innerWidth < 600 ? 360 : 720);
@@ -108,10 +112,10 @@
     function strategy(m) {
       const s = suggested(m), auto = s ? "비워 두면 " + won(s) + "으로 계산합니다." : "가격을 입력하세요.", deferred = (x) => x.subLoan === "monthly" || x.subLoan === "deferred", P = ui.policy().assumptions;
       const form = el("div", { class: "hp-form" },
-        group("함께 쓰는 가정", [Q("horizon", "비교 기간", [["3", "3년"], ["5", "5년"], ["7", "7년"], ["10", "10년"]]), N("sc1growth", "집값 변동률(연)", "%", { step: "0.1", signed: 1, hint: "전망이 아닌 가정값입니다. 직접 바꿔 보세요." }), N("sc1return", "금융자산 수익률(연)", "%", { step: "0.1" })]),
-        group("기존 아파트 매수", [M("buyPrice", "매매가격", { optional: 1, hint: auto }), N("buyDeposit", "계약금 비율", "%", { hint: "초기값은 가정입니다. 계약 조건에 맞게 바꾸세요." }), N("buyMoveIn", "잔금까지 기간", "개월")]),
-        el("div", {}, group("신규 청약", [M("subPrice", "분양가격", { hint: "공고문의 주택형별 금액" }), M("subOption", "발코니 확장·유상 옵션", { optional: 1 }), N("subDeposit", "계약금 비율", "%"), N("subMiddle", "중도금 비율", "%"), N("subCount", "중도금 횟수", "회"), N("subMoveIn", "입주까지 기간", "개월"), Q("subLoan", "중도금 납부 방법", Object.entries(S.MIDDLE)), N("subRate", "중도금대출 금리", "%", { step: "0.01", show: deferred, hint: "공고문이나 협약 은행의 금리" })]), small("비율의 초기값(" + P.subscription.depositRate + "%, " + P.subscription.middleRate + "%, " + P.subscription.middleCount + "회)은 가정입니다. 공고문의 납부 조건으로 바꾸세요. 중도금대출을 받을 수 있는지는 공고문과 금융기관에서 확인해야 합니다."), notices()),
-        group("전세 거주 후 매수", [M("rentDeposit", "전세보증금"), M("rentLoan", "전세자금대출", { optional: 1 }), N("rentRate", "전세자금대출 금리", "%", { step: "0.01", optional: 1, hint: "비워 두면 적용 금리 " + pct(m.result.loan.rate) + "로 계산합니다." }), N("rentStay", "전세 거주 기간", "개월"), M("rentTarget", "나중에 살 집의 현재 가격", { optional: 1, hint: auto })]));
+        group("함께 쓰는 가정", [Q("horizon", "비교 기간", [["3", "3년"], ["5", "5년"], ["7", "7년"], ["10", "10년"]])], more("base", "집값과 수익률 가정 바꾸기", grid([N("sc1growth", "집값 변동률(연)", "%", { step: "0.1", signed: 1, hint: "전망이 아닌 가정값입니다. 직접 바꿔 보세요." }), N("sc1return", "금융자산 수익률(연)", "%", { step: "0.1" })]))),
+        group("기존 아파트 매수", [M("buyPrice", "매매가격", { optional: 1, hint: auto })], more("buy", "계약금과 잔금 시기 바꾸기", grid([N("buyDeposit", "계약금 비율", "%", { hint: "초기값은 가정입니다. 계약 조건에 맞게 바꾸세요." }), N("buyMoveIn", "잔금까지 기간", "개월")]))),
+        el("div", {}, group("신규 청약", [M("subPrice", "분양가격", { hint: "공고문의 주택형별 금액" }), N("subMoveIn", "입주까지 기간", "개월"), Q("subLoan", "중도금 납부 방법", Object.entries(S.MIDDLE)), N("subRate", "중도금대출 금리", "%", { step: "0.01", show: deferred, hint: "공고문이나 협약 은행의 금리" })], notices(), more("sub", "납부 비율과 옵션 바꾸기", grid([M("subOption", "발코니 확장·유상 옵션", { optional: 1 }), N("subDeposit", "계약금 비율", "%"), N("subMiddle", "중도금 비율", "%"), N("subCount", "중도금 횟수", "회")]), small("비율의 초기값(" + P.subscription.depositRate + "%, " + P.subscription.middleRate + "%, " + P.subscription.middleCount + "회)은 가정입니다. 공고문의 납부 조건으로 바꾸세요. 중도금대출을 받을 수 있는지는 공고문과 금융기관에서 확인해야 합니다.")))),
+        group("전세 거주 후 매수", [M("rentDeposit", "전세보증금"), N("rentStay", "전세 거주 기간", "개월")], more("rent", "전세대출과 나중에 살 집 입력하기", grid([M("rentLoan", "전세자금대출", { optional: 1 }), N("rentRate", "전세자금대출 금리", "%", { step: "0.01", optional: 1, hint: "비워 두면 적용 금리 " + pct(m.result.loan.rate) + "로 계산합니다." }), M("rentTarget", "나중에 살 집의 현재 가격", { optional: 1, hint: auto })]))));
       return { form, output: () => strategyOut(m) };
     }
     /* 청약홈 공고에서 분양가격과 입주예정월을 가져온다. 납부 비율은 자료에 없어 직접 확인하게 한다. */
@@ -207,7 +211,7 @@
     }
     function finder(m) {
       return { form: el("div", { class: "hp-form" }, el("p", { class: "hp-hint" }, ui.regionName(m.result.region.code) + "의 실거래를 찾습니다. ", el("button", { type: "button", class: "hp-link", onclick: () => ui.go(3, "sido") }, "지역 바꾸기")),
-        group("검색 조건", [{ id: "fName", label: "단지명", kind: "text", optional: 1 }, M("fMin", "최저 가격", { optional: 1 }), M("fMax", "최고 가격", { optional: 1 }), Q("fArea", "전용면적", [["", "전체"], ["s", "60㎡ 이하"], ["m", "60㎡ 초과 85㎡ 이하"], ["l", "85㎡ 초과 135㎡ 이하"], ["x", "135㎡ 초과"]]), N("fYear", "준공연도", "년 이후", { optional: 1 }), Q("fClass", "예산 구분", [["", "전체"]].concat(CLASS.map((c) => [c[0], c[1]]))), Q("fSort", "정렬", [["", "최근 거래순"], ["low", "낮은 가격순"], ["high", "높은 가격순"], ["count", "거래 많은 순"]])])), output: () => { return finderOut(m); } };
+        group("검색 조건", [{ id: "fName", label: "단지명", kind: "text", optional: 1 }, M("fMax", "최고 가격", { optional: 1 }), Q("fArea", "전용면적", [["", "전체"], ["s", "60㎡ 이하"], ["m", "60㎡ 초과 85㎡ 이하"], ["l", "85㎡ 초과 135㎡ 이하"], ["x", "135㎡ 초과"]])], more("find", "조건 더 보기", grid([M("fMin", "최저 가격", { optional: 1 }), N("fYear", "준공연도", "년 이후", { optional: 1 }), Q("fClass", "예산 구분", [["", "전체"]].concat(CLASS.map((c) => [c[0], c[1]]))), Q("fSort", "정렬", [["", "최근 거래순"], ["low", "낮은 가격순"], ["high", "높은 가격순"], ["count", "거래 많은 순"]])])))), output: () => { return finderOut(m); } };
     }
 
     /* ── 미래 자금계획 ── */
@@ -227,7 +231,7 @@
     function future(m) {
       const s = suggested(m), names = ui.policy().assumptions.scenarios.map((x) => x.name);
       return { form: el("div", { class: "hp-form" }, group("목표", [M("futurePrice", "목표 주택가격(현재 가격)", { optional: 1, hint: s ? "비워 두면 " + won(s) + "으로 계산합니다." : null }), N("futureWhen", "목표 구매 시점", "년 뒤"), M("futureYearly", "연간 추가 저축액", { optional: 1, hint: "성과급 등 매월 저축 외에 모으는 돈" })]),
-        names.map((n, k) => group(n + " 가정", [N("sc" + k + "saving", "계획한 저축을 지키는 비율", "%"), N("sc" + k + "return", "금융자산 수익률(연)", "%", { step: "0.1" }), N("sc" + k + "growth", "집값 변동률(연)", "%", { step: "0.1", signed: 1 })])), small("초기값은 비교를 위해 KREI가 정한 예시이며 시장 전망이 아닙니다.")), output: () => futureOut(m) };
+        more("future", "저축과 집값 가정 바꾸기", names.map((n, k) => group(n + " 가정", [N("sc" + k + "saving", "계획한 저축을 지키는 비율", "%"), N("sc" + k + "return", "금융자산 수익률(연)", "%", { step: "0.1" }), N("sc" + k + "growth", "집값 변동률(연)", "%", { step: "0.1", signed: 1 })])), small("초기값은 비교를 위해 KREI가 정한 예시이며 시장 전망이 아닙니다."))), output: () => futureOut(m) };
     }
     return { strategy, finder, future, strategies, futurePlan, compareRows, fit, after, NAMES, TRAITS, resetMarket: () => { market.code = null; } };
   }

@@ -7,14 +7,15 @@
 <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;600;700;800&family=Playfair+Display:wght@700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="../style.css"><link rel="stylesheet" href="journal.css">
 <style>
-.hero{background:#14283f;color:#fff;padding:68px 0 56px}.hero h1{font-size:clamp(30px,5vw,52px);line-height:1.2;margin:18px 0}.hero h1 em{color:#d6b46b;font-style:normal}.lead{color:#cbd4df;max-width:740px;line-height:1.8}
-.wrap{padding:48px 0 80px}.cards{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin:24px 0 34px}.metric{border:1px solid #e5e8ed;padding:20px;background:white}.metric small{display:block;color:#687586;font-size:12px}.metric strong{display:block;font-size:27px;color:#14283f;margin:9px 0 4px}.metric span{font-size:12px;color:#7b8794}
-.panel{border:1px solid #e5e8ed;background:white;padding:22px;margin:22px 0}.panel h2{font-size:19px;color:#14283f;margin:0 0 14px}.sub{font-size:12px;color:#7b8794;margin-bottom:14px}.toolbar{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin:10px 0 22px}.toolbar select{padding:10px 12px;border:1px solid #dfe4ea;background:white;font:inherit;color:#14283f;min-width:190px}.chart{width:100%;height:auto;display:block;min-height:210px}.chart text{font-family:"Noto Sans KR",sans-serif;font-size:11px;fill:#687586}.legend{font-size:12px;color:#647184;margin-top:10px}.grid{display:grid;grid-template-columns:1fr 1fr;gap:18px}.table-wrap{overflow:auto}.data-table{width:100%;border-collapse:collapse;min-width:520px}.data-table th,.data-table td{padding:11px 12px;border-bottom:1px solid #edf0f3;text-align:left;font-size:13px}.data-table th{background:#f6f7f9;color:#475467}.data-table td.num,.data-table th.num{text-align:right;font-variant-numeric:tabular-nums}.note{background:#f6f7f9;padding:17px;color:#5e6876;font-size:13px;line-height:1.8}.error{padding:20px;background:#fff5f2;color:#963b2c;line-height:1.8}.actions{display:flex;gap:12px;flex-wrap:wrap;margin-top:18px}.actions a{color:#9d7b3e;text-decoration:underline;font-size:13px}
-.market-table{min-width:820px}.market-table td:first-child{font-weight:700;color:#14283f}.market-table .pending{color:#7b8794}.source-mini{font-size:11px;color:#7b8794;line-height:1.6}
-.change-controls{display:flex;gap:10px 18px;flex-wrap:wrap;align-items:center;margin:4px 0 14px}.seg{display:inline-flex;border:1px solid #dfe4ea}.seg button{border:0;background:white;padding:9px 14px;font:inherit;font-size:13px;color:#475467;cursor:pointer}.seg button+button{border-left:1px solid #dfe4ea}.seg button[aria-pressed="true"]{background:#14283f;color:white}
+.hero{min-height:0;background:#14283f;color:#fff;padding:52px 0 44px}.hero h1{font-size:clamp(28px,4vw,42px);line-height:1.3;margin:12px 0}.hero h1 em{color:#d6b46b;font-style:normal}.lead{color:#cbd4df;max-width:740px;line-height:1.8}
+.wrap{padding:28px 0 64px}
+.panel{border:1px solid #e5e8ed;background:white;padding:22px;margin:22px 0}.panel h2{font-size:19px;color:#14283f;margin:0 0 14px}.sub{font-size:13px;color:#7b8794;margin-bottom:14px}.table-wrap{overflow:auto}.data-table{width:100%;border-collapse:collapse;min-width:520px}.data-table th,.data-table td{padding:11px 12px;border-bottom:1px solid #edf0f3;text-align:left;font-size:13px}.data-table th{background:#f6f7f9;color:#475467}.data-table td.num,.data-table th.num{text-align:right;font-variant-numeric:tabular-nums}.note{background:#f6f7f9;padding:17px;color:#5e6876;font-size:13px;line-height:1.8}.error{padding:20px;background:#fff5f2;color:#963b2c;line-height:1.8}.actions{display:flex;gap:12px;flex-wrap:wrap;margin-top:18px}.actions a{color:#9d7b3e;text-decoration:underline;font-size:13px}
+.source-mini{font-size:13px;color:#7b8794;line-height:1.6}
+.change-controls{display:flex;gap:10px 18px;flex-wrap:wrap;align-items:center;margin:4px 0 14px}.seg{display:inline-flex;border:1px solid #dfe4ea}.seg button{border:0;background:white;min-height:42px;padding:9px 14px;font:inherit;font-size:13px;color:#475467;cursor:pointer}.seg button+button{border-left:1px solid #dfe4ea}.seg button[aria-pressed="true"]{background:#14283f;color:white}
 .change-summary{font-size:14px;color:#14283f;margin:0 0 12px}.change-table{min-width:0}.change-table td.num{white-space:nowrap}.change-table th,.change-table td,.change-summary{word-break:keep-all}.change-table th button{border:0;background:none;padding:0;font:inherit;font-weight:700;color:inherit;cursor:pointer}.change-table th[aria-sort] button{color:#14283f;text-decoration:underline;text-underline-offset:4px}.change-table tr.total td{background:#faf8f3;font-weight:700}.rise{color:#b42318}.fall{color:#1d4f91}.flat{color:#687586}
-@media(max-width:480px){.change-table th,.change-table td{padding:10px 4px;font-size:12px}.seg button{padding:9px 10px}}
-@media(max-width:760px){.cards{grid-template-columns:1fr}.grid{grid-template-columns:1fr}.panel{padding:16px}.toolbar{align-items:flex-start;flex-direction:column}}
+.region-link{padding:0;border:0;background:none;color:inherit;font:inherit;text-align:left;text-decoration:underline;text-decoration-color:#d9c8a7;text-underline-offset:4px;cursor:pointer}.chart-head{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:14px}.chart-head h2{margin:0}.chart-region{display:flex;align-items:center;gap:10px;color:#475467;font-size:13px;font-weight:600}.chart-region select{height:44px;min-width:190px;padding:0 10px;border:1px solid #dfe4ea;background:#fff;color:#14283f;font:16px "Noto Sans KR",sans-serif}.chart-now{margin:14px 0 4px;color:#14283f;font-size:15px;font-weight:700}.index-chart svg{display:block;touch-action:pan-y}.index-chart text{font:12px "Noto Sans KR",sans-serif;fill:#66727d}.index-chart text.name{font-weight:700;fill:#172638}.index-chart .grid{stroke:#e9ecef}.index-chart .cross{stroke:#7d8994;stroke-dasharray:3 3}.note a,.source-mini a{text-decoration:underline;text-underline-offset:3px}
+@media(max-width:480px){.change-table th,.change-table td{padding:11px 4px;font-size:13px}.seg button{padding:9px 10px}}
+@media(max-width:760px){.panel{padding:16px}.chart-region,.chart-region select{width:100%}}
 </style><link rel="canonical" href="https://kreinstitute.github.io/journal/price-indices.html">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="한국부동산투자연구회 | KREI">
@@ -31,81 +32,66 @@
 <button class="menu-toggle" aria-label="메뉴 열기" aria-expanded="false"><span></span><span></span><span></span></button>
 <nav class="main-nav" aria-label="주요 메뉴">
         <details class="nav-group" name="krei-navigation"><summary>연구회 소개<span class="nav-chevron" aria-hidden="true"></span></summary><div class="nav-panel"><a href="/#about">연구회 소개</a><a href="/#research">연구 분야</a><a href="/#activities">주요 활동</a><a href="/#contact">문의하기</a></div></details>
-        <details class="nav-group" name="krei-navigation"><summary>연구·자료<span class="nav-chevron" aria-hidden="true"></span></summary><div class="nav-panel"><a href="/#notices">공지사항</a><a href="/#library">연구자료실</a><a href="/#columns">인사이트·칼럼</a></div></details>
-        <details class="nav-group" name="krei-navigation"><summary>부동산 데이터<span class="nav-chevron" aria-hidden="true"></span></summary><div class="nav-panel"><a href="https://krei-subscription-insight.vercel.app/">청약 인사이트</a><a href="https://krei-subscription-insight.vercel.app/planner.html">내 집 마련 설계</a><a href="https://krei-subscription-insight.vercel.app/map.html">부동산 지도·투자 계산기</a><a href="/market-insight/">지역별 시장동향</a><a href="/journal/price-indices.html">아파트 가격지수</a><a href="/journal/data-pipeline.html">데이터 수집 현황</a><a href="/journal/data-sources.html">데이터 출처 안내</a></div></details>
+        <details class="nav-group" name="krei-navigation"><summary>연구·자료<span class="nav-chevron" aria-hidden="true"></span></summary><div class="nav-panel"><a href="/#notices">공지사항</a><a href="/#library">연구·칼럼</a></div></details>
+        <details class="nav-group" name="krei-navigation"><summary>부동산 데이터<span class="nav-chevron" aria-hidden="true"></span></summary><div class="nav-panel"><a href="https://krei-subscription-insight.vercel.app/">청약 인사이트</a><a href="https://krei-subscription-insight.vercel.app/planner.html">내 집 마련 설계</a><a href="/guide/">계약 전 확인할 것</a><a href="https://krei-subscription-insight.vercel.app/map.html">부동산 지도·투자 계산기</a><a href="/market-insight/">지역별 시장동향</a><a href="/journal/price-indices.html">아파트 가격지수</a><a href="/journal/data-sources.html">데이터 출처 안내</a></div></details>
         <details class="nav-group" name="krei-navigation"><summary>간행물<span class="nav-chevron" aria-hidden="true"></span></summary><div class="nav-panel"><a href="/journal/">KREI 저널</a><a href="/journal/#archive">지난 호 보기</a></div></details>
         <details class="nav-group" name="krei-navigation"><summary>회원·참여<span class="nav-chevron" aria-hidden="true"></span></summary><div class="nav-panel"><a href="https://krei-subscription-insight.vercel.app/member.html">회원가입·로그인</a><a href="/#membership">회원 안내</a></div></details>
       </nav>
 </div></header>
 <main>
-<section class="hero"><div class="container"><p class="eyebrow light">KREI · 한국부동산원 실거래가격지수</p><h1>아파트<br><em>실거래가격지수</em></h1><p class="lead">한국부동산원 R-ONE 통계표에서 아파트 매매·전세 실거래가격지수의 월별 흐름을 별도 계열로 보여줍니다. 지수는 거래가격 흐름을 나타내는 통계이며, 원화 단위의 평균 거래가격이나 개별 아파트 시세가 아닙니다.</p></div></section>
+<section class="hero"><div class="container"><p class="eyebrow light">KREI · 한국부동산원 통계</p><h1>아파트 <em>가격지수</em></h1><p class="lead">같은 집이 다시 팔린 값을 비교해 만든 공식 지수로, 어느 지역이 오르고 내렸는지 봅니다.</p></div></section>
 <section class="wrap"><div class="container">
-<div class="section-heading"><div><p class="eyebrow">월별 지수</p><h2>최근 공표 지수</h2></div><p id="generated">데이터 확인 중</p></div>
 <div id="error" class="error" hidden></div>
 <div id="dashboard" hidden>
-<section class="panel"><h2>매매·임대 시장 한눈에 보기</h2><p class="sub">지수와 거래 건수는 서로 다른 통계입니다. 각 항목의 기준월과 단위를 따로 표시합니다.</p><div class="table-wrap"><table class="data-table market-table"><thead><tr><th>구분</th><th>지표</th><th>기준월</th><th class="num">최근 값</th><th>읽는 법</th></tr></thead><tbody id="market-snapshot"></tbody></table></div><p class="source-mini">실거래 건수는 신고 자료의 월별 건수입니다. 실거래가격지수는 기준시점 대비 가격 변화를 나타내며 원화 평균가격이 아닙니다. 수급동향은 실제 매수·매도 건수가 아닌 설문 기반 심리 지표입니다.</p></section>
-<div class="cards">
-<div class="metric"><small>아파트 매매 실거래가격지수</small><strong id="sale-latest">—</strong><span id="sale-period">기준월 미확인</span></div>
-<div class="metric"><small>아파트 전세 실거래가격지수</small><strong id="jeonse-latest">—</strong><span id="jeonse-period">기준월 미확인</span></div>
-<div class="metric"><small>누적 관측치</small><strong id="records-count">—</strong><span>시계열·지역별 원자료 행</span></div>
-</div>
-<section class="panel" id="change-panel"><h2>지역별 상승·하락</h2><p class="sub" id="change-sub">기준월 확인 중</p>
+<section class="panel" id="change-panel"><h2>오른 지역과 내린 지역</h2><p class="sub" id="change-sub">기준월 확인 중</p>
 <div class="change-controls"><div class="seg" id="change-series" role="group" aria-label="지수 종류"><button type="button" data-series="apt_sale_transaction_index" aria-pressed="true">매매</button><button type="button" data-series="apt_jeonse_transaction_index" aria-pressed="false">전세</button></div><div class="seg" id="change-group" role="group" aria-label="지역 구분"><button type="button" data-group="sido" aria-pressed="true">시·도</button><button type="button" data-group="sub" aria-pressed="false">서울·전남광주 세부</button><button type="button" data-group="wide" aria-pressed="false">수도권·지방</button></div></div>
 <p class="change-summary" id="change-summary" aria-live="polite"></p>
 <div class="table-wrap"><table class="data-table change-table"><thead><tr><th>지역</th><th class="num" data-months="1"><button type="button">전월 대비</button></th><th class="num" data-months="3"><button type="button">3개월 전 대비</button></th><th class="num" data-months="12"><button type="button">1년 전 대비</button></th></tr></thead><tbody id="change-body"></tbody></table></div>
-<p class="source-mini">▲ 상승 · ▼ 하락. 한국부동산원 실거래가격지수로 KREI가 계산한 변동률입니다. 계산식: (기준월 지수 ÷ 비교월 지수 − 1) × 100. 비교월 지수가 없으면 '자료 없음'으로 표시합니다. 제목을 누르면 그 기간의 변동률이 높은 순으로 정렬합니다.</p></section>
-<div class="toolbar"><div><p class="eyebrow">지역 선택</p><strong>지역 선택</strong></div><select id="region" aria-label="지역 선택"></select></div>
-<div class="grid">
-<section class="panel"><h2>아파트 매매 실거래가격지수</h2><p class="sub" id="sale-sub">기준시점 2026.06=100 · 지수</p><svg id="sale-chart" class="chart" viewBox="0 0 900 290" role="img" aria-label="아파트 매매 실거래가격지수 추이"></svg><p class="legend" id="sale-legend"></p></section>
-<section class="panel"><h2>아파트 전세 실거래가격지수</h2><p class="sub" id="jeonse-sub">기준시점 2026.06=100 · 지수</p><svg id="jeonse-chart" class="chart" viewBox="0 0 900 290" role="img" aria-label="아파트 전세 실거래가격지수 추이"></svg><p class="legend" id="jeonse-legend"></p></section>
-</div>
-<section class="panel"><h2>선택 지역의 최신 자료</h2><div class="table-wrap"><table class="data-table"><thead><tr><th>지표</th><th>기준월</th><th class="num">지수</th><th>단위</th></tr></thead><tbody id="latest-table"></tbody></table></div></section>
-<div class="note">해석 유의사항: 기준시점 2026년 6월을 100으로 환산한 지수입니다. 매매·전세는 서로 다른 통계 계열로 분리해 표시하며, 각 계열의 최신 공표 기준월이 다를 수 있습니다. 한국부동산원이 제공하는 지역별 원 통계의 범위까지만 표시하므로, 월간 시계열을 모든 시군구 단위 자료로 간주하거나 누락 지역을 추정해 채우지 않습니다. 지수 자체를 평균 매매가격, 전세보증금 또는 특정 단지의 시세로 해석해서는 안 됩니다.</div>
-<div class="actions"><a href="data/reb/latest.csv" target="_blank" rel="noopener">정규화 CSV 열기</a><a href="data/reb/latest-summary.json" target="_blank" rel="noopener">수집 요약 JSON</a><a href="https://www.reb.or.kr/r-one/portal/stat/easyStatPage/A_2024_00178.do" target="_blank" rel="noopener">R-ONE 매매 통계표</a><a href="https://www.reb.or.kr/r-one/portal/stat/easyStatPage/A_2024_00182.do" target="_blank" rel="noopener">R-ONE 전세 통계표</a></div>
+<p class="source-mini">변동률은 KREI가 지수로 계산했습니다. 지역 이름을 누르면 아래 그래프가 바뀌고, 기간 제목을 누르면 순서가 바뀝니다.</p></section>
+<section class="panel" id="chart-panel"><div class="chart-head"><h2 id="chart-title">전국 지수 흐름</h2><label class="chart-region">지역 <select id="region"></select></label></div>
+<div class="seg" id="chart-period" role="group" aria-label="기간"><button type="button" data-count="36" aria-pressed="false">3년</button><button type="button" data-count="60" aria-pressed="false">5년</button><button type="button" data-count="120" aria-pressed="true">10년</button><button type="button" data-count="0" aria-pressed="false">전체</button></div>
+<p class="chart-now" id="chart-now" role="status"></p><div class="index-chart" id="index-chart"></div></section>
+<div class="note">2026년 6월을 100으로 놓은 지수입니다. 원화 가격이나 특정 단지의 시세가 아닙니다. 시·군·구 지수는 한국부동산원이 발표하지 않아 싣지 않았습니다. 시·군·구 가격은 <a href="/market-insight/">지역별 시장동향</a>에서 볼 수 있습니다.</div>
+<p class="source-mini"><span id="generated"></span> 출처: <a href="https://www.reb.or.kr/r-one/portal/stat/easyStatPage/A_2024_00178.do" target="_blank" rel="noopener">한국부동산원 매매 지수</a> · <a href="https://www.reb.or.kr/r-one/portal/stat/easyStatPage/A_2024_00182.do" target="_blank" rel="noopener">전세 지수</a> · <a href="data/reb/latest.csv" target="_blank" rel="noopener">자료 내려받기(CSV)</a></p>
 </div></div></section>
 </main>
 <footer class="site-footer"><div class="container footer-bottom"><span>© <span id="year"></span> KREI. ALL RIGHTS RESERVED.</span><span><a href="data-pipeline.html">데이터 수집 현황과 원자료 내려받기</a></span></div></footer>
 <script>
 document.getElementById("year").textContent=new Date().getFullYear();
 const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
-const fmt=n=>new Intl.NumberFormat("ko-KR",{maximumFractionDigits:2}).format(Number(n));
-const monthLabel=m=>/^\d{6}$/.test(String(m||""))?String(m).slice(0,4)+"-"+String(m).slice(4,6):"—";
-const seriesInfo={
- "apt_sale_transaction_index":{name:"아파트 매매 실거래가격지수",target:"sale"},
- "apt_jeonse_transaction_index":{name:"아파트 전세 실거래가격지수",target:"jeonse"}
-};
-let rows=[], selectedRegion="전국";
-function byPeriod(series,region){
- return rows.filter(r=>r.series_id===series&&(r.region_path===region||r.region_name===region)).sort((a,b)=>a.period.localeCompare(b.period));
+const fmt=n=>new Intl.NumberFormat("ko-KR",{maximumFractionDigits:1,minimumFractionDigits:1}).format(n);
+const LINES=[{id:"apt_sale_transaction_index",name:"매매",color:"#257de0"},{id:"apt_jeonse_transaction_index",name:"전세",color:"#f47230"}];
+let rows=[],selectedRegion="전국",chartCount=120;
+const chartBox=document.getElementById("index-chart");
+const valuesOf=(series,region)=>new Map(rows.filter(r=>r.series_id===series&&(r.region_path||r.region_name)===region&&Number.isFinite(Number(r.value))).map(r=>[r.period,Number(r.value)]));
+function renderChart(){
+ const lines=LINES.map(line=>({...line,values:valuesOf(line.id,selectedRegion)})).filter(line=>line.values.size);
+ const name=selectedRegion.replace(">"," · ");
+ document.getElementById("chart-title").textContent=name+" 지수 흐름";
+ document.querySelectorAll("#chart-period button").forEach(b=>b.setAttribute("aria-pressed",String(Number(b.dataset.count)===chartCount)));
+ const now=document.getElementById("chart-now");
+ if(!lines.length){chartBox.replaceChildren();now.textContent="이 지역의 자료가 없습니다.";return}
+ const all=[...new Set(lines.flatMap(line=>[...line.values.keys()]))].sort(),last=all[all.length-1],periods=[];
+ const first=chartCount?shiftMonth(last,chartCount-1):all[0];
+ for(let back=0;;back++){const p=shiftMonth(last,back);if(p<first||p<all[0])break;periods.unshift(p)}
+ const W=Math.max(280,chartBox.clientWidth),H=W<560?250:320,L=40,R=46,T=14,B=28;
+ const shown=lines.flatMap(line=>periods.map(p=>line.values.get(p)).filter(v=>v!=null));
+ let min=Math.min(...shown),max=Math.max(...shown);const step=[1,2,5,10,20,50].find(s=>(max-min)/s<=5)||100;min=Math.floor(min/step)*step;max=Math.ceil(max/step)*step;if(min===max)max+=step;
+ const x=i=>L+(periods.length<2?0:i*(W-L-R)/(periods.length-1)),y=v=>T+(max-v)*(H-T-B)/(max-min);
+ let svg="";for(let v=min;v<=max+.001;v+=step)svg+='<line x1="'+L+'" x2="'+(W-R)+'" y1="'+y(v)+'" y2="'+y(v)+'" class="grid"/><text x="'+(L-8)+'" y="'+(y(v)+4)+'" text-anchor="end">'+v+'</text>';
+ const years=periods.map((p,i)=>[p,i]).filter(([p])=>p.endsWith("-01")),every=Math.ceil(years.length/((W-L-R)/54));
+ years.filter((_,i)=>i%every===0).forEach(([p,i])=>{svg+='<text x="'+x(i)+'" y="'+(H-8)+'" text-anchor="middle">'+p.slice(0,4)+'</text>'});
+ lines.forEach(line=>{let d="",open=false;periods.forEach((p,i)=>{const v=line.values.get(p);if(v==null){open=false;return}d+=(open?"L":"M")+x(i).toFixed(1)+" "+y(v).toFixed(1);open=true});svg+='<path d="'+d+'" fill="none" stroke="'+line.color+'" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>'});
+ const ends=lines.map(line=>({line,y:y(line.values.get([...line.values.keys()].sort().pop()))})).sort((a,b)=>a.y-b.y);
+ if(ends.length>1&&ends[1].y-ends[0].y<15){const mid=(ends[0].y+ends[1].y)/2;ends[0].y=mid-7.5;ends[1].y=mid+7.5}
+ ends.forEach(e=>{svg+='<circle cx="'+(W-R+9)+'" cy="'+e.y+'" r="4" fill="'+e.line.color+'"/><text x="'+(W-R+17)+'" y="'+(e.y+4)+'" class="name">'+e.line.name+'</text>'});
+ chartBox.innerHTML='<svg width="'+W+'" height="'+H+'" viewBox="0 0 '+W+' '+H+'" role="img" aria-label="'+esc(name)+' 매매·전세 지수 그래프">'+svg+'<line id="cross" class="cross" y1="'+T+'" y2="'+(H-B)+'" visibility="hidden"/></svg>';
+ const say=i=>{now.textContent=periods[i].replace("-","년 ").replace(/ 0/," ")+"월: "+lines.map(line=>line.name+" "+(line.values.has(periods[i])?fmt(line.values.get(periods[i])):"자료 없음")).join(" · ")};
+ const lastIndex=periods.length-1,cross=document.getElementById("cross"),node=chartBox.firstChild;say(lastIndex);
+ const move=event=>{const i=Math.max(0,Math.min(lastIndex,Math.round((event.clientX-node.getBoundingClientRect().left-L)/((W-L-R)/Math.max(1,lastIndex)))));cross.setAttribute("x1",x(i));cross.setAttribute("x2",x(i));cross.setAttribute("visibility","visible");say(i)};
+ node.addEventListener("pointermove",move);node.addEventListener("pointerdown",move);node.addEventListener("pointerleave",()=>{cross.setAttribute("visibility","hidden");say(lastIndex)});
 }
-function renderChart(series,target){
- const svg=document.getElementById(target+"-chart"), legend=document.getElementById(target+"-legend");
- const all=byPeriod(series,selectedRegion).slice(-120);
- if(!all.length){svg.innerHTML='<text x="30" y="130">선택한 지역의 자료가 없습니다.</text>';legend.textContent="";return}
- const values=all.map(r=>Number(r.value)).filter(Number.isFinite);
- let min=Math.min(...values),max=Math.max(...values);
- if(min===max){min-=1;max+=1}
- const W=900,H=290,L=66,R=24,T=22,B=44, iw=W-L-R, ih=H-T-B;
- const points=all.map((r,i)=>{const x=L+(all.length===1?iw/2:i*iw/(all.length-1));const y=T+(max-Number(r.value))*ih/(max-min);return{x,y,r}});
- const path=points.map((p,i)=>(i?"L":"M")+p.x.toFixed(1)+" "+p.y.toFixed(1)).join(" ");
- const lines=[0,1,2,3].map(i=>{const y=T+i*ih/3;const v=max-i*(max-min)/3;return '<line x1="'+L+'" y1="'+y+'" x2="'+(W-R)+'" y2="'+y+'" stroke="#e8edf2"/><text x="'+(L-10)+'" y="'+(y+4)+'" text-anchor="end">'+fmt(v)+'</text>'}).join("");
- const start=all[0].period,end=all[all.length-1].period;
- const markers='<text x="'+L+'" y="'+(H-12)+'">'+esc(start)+'</text><text x="'+(W-R)+'" y="'+(H-12)+'" text-anchor="end">'+esc(end)+'</text>';
- const dots=[points[0],points[points.length-1]].map(p=>'<circle cx="'+p.x+'" cy="'+p.y+'" r="4" fill="#b18b4b"/>').join("");
- svg.innerHTML=lines+'<path d="'+path+'" fill="none" stroke="#b18b4b" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/>'+dots+markers;
- const latest=all[all.length-1];
- legend.textContent=selectedRegion+" · "+latest.period+" 기준 "+fmt(latest.value)+" "+latest.unit+" · 최근 "+all.length+"개 월 관측치";
-}
-function render(){
- renderChart("apt_sale_transaction_index","sale");
- renderChart("apt_jeonse_transaction_index","jeonse");
- const tbody=document.getElementById("latest-table");
- const tableRows=Object.entries(seriesInfo).map(([id,info])=>{
-  const list=byPeriod(id,selectedRegion), latest=list[list.length-1];
-  return latest?'<tr><td>'+info.name+'</td><td>'+latest.period+'</td><td class="num">'+fmt(latest.value)+'</td><td>'+esc(latest.unit)+'</td></tr>':'<tr><td>'+info.name+'</td><td colspan="3">자료 없음</td></tr>';
- });
- tbody.innerHTML=tableRows.join("");
-}
+function selectRegion(region){selectedRegion=region;document.getElementById("region").value=region;renderChart()}
 const change={series:"apt_sale_transaction_index",group:"sido",months:1};
 const wideRegions=["전국","수도권","지방","5대광역시","4대광역시","7개도"];
 const regionGroup=path=>wideRegions.includes(path)?"wide":path.includes(">")?"sub":"sido";
@@ -123,7 +109,7 @@ function renderChange(){
  const {latest,list}=changeRows(change.series),key=change.months;
  const direction=v=>v===null?"none":v>0?"rise":v<0?"fall":"flat";
  const cell=v=>v===null?'<td class="num flat">자료 없음</td>':'<td class="num '+direction(v)+'">'+(v>0?"▲ ":v<0?"▼ ":"")+Math.abs(v).toFixed(2)+'%</td>';
- const line=(r,total)=>'<tr'+(total?' class="total"':'')+'><td>'+esc(r.path.replace(">"," · "))+'</td>'+cell(r[1])+cell(r[3])+cell(r[12])+'</tr>';
+ const line=(r,total)=>'<tr'+(total?' class="total"':'')+'><td><button type="button" class="region-link" data-region="'+esc(r.path)+'">'+esc(r.path.replace(">"," · "))+'</button></td>'+cell(r[1])+cell(r[3])+cell(r[12])+'</tr>';
  const shown=list.filter(r=>regionGroup(r.path)===change.group&&r.path!=="전국").sort((a,b)=>(b[key]??-Infinity)-(a[key]??-Infinity)||a.path.localeCompare(b.path,"ko"));
  const national=list.find(r=>r.path==="전국");
  document.getElementById("change-body").innerHTML=(national?line(national,true):"")+shown.map(r=>line(r,false)).join("");
@@ -145,30 +131,18 @@ async function fetchJson(path,label){
  if(raw.startsWith("<"))throw new Error(label+" 파일 대신 HTML 응답을 받았습니다. GitHub Pages 배포 상태를 확인해야 합니다.");
  try{return JSON.parse(raw)}catch(error){throw new Error(label+" JSON 형식 오류: "+error.message)}
 }
-Promise.all([fetchJson("data/reb/latest-data.json","가격지수 원자료"),fetchJson("data/reb/latest-summary.json","가격지수 수집 요약"),fetchJson("data/molit/latest-summary.json","매매 거래 요약"),fetchJson("data/molit-rent/latest-summary.json","전월세 거래 요약")]).then(([data,summary,saleTrades,rentTrades])=>{
+document.getElementById("change-body").addEventListener("click",e=>{const b=e.target.closest(".region-link");if(!b)return;selectRegion(b.dataset.region);document.getElementById("chart-panel").scrollIntoView({behavior:"smooth",block:"start"})});
+document.querySelectorAll("#chart-period button").forEach(b=>b.addEventListener("click",()=>{chartCount=Number(b.dataset.count);renderChart()}));
+let chartWidth=0;window.addEventListener("resize",()=>{if(rows.length&&chartBox.clientWidth!==chartWidth){chartWidth=chartBox.clientWidth;renderChart()}});
+Promise.all([fetchJson("data/reb/latest-data.json","가격지수 원자료"),fetchJson("data/reb/latest-summary.json","가격지수 수집 요약")]).then(([data,summary])=>{
  rows=data.records||[];
- document.getElementById("generated").textContent="최종 수집일 "+summary.generated_at+" · 기준 연도 "+summary.start_year+"–"+summary.end_year;
- document.getElementById("records-count").textContent=fmt(summary.record_count);
- const sale=summary.series.find(x=>x.series_id==="apt_sale_transaction_index");
- const jeonse=summary.series.find(x=>x.series_id==="apt_jeonse_transaction_index");
- const row=(group,name,period,value,unit,meaning,pending=false)=>'<tr><td>'+group+'</td><td>'+name+'</td><td>'+period+'</td><td class="num'+(pending?' pending':'')+'">'+value+(unit?' '+unit:'')+'</td><td>'+meaning+'</td></tr>';
- const snapshot=[
-  row("가격","매매 실거래가격지수",sale?.latest_period||"—",sale?.latest_national_value?fmt(sale.latest_national_value):"자료 없음","지수","기준시점 대비 매매가격 흐름"),
-  row("가격","전세 실거래가격지수",jeonse?.latest_period||"—",jeonse?.latest_national_value?fmt(jeonse.latest_national_value):"자료 없음","지수","기준시점 대비 전세가격 흐름"),
-  row("거래량", "아파트 매매 신고 건수",monthLabel(saleTrades.contract_month),fmt(saleTrades.transaction_count||0),"건","해당 월 접수된 매매 실거래"),
-  row("거래량", "전세 신고 건수",monthLabel(rentTrades.contract_month),fmt(rentTrades.lease_type_counts?.["전세"]||0),"건","전월세 신고 중 전세 계약"),
-  row("거래량", "월세 신고 건수",monthLabel(rentTrades.contract_month),fmt(rentTrades.lease_type_counts?.["월세"]||0),"건","전월세 신고 중 월세 계약"),
- ].join("");
- document.getElementById("market-snapshot").innerHTML=snapshot;
- if(sale){document.getElementById("sale-latest").textContent=sale.latest_national_value==null?"전국 미확인":fmt(sale.latest_national_value);document.getElementById("sale-period").textContent=(sale.latest_period||"")+(sale.latest_national_unit?" · "+sale.latest_national_unit:"");}
- if(jeonse){document.getElementById("jeonse-latest").textContent=jeonse.latest_national_value==null?"전국 미확인":fmt(jeonse.latest_national_value);document.getElementById("jeonse-period").textContent=(jeonse.latest_period||"")+(jeonse.latest_national_unit?" · "+jeonse.latest_national_unit:"");}
+ document.getElementById("generated").textContent="수집일 "+summary.generated_at+".";
  const regions=[...new Set(rows.map(r=>r.region_path||r.region_name).filter(Boolean))].sort((a,b)=>a==="전국"?-1:b==="전국"?1:a.localeCompare(b,"ko"));
  const select=document.getElementById("region");
- regions.forEach(r=>{const o=document.createElement("option");o.value=r;o.textContent=r;select.appendChild(o)});
- if(regions.includes("전국"))selectedRegion="전국";else if(regions.length)selectedRegion=regions[0];
- select.value=selectedRegion;select.addEventListener("change",()=>{selectedRegion=select.value;render()});
- document.getElementById("dashboard").hidden=false;render();renderChange();
-}).catch(e=>{const el=document.getElementById("error");el.textContent="가격지수 자료를 불러오지 못했습니다. 잠시 후 다시 시도해 주세요.";el.hidden=false;});
+ regions.forEach(r=>select.add(new Option(r.replace(">"," · "),r)));
+ select.addEventListener("change",()=>selectRegion(select.value));
+ document.getElementById("dashboard").hidden=false;chartWidth=chartBox.clientWidth;renderChange();selectRegion(regions.includes("전국")?"전국":regions[0]);
+}).catch(e=>{console.error("KREI price index page failed",e);const el=document.getElementById("error");el.textContent="가격지수 자료를 불러오지 못했습니다. 잠시 후 다시 시도해 주세요.";el.hidden=false;});
 </script>
   <script src="/navigation.js" defer></script>
 </body></html>

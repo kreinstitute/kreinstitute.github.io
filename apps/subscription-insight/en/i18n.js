@@ -120,6 +120,8 @@
     "공고 조회에 실패했습니다.":"Announcement search failed.",
     "조회를 마쳤습니다 · 자료: 한국부동산원 청약홈":"Search complete · Source: Korea Real Estate Board Applyhome",
     "공고를 불러오지 못했습니다.":"Could not load announcements.",
+    "청약홈이 지금 공고 자료를 보내지 않고 있습니다. 잠시 뒤 다시 조회해 주세요.":"Applyhome is not returning notices right now. Please try again shortly.",
+    "청약홈이 지금 이 공고의 상세 자료를 보내지 않고 있습니다. 잠시 뒤 다시 열어 주세요.":"Applyhome is not returning this notice right now. Please open it again shortly.",
     "무주택 요건":"Non-Homeownership Requirement",
     "현재 무주택으로 입력됨":"Entered as currently not owning a home",
     "과거 주택 보유 이력 확인 필요":"Previous homeownership history requires verification",

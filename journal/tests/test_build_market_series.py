@@ -51,6 +51,21 @@ class MarketSeriesTest(unittest.TestCase):
             index = json.loads((Path(folder) / "index.json").read_text(encoding="utf-8"))
             self.assertEqual(index["saleMonths"], ["202610", "202611"])
 
+    def test_recent_months_feed_the_comparison_tables(self):
+        with tempfile.TemporaryDirectory() as folder:
+            series = builder.Series(Path(folder), REGIONS, PROVINCES)
+            for month, count in (("202607", 9), ("202609", 20), ("202610", 30), ("202611", 4)):
+                series.add_sale(sale(month, count, 3000.0))
+            series.write()
+            recent = json.loads((Path(folder) / "recent.json").read_text(encoding="utf-8"))
+            self.assertEqual(recent["saleMonths"], ["202608", "202609", "202610", "202611"])
+            self.assertFalse(recent["saleComplete"])
+            self.assertFalse(recent["rentComplete"])
+            self.assertEqual(recent["regions"]["11680"]["sale"], [None, 20, 30, 4])
+            self.assertEqual(recent["regions"]["11680"]["price"], [None, 3000.0, 3000.0, None])
+            series.add_sale(sale("202608", 10, 3000.0))
+            self.assertTrue(series.recent()["saleComplete"])
+
     def test_population_follows_recoded_districts(self):
         text = '행정구역,"2025년12월_총인구수","2026년01월_총인구수"\n'
         text += '"광주광역시 동구 (2911000000)","105,200",0\n"전남광주통합특별시 동구 (1221000000)",0,"105,344"\n'

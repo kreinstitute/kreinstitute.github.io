@@ -111,3 +111,5 @@ html[lang=ko] .eyebrow{font-size:13px;letter-spacing:.02em}
 .nav-panel a[aria-current],.main-nav .nav-direct[aria-current]{color:#9a7844;font-weight:700}
 @media(min-width:721px) and (max-width:900px){.brand{min-width:0}.brand-copy small,.header-cta{display:none}.main-nav{gap:9px}}
 button,input,select,textarea,code,pre{font-family:inherit}
+.insight-side h3 a{text-decoration:underline;text-decoration-color:#c8b78f;text-underline-offset:5px}
+.membership .form-status{margin-top:16px;font-size:12px}

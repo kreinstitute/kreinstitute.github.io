@@ -2,12 +2,12 @@
   "use strict";
   const english = document.documentElement.lang === "en";
   const text = english ? {
-    ready:"Data connected", waiting:"Data API setup required", error:"Data request error",
-    noKey:"The MOLIT transaction API key is not configured on the server. Apply for the Apartment Sale Transaction API at data.go.kr, then add the decoded key as Vercel environment variable MOLIT_SERVICE_KEY.",
+    ready:"Data connected", waiting:"Data not available yet", error:"Data request error",
+    noKey:"Transaction data is not available right now. Please try again shortly.",
     request:"Requesting data. This may take a moment.",
     empty:"No reported transactions were found for this region and period.",
-    unavailable:"The market data server could not be reached. Check deployment status and try again.",
-    missing:"The market data API is not deployed yet.",
+    unavailable:"Market data could not be loaded. Please try again shortly.",
+    missing:"Market data is not available yet.",
     volume:"Reported sale contracts by contract month", price:"Monthly median price per sq. m",
     month:" months", noChange:"No comparison data", up:"Up month over month", down:"Down month over month", same:"Unchanged month over month",
     footV:"Counts are derived from MOLIT records by contract month. They differ from the Korea Real Estate Board's official monthly transaction statistics, which use report date and month-end publication. Historical figures may change due to late reports or cancellations.",
@@ -15,12 +15,12 @@
     tableEmpty:"No monthly statistics available.", units:"transactions", priceUnit:"KRW 10k / sq. m",
     source:"MOLIT apartment sale transaction records", updated:"Updated: "
   } : {
-    ready:"데이터 연결 완료", waiting:"데이터 API 연동 대기", error:"데이터 조회 오류",
-    noKey:"국토교통부 실거래가 API 키가 서버에 등록되지 않았습니다. 공공데이터포털에서 아파트 매매 실거래가 API를 신청한 뒤 발급받은 디코딩 인증키를 Vercel 환경변수 MOLIT_SERVICE_KEY에 등록해야 실제 통계가 표시됩니다.",
+    ready:"자료 조회 완료", waiting:"자료 준비 중", error:"데이터 조회 오류",
+    noKey:"지금은 실거래 자료를 조회할 수 없습니다. 잠시 후 다시 시도해 주세요.",
     request:"데이터를 조회하고 있습니다. 잠시 기다려 주세요.",
     empty:"선택한 기간에 해당 지역의 신고된 거래 데이터가 없습니다.",
-    unavailable:"시장 데이터 서버에 연결하지 못했습니다. 배포 상태를 확인한 뒤 다시 시도해 주세요.",
-    missing:"시장 데이터 API가 아직 배포되지 않았습니다.",
+    unavailable:"시장 자료를 불러오지 못했습니다. 잠시 후 다시 시도해 주세요.",
+    missing:"시장 자료를 아직 제공하지 않습니다.",
     volume:"월별 실거래 신고 건수(계약월)", price:"월별 ㎡당 중위 거래가격",
     month:"개월", noChange:"비교 데이터 없음", up:"전월 대비 상승", down:"전월 대비 하락", same:"전월과 동일",
     footV:"국토교통부 원자료에서 계약년월 기준으로 직접 집계한 건수입니다. 한국부동산원 공식 거래량 통계(신고일 기준·월말 공표)와 집계 기준이 다르며 신고 지연·해제에 따라 과거 수치가 변경될 수 있습니다.",
@@ -493,7 +493,7 @@
       const result=await response.json();
       if(!response.ok){
         currentData=null;resetKpis();
-        const message=result.error==="MOLIT_NOT_CONFIGURED"?(english?"The Vercel environment variable "+(result.keyName||"MOLIT_SERVICE_KEY")+" is missing.": "Vercel 환경변수 "+(result.keyName||"MOLIT_SERVICE_KEY")+"가 등록되지 않았습니다."):result.error==="QUERY_TOO_LARGE"?(english?(result.suggestedMonths?"This selection is too large. Shorten the period to "+result.suggestedMonths+" months or less, or narrow the region.":"This selection includes too many regions. Choose a city or county instead."):result.message):result.message||text.unavailable;
+        const message=result.error==="MOLIT_NOT_CONFIGURED"?text.noKey:result.error==="QUERY_TOO_LARGE"?(english?(result.suggestedMonths?"This selection is too large. Shorten the period to "+result.suggestedMonths+" months or less, or narrow the region.":"This selection includes too many regions. Choose a city or county instead."):result.message):result.message||text.unavailable;
         status(result.error==="MOLIT_NOT_CONFIGURED"?"": "error",message);
         emptyChart(message,result.error==="MOLIT_NOT_CONFIGURED"?"API key setup is required on the Vercel server.":text.empty);
         document.getElementById("data-period").textContent=english?"Data pending":"데이터 대기 중";
@@ -508,35 +508,35 @@
   let signalMarket="sale";
   let signalHistoryComplete=false;
   let signalRowsByMarket={sale:[],rent:[]};
-  function monthOffset(month,offset){
-    const year=Number(month.slice(0,4)),m=Number(month.slice(4,6))-1+offset;
-    const d=new Date(Date.UTC(year,m,1));
-    return String(d.getUTCFullYear())+String(d.getUTCMonth()+1).padStart(2,"0");
+  function monthLabel(month){
+    const value=String(month||"");
+    if(!/^\d{6}$/.test(value))return "-";
+    return english?value.slice(0,4)+"-"+value.slice(4):value.slice(0,4)+"년 "+Number(value.slice(4))+"월";
   }
-  async function loadMonthlySignalSet(kind,latest){
-    const root=kind==="sale"?"molit":"molit-rent";
-    const priorMonths=[-1,-2,-3].map(function(offset){return monthOffset(latest.contract_month,offset);});
-    const prior=await Promise.all(priorMonths.map(async function(month){
-      try{const response=await fetch("/journal/data/"+root+"/monthly/"+month+"-summary.json",{cache:"no-store"});if(!response.ok)return null;return await response.json();}catch(e){return null;}
-    }));
-    if(prior.some(function(item,index){return !item||item.contract_month!==priorMonths[index];}))return {rows:[],months:priorMonths,complete:false};
-    const maps=prior.map(function(item){return new Map((item.district_transaction_counts||[]).filter(function(d){return d.status!=="failed";}).map(function(d){return [d.lawd_cd,Number(d.transaction_rows)||0];}));});
-    const latestMap=new Map((latest.district_transaction_counts||[]).filter(function(d){return d.status!=="failed";}).map(function(d){return [d.lawd_cd,d];}));
-    const previousMap=maps[0];
+  // Latest four months per district (oldest first), built together with the trend chart data.
+  async function loadRecentMonths(){
+    const response=await fetch("/journal/data/market-series/recent.json",{cache:"no-store"});
+    if(!response.ok)throw new Error("recent monthly data unavailable");
+    return await response.json();
+  }
+  function monthlyVolumeSignals(kind,recent){
+    if(!recent[kind+"Complete"])return {rows:[],complete:false};
     const rows=[];
-    latestMap.forEach(function(current,code){
-      if(!previousMap.has(code)||!maps[1].has(code)||!maps[2].has(code))return;
-      const latestCount=Number(current.transaction_rows)||0;
-      const prevCount=previousMap.get(code);
-      const baseline=(maps[0].get(code)+maps[1].get(code)+maps[2].get(code))/3;
-      if(baseline<10)return;
-      const mom=prevCount===0?null:(latestCount-prevCount)/prevCount*100;
+    Object.values(recent.regions).forEach(function(region){
+      const counts=kind==="sale"?region.sale:region.jeonseCount.map(function(count,index){
+        const wolse=region.wolseCount[index];
+        return count===null||wolse===null?null:count+wolse;
+      });
+      if(counts.some(function(count){return count===null;}))return;
+      const latestCount=counts[3],prevCount=counts[2],baseline=(counts[0]+counts[1]+counts[2])/3;
+      if(baseline<10||prevCount===0)return;
+      const mom=(latestCount-prevCount)/prevCount*100;
       const vsAvg=(latestCount-baseline)/baseline*100;
-      if(mom===null||Math.abs(mom)<30||Math.abs(vsAvg)<30)return;
-      rows.push({name:current.region_name,count:latestCount,mom:mom,vsAvg:vsAvg});
+      if(Math.abs(mom)<30||Math.abs(vsAvg)<30)return;
+      rows.push({name:region.name,count:latestCount,mom:mom,vsAvg:vsAvg});
     });
     rows.sort(function(a,b){return Math.abs(b.vsAvg)-Math.abs(a.vsAvg);});
-    return {rows:rows.slice(0,12),months:priorMonths,complete:true};
+    return {rows:rows.slice(0,12),complete:true};
   }
   function renderMonthlySignals(){
     const rows=signalRowsByMarket[signalMarket]||[];
@@ -559,31 +559,22 @@
   let priceSignalRowsByMetric={sale:[],deposit:[],rent:[]};
   let priceSignalCompleteByMetric={sale:false,deposit:false,rent:false};
   const priceMetricFields={
-    sale:{value:"median_price_per_sqm_10k_krw",count:"price_sample_count",unit:english?"KRW 10k / sq. m":"만원/㎡",label:english?"Sale price / sq. m":"매매 ㎡당 가격"},
-    deposit:{value:"median_deposit_10k_krw",count:"deposit_sample_count",unit:english?"KRW 10k":"만원",label:english?"Rental deposit":"전월세 보증금"},
-    rent:{value:"median_monthly_rent_10k_krw",count:"monthly_rent_sample_count",unit:english?"KRW 10k / month":"만원/월",label:english?"Monthly rent":"월세금액"}
+    sale:{value:"price",count:"sale",unit:english?"KRW 10k / sq. m":"만원/㎡",label:english?"Sale price / sq. m":"매매 ㎡당 가격"},
+    deposit:{value:"jeonse",count:"jeonseCount",unit:english?"KRW 10k / sq. m":"만원/㎡",label:english?"Jeonse deposit / sq. m":"전세 ㎡당 보증금"},
+    rent:{value:"wolse",count:"wolseCount",unit:english?"KRW 10k / month":"만원/월",label:english?"Monthly rent":"월세금액"}
   };
-  async function loadMonthlyPriceSignalSet(metric,latest){
-    const kind=metric==="sale"?"sale":"rent",root=kind==="sale"?"molit":"molit-rent";
-    const field=priceMetricFields[metric],priorMonths=[-1,-2,-3].map(function(offset){return monthOffset(latest.contract_month,offset);});
-    const prior=await Promise.all(priorMonths.map(async function(month){
-      try{const response=await fetch("/journal/data/"+root+"/monthly/"+month+"-summary.json",{cache:"no-store"});if(!response.ok)return null;return await response.json();}catch(e){return null;}
-    }));
-    if(prior.some(function(item,index){return !item||item.contract_month!==priorMonths[index];}))return {rows:[],complete:false};
-    const snapshots=[latest].concat(prior);
-    const maps=snapshots.map(function(item){return new Map((item.district_transaction_counts||[]).filter(function(d){return d.status!=="failed";}).map(function(d){return [d.lawd_cd,d];}));});
+  function monthlyPriceSignals(metric,recent){
+    const field=priceMetricFields[metric];
+    if(!recent[(metric==="sale"?"sale":"rent")+"Complete"])return {rows:[],complete:false};
     const rows=[];
-    maps[0].forEach(function(current,code){
-      const entries=maps.map(function(map){return map.get(code);});
-      if(entries.some(function(item){return !item;}))return;
-      const values=entries.map(function(item){return Number(item[field.value]);});
-      const counts=entries.map(function(item){return Number(item[field.count])||0;});
-      if(values.some(function(value){return !Number.isFinite(value)||value<=0;})||counts.some(function(count){return count<10;}))return;
-      const baseline=(values[1]+values[2]+values[3])/3;
-      const mom=(values[0]-values[1])/values[1]*100;
-      const vsAvg=(values[0]-baseline)/baseline*100;
+    Object.values(recent.regions).forEach(function(region){
+      const values=region[field.value],counts=region[field.count];
+      if(values.some(function(value){return value===null||value<=0;})||counts.some(function(count){return count===null||count<10;}))return;
+      const baseline=(values[0]+values[1]+values[2])/3;
+      const mom=(values[3]-values[2])/values[2]*100;
+      const vsAvg=(values[3]-baseline)/baseline*100;
       if(Math.abs(mom)<10&&Math.abs(vsAvg)<10)return;
-      rows.push({name:current.region_name,value:values[0],samples:counts[0],mom:mom,vsAvg:vsAvg,unit:field.unit});
+      rows.push({name:region.name,value:values[3],samples:counts[3],mom:mom,vsAvg:vsAvg,unit:field.unit});
     });
     rows.sort(function(a,b){return Math.abs(b.vsAvg)-Math.abs(a.vsAvg);});
     return {rows:rows.slice(0,12),complete:true};
@@ -602,33 +593,30 @@
       return "<tr><td>"+safe(row.name)+"</td><td>"+number(row.value,1)+" "+safe(row.unit)+"</td><td>"+number(row.samples)+"</td><td class='"+changeClass(row.mom)+"'>"+pct(row.mom)+"</td><td class='"+changeClass(row.vsAvg)+"'>"+pct(row.vsAvg)+"</td></tr>";
     }).join("");
   }
-  async function prepareMonthlyPriceSignals(sale,rent){
-    const results=await Promise.all([
-      loadMonthlyPriceSignalSet("sale",sale),
-      loadMonthlyPriceSignalSet("deposit",rent),
-      loadMonthlyPriceSignalSet("rent",rent)
-    ]);
+  function prepareMonthlyPriceSignals(recent){
+    const results=["sale","deposit","rent"].map(function(metric){return monthlyPriceSignals(metric,recent);});
     priceSignalRowsByMetric.sale=results[0].rows;
     priceSignalRowsByMetric.deposit=results[1].rows;
     priceSignalRowsByMetric.rent=results[2].rows;
     priceSignalCompleteByMetric={sale:results[0].complete,deposit:results[1].complete,rent:results[2].complete};
     document.getElementById("price-signal-note").textContent=priceSignalCompleteByMetric[priceSignalMetric]
-      ?(english?"At least 10 samples are required in each of four months. The three-month baseline is the simple average of monthly medians; transaction mix affects results. This is not an official price index.":"최근 월과 직전 3개월 각각 표본 10건 이상인 지역만 표시합니다. 3개월 기준은 월별 중위값의 단순 평균이며 거래 구성에 영향을 받습니다. 공식 가격지수가 아닙니다.")
+      ?(english?"At least 10 samples are required in each of four months. The three-month baseline is the simple average of monthly medians; transaction mix affects results. This is not an official price index.":"최근 월과 직전 3개월 각각 표본 10건 이상인 지역만 표시합니다. 3개월 기준은 월별 중위값의 단순 평균이며 거래 구성에 영향을 받습니다. 한 단지의 계약이 몰린 달에는 값이 크게 튈 수 있습니다. 공식 가격지수가 아닙니다.")
       :(english?"Four consecutive monthly price summaries are required.":"4개월 연속 가격 요약자료가 확보되어야 비교할 수 있습니다.");
     renderPriceSignals();
   }
-  async function prepareMonthlySignals(sale,rent){
-    document.getElementById("signal-month").textContent=(english?"Reference month · ":"기준월 · ")+sale.contract_month;
-    const results=await Promise.all([loadMonthlySignalSet("sale",sale),loadMonthlySignalSet("rent",rent)]);
+  async function prepareMonthlySignals(){
+    const recent=await loadRecentMonths();
+    document.getElementById("signal-month").textContent=(english?"Reference month · ":"기준월 · ")+monthLabel(recent.saleMonths[recent.saleMonths.length-1]);
+    const results=["sale","rent"].map(function(kind){return monthlyVolumeSignals(kind,recent);});
     signalRowsByMarket.sale=results[0].rows;
     signalRowsByMarket.rent=results[1].rows;
     const complete=results.every(function(result){return result.complete;});
     signalHistoryComplete=complete;
     document.getElementById("signal-note").textContent=complete
-      ?(english?"A signal requires at least ±30% movement versus both the previous month and the prior three-month average, with a baseline of at least 10 transactions per month. Volume does not indicate price direction.":"신호 기준: 전월 및 직전 3개월 평균 대비 모두 ±30% 이상 변동, 직전 3개월 월평균 10건 이상. 거래량 변화는 가격 방향을 의미하지 않습니다.")
+      ?(english?"A signal requires at least ±30% movement versus both the previous month and the prior three-month average, with a baseline of at least 10 transactions per month. Volume does not indicate price direction. Many contracts filed for one complex in a single month can cause a large change.":"신호 기준: 전월 및 직전 3개월 평균 대비 모두 ±30% 이상 변동, 직전 3개월 월평균 10건 이상. 거래량 변화는 가격 방향을 의미하지 않습니다. 한 단지의 계약이 한 달에 몰려 신고되면 크게 변한 것으로 나올 수 있습니다.")
       :(english?"Insufficient monthly archive history. Signals will activate after three preceding monthly summaries are available.":"월별 누적 이력이 부족합니다. 직전 3개월 요약자료가 모두 쌓이면 신호 분석이 활성화됩니다.");
     renderMonthlySignals();
-    await prepareMonthlyPriceSignals(sale,rent);
+    prepareMonthlyPriceSignals(recent);
   }
   async function loadNationwideSnapshots(){
     const note=document.getElementById("snapshot-note");
@@ -659,7 +647,11 @@
       }
       renderRanking("snapshot-sale-regions",sale.province_transaction_counts);
       renderRanking("snapshot-rent-regions",rent.province_transaction_counts);
-      await prepareMonthlySignals(sale,rent);
+      try{await prepareMonthlySignals();}catch(error){
+        const failed=english?"Monthly comparison data could not be loaded.":"월별 비교 자료를 불러오지 못했습니다. 잠시 후 새로고침해 주세요.";
+        ["signal-summary","price-signal-summary"].forEach(function(id){document.getElementById(id).textContent=failed;});
+        ["signal-rows","price-signal-rows"].forEach(function(id){document.getElementById(id).innerHTML='<tr><td colspan="5" class="table-empty">-</td></tr>';});
+      }
       note.textContent=english
         ?"Monthly nationwide collection summary. The regional trend below is queried separately from the MOLIT transaction API."
         :"전국 요약은 저장된 월별 수집 결과입니다. 아래 지역별 가격·거래량 추이는 선택한 지역의 국토교통부 API를 별도로 조회합니다. 수집 실패 지역은 매매 "+fmt(sale.districts_failed)+"곳, 전월세 "+fmt(rent.districts_failed)+"곳입니다.";
@@ -684,7 +676,7 @@
       body.innerHTML='<tr><td colspan="6" class="table-empty">'+safe(english?"Matching monthly data required":"동일 기준월 자료가 필요합니다.")+'</td></tr>';
       return;
     }
-    document.getElementById("cross-market-month").textContent=(english?"Contract month · ":"계약월 · ")+sale.contract_month;
+    document.getElementById("cross-market-month").textContent=(english?"Contract month · ":"계약월 · ")+monthLabel(sale.contract_month);
     const saleByCode=new Map((sale.district_transaction_counts||[]).map(function(row){return [String(row.lawd_cd),row];}));
     const rentByCode=new Map((rent.district_transaction_counts||[]).map(function(row){return [String(row.lawd_cd),row];}));
     const selected=selectedRegionItems();

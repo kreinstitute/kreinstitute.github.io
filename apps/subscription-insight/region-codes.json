@@ -392,16 +392,8 @@
     "region_name": "울산광역시 울주군"
   },
   {
-    "lawd_cd": "36000",
-    "region_name": "세종특별자치시"
-  },
-  {
     "lawd_cd": "36110",
     "region_name": "세종특별자치시 세종시"
-  },
-  {
-    "lawd_cd": "41110",
-    "region_name": "경기도 수원시"
   },
   {
     "lawd_cd": "41111",
@@ -420,10 +412,6 @@
     "region_name": "경기도 수원시영통구"
   },
   {
-    "lawd_cd": "41130",
-    "region_name": "경기도 성남시"
-  },
-  {
     "lawd_cd": "41131",
     "region_name": "경기도 성남시수정구"
   },
@@ -440,20 +428,12 @@
     "region_name": "경기도 의정부시"
   },
   {
-    "lawd_cd": "41170",
-    "region_name": "경기도 안양시"
-  },
-  {
     "lawd_cd": "41171",
     "region_name": "경기도 안양시만안구"
   },
   {
     "lawd_cd": "41173",
     "region_name": "경기도 안양시동안구"
-  },
-  {
-    "lawd_cd": "41190",
-    "region_name": "경기도 부천시"
   },
   {
     "lawd_cd": "41192",
@@ -480,20 +460,12 @@
     "region_name": "경기도 동두천시"
   },
   {
-    "lawd_cd": "41270",
-    "region_name": "경기도 안산시"
-  },
-  {
     "lawd_cd": "41271",
     "region_name": "경기도 안산시상록구"
   },
   {
     "lawd_cd": "41273",
     "region_name": "경기도 안산시단원구"
-  },
-  {
-    "lawd_cd": "41280",
-    "region_name": "경기도 고양시"
   },
   {
     "lawd_cd": "41281",
@@ -540,10 +512,6 @@
     "region_name": "경기도 하남시"
   },
   {
-    "lawd_cd": "41460",
-    "region_name": "경기도 용인시"
-  },
-  {
     "lawd_cd": "41461",
     "region_name": "경기도 용인시처인구"
   },
@@ -570,10 +538,6 @@
   {
     "lawd_cd": "41570",
     "region_name": "경기도 김포시"
-  },
-  {
-    "lawd_cd": "41590",
-    "region_name": "경기도 화성시"
   },
   {
     "lawd_cd": "41591",
@@ -618,10 +582,6 @@
   {
     "lawd_cd": "41830",
     "region_name": "경기도 양평군"
-  },
-  {
-    "lawd_cd": "43110",
-    "region_name": "충청북도 청주시"
   },
   {
     "lawd_cd": "43111",
@@ -678,10 +638,6 @@
   {
     "lawd_cd": "43800",
     "region_name": "충청북도 단양군"
-  },
-  {
-    "lawd_cd": "44130",
-    "region_name": "충청남도 천안시"
   },
   {
     "lawd_cd": "44131",
@@ -746,10 +702,6 @@
   {
     "lawd_cd": "44825",
     "region_name": "충청남도 태안군"
-  },
-  {
-    "lawd_cd": "47110",
-    "region_name": "경상북도 포항시"
   },
   {
     "lawd_cd": "47111",
@@ -842,10 +794,6 @@
   {
     "lawd_cd": "47940",
     "region_name": "경상북도 울릉군"
-  },
-  {
-    "lawd_cd": "48120",
-    "region_name": "경상남도 창원시"
   },
   {
     "lawd_cd": "48121",
@@ -1014,10 +962,6 @@
   {
     "lawd_cd": "51830",
     "region_name": "강원특별자치도 양양군"
-  },
-  {
-    "lawd_cd": "52110",
-    "region_name": "전북특별자치도 전주시"
   },
   {
     "lawd_cd": "52111",

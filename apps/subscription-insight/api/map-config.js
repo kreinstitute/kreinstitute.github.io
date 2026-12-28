@@ -6,10 +6,11 @@ export default function handler(req, res) {
     res.setHeader("Allow", "GET");
     return res.status(405).json({ error: "METHOD_NOT_ALLOWED" });
   }
-  const clientId = String(process.env.NAVER_MAPS_CLIENT_ID || "").trim();
+  // 카카오맵 JavaScript 키는 브라우저에서 쓰는 공개 키이며, 등록한 도메인에서만 동작한다.
+  const appKey = String(process.env.KAKAO_MAP_JS_KEY || "").trim();
   return res.status(200).json({
-    enabled: Boolean(clientId),
-    clientId: clientId || null,
-    message: clientId ? "NAVER Maps configured" : "Map provider configuration required"
+    enabled: Boolean(appKey),
+    provider: "kakao",
+    appKey: appKey || null
   });
 }

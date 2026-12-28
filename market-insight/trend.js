@@ -311,8 +311,15 @@
     const names = new Map(index.provinces.map(p => [p.code, p.name]));
     state.choices = index.provinces.filter(p => p.code !== "36").map(p => ({ code: p.code + "000", name: p.name + T(" 전체", " (all)") }))
       .concat(index.regions.map(r => ({ code: r.code, name: r.code === "36110" ? "세종특별자치시" : r.name.replace(/(시)(\S+구)$/, "$1 $2") })));
+    state.choices.forEach(c => { c.name = c.name.replace(/시(?=[가-힣]+구$)/, "시 "); });
     state.choices.forEach(c => { c.key = compact(c.name) + (names.get(c.code.slice(0, 2)) || ""); });
     const asked = new URLSearchParams(location.search).get("region");
+    // 아래 비교표에서 지역 이름을 누르면 그래프를 그 지역으로 바꾼다.
+    document.addEventListener("krei-show-region", event => {
+      if (!state.choices.some(c => c.code === event.detail)) return;
+      show(event.detail);
+      root.scrollIntoView({ behavior: "smooth", block: "start" });
+    });
     show(state.choices.some(c => c.code === asked) ? asked : state.region);
   }).catch(() => { statusEl.className = "trend-status error"; statusEl.textContent = T("지역 자료를 불러오지 못했습니다. 잠시 후 새로고침해 주세요.", "Regional data could not be loaded. Please refresh later."); });
 })();

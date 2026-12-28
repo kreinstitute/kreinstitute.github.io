@@ -3,10 +3,12 @@
  // 어느 경로로 분석했든 가장 최근 공고문을 '내 조건 대조'에 넘긴다.
  function useForMatch(source){
    matchSource=source;
+   const announced=String(source.detail?.RCRIT_PBLANC_DE||"").replace(/^(\d{4})[-.]?(\d{2})[-.]?(\d{2}).*$/,"$1-$2-$3"),dateField=document.getElementById("s-date");
+   if(dateField&&/^\d{4}-\d{2}-\d{2}$/.test(announced))dateField.value=announced;
    const host=document.getElementById("notice-match-results");if(!host)return;
    if(host.dataset.scored){document.getElementById("score-calc").click();return}
    const p=document.createElement("p"),en=document.documentElement.lang==="en";
-   p.textContent=(en?"Notice ready to compare: ":"대조할 공고: ")+(source.name||source.fileName)+(en?". Enter your details and run the calculation.":" · 왼쪽 정보를 입력하고 '가점 계산 및 공고 대조하기'를 누르세요.");
+   p.textContent=(en?"Notice ready to compare: ":"대조할 공고: ")+(source.name||source.fileName)+(en?". Enter your details and run the calculation.":" · 내 조건을 입력하고 '가점 계산하고 공고와 대조하기'를 누르세요.");
    host.replaceChildren(p);
  }
  if(window.pdfjsLib) pdfjsLib.GlobalWorkerOptions.workerSrc="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js";
@@ -210,12 +212,23 @@
  const noticeList=document.getElementById("notice-list"),noticeStatus=document.getElementById("notice-status");
  const loadNotices=document.getElementById("load-notices"),noticePrev=document.getElementById("notice-prev"),noticeNext=document.getElementById("notice-next");
  const noticeSearch=document.getElementById("notice-search"),noticeSearchStatus=document.getElementById("notice-search-status");
- let noticePage=1,noticeTotalPages=1,currentNoticeRows=[],noticeRequest=0,noticeSearchTimer=0;
+ let noticeMode="open",noticePage=1,noticeTotalPages=1,currentNoticeRows=[],noticeRequest=0,noticeSearchTimer=0;
  const noticeSearchTerm=()=>safe(noticeSearch?.value).slice(0,50);
  const safe=(v)=>String(v??"").trim();
  const regionEnglishNames={"서울":"Seoul","경기":"Gyeonggi-do","인천":"Incheon","부산":"Busan","대구":"Daegu","광주":"Gwangju","대전":"Daejeon","울산":"Ulsan","세종":"Sejong","강원":"Gangwon State","충북":"North Chungcheong","충남":"South Chungcheong","전북":"North Jeolla","전남":"South Jeolla","경북":"North Gyeongsang","경남":"South Gyeongsang","제주":"Jeju"};
  const regionDisplay=(value)=>document.documentElement.lang==="en"?(regionEnglishNames[value]||value):value;
- function formatDate(v){const s=safe(v);if(/^\d{8}$/.test(s))return s.slice(0,4)+"-"+s.slice(4,6)+"-"+s.slice(6,8);return s||"미제공"}
+ function formatDate(v){const s=safe(v);if(/^\d{8}$/.test(s))return s.slice(0,4)+"-"+s.slice(4,6)+"-"+s.slice(6,8);if(/^\d{6}$/.test(s))return s.slice(0,4)+"-"+s.slice(4,6);return s||"미제공"}
+ // 오늘(한국시간)과 청약홈 접수일을 비교해 접수 상태를 표시한다.
+ const kstToday=()=>new Date(Date.now()+9*3600000).toISOString().slice(0,10);
+ function noticeState(item){
+   const en=document.documentElement.lang==="en",iso=v=>{const f=formatDate(v);return /^\d{4}-\d{2}-\d{2}$/.test(f)?f:""};
+   const start=iso(item.RCEPT_BGNDE||item.SPSPLY_RCEPT_BGNDE),end=iso(item.RCEPT_ENDDE||item.GNRL_RCEPT_ENDDE),today=kstToday();
+   const days=v=>Math.round((Date.parse(v)-Date.parse(today))/86400000),dday=v=>days(v)===0?(en?"today":"오늘"):"D-"+days(v);
+   if(!start||!end)return {key:"unknown",text:en?"Dates not provided":"접수일 미제공"};
+   if(today<start)return {key:"soon",text:(en?"Opens ":"접수 예정 ")+dday(start)};
+   if(today<=end)return {key:"open",text:(en?"Open · closes ":"접수 중 · 마감 ")+dday(end)};
+   return {key:"closed",text:en?"Closed":"접수 마감"};
+ }
  function renderNotices(payload,term){
    const rows=Array.isArray(payload?.data)?payload.data:(Array.isArray(payload?.response?.body?.items?.item)?payload.response.body.items.item:[]);
    const english=document.documentElement.lang==="en",count=value=>Number(value||0).toLocaleString(english?"en-US":"ko-KR");
@@ -224,37 +237,52 @@
    currentNoticeRows=rows;
    if(!rows.length){const empty=document.createElement("div");empty.className="notice-empty";empty.textContent=term
      ?(english?"No apartment names match “"+term+"”. Try a shorter name, or change the period or region.":"‘"+term+"’와 일치하는 단지가 없습니다. 이름을 더 짧게 입력하거나 조회 기간·지역을 바꿔 보세요.")
-     :"조회된 공고가 없습니다. 조회 기간이나 지역을 바꿔 다시 검색해 주세요.";noticeList.append(empty)}
+     :noticeMode==="open"?(english?"No notices are open or upcoming for this area. Choose “All, including past” to see earlier ones.":"지금 접수 중이거나 예정된 공고가 없습니다. ‘지난 공고 포함 전체’에서 이전 공고를 볼 수 있습니다."):"조회된 공고가 없습니다. 조회 기간이나 지역을 바꿔 다시 검색해 주세요.";noticeList.append(empty)}
    if(noticeSearchStatus)noticeSearchStatus.textContent=term
      ?(english?count(total)+" found · searched all "+count(payload?.searchedCount)+" notices":count(total)+"건 검색됨 · 전체 공고 "+count(payload?.searchedCount)+"건에서 단지명 검색")
-     :(english?"Enter a name to search all notices, not only this page.":"단지명을 입력하면 전체 공고에서 찾습니다.");
+     :"";
    rows.forEach((item,index)=>{
      const card=document.createElement("article");card.className="notice-item";
-     const title=document.createElement("h3");title.textContent=safe(item.HOUSE_NM)||"단지명 미제공";
-     const date=document.createElement("div");date.className="notice-date";date.textContent="모집공고일 "+formatDate(item.RCRIT_PBLANC_DE);
-     const address=document.createElement("p");address.textContent="공급위치: "+(safe(item.HSSPLY_ADRES)||"미제공");
-     const amount=document.createElement("p");amount.textContent="총 공급규모: "+(safe(item.TOT_SUPLY_HSHLDCO)||"미제공")+"세대";
-     const schedule=document.createElement("p");schedule.textContent="청약접수: "+formatDate(item.SPSPLY_RCEPT_BGNDE||item.SUBSCRPT_RCEPT_BGNDE||item.RCEPT_BGNDE)+" ~ "+formatDate(item.GNRL_RCEPT_ENDDE||item.SUBSCRPT_RCEPT_ENDDE||item.RCEPT_ENDDE);
-     const type=document.createElement("p");type.textContent="주택구분: "+(safe(item.HOUSE_SECD_NM)||"APT");
-     const detail=document.createElement("button");detail.type="button";detail.className="button notice-detail-button";detail.textContent="조회 · 분석 →";detail.dataset.noticeIndex=String(index);
-     card.append(date,title,address,amount,schedule,type,detail);noticeList.append(card);
+     const state=noticeState(item),badge=document.createElement("span");badge.className="notice-state "+state.key;badge.textContent=state.text;
+     const title=document.createElement("h3");title.textContent=safe(item.HOUSE_NM)||"단지명 미제공";if(safe(item.HOUSE_NM))keepName(title);
+     const address=document.createElement("p");address.className="notice-address";address.textContent=safe(item.HSSPLY_ADRES)||"공급위치 미제공";if(safe(item.HSSPLY_ADRES))keepName(address);
+     const facts=document.createElement("dl");
+     const kind={"민영":english?"Private":"민영주택","국민":english?"Public (national)":"국민주택(공공)"}[safe(item.HOUSE_DTL_SECD_NM)]||safe(item.HOUSE_DTL_SECD_NM);
+     const units=safe(item.TOT_SUPLY_HSHLDCO);
+     [[english?"Applications":"접수",dateRange(item.RCEPT_BGNDE||item.SPSPLY_RCEPT_BGNDE,item.RCEPT_ENDDE||item.GNRL_RCEPT_ENDDE)],
+      [english?"Winners":"발표",formatDate(item.PRZWNER_PRESNATN_DE)],
+      [english?"Units":"공급",(units?Number(units).toLocaleString(english?"en-US":"ko-KR")+(english?"":"세대"):"미제공")+(kind?" · "+kind:"")]].forEach(([k,v])=>{const dt=document.createElement("dt"),dd=document.createElement("dd");dt.textContent=k;dd.textContent=v;facts.append(dt,dd)});
+     const detail=document.createElement("button");detail.type="button";detail.className="button notice-detail-button";detail.textContent=english?"View & analyse →":"자세히 보고 분석 →";detail.dataset.noticeIndex=String(index);
+     card.append(badge,title,address,facts,detail);noticeList.append(card);
    });
+   // 접수 중·예정 목록은 먼저 6건만 보여 주고 나머지는 펼친다.
+   const FIRST=6;
+   if(noticeMode==="open"&&!term&&rows.length>FIRST+1){
+     const cards=[...noticeList.children].slice(FIRST),more=document.createElement("button");
+     cards.forEach(card=>{card.hidden=true});
+     more.type="button";more.className="button notice-more";more.textContent=english?"Show "+cards.length+" more":"나머지 "+cards.length+"건 더 보기";
+     more.addEventListener("click",()=>{cards.forEach(card=>{card.hidden=false});more.remove();cards[0].querySelector("button")?.focus({preventScroll:true})});
+     noticeList.append(more);
+   }
    const size=Number(payload?.perPage??20);
    noticeTotalPages=total?Math.max(1,Math.ceil(total/size)):(rows.length===size?noticePage+1:noticePage);
-   document.getElementById("notice-page").textContent=noticePage+" 페이지"+(total?" · 전체 "+total+"건":"");
-   noticePrev.disabled=noticePage<=1;noticeNext.disabled=noticePage>=noticeTotalPages;
+   document.getElementById("notice-page").textContent=noticePage+" / "+noticeTotalPages+" 페이지"+(total?" · 전체 "+total+"건":"");
+   noticePrev.parentElement.hidden=noticeTotalPages<=1;noticePrev.disabled=noticePage<=1;noticeNext.disabled=noticePage>=noticeTotalPages;
  }
 
  const detailHost=(()=>{let el=document.getElementById("notice-detail");if(!el){el=document.createElement("section");el.id="notice-detail";el.className="notice-detail";el.hidden=true;noticeList.after(el)}return el})();
  const value=(o,k)=>safe(o&&o[k])||"공고문 원문 확인 필요";
- const flagValue=(o,k)=>{const v=safe(o&&o[k]).toUpperCase();if(v==="Y")return "Y · 해당";if(v==="N")return "N · 해당 없음";return v||"공고문에서 확인"};
- const areaFlagValue=(o,k)=>{const v=safe(o&&o[k]).toUpperCase();if(v==="Y")return "과열지역(Y)";if(v==="D")return "위축지역(D)";return v||"공고문에서 확인"};
- const dateRange=(a,b)=>formatDate(a)+" ~ "+formatDate(b);
+ const flagValue=(o,k)=>{const v=safe(o&&o[k]).toUpperCase();if(v==="Y")return "해당";if(v==="N")return "해당 없음";return v||"공고문에서 확인"};
+ const areaFlagValue=(o,k)=>{const v=safe(o&&o[k]).toUpperCase();if(v==="Y")return "과열지역";if(v==="D")return "위축지역";if(v==="N")return "해당 없음";return v||"공고문에서 확인"};
+ const dateRange=(a,b)=>{const p=formatDate(a),q=formatDate(b);return p===q?p:p+" ~ "+q};
+ // 만원 단위 금액을 '24억 4,760만원'처럼 읽기 쉽게 적는다.
+ const wonText=v=>{const n=Math.round(v),eok=Math.floor(n/10000),rest=n%10000;return document.documentElement.lang==="en"?"KRW "+(n*10000).toLocaleString("en-US"):eok?eok.toLocaleString("ko-KR")+"억"+(rest?" "+rest.toLocaleString("ko-KR")+"만원":"원"):n.toLocaleString("ko-KR")+"만원"};
+ const keepName=el=>{el.classList.add("no-translate");return el};
  function fact(label,text){const d=document.createElement("div");d.className="detail-fact";const s=document.createElement("small"),b=document.createElement("b");s.textContent=label;b.textContent=text;d.append(s,b);return d}
  function section(title,body){const s=document.createElement("section");s.className="detail-section";const h=document.createElement("h3");h.textContent=title;s.append(h,body);return s}
  function modelTable(models){
    const wrap=document.createElement("div");wrap.className="table-scroll";const table=document.createElement("table");table.className="model-table";
-   const headers=["주택형","공급면적(㎡)","공급평형","일반","특별","기관추천","다자녀","신혼부부","노부모","생애최초","이전기관","기타","총 공급","최고 분양가","공급면적 기준 평당가"];
+   const headers=["주택형","최고 분양가","총 공급","일반","특별","공급면적(㎡)","공급평형","공급면적 기준 평당가","기관추천","다자녀","신혼부부","노부모","생애최초","이전기관","기타"];
    const thead=document.createElement("thead"),head=document.createElement("tr");headers.forEach(t=>{const th=document.createElement("th");th.textContent=t;head.append(th)});thead.append(head);table.append(thead);
    const tbody=document.createElement("tbody");
    models.forEach(m=>{
@@ -265,25 +293,22 @@
      const hasSpecial=m.SPSPLY_HSHLDCO!==undefined&&m.SPSPLY_HSHLDCO!==null&&m.SPSPLY_HSHLDCO!=="";
      const total=(hasGeneral?Number(m.SUPLY_HSHLDCO)||0:0)+(hasSpecial?Number(m.SPSPLY_HSHLDCO)||0:0);
      const totalText=(hasGeneral||hasSpecial)?total.toLocaleString("ko-KR"):"미제공";
-     const priceText=price===null||!Number.isFinite(price)?"미제공":price.toLocaleString("ko-KR")+"만원";
-     const perPy=price!==null&&Number.isFinite(price)&&py?Math.round(price/py).toLocaleString("ko-KR")+"만원":"미제공";
+     const priceText=price===null||!Number.isFinite(price)?"미제공":wonText(price);
+     const perPy=price!==null&&Number.isFinite(price)&&py?wonText(price/py):"미제공";
      const tr=document.createElement("tr");
-     [value(m,"HOUSE_TY"),area?area.toFixed(2):"미제공",py?py.toFixed(1)+"평":"미제공",value(m,"SUPLY_HSHLDCO"),value(m,"SPSPLY_HSHLDCO"),value(m,"INSTT_RECOMEND_HSHLDCO"),value(m,"MNYCH_HSHLDCO"),value(m,"NWWDS_HSHLDCO"),value(m,"OLD_PARNTS_SUPORT_HSHLDCO"),value(m,"LFE_FRST_HSHLDCO"),value(m,"TRANSR_INSTT_ENFSN_HSHLDCO"),value(m,"ETC_HSHLDCO"),totalText,priceText,perPy].forEach(t=>{const td=document.createElement("td");td.textContent=t;tr.append(td)});
+     [value(m,"HOUSE_TY"),priceText,totalText,value(m,"SUPLY_HSHLDCO"),value(m,"SPSPLY_HSHLDCO"),area?area.toFixed(2):"미제공",py?py.toFixed(1)+"평":"미제공",perPy,value(m,"INSTT_RECOMEND_HSHLDCO"),value(m,"MNYCH_HSHLDCO"),value(m,"NWWDS_HSHLDCO"),value(m,"OLD_PARNTS_SUPORT_HSHLDCO"),value(m,"LFE_FRST_HSHLDCO"),value(m,"TRANSR_INSTT_ENFSN_HSHLDCO"),value(m,"ETC_HSHLDCO")].forEach(t=>{const td=document.createElement("td");td.textContent=t;tr.append(td)});
      tbody.append(tr);
    });
    const sum=key=>models.reduce((acc,m)=>acc+(Number(String(m[key]??"").replace(/,/g,""))||0),0);
    const sumText=key=>models.some(m=>m[key]!==undefined&&m[key]!==null&&m[key]!=="")?sum(key).toLocaleString("ko-KR"):"미제공";
    const totalRow=document.createElement("tr");totalRow.className="model-total-row";
    const hasAnyTotal=models.some(m=>["SUPLY_HSHLDCO","SPSPLY_HSHLDCO"].some(k=>m[k]!==undefined&&m[k]!==null&&m[k]!==""));
-   const totalCells=["합계","","",sumText("SUPLY_HSHLDCO"),sumText("SPSPLY_HSHLDCO"),
-     sumText("INSTT_RECOMEND_HSHLDCO"),sumText("MNYCH_HSHLDCO"),
-     sumText("NWWDS_HSHLDCO"),sumText("OLD_PARNTS_SUPORT_HSHLDCO"),
-     sumText("LFE_FRST_HSHLDCO"),sumText("TRANSR_INSTT_ENFSN_HSHLDCO"),
-     sumText("ETC_HSHLDCO"),hasAnyTotal?(sum("SUPLY_HSHLDCO")+sum("SPSPLY_HSHLDCO")).toLocaleString("ko-KR"):"미제공",
-     "주택형별 상이","공급면적 기준"];
+   const totalCells=["합계","",hasAnyTotal?(sum("SUPLY_HSHLDCO")+sum("SPSPLY_HSHLDCO")).toLocaleString("ko-KR"):"미제공",
+     sumText("SUPLY_HSHLDCO"),sumText("SPSPLY_HSHLDCO"),"","","",
+     ...["INSTT_RECOMEND_HSHLDCO","MNYCH_HSHLDCO","NWWDS_HSHLDCO","OLD_PARNTS_SUPORT_HSHLDCO","LFE_FRST_HSHLDCO","TRANSR_INSTT_ENFSN_HSHLDCO","ETC_HSHLDCO"].map(sumText)];
    totalCells.forEach(t=>{const td=document.createElement("td");td.textContent=t;totalRow.append(td)});
    tbody.append(totalRow);table.append(tbody);wrap.append(table);
-   const note=document.createElement("p");note.className="table-explain";note.textContent="분양 최고금액 단위는 만원입니다. 평당가는 주택공급면적(SUPLY_AR)을 3.305785로 나눈 공급평형 기준의 단순 환산값이며, 전용면적 기준 시세나 확정 실거래가가 아닙니다.";
+   const note=document.createElement("p");note.className="table-explain";note.textContent="분양가는 주택형별 최고가이고, 평당가는 공급면적으로 나눈 참고값입니다.";
    wrap.append(note);return wrap;
  }
  // PDF 분석 상세는 길어서 공고 상세가 아니라 페이지 맨 아래에 모은다.
@@ -308,6 +333,7 @@
  async function openNoticeDetail(item){
    analysisDetail.hidden=true;analysisDetail.replaceChildren();
    detailHost.hidden=false;detailHost.replaceChildren();
+   byId("notices").classList.add("viewing-detail");
    detailHost.scrollIntoView({behavior:"smooth",block:"start"});
    const loading=document.createElement("p");loading.className="api-status";
    loading.textContent="청약홈 공고정보를 불러와 1차 분석을 준비하고 있습니다.";detailHost.append(loading);
@@ -322,23 +348,23 @@
      const officialUrl="https://www.applyhome.co.kr/ai/aia/selectAPTLttotPblancDetail.do?"+new URLSearchParams({houseManageNo,pblancNo}).toString();
      const top=document.createElement("div");top.className="detail-top";
      const eyebrow=document.createElement("p");eyebrow.className="eyebrow";eyebrow.textContent="KREI · 입주자모집공고 분석";
-     const title=document.createElement("h2");title.textContent=value(d,"HOUSE_NM");
+     const title=document.createElement("h2");title.textContent=value(d,"HOUSE_NM");keepName(title);
      const sub=document.createElement("p");sub.textContent=value(d,"HSSPLY_ADRES")+" · 모집공고일 "+formatDate(d.RCRIT_PBLANC_DE);
-     const close=document.createElement("button");close.className="button secondary";close.textContent="목록으로 돌아가기";close.onclick=()=>{detailHost.hidden=true;analysisDetail.hidden=true};
+     const close=document.createElement("button");close.className="button secondary";close.textContent="목록으로 돌아가기";close.onclick=()=>{detailHost.hidden=true;analysisDetail.hidden=true;byId("notices").classList.remove("viewing-detail");byId("notices").scrollIntoView({block:"start"})};
      top.append(eyebrow,title,sub,close,saveNoticeControl({ref:houseManageNo+"-"+pblancNo,name:safe(d.HOUSE_NM)||safe(item.HOUSE_NM),region:safe(d.SUBSCRPT_AREA_CODE_NM)||safe(item.SUBSCRPT_AREA_CODE_NM),address:safe(d.HSSPLY_ADRES),start:d.SPSPLY_RCEPT_BGNDE||d.GNRL_RCEPT_BGNDE||d.RCEPT_BGNDE,end:d.GNRL_RCEPT_ENDDE||d.RCEPT_ENDDE}));detailHost.append(top);
 
      // First screen: quick summary from official API, before the detailed tables.
      const priceValues=models.map(m=>Number(String(m.LTTOT_TOP_AMOUNT??"").replace(/,/g,""))).filter(n=>Number.isFinite(n)&&n>0);
      const priceText=priceValues.length
        ? (Math.min(...priceValues)===Math.max(...priceValues)
-          ? Math.max(...priceValues).toLocaleString("ko-KR")+"만원"
-          : Math.min(...priceValues).toLocaleString("ko-KR")+" ~ "+Math.max(...priceValues).toLocaleString("ko-KR")+"만원")
+          ? wonText(Math.max(...priceValues))
+          : wonText(Math.min(...priceValues))+" ~ "+wonText(Math.max(...priceValues)))
        : "공고문 원문 확인 필요";
      const quick=document.createElement("div");quick.className="detail-section quick-summary";
      const quickTitle=document.createElement("h3");quickTitle.textContent="1. 청약 핵심정보 1차 요약";
      const quickGrid=document.createElement("div");quickGrid.className="detail-facts";
      [
-       ["총 공급세대",value(d,"TOT_SUPLY_HSHLDCO")+(d.TOT_SUPLY_HSHLDCO?"세대":"")],
+       ["총 공급세대",d.TOT_SUPLY_HSHLDCO?Number(d.TOT_SUPLY_HSHLDCO).toLocaleString("ko-KR")+"세대":value(d,"TOT_SUPLY_HSHLDCO")],
        ["주택형 수",models.length?models.length+"개":"자료 없음"],
        ["주택형별 최고분양가 범위",priceText],
        ["특별공급 접수",dateRange(d.SPSPLY_RCEPT_BGNDE,d.SPSPLY_RCEPT_ENDDE)],
@@ -531,39 +557,46 @@
        catch(err){pdfStatus.textContent=err.message||"PDF 분석에 실패했습니다."}
      });
 
-     // Detailed official API sections follow the first-screen summary and actions.
-     const basics=document.createElement("div");basics.className="detail-facts";
-     [["총 공급세대",value(d,"TOT_SUPLY_HSHLDCO")+(d.TOT_SUPLY_HSHLDCO?"세대":"")],["입주 예정월",formatDate(d.MVN_PREARNGE_YM)],["당첨자 발표",formatDate(d.PRZWNER_PRESNATN_DE)],["문의처",value(d,"MDHS_TELNO")],["사업주체",value(d,"BSNS_MBY_NM")],["시공사",value(d,"CNSTRCT_ENTRPS_NM")]].forEach(x=>basics.append(fact(x[0],x[1])));
-     detailHost.append(section("2. 단지 기본정보",basics));
-
+     // 1차 요약에 이미 있는 항목은 되풀이하지 않는다.
+     detailHost.append(actions);
+     const heading=(ko,english)=>en?english:ko;
+     const rankRange=(a,b)=>!a&&!b?"":(!b||a===b?formatDate(a):dateRange(a,b));
      const dates=document.createElement("div");dates.className="detail-facts";
-     [["특별공급",dateRange(d.SPSPLY_RCEPT_BGNDE,d.SPSPLY_RCEPT_ENDDE)],["일반공급",dateRange(d.GNRL_RCEPT_BGNDE||d.RCEPT_BGNDE,d.GNRL_RCEPT_ENDDE||d.RCEPT_ENDDE)],["계약기간",dateRange(d.CNTRCT_CNCLS_BGNDE,d.CNTRCT_CNCLS_ENDDE)]].forEach(x=>dates.append(fact(x[0],x[1])));
-     detailHost.append(section("3. 청약 및 계약 일정",dates));
+     [["1순위 해당지역",rankRange(d.GNRL_RNK1_CRSPAREA_RCPTDE,d.GNRL_RNK1_CRSPAREA_ENDDE)],["1순위 경기지역",rankRange(d.GNRL_RNK1_ETC_GG_RCPTDE,d.GNRL_RNK1_ETC_GG_ENDDE)],["1순위 기타지역",rankRange(d.GNRL_RNK1_ETC_AREA_RCPTDE,d.GNRL_RNK1_ETC_AREA_ENDDE)],["2순위 해당지역",rankRange(d.GNRL_RNK2_CRSPAREA_RCPTDE,d.GNRL_RNK2_CRSPAREA_ENDDE)],["2순위 경기지역",rankRange(d.GNRL_RNK2_ETC_GG_RCPTDE,d.GNRL_RNK2_ETC_GG_ENDDE)],["2순위 기타지역",rankRange(d.GNRL_RNK2_ETC_AREA_RCPTDE,d.GNRL_RNK2_ETC_AREA_ENDDE)],["계약기간",rankRange(d.CNTRCT_CNCLS_BGNDE,d.CNTRCT_CNCLS_ENDDE)]].filter(x=>x[1]).forEach(x=>dates.append(fact(x[0],x[1])));
+     if(dates.children.length)detailHost.append(section(heading("2. 순위별 접수일과 계약기간","2. Application dates by priority and contract period"),dates));
 
      const rulesGrid=document.createElement("div");rulesGrid.className="detail-facts";
-     [["주택구분",value(d,"HOUSE_SECD_NM")],["분양구분",value(d,"RENT_SECD_NM")],["공급지역",regionDisplay(value(d,"SUBSCRPT_AREA_CODE_NM"))],["투기과열지구",flagValue(d,"SPECLT_RDN_EARTH_AT")],["분양가상한제",flagValue(d,"PARCPRC_ULS_AT")],["조정대상지역",areaFlagValue(d,"MDAT_TRGET_AREA_SECD")],["공공주택지구",value(d,"PUBLIC_HOUSE_EARTH_AT")],["대규모 택지개발지구",value(d,"LRSCL_BLDLND_AT")],["수도권 내 민영 공공주택지구",value(d,"NPLN_PRVOPR_PUBLIC_HOUSE_AT")],["정비사업 여부",value(d,"IMPRMN_BSNS_AT")],["전매제한·거주의무·재당첨제한","입주자모집공고 PDF 원문 확인 필요"]].forEach(x=>rulesGrid.append(fact(x[0],x[1])));
-     detailHost.append(section("4. 청약 규제 및 자격 확인",rulesGrid));
-
-     const rankRange=(a,b)=>!a&&!b?"미제공":(!b||a===b?formatDate(a):dateRange(a,b));
-     const rankDates=document.createElement("div");rankDates.className="detail-facts";
-     [["1순위 해당지역",rankRange(d.GNRL_RNK1_CRSPAREA_RCPTDE,d.GNRL_RNK1_CRSPAREA_ENDDE)],["1순위 기타지역",rankRange(d.GNRL_RNK1_ETC_AREA_RCPTDE,d.GNRL_RNK1_ETC_AREA_ENDDE)],["1순위 경기지역",rankRange(d.GNRL_RNK1_ETC_GG_RCPTDE,d.GNRL_RNK1_ETC_GG_ENDDE)],["2순위 해당지역",rankRange(d.GNRL_RNK2_CRSPAREA_RCPTDE,d.GNRL_RNK2_CRSPAREA_ENDDE)],["2순위 기타지역",rankRange(d.GNRL_RNK2_ETC_AREA_RCPTDE,d.GNRL_RNK2_ETC_AREA_ENDDE)],["2순위 경기지역",rankRange(d.GNRL_RNK2_ETC_GG_RCPTDE,d.GNRL_RNK2_ETC_GG_ENDDE)]].forEach(x=>rankDates.append(fact(x[0],x[1])));
-     detailHost.append(section("5. 일반공급 순위별 접수일",rankDates));
+     [["주택구분",value(d,"HOUSE_DTL_SECD_NM")],["분양구분",value(d,"RENT_SECD_NM")],["조정대상지역",areaFlagValue(d,"MDAT_TRGET_AREA_SECD")],["공공주택지구",flagValue(d,"PUBLIC_HOUSE_EARTH_AT")],["대규모 택지개발지구",flagValue(d,"LRSCL_BLDLND_AT")],["정비사업 여부",flagValue(d,"IMPRMN_BSNS_AT")]].forEach(x=>rulesGrid.append(fact(x[0],x[1])));
+     detailHost.append(section(heading("3. 지역·사업 구분","3. Area and project type"),rulesGrid));
 
      const modelBody=models.length?modelTable(models):document.createElement("p");
      if(!models.length)modelBody.textContent="청약홈에 주택형별 공급정보가 없습니다. 공고문 원문을 확인해 주세요.";
-     detailHost.append(section("6. 주택형별 공급 및 분양가",modelBody));
+     detailHost.append(section(heading("4. 주택형별 공급과 분양가","4. Units and prices by type"),modelBody));
+     const priced=models.map(m=>({name:safe(m.HOUSE_TY),price:Number(String(m.LTTOT_TOP_AMOUNT??"").replace(/,/g,""))})).filter(m=>m.price>0);
+     if(priced.length&&byId("f-price")){
+       const en=document.documentElement.lang==="en",box=document.createElement("div"),pick=document.createElement("select"),go=document.createElement("button");
+       box.className="price-to-finance";pick.setAttribute("aria-label",en?"Unit type":"주택형");
+       priced.forEach((m,i)=>{const o=document.createElement("option");o.value=String(i);o.textContent=m.name+" · "+wonText(m.price);pick.append(o)});
+       go.type="button";go.className="button";go.textContent=en?"Calculate funding for this type":"이 주택형으로 자금 계산하기";
+       go.addEventListener("click",()=>{const m=priced[Number(pick.value)];byId("f-price").value=m.price;
+         let plan=null;try{plan=latestParsed&&window.KREIReport.extract(latestParsed.parsed,d,models).plan}catch(error){console.warn("KREI payment plan extraction failed",error)}
+         if(plan&&plan.contract+(plan.middle||0)+plan.balance===100)[["f-contract",plan.contract],["f-interim",plan.middle||0],["f-balance",plan.balance]].forEach(([id,v])=>{byId(id).value=v});
+         byId("f-price").dispatchEvent(new Event("input",{bubbles:true}));byId("finance-source").textContent=(value(d,"HOUSE_NM"))+" "+m.name+(en?" · highest listed price. Check the other fields too.":" · 청약홈 최고 분양가를 넣었습니다. 나머지 값은 내 상황에 맞게 바꾸세요.");byId("my-finance").scrollIntoView({behavior:"smooth",block:"start"})});
+       box.append(pick,go);detailHost.append(box);
+     }
 
-     const note=document.createElement("div");note.className="detail-note";
-     note.textContent="공급금액은 청약홈에 등록된 주택형별 최고가입니다. 평당가는 공급면적으로 나눈 참고값입니다. 발코니 확장비, 유상옵션, 납부일정, 중도금 대출조건은 공고문 원문에서 확인하세요.";
-     detailHost.append(note);
+     const basics=document.createElement("div");basics.className="detail-facts";
+     [["문의처",value(d,"MDHS_TELNO")],["사업주체",value(d,"BSNS_MBY_NM")],["시공사",value(d,"CNSTRCT_ENTRPS_NM")]].forEach(x=>{const card=fact(x[0],x[1]);if(!/원문 확인 필요/.test(x[1]))keepName(card.querySelector("b"));basics.append(card)});
+     detailHost.append(section(heading("5. 사업자와 문의처","5. Developer and contact"),basics));
+
 
      const url=value(d,"HMPG_ADRES");
      if(url!=="공고문 원문 확인 필요"&&/^https:\/\//i.test(url)){
        const a=document.createElement("a");a.className="button";a.href=url;a.target="_blank";a.rel="noopener noreferrer";a.textContent="분양 홈페이지 열기 ↗";detailHost.append(a);
      }
-     detailHost.append(actions);
-     noticeStatus.textContent="공고 정보를 불러왔습니다 · 청약홈 자료 "+(models.length?"및 "+models.length+"개 주택형 정보":"수신");
+     noticeStatus.textContent="";
    }catch(e){
+     byId("notices").classList.remove("viewing-detail");
      detailHost.replaceChildren();const msg=document.createElement("p");msg.className="notice-empty";
      msg.textContent=e.message||"공고 상세 분석에 실패했습니다.";detailHost.append(msg);
      noticeStatus.textContent="공고 분석에 실패했습니다.";
@@ -577,17 +610,25 @@
    const request=++noticeRequest,term=noticeSearchTerm();
    loadNotices.disabled=true;noticePrev.disabled=true;noticeNext.disabled=true;noticeStatus.textContent="한국부동산원 청약홈에서 공고를 불러오는 중입니다.";
    if(term&&noticeSearchStatus)noticeSearchStatus.textContent=document.documentElement.lang==="en"?"Searching all notices…":"전체 공고에서 검색하는 중입니다.";
-   const params=new URLSearchParams({page:String(noticePage),perPage:term?"100":"20"});
-   if(term)params.set("name",term);
+   const params=new URLSearchParams({page:String(noticePage),perPage:term||noticeMode==="open"?"100":"20"});
+   if(term)params.set("name",term);else if(noticeMode==="open")params.set("status","open");
    const start=document.getElementById("notice-start").value,end=document.getElementById("notice-end").value,region=document.getElementById("notice-region").value;
-   if(start)params.set("startDate",start);if(end)params.set("endDate",end);if(region)params.set("region",region);
+   if(noticeMode==="all"&&start)params.set("startDate",start);if(noticeMode==="all"&&end)params.set("endDate",end);if(region)params.set("region",region);
    try{const response=await fetch("/api/notices?"+params.toString(),{headers:{Accept:"application/json"}});
      const data=await response.json();if(request!==noticeRequest)return;if(!response.ok)throw new Error(data.message||"공고 조회에 실패했습니다.");
-     renderNotices(data,term);noticeStatus.textContent="조회를 마쳤습니다 · 자료: 한국부동산원 청약홈";
+     renderNotices(data,term);const found=Number(data.matchCount??0);noticeStatus.textContent=term?"":document.documentElement.lang==="en"?(noticeMode==="open"?found+" open or upcoming notices":""):(noticeMode==="open"?"지금 신청할 수 있거나 곧 시작하는 공고 "+found+"건":"");
    }catch(error){if(request!==noticeRequest)return;noticeList.replaceChildren();const empty=document.createElement("div");empty.className="notice-empty";empty.textContent=error.message;noticeList.append(empty);noticeStatus.textContent="공고를 불러오지 못했습니다.";if(noticeSearchStatus)noticeSearchStatus.textContent=""}
    finally{if(request===noticeRequest)loadNotices.disabled=false}
  }
  const searchNotices=()=>{noticePage=1;fetchNotices()};
+ const noticeTabs=[...document.querySelectorAll("[data-notice-mode]")];
+ noticeTabs.forEach(tab=>tab.addEventListener("click",()=>{
+   noticeMode=tab.dataset.noticeMode;
+   noticeTabs.forEach(t=>{const on=t===tab;t.classList.toggle("active",on);t.setAttribute("aria-pressed",String(on))});
+   document.querySelectorAll("[data-all-only]").forEach(el=>{el.hidden=noticeMode!=="all"});
+   searchNotices();
+ }));
+ document.getElementById("notice-region").addEventListener("change",searchNotices);
  noticeSearch?.addEventListener("input",()=>{clearTimeout(noticeSearchTimer);noticeSearchTimer=setTimeout(searchNotices,500)});
  noticeSearch?.addEventListener("keydown",e=>{if(e.key==="Enter"&&!e.isComposing){e.preventDefault();searchNotices()}});
  const savedRef=/^(\d{1,20})-(\d{1,20})$/.exec(new URLSearchParams(location.search).get("notice")||"");
@@ -595,44 +636,19 @@
  loadNotices.addEventListener("click",()=>{noticePage=1;fetchNotices()});
  noticePrev.addEventListener("click",()=>{if(noticePage>1){noticePage--;fetchNotices()}});
  noticeNext.addEventListener("click",()=>{if(noticePage<noticeTotalPages){noticePage++;fetchNotices()}});
+ fetchNotices();
 
 
- // Applicant profile checklist and purchase funding calculator (browser-only).
+ // 분양대금·대출 계산기. 입력을 바꾸면 바로 다시 계산한다.
  const byId=id=>document.getElementById(id);
- const profileButton=byId("profile-check");
- if(profileButton){
-   profileButton.addEventListener("click",()=>{
-     const val=id=>byId(id)?.value??"";
-     const home=val("p-home"),region=val("p-region"),residence=Number(val("p-residence")),years=Number(val("p-account-years")),payments=Number(val("p-payments")),household=Number(val("p-household")),marriage=val("p-marriage"),children=Number(val("p-children")),first=val("p-first"),income=Number(val("p-income")),assets=Number(val("p-assets"));
-     const checks=[
-       ["무주택 요건",home==="none"?"현재 무주택으로 입력됨":home==="past"?"과거 주택 보유 이력 확인 필요":"현재 주택 보유로 입력됨","세대원 전원의 주택 보유 이력과 모집공고일 기준을 확인하세요."],
-       ["거주지역·거주기간",region?(document.documentElement.lang==="en"?"Residential area "+regionDisplay(region)+" · Residence period "+residence+" years":region+" 거주 "+residence+"년"):"거주지역 미입력","해당 지역 우선공급 여부와 거주기간 산정 기준을 공고문에서 확인하세요."],
-       ["청약통장",years+"년 가입 · "+payments+"회 납입","가입기간, 납입횟수, 예치금 및 지역·면적별 기준은 서로 다르므로 각각 확인하세요."],
-       ["세대 구성",household+"명 · 미성년 자녀 "+children+"명","세대주 여부, 세대원 관계, 자녀의 연령·태아 포함 여부 등 공고별 기준을 확인하세요."],
-       ["혼인·특별공급 검토",marriage==="married"?"혼인으로 입력됨":marriage==="single"?"미혼으로 입력됨":"기타로 입력됨","신혼부부·생애최초·다자녀 등은 별도 세부 요건과 소득·자산 기준이 적용됩니다."],
-       ["생애최초",first==="yes"?"해당한다고 입력됨":first==="no"?"해당하지 않는다고 입력됨":"확인 필요로 입력됨","과거 주택 소유 이력, 세대원 요건, 소득세 납부 등 세부 요건을 공고문에서 확인하세요."],
-       ["소득·자산","월 가구소득 "+income.toLocaleString("ko-KR")+"만원 · 자산 "+assets.toLocaleString("ko-KR")+"만원","공급유형별 소득 산정방식, 자산 기준일·평가항목을 확인해야 합니다."]
-     ];
-     const host=byId("profile-results");host.replaceChildren();
-     const summary=document.createElement("p");summary.className="profile-summary";summary.textContent="입력하신 프로필을 정리했습니다. 아래 내용은 청약 자격을 확정하는 판정이 아니라, 모집공고 원문과 대조해야 할 체크리스트입니다.";host.append(summary);
-     checks.forEach(([title,status,note])=>{
-       const card=document.createElement("article");card.className="profile-check-card";
-       const h=document.createElement("b");h.textContent=title;
-       const s=document.createElement("span");s.textContent=status;
-       const p=document.createElement("p");p.textContent=note;
-       card.append(h,s,p);host.append(card);
-     });
-     const reminder=document.createElement("p");reminder.className="profile-reminder";reminder.textContent="현재 프로필은 이 기기에서 계산할 뿐 저장·전송하지 않습니다. 공고문 원문과 세대원 전체의 이력 확인이 필요합니다.";host.append(reminder);
-   });
- }
- const financeButton=byId("finance-calc");
- if(financeButton){
-   financeButton.addEventListener("click",()=>{
+ const financeFields=["f-price","f-contract","f-interim","f-balance","f-options","f-cash","f-loan","f-rate","f-years"].map(byId);
+ if(financeFields.every(Boolean)){
+   const calculate=()=>{
      const n=id=>Number(byId(id)?.value||0);
      const price=n("f-price"),contract=n("f-contract"),interim=n("f-interim"),balance=n("f-balance"),options=n("f-options"),cash=n("f-cash"),loan=n("f-loan"),rate=n("f-rate"),years=n("f-years");
      const host=byId("finance-results");host.replaceChildren();
      const sum=contract+interim+balance;
-     const fmt=value=>Math.round(value).toLocaleString("ko-KR")+"만원";
+     const fmt=wonText;
      const row=(label,value,sub="")=>{const el=document.createElement("div");el.className="finance-result-row";const l=document.createElement("span");l.textContent=label;const v=document.createElement("b");v.textContent=value;el.append(l,v);if(sub){const s=document.createElement("small");s.textContent=sub;el.append(s)}host.append(el)};
      if(price<=0||contract<0||interim<0||balance<0||[contract,interim,balance].some(v=>v>100)||sum>100.01||sum<99.99||options<0||cash<0||loan<0||rate<0||years<=0){
        const error=document.createElement("p");error.className="finance-error";error.textContent="분양대금 비율 합계가 100%인지, 금액·이율·기간이 올바른지 확인해 주세요.";host.append(error);return;
@@ -641,16 +657,17 @@
      const monthlyRate=rate/1200,months=years*12;
      const monthly=monthlyRate===0?loan/months:loan*monthlyRate/(1-Math.pow(1+monthlyRate,-months));
      const interest=monthly*months-loan;
-     const heading=document.createElement("p");heading.className="profile-summary";heading.textContent="입력한 가정에 따른 분양대금 및 자금 흐름";host.append(heading);
-     row("분양가",fmt(price));row("추가비용",fmt(options));row("총 사업비 가정",fmt(total));
+     row("분양가",fmt(price));row("추가비용",fmt(options));row("총 필요금액",fmt(total));
      row("계약금 ("+contract+"%)",fmt(contractAmount));row("중도금 ("+interim+"%)",fmt(interimAmount));row("잔금 ("+balance+"%)",fmt(balanceAmount));
-     row("자기자금 + 예상대출",fmt(cash+loan));row(gap>0?"추가로 필요한 자금":"계산상 남는 자금",fmt(Math.abs(gap)));
+     row("내 돈 + 대출",fmt(cash+loan));row(gap>0?"추가로 필요한 자금":"계산상 남는 자금",fmt(Math.abs(gap)));
      row("월 원리금 균등상환액",fmt(monthly), "대출 "+fmt(loan)+" · 연 "+rate+"% · "+years+"년 가정");
      row("총 이자 추정",fmt(interest),"거치기간·중도금 이자·변동금리·수수료 제외");
      row("대출 총상환액",fmt(loan+interest),"대출 원금 + 총 이자 추정");
      row("이자 포함 총금액",fmt(total+interest),"분양가 + 추가비용 + 총 이자 추정");host.lastElementChild.classList.add("finance-result-total");
-     const note=document.createElement("p");note.className="profile-reminder";note.textContent="주의: 계약금·중도금·잔금은 분양가 기준 단순 배분이며 실제 납부 회차와 일정은 공고문을 따릅니다. 대출액은 사용자가 입력한 가정으로, 규제 한도나 대출 가능액을 산출한 값이 아닙니다. 취득세·등기비·이사비 등 기타 비용은 포함하지 않았습니다.";host.append(note);
-   });
+     const note=document.createElement("p");note.className="profile-reminder";note.textContent="중도금 이자와 취득세·등기비·이사비는 넣지 않았습니다. 실제 납부 회차와 일정은 공고문을 따릅니다.";host.append(note);
+   };
+   financeFields.forEach(field=>field.addEventListener("input",calculate));
+   calculate();
  }
 
 
@@ -726,7 +743,7 @@
      const en=document.documentElement.lang==="en",T=(ko,english)=>en?english:ko;
      const source=matchSource;
      if(!source){
-       const empty=document.createElement("p");empty.className="profile-reminder";empty.textContent="가점은 계산했지만 분석된 모집공고 PDF가 없습니다. 청약공고를 선택해 원문 PDF를 분석한 뒤 다시 실행하면 관련 조항의 원문 문구를 대조합니다.";matchHost.append(empty);
+       const empty=document.createElement("p");empty.className="profile-reminder";empty.textContent="가점은 계산했지만 분석된 모집공고 PDF가 없습니다. 위 청약공고에서 단지를 골라 원문 PDF를 분석하면 바로 대조합니다.";matchHost.append(empty);
      }else{
        let x={};try{x=window.KREIReport?.extract(source.parsed,source.detail||{},source.models||[])||{}}catch(error){console.warn("KREI notice extraction failed",error)}
        const g=x.general||{},specials=x.specials||[],models=source.models||[];
@@ -819,9 +836,8 @@
          });
        })();
        const income=Number(byId("p-income")?.value||0),assets=Number(byId("p-assets")?.value||0),family=Number(byId("p-household")?.value||0),children=Number(byId("p-children")?.value||0),firstHome=byId("p-first")?.value||"unknown";
-       const fromProfile=T(" (① 나의 청약 프로필)"," (from My Subscription Profile)");
        const incomeRow=v=>{
-         const table=incomeTables.get(v.name),mine=T("월 가구소득 ","Monthly household income ")+man(income)+" · "+T("세대원 "+family+"명",family+" household members")+fromProfile;
+         const table=incomeTables.get(v.name),mine=(income>0?T("월 가구소득 ","Monthly household income ")+man(income):T("월 가구소득 미입력","Monthly income not entered"))+" · "+(family>0?T("세대원 "+family+"명",family+" household members"):T("세대원 수 미입력","household size not entered"));
          const plain=T("월평균소득 ","average income ")+v.income.map(limit).join(", ");
          if(!table||family<1||family>8||income<=0)return line(T("소득","Income"),CHECK,mine,plain,"p."+v.page);
          const at=Math.max(3,family)-3,hit=table.pcts.find(p=>income*1e4<=table.caps[p][at]),top=table.pcts[table.pcts.length-1],size=at===0?T("3인 이하","up to 3 people"):T((at+3)+"인",(at+3)+" people");
@@ -836,11 +852,11 @@
          if(v.passbook)rows.push(line(T("청약통장","Subscription account"),months<0||v.passbookMore?.length?CHECK:months<v.passbook||depositState===NO?(v.name==="기관추천"?CHECK:NO):depositState,mineBook+" · "+depositMine,T("가입 "+v.passbook+"개월 이상과 지역·면적별 예치금","At least "+v.passbook+" months and the deposit for your area")+(v.name==="기관추천"?T(" (통장이 필요 없는 추천 대상이 있을 수 있음)"," (some recommended groups may not need an account)"):""),ref));
          const used=new Set(),take=re=>{const k=v.key.find(t=>re.test(t)&&!used.has(t));if(k)used.add(k);return k};
          let k;
-         if((k=take(/자녀\s*\d+\s*명 이상/))){const n=Number(k.match(/자녀\s*(\d+)\s*명/)[1]);rows.push(line(T("자녀 수","Children"),children>=n?OK:NO,T("미성년 자녀 "+children+"명",children+" minor children")+fromProfile,T("미성년 자녀 "+n+"명 이상(태아·입양 자녀 포함)","At least "+n+" minor children, including unborn and adopted children"),ref+" "+k))}
+         if((k=take(/자녀\s*\d+\s*명 이상/))){const n=Number(k.match(/자녀\s*(\d+)\s*명/)[1]);rows.push(line(T("자녀 수","Children"),children>=n?OK:NO,T("미성년 자녀 "+children+"명",children+" minor children"),T("미성년 자녀 "+n+"명 이상(태아·입양 자녀 포함)","At least "+n+" minor children, including unborn and adopted children"),ref+" "+k))}
          if((k=take(/혼인기간.*\d+\s*년 이내/))){const n=Number(k.match(/(\d+)\s*년 이내/)[1]),m=marriage?monthSpan(marriage,base):-1;rows.push(line(T("혼인기간","Length of marriage"),m<0?CHECK:m<n*12?OK:m===n*12?CHECK:NO,m<0?T("혼인신고일 미입력","Marriage date not entered"):T("혼인 "+spanText(m),"Married for "+spanText(m)),T("혼인신고일부터 "+n+"년 이내","Within "+n+" years of marriage registration"),ref+" "+k))}
-         if((k=take(/생애최초로 주택을 구입/)))rows.push(line(T("생애최초","First home"),firstHome==="yes"?OK:firstHome==="no"?NO:CHECK,yn(firstHome,T("생애최초에 해당한다고 입력","Entered as first-time buyer"),T("해당하지 않는다고 입력","Entered as not a first-time buyer"))+fromProfile,T("세대원 모두 주택을 소유한 적이 없을 것","No household member has ever owned a home"),ref+" "+k));
+         if((k=take(/생애최초로 주택을 구입/)))rows.push(line(T("생애최초","First home"),firstHome==="yes"?OK:firstHome==="no"?NO:CHECK,yn(firstHome,T("생애최초에 해당한다고 입력","Entered as first-time buyer"),T("해당하지 않는다고 입력","Entered as not a first-time buyer")),T("세대원 모두 주택을 소유한 적이 없을 것","No household member has ever owned a home"),ref+" "+k));
          if(v.income?.length){rows.push(incomeRow(v));take(/소득기준 또는 자산기준/)}
-         if(v.asset){const cap=wonOf(v.asset),under=cap!==null&&assets>0&&assets*1e4<=cap;rows.push(line(T("자산(부동산)","Assets (property)"),under?OK:CHECK,T("가구 보유자산 ","Household assets ")+man(assets)+fromProfile,T("소득 기준을 넘을 때 부동산가액 ","If over the income limit: property value ")+wonText(v.asset)+T(" 이하"," or less")+(under?T(". 입력한 전체 자산이 이 금액보다 적습니다.",". Your total assets are below this."):T(". 부동산만 따로 계산해 비교하세요.",". Compare using property value only.")),ref))}
+         if(v.asset){const cap=wonOf(v.asset),under=cap!==null&&assets>0&&assets*1e4<=cap;rows.push(line(T("자산(부동산)","Assets (property)"),under?OK:CHECK,assets>0?T("가구 보유자산 ","Household assets ")+man(assets):T("가구 보유자산 미입력","Household assets not entered"),T("소득 기준을 넘을 때 부동산가액 ","If over the income limit: property value ")+wonText(v.asset)+T(" 이하"," or less")+(under?T(". 입력한 전체 자산이 이 금액보다 적습니다.",". Your total assets are below this."):T(". 부동산만 따로 계산해 비교하세요.",". Compare using property value only.")),ref))}
          v.key.filter(t=>!used.has(t)).forEach(t=>rows.push(en?line("Other condition",CHECK,"","Read the original condition below.",ref+" "+t):line("그 밖의 조건",CHECK,"",t,ref)));
          if(v.name==="기관추천")rows.push(line(T("기관 추천","Recommendation"),CHECK,"",T("해당 기관의 추천을 받아야 신청할 수 있습니다.","You need a recommendation from the relevant institution."),ref));
          return {name:v.name,title:typeName(v.name)+(v.units===null?"":" · "+v.units+T("세대"," units"))+" · p."+v.page,rows};
@@ -857,7 +873,7 @@
          day.classList.add("match-day");matchHost.append(day);
        }
        matchHost.append(drawGroup(T("일반공급 1순위","General supply, first priority"),first,true));
-       if(groups.length)groups.forEach(v=>matchHost.append(drawGroup(T("특별공급 ","Special: ")+v.title,v.rows,true)));
+       if(groups.length)groups.forEach(v=>matchHost.append(drawGroup(T("특별공급 ","Special: ")+v.title,v.rows,false)));
        else{const none=models.length&&models.every(m=>!Number(m.SPSPLY_HSHLDCO||0));matchHost.append(make("p","profile-reminder",none?T("이 공고에는 특별공급 물량이 없습니다. (청약홈)","This notice has no special supply units. (Applyhome)"):T("특별공급 유형별 조건을 자동으로 정리하지 못했습니다. 원문을 확인하세요.","Special supply rules were not found automatically. Check the notice.")))}
        matchHost.append(make("p","profile-reminder",T("입력값과 공고문에서 자동으로 찾은 기준을 비교한 참고 결과이며 청약 자격을 확정하지 않습니다. 모든 항목이 '맞음'이어도 공고문의 다른 조건이 있을 수 있으니 표·각주·정정공고를 원문에서 확인하세요.","This compares your inputs with rules found automatically in the notice. It does not confirm eligibility. Other conditions may apply even if every item shows 'Meets', so check tables, footnotes and corrections in the original.")));
      }

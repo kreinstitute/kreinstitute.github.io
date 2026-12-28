@@ -46,6 +46,7 @@ jobs:
           node tests/home-planner/planner-engine.test.js
           node tests/home-planner/planner-strategy.test.js
           node tests/home-planner/admin-policy-api.test.mjs
+          node tests/home-planner/notices-outage.test.mjs
           node --check apps/subscription-insight/site-menu.js
           node tests/home-planner/site-menu.test.js
       - name: Test journal draft API and editor syntax
@@ -53,7 +54,10 @@ jobs:
           node --check apps/subscription-insight/admin-journal.js
           node tests/journal-admin/journal-api.test.mjs
       - name: Check API module syntax
-        run: node --input-type=module --check < apps/subscription-insight/api/market-insight.js
+        run: |
+          for file in apps/subscription-insight/api/market-insight.js apps/subscription-insight/api/notices.js apps/subscription-insight/api/notice-detail.js; do
+            node --input-type=module --check < "$file"
+          done
       - name: Check admin and archive API syntax
         run: |
           for file in apps/subscription-insight/api/admin.js apps/subscription-insight/api/archive-list.js apps/subscription-insight/api/archive-data.js; do

@@ -27,8 +27,8 @@
   <meta property="og:title" content="KREI | Korea Real Estate Investment Research Institute">
   <meta property="og:description" content="KREI is an independent research community sharing evidence-based insights on Korea's real estate market, housing policy, investment and asset management.">
   <meta property="og:url" content="https://kreinstitute.github.io/en/">
-  <meta property="og:locale" content="en_US">
-  <meta name="twitter:card" content="summary">
+  <meta property="og:locale" content="en_US"><meta property="og:image" content="https://kreinstitute.github.io/og-image.jpg"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630">
+  <meta name="twitter:card" content="summary_large_image">
   <meta name="twitter:title" content="KREI | Korea Real Estate Investment Research Institute">
   <meta name="twitter:description" content="KREI is an independent research community sharing evidence-based insights on Korea's real estate market, housing policy, investment and asset management.">
 </head>
@@ -48,8 +48,8 @@
       </button>
       <nav class="main-nav" aria-label="Main navigation">
         <details class="nav-group" name="krei-navigation"><summary>About<span class="nav-chevron" aria-hidden="true"></span></summary><div class="nav-panel"><a href="/en/#about">About the Institute</a><a href="/en/#research">Research Areas</a><a href="/en/#contact">Contact</a></div></details>
-        <details class="nav-group" name="krei-navigation"><summary>Research<span class="nav-chevron" aria-hidden="true"></span></summary><div class="nav-panel"><a href="/en/#notices">Notices</a><a href="/en/#library">Research Library</a><a href="/en/#columns">Insights &amp; Columns</a></div></details>
-        <details class="nav-group" name="krei-navigation"><summary>Real Estate Data<span class="nav-chevron" aria-hidden="true"></span></summary><div class="nav-panel"><a href="https://krei-subscription-insight.vercel.app/en/">Subscription Insight</a><a href="https://krei-subscription-insight.vercel.app/planner.html">Home Planner (Korean)</a><a href="https://krei-subscription-insight.vercel.app/map.html">Property Map (Korean)</a><a href="/market-insight/en/">Regional Market Trends</a><a href="/journal/price-indices.html">Price Indices (Korean)</a><a href="/journal/data-pipeline.html">Data Collection Status (Korean)</a><a href="/journal/data-sources.html">Data Sources (Korean)</a></div></details>
+        <details class="nav-group" name="krei-navigation"><summary>Research<span class="nav-chevron" aria-hidden="true"></span></summary><div class="nav-panel"><a href="/en/#notices">Notices</a><a href="/en/#library">Research &amp; Columns</a></div></details>
+        <details class="nav-group" name="krei-navigation"><summary>Real Estate Data<span class="nav-chevron" aria-hidden="true"></span></summary><div class="nav-panel"><a href="https://krei-subscription-insight.vercel.app/en/">Subscription Insight</a><a href="https://krei-subscription-insight.vercel.app/planner.html">Home Planner (Korean)</a><a href="/guide/">Before You Sign (Korean)</a><a href="https://krei-subscription-insight.vercel.app/map.html">Property Map (Korean)</a><a href="/market-insight/en/">Regional Market Trends</a><a href="/journal/price-indices.html">Price Indices (Korean)</a><a href="/journal/data-sources.html">Data Sources (Korean)</a></div></details>
         <details class="nav-group" name="krei-navigation"><summary>Publications<span class="nav-chevron" aria-hidden="true"></span></summary><div class="nav-panel"><a href="/journal/en/">KREI JOURNAL</a><a href="/journal/en/#archive">Issue Archive</a></div></details>
         <details class="nav-group" name="krei-navigation"><summary>Membership<span class="nav-chevron" aria-hidden="true"></span></summary><div class="nav-panel"><a href="https://krei-subscription-insight.vercel.app/en/member.html">Sign up · Log in</a><a href="/en/#membership">Membership Guide</a></div></details>
       </nav>
@@ -72,6 +72,34 @@
       <div class="hero-vertical">KOREA REAL ESTATE INVESTMENT RESEARCH INSTITUTE</div>
     </section>
 
+    <section class="tools section-pad" id="insight">
+      <div class="container">
+        <div class="section-heading"><div><p class="eyebrow">START HERE</p><h2>Tools for home buyers in Korea</h2></div><p>Pick what you need now.</p></div>
+        <div class="tool-grid">
+          <a class="tool-card" href="https://krei-subscription-insight.vercel.app/en/"><span>SUBSCRIPTION</span><strong>Notices open for application</strong><small>See notices that are open or opening soon, sorted by closing date, with prices and eligibility.</small></a>
+          <a class="tool-card" href="https://krei-subscription-insight.vercel.app/planner.html"><span>BUDGET</span><strong>What price can I afford?</strong><small>Work out an affordable price and a preparation period from income, assets and loan terms. (Korean)</small></a>
+          <a class="tool-card" href="../market-insight/en/"><span>PRICES</span><strong>Prices and trades in my area</strong><small>Sale and rental prices, trading volume and population for each region on one screen.</small></a>
+          <a class="tool-card" href="https://krei-subscription-insight.vercel.app/map.html"><span>MAP</span><strong>Transaction map and calculator</strong><small>Find complexes and recent trades on a map, and estimate the cash you need. (Korean)</small></a>
+          <a class="tool-card" href="../guide/"><span>CONTRACT</span><strong>Before you sign</strong><small>Documents to check and official websites for buying, jeonse and subscription. (Korean)</small></a>
+          <a class="tool-card" href="../journal/price-indices.html"><span>INDEX</span><strong>Areas rising and falling</strong><small>Compare regions with apartment price indices. (Korean)</small></a>
+        </div>
+      </div>
+    </section>
+
+    <section class="library-section section-pad" id="library">
+      <div class="container" id="columns">
+        <div class="section-heading"><div><p class="eyebrow">RESEARCH</p><h2>KREI JOURNAL</h2></div><p>Our monthly journal covers the housing market, policy and household finance. <a class="under-link" href="../journal/en/">Read the journal <span>→</span></a></p></div>
+        <div class="resource-grid" id="resource-list" aria-live="polite"></div>
+      </div>
+    </section>
+
+    <section class="content-hub section-pad" id="notices">
+      <div class="container">
+        <div class="section-heading"><div><p class="eyebrow">NOTICE & NEWS</p><h2>Notices</h2></div></div>
+        <div class="notice-list" id="notice-list" aria-live="polite"></div>
+      </div>
+    </section>
+
     <section class="intro section-pad" id="about">
       <div class="container intro-layout">
         <div>
@@ -81,156 +109,35 @@
         <div class="intro-copy">
           <p class="lead">KREI is an independent research community created to study Korea's real estate market and investment environment, and to share objective information and practical experience.</p>
           <p>We explore housing markets, real estate policy, asset management and investment strategies. Through education, seminars and member exchange, we aim to contribute to a more informed and responsible real estate investment culture.</p>
-          <a class="under-link" href="#contact">Contact the institute <span>↗</span></a>
-        </div>
-      </div>
-      <div class="container value-strip">
-        <div><span class="value-no">01</span><strong>Evidence-based analysis</strong><small>Understand markets through data and verifiable sources</small></div>
-        <div><span class="value-no">02</span><strong>Continuous learning</strong><small>Build knowledge through education and research</small></div>
-        <div><span class="value-no">03</span><strong>Open knowledge exchange</strong><small>Share experience, perspectives and insight</small></div>
-      </div>
-    </section>
-
-    <section class="research section-pad" id="research">
-      <div class="container">
-        <div class="section-heading">
-          <div><p class="eyebrow">RESEARCH AREAS</p><h2>What we research</h2></div>
-          <p>We examine the complexity of real estate from multiple perspectives<br class="desktop-only"> and connect research with practical knowledge.</p>
-        </div>
-        <div class="research-grid">
-          <article class="research-card card-one">
-            <div class="card-top"><span>01 / HOUSING</span><span class="card-symbol">⌂</span></div>
-            <div><h3>Housing Market Research</h3><p>We analyse housing supply and demand, price trends, regional characteristics and residential patterns.</p></div>
-            <span class="card-arrow">↗</span>
-          </article>
-          <article class="research-card card-two">
-            <div class="card-top"><span>02 / INVESTMENT</span><span class="card-symbol">↗</span></div>
-            <div><h3>Real Estate Investment & Asset Management</h3><p>We examine investment principles, cash flows, financing costs and tax considerations.</p></div>
-            <span class="card-arrow">↗</span>
-          </article>
-          <article class="research-card card-three">
-            <div class="card-top"><span>03 / POLICY</span><span class="card-symbol">▤</span></div>
-            <div><h3>Policy & Regulatory Analysis</h3><p>We study how laws, regulations and policy changes affect the real estate market.</p></div>
-            <span class="card-arrow">↗</span>
-          </article>
-          <article class="research-card card-four">
-            <div class="card-top"><span>04 / GLOBAL</span><span class="card-symbol">◎</span></div>
-            <div><h3>Korean & Global Market Trends</h3><p>We explore the links between domestic and international property markets and the macroeconomic environment.</p></div>
-            <span class="card-arrow">↗</span>
-          </article>
         </div>
       </div>
     </section>
 
-    <section class="statement">
-      <div class="container statement-inner">
-        <p class="eyebrow light">OUR PRINCIPLE</p>
-        <p class="statement-quote">“Sound investment begins with<br><em>understanding and continuous learning.</em>”</p>
-        <span class="statement-rule"></span>
-        <p class="statement-caption">KNOWLEDGE · PERSPECTIVE · COMMUNITY</p>
-      </div>
-    </section>
-
-    <section class="activities section-pad" id="activities">
-      <div class="container">
-        <div class="section-heading">
-          <div><p class="eyebrow">PROGRAMS & COMMUNITY</p><h2>Learn, share and connect</h2></div>
-          <p>Our activities are designed to expand knowledge<br class="desktop-only"> and encourage the exchange of perspectives and experience.</p>
-        </div>
-        <div class="activity-list">
-          <article><span class="activity-number">01</span><div><h3>Educational Programs</h3><p>Learning opportunities covering real estate fundamentals, market analysis and asset management.</p></div><span class="activity-tag">LEARNING</span></article>
-          <article><span class="activity-number">02</span><div><h3>Regular Seminars</h3><p>Presentations and discussions on market issues, policy developments and investment cases.</p></div><span class="activity-tag">SEMINAR</span></article>
-          <article><span class="activity-number">03</span><div><h3>Research Publications</h3><p>We share research findings and institute activities through articles, briefs and publications.</p></div><span class="activity-tag">PUBLICATION</span></article>
-          <article><span class="activity-number">04</span><div><h3>Member Networking</h3><p>A forum for people to exchange interests and experience and learn from one another.</p></div><span class="activity-tag">NETWORK</span></article>
-        </div>
-      </div>
-    </section>
-
-    <section class="insight section-pad" id="insight">
-      <div class="container">
-        <div class="section-heading">
-          <div><p class="eyebrow">INSIGHT & PUBLICATIONS</p><h2>Research and digital insight</h2></div>
-          <span class="coming-label">CONTENT IS UPDATED PERIODICALLY</span>
-        </div>
-        <div class="insight-panel">
-          <div class="insight-feature">
-            <span class="feature-label">KREI DIGITAL SERVICE</span>
-            <div><p class="feature-index">01</p><h3>Understand Korean housing subscriptions.<br>Plan with better information.</h3><p>Explore apartment subscription announcements, review key information and examine original recruitment notices through the KREI digital service.</p><a class="button button-gold" href="https://krei-subscription-insight.vercel.app/en/">Open Subscription Insight <span>→</span></a></div>
-            <span class="feature-bottom">KREI · SUBSCRIPTION INSIGHT</span>
-          </div>
-          <div class="insight-side">
-            <div><span class="side-index">A</span><div><small>MARKET REPORT</small><h3><a href="/market-insight/en/">Real Estate Market Trends</a></h3><p>Research on market movements and key indicators</p></div></div>
-            <div><span class="side-index">B</span><div><small>POLICY BRIEF</small><h3>Policy & Regulation Briefs</h3><p>Explanations of major policy and regulatory developments</p></div></div>
-            <div><span class="side-index">C</span><div><small>INVESTMENT COLUMN</small><h3>Investment Insights</h3><p>Perspectives on real estate investment and asset management</p></div></div>
-          </div>
-        </div>
-      </div>
-    </section>
-
-    <section class="content-hub section-pad" id="notices">
-      <div class="container">
-        <div class="section-heading">
-          <div><p class="eyebrow">NOTICE & NEWS</p><h2>Notices</h2></div>
-          <p>Updates and key announcements from the institute<br class="desktop-only"> are published here.</p>
-        </div>
-        <div class="content-toolbar">
-          <label class="search-box"><span aria-hidden="true">⌕</span><input id="notice-search" type="search" placeholder="Search notices" aria-label="Search notices"></label>
-          <span class="content-count" id="notice-count">0 items</span>
-        </div>
-        <div class="notice-list" id="notice-list" aria-live="polite"></div>
-      </div>
-    </section>
-
-    <section class="library-section section-pad" id="library">
-      <div class="container">
-        <div class="section-heading">
-          <div><p class="eyebrow">RESEARCH ARCHIVE</p><h2>Research Library</h2></div>
-          <p>A collection of research on real estate markets,<br class="desktop-only"> policy, investment and asset management.</p>
-        </div>
-        <div class="content-toolbar">
-          <label class="search-box"><span aria-hidden="true">⌕</span><input id="resource-search" type="search" placeholder="Search by title or topic" aria-label="Search research materials"></label>
-          <select id="resource-category" class="category-select" aria-label="Filter by research area">
-            <option value="all">All topics</option><option value="Market Trends">Market Trends</option><option value="Policy & Regulation">Policy & Regulation</option><option value="Investment & Asset Management">Investment & Asset Management</option><option value="Other">Other</option>
-          </select>
-          <span class="content-count" id="resource-count">0 items</span>
-        </div>
-        <div class="resource-grid" id="resource-list" aria-live="polite"></div>
-        <p class="content-disclaimer">Please check each publication's source and date before use. Individual materials do not constitute investment advice or a guarantee of returns.</p>
-      </div>
-    </section>
-
-    <section class="columns-section section-pad" id="columns">
-      <div class="container">
-        <div class="section-heading">
-          <div><p class="eyebrow">INSIGHT & COLUMNS</p><h2>Insights & Columns</h2></div>
-          <p>Perspectives on market developments and policy,<br class="desktop-only"> alongside the institute's research commentary.</p>
-        </div>
-        <div class="content-toolbar">
-          <label class="search-box"><span aria-hidden="true">⌕</span><input id="column-search" type="search" placeholder="Search columns" aria-label="Search columns"></label>
-          <span class="content-count" id="column-count">0 items</span>
-        </div>
-        <div class="column-grid" id="column-list" aria-live="polite"></div>
+    <section class="fields section-pad">
+      <div class="container fields-layout">
+        <div id="research"><h2>Research areas</h2><dl>
+          <div><dt>Housing market</dt><dd>Supply and demand, prices and regional characteristics</dd></div>
+          <div><dt>Investment and asset management</dt><dd>Investment principles, cash flow, financing and tax</dd></div>
+          <div><dt>Policy and regulation</dt><dd>How changes in law and policy affect the market</dd></div>
+          <div><dt>Macroeconomy</dt><dd>How interest rates and the economy affect housing</dd></div>
+        </dl></div>
+        <div id="activities"><h2>Activities</h2><dl>
+          <div><dt>Research publications</dt><dd>We publish our analysis in the KREI JOURNAL and on the data pages.</dd></div>
+          <div><dt>Education and seminars</dt><dd>Topic-based courses and discussions are in preparation. Dates will be announced in Notices.</dd></div>
+          <div><dt>Member exchange</dt><dd>Members with similar interests share experience.</dd></div>
+        </dl></div>
       </div>
     </section>
 
     <section class="membership section-pad" id="membership">
       <div class="container membership-layout">
-        <div><p class="eyebrow light">MEMBERSHIP</p><h2>Study together.<br><em>Grow through shared insight.</em></h2></div>
-        <div class="membership-copy">
-          <p>We welcome individuals interested in the real estate market, professionals in related fields and people committed to ongoing study and research.</p>
-          <ul><li>Learning and research on real estate markets and investment</li><li>Participation in educational programs, seminars and member exchange</li><li>Access to research materials and institute updates</li></ul>
-          <p class="small-note">Free associate membership is open. Sign up by email to save your subscription profile, favourite notices and home-buying plans.</p>
-          <a class="button button-gold" id="membership-apply" href="https://krei-subscription-insight.vercel.app/en/member.html">Sign up free <span>→</span></a>
-          <p class="form-status" id="membership-form-status" role="status">Registration for educational programs and seminars will be announced in Notices once dates are set.</p>
-        </div>
+        <div><p class="eyebrow light">MEMBERSHIP</p><h2>Join for free<br><em>and use more features.</em></h2></div>
+        <div class="membership-copy"><p>Free members can save their subscription details, favourite notices and home-buying plans, and continue on another device. Sign up by email.</p><a class="button button-gold" id="membership-apply" href="https://krei-subscription-insight.vercel.app/en/member.html">Sign up free <span>→</span></a></div>
       </div>
     </section>
 
     <section class="contact section-pad" id="contact">
-      <div class="container contact-layout">
-        <div><p class="eyebrow">CONTACT</p><h2>Would you like to connect with KREI?</h2><p>We welcome enquiries about membership, education, research collaboration and other matters.</p></div>
-        <div class="contact-box"><span class="contact-label">CONTACT INFORMATION</span><strong>Contact channel in preparation</strong><p>Official email and enquiry channels will be published once confirmed.</p><span class="contact-line"></span><small>SEOUL, REPUBLIC OF KOREA</small></div>
-      </div>
+      <div class="container"><p class="eyebrow">CONTACT</p><h2>An official contact channel is in preparation</h2><p>It will be announced in Notices. For privacy and account enquiries, see the <a href="https://krei-subscription-insight.vercel.app/en/privacy.html">privacy policy</a>.</p></div>
     </section>
   </main>
 

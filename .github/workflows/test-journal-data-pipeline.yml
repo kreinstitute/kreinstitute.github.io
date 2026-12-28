@@ -9,6 +9,8 @@ on:
       - "market-insight/market.js"
       - "market-insight/trend.js"
       - ".github/workflows/test-journal-data-pipeline.yml"
+      - ".github/workflows/download-molit-*.yml"
+      - ".github/workflows/backfill-molit-*.yml"
   push:
     branches: [main]
     paths:
@@ -17,6 +19,8 @@ on:
       - "market-insight/market.js"
       - "market-insight/trend.js"
       - ".github/workflows/test-journal-data-pipeline.yml"
+      - ".github/workflows/download-molit-*.yml"
+      - ".github/workflows/backfill-molit-*.yml"
   workflow_dispatch:
 
 permissions:
@@ -27,6 +31,19 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
+      - name: Check collection workflows
+        run: |
+          ruby -ryaml -e '
+            Dir[".github/workflows/{download,backfill}-molit-*.yml"].sort.each do |file|
+              flow = YAML.load_file(file)
+              on = flow["on"] || flow[true]
+              abort "#{file}: no jobs" unless flow["jobs"].is_a?(Hash) && !flow["jobs"].empty?
+              abort "#{file}: no manual start" unless on.is_a?(Hash) && on.key?("workflow_dispatch")
+              # A code change must not collect an unfinished month: archived files are never replaced.
+              abort "#{file}: must not run on push" if on.key?("push")
+              puts "ok #{file}"
+            end
+          '
       - name: Check Python syntax
         run: python -m py_compile journal/scripts/process_market_data.py journal/scripts/fetch_molit_apt_trade.py journal/scripts/parse_molit_apt_trade.py journal/scripts/fetch_molit_apt_rent.py journal/scripts/parse_molit_apt_rent.py journal/scripts/fetch_reb_price_indices.py journal/scripts/build_lawd_codes.py journal/scripts/validate_sources.py journal/scripts/build_market_series.py journal/scripts/archive_molit_to_github_release.py journal/scripts/build_monthly_review.py
       - name: Check market insight JavaScript syntax

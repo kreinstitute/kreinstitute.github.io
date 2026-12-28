@@ -87,3 +87,11 @@
 .reb-trend-line{fill:none;stroke:#b28a4d;stroke-width:2.7;stroke-linecap:round;stroke-linejoin:round}
 .reb-trend-point{fill:#fff;stroke:#9c7740;stroke-width:1.3}
 @media(max-width:720px){.reb-index-panel{padding:18px 16px;margin-bottom:27px}.reb-index-panel .snapshot-heading{flex-direction:column;gap:10px}.reb-index-panel h2{font-size:19px}.reb-index-controls{grid-template-columns:1fr 1fr;gap:10px}.reb-index-tabs{grid-column:1/-1;grid-row:2}.reb-index-controls label:last-child{grid-column:2;grid-row:1}.reb-index-tab{flex:1;padding:0 9px}.reb-index-kpis{gap:8px}.reb-index-kpis article{padding:12px}.reb-index-kpi-value{font-size:21px}.reb-axis-label{font-size:9px}}
+@media(max-width:720px){
+  .market-page .signal-table{min-width:0;table-layout:auto;white-space:normal}
+  .market-page .signal-table th,.market-page .signal-table td{padding:11px 5px;word-break:keep-all}
+  .market-page .signal-table td.positive,.market-page .signal-table td.negative{white-space:nowrap}
+  .market-page .table-empty{white-space:normal;font-size:13px;padding:28px 10px}
+  .market-page .cross-market-table th:nth-child(n+5),.market-page .cross-market-table td:nth-child(n+5){display:none}
+  .market-page .signal-table:not(.price-signal-table):not(.cross-market-table) th:nth-child(5),.market-page .signal-table:not(.price-signal-table):not(.cross-market-table) td:nth-child(5){display:none}
+}

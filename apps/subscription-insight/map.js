@@ -808,8 +808,7 @@
       if(!response.ok||!config.enabled||!config.appKey){byId("map-notice").hidden=false;return;}
       await loadKakao(config.appKey);
       byId("map-workspace").hidden=false;
-      byId("map-title").innerHTML="지도로 찾고,<br><em>데이터로 판단하다.</em>";
-      byId("map-lead").textContent="관심 아파트와 지역을 지도에서 찾고, 최근 실거래 흐름을 함께 확인하세요.";
+      byId("map-lead").textContent="관심 있는 아파트와 지역의 최근 실거래가를 지도에서 보실 수 있습니다.";
       map=new kakao.maps.Map(byId("krei-map"),{center:new kakao.maps.LatLng(36.2,127.9),level:LEVEL.country});
       map.addControl(new kakao.maps.ZoomControl(),kakao.maps.ControlPosition.RIGHT);
       geocoder=new kakao.maps.services.Geocoder();places=new kakao.maps.services.Places();

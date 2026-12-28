@@ -35,6 +35,22 @@ def amount(raw, field, allow_blank=True):
     return int(raw)
 
 
+def previous_amount(raw, field):
+    """Return a previous-contract amount, or blank when the source reports a negative one.
+
+    MOLIT occasionally delivers values such as -5200. They cannot be real amounts and the
+    sign's intent is unknown, so the value is left blank instead of being corrected. The
+    original text stays in raw_fields_json. Any other malformed value is still rejected.
+    """
+    if is_negative(raw):
+        return ""
+    return amount(raw, field)
+
+
+def is_negative(raw):
+    return bool(re.fullmatch(r"-\d+", raw.replace(",", "").replace(" ", "")))
+
+
 def parse_item(item, code, name, month, source_file):
     year, mm, day = value(item, "dealYear"), value(item, "dealMonth"), value(item, "dealDay")
     if year != month[:4] or mm.zfill(2) != month[4:]:
@@ -87,8 +103,8 @@ def parse_item(item, code, name, month, source_file):
         "monthly_rent_10k_krw_per_sqm": monthly_rent_per_sqm,
         "contract_type": value(item, "contractType"),
         "contract_period": value(item, "contractTerm"),
-        "previous_deposit_10k_krw": amount(value(item, "preDeposit"), "preDeposit"),
-        "previous_monthly_rent_10k_krw": amount(value(item, "preMonthlyRent"), "preMonthlyRent"),
+        "previous_deposit_10k_krw": previous_amount(value(item, "preDeposit"), "preDeposit"),
+        "previous_monthly_rent_10k_krw": previous_amount(value(item, "preMonthlyRent"), "preMonthlyRent"),
         "raw_fields_json": json.dumps(raw, ensure_ascii=False, sort_keys=True),
         "source_file": source_file,
     }
@@ -112,6 +128,7 @@ def main():
     if len(districts) != int(manifest.get("district_count", len(districts))):
         raise SystemExit("ERROR: district manifest count mismatch")
     rows, seen = [], set()
+    negative_previous = Counter()
     for record in manifest.get("records", []):
         filename = str(record.get("raw_file", ""))
         if Path(filename).name != filename or not filename.endswith(".xml") or filename in seen:
@@ -139,6 +156,10 @@ def main():
                 rows.append(parse_item(item, code, str(district["region_name"]), month, filename))
             except (ValueError, TypeError) as exc:
                 raise SystemExit(f"ERROR: {filename}: {exc}") from exc
+            for field in ("preDeposit", "preMonthlyRent"):
+                if is_negative(value(item, field)):
+                    negative_previous[field] += 1
+                    print(f"Notice: {filename}: negative {field} {value(item, field)!r} left blank")
     if not rows:
         raise SystemExit("ERROR: no lease transaction rows found")
     rows.sort(key=lambda row: (row["region_code"], row["contract_date"], row["legal_dong"], row["apartment_name"]))
@@ -234,6 +255,7 @@ def main():
         "transaction_count": len(rows),
         "lease_type_counts": dict(Counter(row["lease_type"] for row in rows)),
         "lease_type_basis": "월세금액(monthlyRent) 원문 기준: 0=전세, 1 이상=월세, 공란=미분류",
+        "negative_previous_amount_counts": dict(negative_previous),
         "province_transaction_counts": dict(sorted(province.items())),
         "district_transaction_counts": district_rows,
         "province_price_summary": province_price_summary,
@@ -250,6 +272,7 @@ def main():
             "API 응답 XML에는 rentGbn 항목이 없어 월세금액(monthlyRent)으로 전세·월세를 파생 분류했습니다.",
             "월세금액 0은 전세, 0 초과는 월세, 공란은 미분류로 표시합니다.",
             "API가 반환한 전체 항목은 raw_fields_json에 보존해 미확인 필드의 손실을 방지합니다.",
+            "종전 보증금·종전 월세가 음수로 신고된 경우 해당 칸만 비우고 원문은 raw_fields_json에 보존합니다.",
             "무자료 지역과 수집 실패 지역은 manifest 상태로 구분합니다."
         ],
     }

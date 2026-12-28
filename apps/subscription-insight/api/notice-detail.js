@@ -28,7 +28,9 @@ export default async function handler(req, res) {
       call("getAPTLttotPblancMdl")
     ]);
     const detail = details[0] || null;
-    res.setHeader("Cache-Control", "s-maxage=300, stale-while-revalidate=600");
+    // Every listed notice has a detail row. An empty answer means the source is not serving data now.
+    if (!detail) return res.status(502).json({ error: "UPSTREAM_EMPTY", message: "청약홈이 지금 이 공고의 상세 자료를 보내지 않고 있습니다. 잠시 뒤 다시 열어 주세요." });
+    res.setHeader("Cache-Control", "s-maxage=300, stale-while-revalidate=600, stale-if-error=86400");
     res.setHeader("X-Content-Type-Options", "nosniff");
     return res.status(200).json({ detail, models, modelCount: models.length, source: "한국부동산원 청약홈", fetchedAt: new Date().toISOString() });
   } catch (e) {

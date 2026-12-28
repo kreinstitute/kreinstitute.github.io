@@ -5,6 +5,7 @@ const SEARCH_FETCH_SIZE = 1000;
 const SEARCH_MAX_REQUESTS = 120;
 const SEARCH_CONCURRENCY = 5;
 const SNAPSHOT_MEMORY_MS = 5 * 60 * 1000;
+const SNAPSHOT_STALE_MS = 24 * 60 * 60 * 1000;
 const SNAPSHOT_TIMEOUT_MS = 20 * 1000;
 
 class NoticeApiError extends Error {
@@ -34,6 +35,16 @@ async function fetchNoticePage(conditions, page, perPage) {
 
 function incompleteSearch() {
   return new NoticeApiError({ error: "SEARCH_INCOMPLETE", message: "전체 공고를 모두 확인하지 못했습니다. 잠시 후 다시 검색해 주세요." });
+}
+
+// The public data service sometimes answers 200 with no rows at all (seen on 2026-12-29 just
+// after midnight). That is an outage, not "no notices", so it must never be cached or shown as a result.
+function emptyUpstream() {
+  return new NoticeApiError({ error: "UPSTREAM_EMPTY", message: "청약홈이 지금 공고 자료를 보내지 않고 있습니다. 잠시 뒤 다시 조회해 주세요." });
+}
+async function confirmUpstreamHasRows(serviceKey) {
+  const probe = await fetchNoticePage({ serviceKey, returnType: "JSON" }, 1, 1);
+  if (!Array.isArray(probe?.data) || !probe.data.length) throw emptyUpstream();
 }
 
 // Reads every notice matching the conditions. The upstream page size may be capped,
@@ -81,6 +92,8 @@ async function getSnapshot() {
   snapshotRequest ||= loadSnapshot().catch(() => null).finally(() => { snapshotRequest = null; });
   const rows = await snapshotRequest;
   if (rows) snapshotMemory = { rows, savedAt: Date.now() };
+  // An older copy is better than nothing while the source is down.
+  else if (snapshotMemory && Date.now() - snapshotMemory.savedAt < SNAPSHOT_STALE_MS) return snapshotMemory.rows;
   return rows;
 }
 
@@ -130,11 +143,12 @@ export default async function handler(req, res) {
   try {
     if (req.query.snapshot === "1") {
       const rows = await fetchAllNotices({ serviceKey, returnType: "JSON" });
+      if (!rows.length) throw emptyUpstream();
       // Compressed here because the uncompressed list exceeds the function response limit.
       const body = gzipSync(JSON.stringify({ count: rows.length, data: rows }));
       res.setHeader("Content-Type", "application/json; charset=utf-8");
       res.setHeader("Content-Encoding", "gzip");
-      res.setHeader("Cache-Control", "s-maxage=600, stale-while-revalidate=21600");
+      res.setHeader("Cache-Control", "s-maxage=600, stale-while-revalidate=21600, stale-if-error=86400");
       res.setHeader("X-Content-Type-Options", "nosniff");
       return res.status(200).send(body);
     }
@@ -142,6 +156,7 @@ export default async function handler(req, res) {
     if (name) {
       const snapshot = await getSnapshot();
       const rows = snapshot ? filterNotices(snapshot, filters) : await fetchAllNotices(conditions);
+      if (!rows.length) await confirmUpstreamHasRows(serviceKey);
       const matches = rows.filter(item => normalizeName(item?.HOUSE_NM).includes(name));
       const visible = matches.slice((page - 1) * perPage, page * perPage);
       data = { page, perPage, currentCount: visible.length, matchCount: matches.length, totalCount: matches.length, searchedCount: rows.length, data: visible };
@@ -150,12 +165,20 @@ export default async function handler(req, res) {
       const recent = { ...filters, startDate: filters.startDate > since ? filters.startDate : since };
       const snapshot = await getSnapshot();
       const rows = openNotices(snapshot ? filterNotices(snapshot, recent) : await fetchAllNotices({ ...conditions, "cond[RCRIT_PBLANC_DE::GTE]": recent.startDate }));
+      if (!snapshot && !rows.length) await confirmUpstreamHasRows(serviceKey);
       const visible = rows.slice((page - 1) * perPage, page * perPage);
       data = { page, perPage, currentCount: visible.length, matchCount: rows.length, totalCount: rows.length, data: visible };
     } else {
       data = await fetchNoticePage(conditions, page, perPage);
+      if (!Array.isArray(data?.data) || !data.data.length) {
+        const snapshot = await getSnapshot();
+        if (snapshot) {
+          const rows = filterNotices(snapshot, filters), visible = rows.slice((page - 1) * perPage, page * perPage);
+          data = { page, perPage, currentCount: visible.length, matchCount: rows.length, totalCount: snapshot.length, data: visible };
+        } else await confirmUpstreamHasRows(serviceKey);
+      }
     }
-    res.setHeader("Cache-Control", "s-maxage=300, stale-while-revalidate=600");
+    res.setHeader("Cache-Control", "s-maxage=300, stale-while-revalidate=600, stale-if-error=86400");
     res.setHeader("X-Content-Type-Options", "nosniff");
     return res.status(200).json(data);
   } catch (error) {

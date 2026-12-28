@@ -75,6 +75,8 @@
     if (!s || s.schema !== "krei.home-report.v1") { window.alert("리포트를 열 수 없습니다."); return; }
     const old = document.getElementById("hr"); if (old) old.remove();
     const f = window.KREI_FORMAT, before = document.activeElement, y = window.scrollY, root = el("div", { id: "hr", role: "dialog", "aria-modal": "true", "aria-label": "내 집 마련 리포트" }), pages = el("div", { class: "hr-pages" }), title = document.title;
+    // iOS는 @page 여백 0을 무시하고 자체 여백을 넣으므로, 인쇄할 때 쪽 높이를 줄여 빈 쪽이 생기지 않게 한다.
+    root.classList.toggle("ios", /iPhone|iPad|iPod/.test(navigator.userAgent) || (/Macintosh/.test(navigator.userAgent) && navigator.maxTouchPoints>1));
     const close = () => { root.remove(); document.documentElement.classList.remove("hr-open"); document.title = title; window.removeEventListener("resize", fit); document.removeEventListener("keydown", esc); window.scrollTo(0, y); if (before && before.focus) before.focus({ preventScroll: true }); };
     const esc = (e) => { if (e.key === "Escape") close(); };
     const fit = () => { const w = pages.offsetWidth, k = Math.min(1, (root.clientWidth - 16) / w); pages.style.transform = k < 1 ? "scale(" + k + ")" : ""; pages.style.marginLeft = k < 1 ? "8px" : ""; pages.style.height = ""; if (k < 1) pages.style.height = pages.scrollHeight * k + "px"; };

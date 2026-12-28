@@ -2,12 +2,12 @@
   "use strict";
   const english = document.documentElement.lang === "en";
   const text = english ? {
-    ready:"Data connected", waiting:"Data API setup required", error:"Data request error",
-    noKey:"The MOLIT transaction API key is not configured on the server. Apply for the Apartment Sale Transaction API at data.go.kr, then add the decoded key as Vercel environment variable MOLIT_SERVICE_KEY.",
+    ready:"Data connected", waiting:"Data not available yet", error:"Data request error",
+    noKey:"Transaction data is not available right now. Please try again shortly.",
     request:"Requesting data. This may take a moment.",
     empty:"No reported transactions were found for this region and period.",
-    unavailable:"The market data server could not be reached. Check deployment status and try again.",
-    missing:"The market data API is not deployed yet.",
+    unavailable:"Market data could not be loaded. Please try again shortly.",
+    missing:"Market data is not available yet.",
     volume:"Reported sale contracts by contract month", price:"Monthly median price per sq. m",
     month:" months", noChange:"No comparison data", up:"Up month over month", down:"Down month over month", same:"Unchanged month over month",
     footV:"Counts are derived from MOLIT records by contract month. They differ from the Korea Real Estate Board's official monthly transaction statistics, which use report date and month-end publication. Historical figures may change due to late reports or cancellations.",
@@ -15,12 +15,12 @@
     tableEmpty:"No monthly statistics available.", units:"transactions", priceUnit:"KRW 10k / sq. m",
     source:"MOLIT apartment sale transaction records", updated:"Updated: "
   } : {
-    ready:"데이터 연결 완료", waiting:"데이터 API 연동 대기", error:"데이터 조회 오류",
-    noKey:"국토교통부 실거래가 API 키가 서버에 등록되지 않았습니다. 공공데이터포털에서 아파트 매매 실거래가 API를 신청한 뒤 발급받은 디코딩 인증키를 Vercel 환경변수 MOLIT_SERVICE_KEY에 등록해야 실제 통계가 표시됩니다.",
+    ready:"자료 조회 완료", waiting:"자료 준비 중", error:"데이터 조회 오류",
+    noKey:"지금은 실거래 자료를 조회할 수 없습니다. 잠시 후 다시 시도해 주세요.",
     request:"데이터를 조회하고 있습니다. 잠시 기다려 주세요.",
     empty:"선택한 기간에 해당 지역의 신고된 거래 데이터가 없습니다.",
-    unavailable:"시장 데이터 서버에 연결하지 못했습니다. 배포 상태를 확인한 뒤 다시 시도해 주세요.",
-    missing:"시장 데이터 API가 아직 배포되지 않았습니다.",
+    unavailable:"시장 자료를 불러오지 못했습니다. 잠시 후 다시 시도해 주세요.",
+    missing:"시장 자료를 아직 제공하지 않습니다.",
     volume:"월별 실거래 신고 건수(계약월)", price:"월별 ㎡당 중위 거래가격",
     month:"개월", noChange:"비교 데이터 없음", up:"전월 대비 상승", down:"전월 대비 하락", same:"전월과 동일",
     footV:"국토교통부 원자료에서 계약년월 기준으로 직접 집계한 건수입니다. 한국부동산원 공식 거래량 통계(신고일 기준·월말 공표)와 집계 기준이 다르며 신고 지연·해제에 따라 과거 수치가 변경될 수 있습니다.",
@@ -493,7 +493,7 @@
       const result=await response.json();
       if(!response.ok){
         currentData=null;resetKpis();
-        const message=result.error==="MOLIT_NOT_CONFIGURED"?(english?"The Vercel environment variable "+(result.keyName||"MOLIT_SERVICE_KEY")+" is missing.": "Vercel 환경변수 "+(result.keyName||"MOLIT_SERVICE_KEY")+"가 등록되지 않았습니다."):result.error==="QUERY_TOO_LARGE"?(english?(result.suggestedMonths?"This selection is too large. Shorten the period to "+result.suggestedMonths+" months or less, or narrow the region.":"This selection includes too many regions. Choose a city or county instead."):result.message):result.message||text.unavailable;
+        const message=result.error==="MOLIT_NOT_CONFIGURED"?text.noKey:result.error==="QUERY_TOO_LARGE"?(english?(result.suggestedMonths?"This selection is too large. Shorten the period to "+result.suggestedMonths+" months or less, or narrow the region.":"This selection includes too many regions. Choose a city or county instead."):result.message):result.message||text.unavailable;
         status(result.error==="MOLIT_NOT_CONFIGURED"?"": "error",message);
         emptyChart(message,result.error==="MOLIT_NOT_CONFIGURED"?"API key setup is required on the Vercel server.":text.empty);
         document.getElementById("data-period").textContent=english?"Data pending":"데이터 대기 중";

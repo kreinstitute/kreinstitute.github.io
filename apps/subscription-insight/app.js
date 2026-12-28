@@ -247,8 +247,8 @@
 
  const detailHost=(()=>{let el=document.getElementById("notice-detail");if(!el){el=document.createElement("section");el.id="notice-detail";el.className="notice-detail";el.hidden=true;noticeList.after(el)}return el})();
  const value=(o,k)=>safe(o&&o[k])||"공고문 원문 확인 필요";
- const flagValue=(o,k)=>{const v=safe(o&&o[k]).toUpperCase();if(v==="Y")return "Y · 해당";if(v==="N")return "N · 해당 없음";return v||"공고문/API 미제공"};
- const areaFlagValue=(o,k)=>{const v=safe(o&&o[k]).toUpperCase();if(v==="Y")return "과열지역(Y)";if(v==="D")return "위축지역(D)";return v||"공고문/API 미제공"};
+ const flagValue=(o,k)=>{const v=safe(o&&o[k]).toUpperCase();if(v==="Y")return "Y · 해당";if(v==="N")return "N · 해당 없음";return v||"공고문에서 확인"};
+ const areaFlagValue=(o,k)=>{const v=safe(o&&o[k]).toUpperCase();if(v==="Y")return "과열지역(Y)";if(v==="D")return "위축지역(D)";return v||"공고문에서 확인"};
  const dateRange=(a,b)=>formatDate(a)+" ~ "+formatDate(b);
  function fact(label,text){const d=document.createElement("div");d.className="detail-fact";const s=document.createElement("small"),b=document.createElement("b");s.textContent=label;b.textContent=text;d.append(s,b);return d}
  function section(title,body){const s=document.createElement("section");s.className="detail-section";const h=document.createElement("h3");h.textContent=title;s.append(h,body);return s}
@@ -339,7 +339,7 @@
      const quickGrid=document.createElement("div");quickGrid.className="detail-facts";
      [
        ["총 공급세대",value(d,"TOT_SUPLY_HSHLDCO")+(d.TOT_SUPLY_HSHLDCO?"세대":"")],
-       ["주택형 수",models.length?models.length+"개":"API 미제공"],
+       ["주택형 수",models.length?models.length+"개":"자료 없음"],
        ["주택형별 최고분양가 범위",priceText],
        ["특별공급 접수",dateRange(d.SPSPLY_RCEPT_BGNDE,d.SPSPLY_RCEPT_ENDDE)],
        ["일반공급 접수",dateRange(d.GNRL_RCEPT_BGNDE||d.RCEPT_BGNDE,d.GNRL_RCEPT_ENDDE||d.RCEPT_ENDDE)],
@@ -350,7 +350,7 @@
      ].forEach(([label,text])=>quickGrid.append(fact(label,text)));
      quick.append(quickTitle,quickGrid);
      const firstNote=document.createElement("p");firstNote.className="detail-note";
-     firstNote.textContent="위 내용은 한국부동산원 청약홈 공개 API를 이용한 1차 요약입니다. 전매제한·거주의무·계약금·중도금·잔금·발코니 확장비 등은 입주자모집공고 PDF 원문을 확인한 뒤 보완해야 합니다.";
+     firstNote.textContent="청약홈 공개 자료를 요약한 내용입니다. 전매제한, 거주의무, 계약금·중도금·잔금, 발코니 확장비는 입주자모집공고 원문에서 확인하세요.";
      quick.append(firstNote);detailHost.append(quick);
 
      // Automatic Applyhome attachment retrieval, with a local-upload fallback.
@@ -378,7 +378,7 @@
      attachCard.append(attachHeading,attachDesc,pdfLabel);
 
      const reportCard=document.createElement("div");reportCard.className="report-action-card";
-     const reportHeading=document.createElement("b");reportHeading.textContent="③ 분석 결과 다운로드·AI 검토";
+     const reportHeading=document.createElement("b");reportHeading.textContent="③ 분석 리포트 저장";
      const reportDesc=document.createElement("p");reportDesc.textContent="공고문 원문에서 확인한 공급·일정·분양가·자격·규제를 쪽 번호와 함께 A4 리포트로 정리합니다. 원문을 아직 분석하지 않았다면 먼저 자동으로 분석합니다.";
      const printButton=document.createElement("button");printButton.type="button";printButton.className="button";printButton.textContent="KREI 분석 리포트 PDF 저장";
      printButton.addEventListener("click",async()=>{
@@ -393,9 +393,7 @@
          printButton.disabled=false;printButton.textContent="KREI 분석 리포트 PDF 저장";
        }
      });
-     const aiReviewButton=document.createElement("button");aiReviewButton.type="button";aiReviewButton.className="button secondary";aiReviewButton.textContent="AI 문맥검토 실행";aiReviewButton.hidden=true;aiReviewButton.disabled=true;
-     const aiAvailability=document.createElement("small");aiAvailability.className="ai-availability";aiAvailability.textContent="AI 문맥검토는 별도 서버 설정 후 활성화되며, 실행 시 추출 텍스트가 외부 AI API로 전송됩니다.";
-     reportCard.append(reportHeading,reportDesc,printButton,aiReviewButton,aiAvailability);
+     reportCard.append(reportHeading,reportDesc,printButton);
      actionGrid.append(sourceCard,attachCard,reportCard);
      const pdfStatus=document.createElement("p");pdfStatus.className="source-pdf-status";pdfStatus.setAttribute("role","status");
      pdfStatus.textContent="청약홈 공개 첨부파일을 자동으로 확인할 수 있습니다. 자동 확보에 실패하면 PDF를 직접 첨부하세요.";
@@ -405,28 +403,14 @@
      const pdfResults=document.createElement("div");pdfResults.className="detail-facts pdf-extracted-facts";
      const pdfKeyRows=document.createElement("div");pdfKeyRows.className="pdf-key-rows";
      const pdfReview=document.createElement("section");pdfReview.className="pdf-review";
-     const aiReviewPanel=document.createElement("section");aiReviewPanel.className="ai-review-panel";
      const analysisTitle=document.createElement("h2");analysisTitle.textContent=en?"Notice PDF Analysis Details":"공고문 PDF 분석 상세";
      const analysisName=document.createElement("p");analysisName.className="pdf-analysis-name";analysisName.textContent=value(d,"HOUSE_NM");
-     analysisDetail.replaceChildren(analysisTitle,analysisName,pdfResults,pdfReview,pdfKeyRows,aiReviewPanel);
+     analysisDetail.replaceChildren(analysisTitle,analysisName,pdfResults,pdfReview,pdfKeyRows);
      const analysisJump=document.createElement("button");analysisJump.type="button";analysisJump.className="button secondary pdf-analysis-jump";analysisJump.hidden=true;
      analysisJump.textContent=en?"View analysis details at the bottom ↓":"분석 상세 보기 (페이지 맨 아래) ↓";
      analysisJump.addEventListener("click",()=>analysisDetail.scrollIntoView({behavior:"smooth",block:"start"}));
      actions.append(analysisJump);
-     let aiEnabled=false,currentAiPages=[],currentAnalysisData=null,latestParsed=null,jsonDownloadUrl=null;
-
-     fetch("/api/notice-ai-review?status=1",{headers:{Accept:"application/json"}})
-       .then(response=>response.ok?response.json():null)
-       .then(payload=>{
-         aiEnabled=Boolean(payload?.enabled);
-         aiReviewButton.hidden=!aiEnabled;
-         aiReviewButton.disabled=!aiEnabled;
-         aiAvailability.textContent=aiEnabled
-           ? "AI 모델 "+(payload.model||"설정 모델")+" · 실행 시 추출 텍스트가 외부 AI API로 전송됩니다."
-           : "AI 문맥검토는 서버 API 키와 활성화 설정 후 사용 가능합니다. 기본 OCR·교차확인은 현재도 이용할 수 있습니다.";
-       }).catch(()=>{
-         aiAvailability.textContent="AI 서버 상태를 확인할 수 없습니다. 기본 OCR·교차확인은 계속 이용할 수 있습니다.";
-       });
+     let currentAnalysisData=null,latestParsed=null,jsonDownloadUrl=null;
 
      function refreshJsonDownload(){
        if(!currentAnalysisData)return;
@@ -436,88 +420,12 @@
        let button=actions.querySelector(".analysis-json-download");
        if(!button){
          button=document.createElement("a");button.className="button secondary analysis-json-download";
-         button.textContent="분석 데이터 JSON 저장 ↓";button.style.marginTop="10px";
+         button.textContent="분석 데이터 파일 저장 ↓";button.style.marginTop="10px";
          reportCard.append(button);
        }
        button.href=jsonDownloadUrl;
        button.download="krei-"+String(currentAnalysisData.fileName||"notice").replace(/[^\\w가-힣.-]/g,"_")+".json";
      }
-
-     function renderAiAudit(data,meta){
-       aiReviewPanel.replaceChildren();
-       const heading=document.createElement("h3");heading.textContent="AI 문맥검토 결과";
-       const sub=document.createElement("p");sub.className="ai-review-meta";
-       sub.textContent=(meta?.model||"AI")+" · "+(meta?.sourceTruncated?"앞부분 일부를 기준으로 검토":"추출된 문서 텍스트 기준 검토");
-       const overview=document.createElement("p");overview.className="ai-overview";overview.textContent=data.overview||"요약을 생성하지 못했습니다.";
-       aiReviewPanel.append(heading,sub,overview);
-       const findings=data.findings||[];
-       if(findings.length){
-         const fh=document.createElement("h4");fh.textContent="핵심 발견사항";aiReviewPanel.append(fh);
-         const list=document.createElement("div");list.className="ai-findings";
-         const categoryNames={supply:"공급",schedule:"일정",eligibility:"자격",price:"분양가",payment:"납부·대출",restrictions:"규제",options:"옵션",other:"기타"};
-         findings.forEach(item=>{
-           const card=document.createElement("article");card.className="ai-finding";
-           const top=document.createElement("div");top.className="ai-finding-top";
-           const title=document.createElement("b");title.textContent=item.title||categoryNames[item.category]||"검토 항목";
-           const priority=document.createElement("span");priority.className="ai-priority "+(item.priority||"medium");priority.textContent=(item.priority==="high"?"중요":item.priority==="low"?"참고":"확인");
-           top.append(title,priority);
-           const body=document.createElement("p");body.textContent=item.finding||"";
-           const evidence=document.createElement("blockquote");evidence.textContent=(item.page>0?"["+item.page+"페이지] ":"")+(item.evidence||"원문 인용 없음");
-           const category=document.createElement("small");category.textContent=categoryNames[item.category]||"기타";
-           card.append(top,category,body,evidence);list.append(card);
-         });
-         aiReviewPanel.append(list);
-       }
-       const checks=data.checks||[];
-       if(checks.length){
-         const ch=document.createElement("h4");ch.textContent="항목별 확인 상태";aiReviewPanel.append(ch);
-         const list=document.createElement("div");list.className="ai-checks";
-         checks.forEach(item=>{
-           const row=document.createElement("div");row.className="ai-check-row";
-           const topic=document.createElement("b");topic.textContent=item.topic||"검토 항목";
-           const state=document.createElement("span");state.textContent=item.status==="identified"?"근거 발견":item.status==="not_found"?"문서에서 미발견":"추가 확인";state.className=item.status||"unclear";
-           const evidence=document.createElement("p");evidence.className="source-evidence";evidence.textContent=(item.page>0?"["+item.page+"페이지] ":"")+(item.evidence||"근거 문구 없음");
-           row.append(topic,state,evidence);list.append(row);
-         });
-         aiReviewPanel.append(list);
-       }
-       if((data.conflicts||[]).length){
-         const ch=document.createElement("h4");ch.textContent="서로 다른 내용 또는 충돌 후보";aiReviewPanel.append(ch);
-         data.conflicts.forEach(item=>{
-           const row=document.createElement("div");row.className="ai-conflict";
-           const title=document.createElement("b");title.textContent=item.topic||"충돌 후보";
-           const issue=document.createElement("p");issue.textContent=item.issue||"";
-           const a=document.createElement("p");a.className="source-evidence";a.textContent=(item.pageA>0?"["+item.pageA+"페이지] ":"")+(item.evidenceA||"");
-           const b=document.createElement("p");b.className="source-evidence";b.textContent=(item.pageB>0?"["+item.pageB+"페이지] ":"")+(item.evidenceB||"");
-           row.append(title,issue,a,b);aiReviewPanel.append(row);
-         });
-       }
-       const limits=document.createElement("p");limits.className="ai-limit-note";limits.textContent=data.limitations||"AI 검토는 참고용이며 원문 공고와 공급기관 확인이 우선합니다.";
-       aiReviewPanel.append(limits);
-       aiReviewPanel.scrollIntoView({behavior:"smooth",block:"start"});
-     }
-
-     aiReviewButton.addEventListener("click",async()=>{
-       if(!aiEnabled||!currentAiPages.length)return;
-       aiReviewButton.disabled=true;aiReviewButton.textContent="AI가 공고 내용을 검토하고 있습니다…";
-       aiReviewPanel.replaceChildren();
-       const loading=document.createElement("p");loading.className="api-status";loading.textContent="페이지별 원문 텍스트를 바탕으로 일정·자격·금액·제한사항을 교차 검토합니다.";aiReviewPanel.append(loading);
-       try{
-         const response=await fetch("/api/notice-ai-review",{method:"POST",headers:{"Content-Type":"application/json",Accept:"application/json"},body:JSON.stringify({pages:currentAiPages,language:document.documentElement.lang==="en"?"en":"ko"})});
-         const payload=await response.json();
-         if(!response.ok)throw new Error(payload.message||"AI 문맥검토에 실패했습니다.");
-         currentAnalysisData.aiAudit=payload.analysis;
-         currentAnalysisData.aiModel=payload.model;
-         currentAnalysisData.aiReviewedAt=payload.reviewedAt;
-         currentAnalysisData.aiSourceTruncated=payload.sourceTruncated;
-         renderAiAudit(payload.analysis,payload);refreshJsonDownload();
-       }catch(error){
-         aiReviewPanel.replaceChildren();
-         const message=document.createElement("p");message.className="api-status";message.textContent=error.message||"AI 문맥검토에 실패했습니다.";aiReviewPanel.append(message);
-       }finally{
-         aiReviewButton.disabled=false;aiReviewButton.textContent="AI 문맥검토 다시 실행";
-       }
-     });
 
      async function renderPdfAnalysis(parsed,fileName){
        const initialText=parsed.pages.join("\n");
@@ -577,7 +485,6 @@
        if(pdfResults.isConnected){analysisDetail.hidden=false;analysisJump.hidden=false}
        pdfStatus.textContent=fileName+" · "+parsed.total+"페이지 · 텍스트 추출 "+(parsed.total-parsed.ocrPages.length)+"페이지 · OCR "+parsed.ocrPages.length+"페이지 · 항목 후보 "+fields.filter(f=>f.value!=="원문에서 자동 추출되지 않음").length+"/"+fields.length+"개";
        if(parsed.ocrSkipped)pdfStatus.textContent+=" · OCR 처리 한도 초과 페이지 "+parsed.ocrSkipped+"개";
-       currentAiPages=parsed.pages.slice(0,120);
        currentAnalysisData={service:"KREI 청약 인사이트",reportType:"notice-pdf-analysis",fileName,pageCount:parsed.total,analyzedAt:new Date().toISOString(),fields,reviewChecks:checks,keyRows,tables,ocrPages:parsed.ocrPages,ocrSkipped:parsed.ocrSkipped,text};
        latestParsed={parsed,fileName};
        useForMatch({parsed,fileName,detail:d,models,name:safe(d.HOUSE_NM)});
@@ -643,11 +550,11 @@
      detailHost.append(section("5. 일반공급 순위별 접수일",rankDates));
 
      const modelBody=models.length?modelTable(models):document.createElement("p");
-     if(!models.length)modelBody.textContent="주택형별 공급정보가 API에서 제공되지 않았습니다. 공고문 원문을 확인해 주세요.";
+     if(!models.length)modelBody.textContent="청약홈에 주택형별 공급정보가 없습니다. 공고문 원문을 확인해 주세요.";
      detailHost.append(section("6. 주택형별 공급 및 분양가",modelBody));
 
      const note=document.createElement("div");note.className="detail-note";
-     note.textContent="주택형별 공급금액은 청약홈 API의 최고가 기준입니다. 공급면적 기준 평당가는 참고용 단순 환산값입니다. 발코니 확장비·유상옵션·납부일정·중도금 대출조건 등은 원문 PDF를 기준으로 확인해야 합니다.";
+     note.textContent="공급금액은 청약홈에 등록된 주택형별 최고가입니다. 평당가는 공급면적으로 나눈 참고값입니다. 발코니 확장비, 유상옵션, 납부일정, 중도금 대출조건은 공고문 원문에서 확인하세요.";
      detailHost.append(note);
 
      const url=value(d,"HMPG_ADRES");
@@ -655,7 +562,7 @@
        const a=document.createElement("a");a.className="button";a.href=url;a.target="_blank";a.rel="noopener noreferrer";a.textContent="분양 홈페이지 열기 ↗";detailHost.append(a);
      }
      detailHost.append(actions);
-     noticeStatus.textContent="1차 공고 분석 완료 · 청약홈 공식 API 데이터 "+(models.length?"및 "+models.length+"개 주택형 정보":"수신");
+     noticeStatus.textContent="공고 정보를 불러왔습니다 · 청약홈 자료 "+(models.length?"및 "+models.length+"개 주택형 정보":"수신");
    }catch(e){
      detailHost.replaceChildren();const msg=document.createElement("p");msg.className="notice-empty";
      msg.textContent=e.message||"공고 상세 분석에 실패했습니다.";detailHost.append(msg);
@@ -676,7 +583,7 @@
    if(start)params.set("startDate",start);if(end)params.set("endDate",end);if(region)params.set("region",region);
    try{const response=await fetch("/api/notices?"+params.toString(),{headers:{Accept:"application/json"}});
      const data=await response.json();if(request!==noticeRequest)return;if(!response.ok)throw new Error(data.message||"공고 조회에 실패했습니다.");
-     renderNotices(data,term);noticeStatus.textContent="공식 API 조회 완료 · 데이터 출처: 한국부동산원 청약홈";
+     renderNotices(data,term);noticeStatus.textContent="조회를 마쳤습니다 · 자료: 한국부동산원 청약홈";
    }catch(error){if(request!==noticeRequest)return;noticeList.replaceChildren();const empty=document.createElement("div");empty.className="notice-empty";empty.textContent=error.message;noticeList.append(empty);noticeStatus.textContent="공고를 불러오지 못했습니다.";if(noticeSearchStatus)noticeSearchStatus.textContent=""}
    finally{if(request===noticeRequest)loadNotices.disabled=false}
  }

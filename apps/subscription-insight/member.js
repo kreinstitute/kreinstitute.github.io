@@ -524,7 +524,7 @@
         const months = (payload.dataCoverage.truncatedMonths || []).map(row => row.month).join(", ");
         appendWatchlistText(results, "p", "watchlist-data-warning", isEnglish
           ? "Partial source data: the API page limit was reached in " + months + ". Transaction counts and median prices may be understated."
-          : "일부 자료 누락 가능성: " + months + "은 국토부 API 페이지 한도에 도달했습니다. 해당 월의 거래 건수와 중위가격이 실제보다 적게 집계됐을 수 있습니다.");
+          : "일부 자료 누락 가능성: " + months + "은 거래가 많아 일부만 불러왔습니다. 해당 월의 거래 건수와 중위가격이 실제와 다를 수 있습니다.");
       }
 
       const rows = Array.isArray(payload.rows) ? payload.rows.slice(-6).reverse() : [];
@@ -633,7 +633,7 @@
         const months = (payload.dataCoverage.truncatedMonths || []).map(row => row.month).join(", ");
         appendWatchlistText(results, "p", "watchlist-data-warning", isEnglish
           ? "Partial source data: the API page limit was reached in " + months + ". Apartment and regional statistics may be incomplete."
-          : "일부 자료 누락 가능성: " + months + "은 국토부 API 페이지 한도에 도달했습니다. 단지·지역 가격 통계가 일부 거래만 반영했을 수 있습니다.");
+          : "일부 자료 누락 가능성: " + months + "은 거래가 많아 일부만 불러왔습니다. 단지·지역 가격 통계가 일부 거래만 반영했을 수 있습니다.");
       }
       appendWatchlistText(results, "p", "watchlist-transaction-summary",
         isEnglish

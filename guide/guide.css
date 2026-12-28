@@ -17,7 +17,7 @@
 .check-list input{flex:none;width:22px;height:22px;margin:2px 0 0;accent-color:#14283f}
 .check-list strong{display:block;color:#14283f;font-size:17px;line-height:1.5}
 .check-list small{display:block;margin-top:4px;color:#3d4854;font-size:15px;line-height:1.75}
-.check-list input:checked+span strong{color:#7a858f;text-decoration:line-through}
+.check-list input:checked+span strong{color:#5b6974;text-decoration:line-through}
 .check-where{margin:8px 0 0 36px;font-size:14px;line-height:1.9}
 .guide-body a{color:#14283f;font-weight:600;text-decoration:underline;text-decoration-color:#c5a46d;text-underline-offset:4px}
 .deadline-list{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}

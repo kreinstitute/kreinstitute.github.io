@@ -1,13 +1,10 @@
 window.KRI_CONTENT = {
   notices: [
-    {date:"2026-12-12",category:"Institute Update",title:"Launch of the Korea Real Estate Investment Research Institute",summary:"An introduction to KREI's mission to research real estate markets, policy, investment and asset management, and to share knowledge and experience.",url:""},
-    {date:"2026-12-12",category:"Research Library",title:"Research Library: Scope and Use",summary:"An overview of our research areas, including market trends, policy and regulation, investment, asset management and international markets.",url:""},
-    {date:"2026-12-12",category:"Contributor Notice",title:"Invitation to Contribute Insights and Columns",summary:"We welcome research topics and practical perspectives on real estate markets, investment and asset management.",url:""}
+    {date:"2026-12-28",category:"Service",title:"The property map is open",summary:"See complexes, recent transactions and prices by district on a map (Korean).",url:"https://krei-subscription-insight.vercel.app/map.html"},
+    {date:"2026-12-27",category:"Journal",title:"KREI JOURNAL, first issue (January 2027)",summary:"A review of the 2026 housing market and the rules changing in 2027 (Korean).",url:"../journal/issues/2027-01/"},
+    {date:"2026-12-26",category:"Membership",title:"Free membership is open",summary:"Save your subscription details, favourite notices and home-buying plans.",url:"https://krei-subscription-insight.vercel.app/en/member.html"},
+    {date:"2026-12-12",category:"Institute",title:"Launch of KREI",summary:"KREI started as an independent community that studies Korea's real estate market, policy and asset management.",url:""}
   ],
-  resources: [
-    {date:"2026-12-12",category:"Market Trends",title:"Five Key Indicators for Understanding the Housing Market",summary:"An introductory research brief explaining how housing prices, transactions, supply, jeonse prices and unsold inventory can be read together.",url:""},
-    {date:"2026-12-12",category:"Investment & Asset Management",title:"A Six-Step Framework for Real Estate Investment Decisions",summary:"A practical framework covering location, price, cash flow, financing costs, holding period and exit strategy.",url:""},
-    {date:"2026-12-12",category:"Policy & Regulation",title:"Housing Supply Structure and Its Relationship with the Property Market",summary:"A research topic exploring the stages of housing supply, from permits and construction to sales, completion and occupancy.",url:""}
-  ],
+  resources: [],
   columns: []
 };

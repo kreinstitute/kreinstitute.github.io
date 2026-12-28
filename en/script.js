@@ -1,16 +1,46 @@
-const year=document.getElementById("year");if(year)year.textContent=new Date().getFullYear();
-const safe=v=>String(v??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
-function empty(el,title,desc){if(el)el.innerHTML='<div class="empty-state"><span class="empty-mark">KREI</span><strong>'+safe(title)+'</strong><p>'+safe(desc)+'</p></div>'}
-function render(type,query="",category="all"){
- const list=document.getElementById(type+"-list"),count=document.getElementById(type+"-count");if(!list)return;
- const source=window.KRI_CONTENT?.[type]||[];
- const items=source.filter(x=>(type!=="resources"||category==="all"||x.category===category)&&[x.title,x.date,x.category,x.summary,x.author].join(" ").toLowerCase().includes(query.toLowerCase())).sort((a,b)=>String(b.date).localeCompare(String(a.date)));
- if(count)count.textContent=items.length+" items";
- if(!items.length){const messages={notices:["No notices have been published yet.","New institute announcements will appear here."],resources:["No research materials are available yet.","Research papers and reference materials will be added here."],columns:["No columns have been published yet.","KREI insights and contributor articles will be published here."]};return empty(list,...messages[type])}
- list.innerHTML=items.map(item=>type==="notices"?'<article class="notice-item"><span class="notice-category">'+safe(item.category||"Update")+'</span><div class="notice-main"><h3>'+safe(item.title)+'</h3><p>'+safe(item.summary||"")+'</p></div><time datetime="'+safe(item.date)+'">'+safe(item.date)+'</time>'+(item.url?'<a class="item-link" href="'+safe(item.url)+'" target="_blank" rel="noopener noreferrer" aria-label="Read '+safe(item.title)+'">↗</a>':"")+'</article>':type==="resources"?'<article class="resource-card"><span class="resource-type">'+safe(item.category||"Research")+'</span><h3>'+safe(item.title)+'</h3><p>'+safe(item.summary||"")+'</p><div class="resource-meta"><time datetime="'+safe(item.date)+'">'+safe(item.date)+'</time>'+(item.url?'<a href="'+safe(item.url)+'" target="_blank" rel="noopener noreferrer">Open material ↗</a>':'<span class="not-ready">Coming soon</span>')+'</div></article>':'<article class="column-card"><span class="column-category">'+safe(item.category||"INSIGHT")+'</span><h3>'+safe(item.title)+'</h3><p>'+safe(item.summary||"")+'</p><div class="column-meta"><span>'+safe(item.author||"KREI")+'</span><time datetime="'+safe(item.date)+'">'+safe(item.date)+'</time></div>'+(item.url?'<a class="column-open" href="'+safe(item.url)+'" target="_blank" rel="noopener noreferrer">Read column ↗</a>':"")+'</article>').join("");
+const isEnglish = document.documentElement.lang.startsWith("en");
+const year = document.getElementById("year");
+if (year) year.textContent = new Date().getFullYear();
+
+// 새 글은 data.js의 배열에 추가합니다. 연구자료와 칼럼은 한 목록으로 보여줍니다.
+const safeText = (value = "") => String(value).replace(/[&<>"']/g, (char) => ({
+  "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"
+}[char]));
+const content = window.KRI_CONTENT || {};
+const newest = (items = []) => [...items].sort((a, b) => String(b.date).localeCompare(String(a.date)));
+const FIRST_ARTICLES = 3;
+
+function renderNotices() {
+  const list = document.getElementById("notice-list");
+  if (!list) return;
+  list.innerHTML = newest(content.notices).map((item) => `
+    <article class="notice-item">
+      <span class="notice-category">${safeText(item.category)}</span>
+      <div class="notice-main"><h3>${item.url ? `<a href="${safeText(item.url)}">${safeText(item.title)}</a>` : safeText(item.title)}</h3><p>${safeText(item.summary)}</p></div>
+      <time datetime="${safeText(item.date)}">${safeText(item.date)}</time>
+    </article>`).join("");
 }
-document.getElementById("notice-search")?.addEventListener("input",e=>render("notices",e.target.value));
-document.getElementById("resource-search")?.addEventListener("input",e=>render("resources",e.target.value,document.getElementById("resource-category")?.value||"all"));
-document.getElementById("resource-category")?.addEventListener("change",()=>render("resources",document.getElementById("resource-search")?.value||"",document.getElementById("resource-category").value));
-document.getElementById("column-search")?.addEventListener("input",e=>render("columns",e.target.value));
-render("notices");render("resources");render("columns");
+
+function renderArticles() {
+  const list = document.getElementById("resource-list");
+  if (!list) return;
+  const items = newest([...(content.resources || []), ...(content.columns || [])]).filter((item) => item.url);
+  list.innerHTML = items.map((item, index) => `
+    <a class="resource-card" href="${safeText(item.url)}"${index >= FIRST_ARTICLES ? " hidden" : ""}><span class="resource-type">${safeText(item.category)}</span>
+      <h3>${safeText(item.title)}</h3><p>${safeText(item.summary)}</p></a>`).join("");
+  const rest = [...list.children].slice(FIRST_ARTICLES);
+  if (!rest.length) return;
+  const more = document.createElement("button");
+  more.type = "button";
+  more.className = "resource-more";
+  more.textContent = isEnglish ? `Show ${rest.length} more` : `나머지 ${rest.length}편 더 보기`;
+  more.addEventListener("click", () => {
+    rest.forEach((card) => { card.hidden = false; });
+    more.remove();
+    rest[0].focus();
+  });
+  list.append(more);
+}
+
+renderNotices();
+renderArticles();

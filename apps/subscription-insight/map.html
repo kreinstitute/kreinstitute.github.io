@@ -27,8 +27,8 @@
       </button>
       <nav class="main-nav" aria-label="주요 메뉴">
         <details class="nav-group" name="krei-navigation"><summary>연구회 소개<span class="nav-chevron" aria-hidden="true"></span></summary><div class="nav-panel"><a href="https://kreinstitute.github.io/#about">연구회 소개</a><a href="https://kreinstitute.github.io/#research">연구 분야</a><a href="https://kreinstitute.github.io/#activities">주요 활동</a><a href="https://kreinstitute.github.io/#contact">문의하기</a></div></details>
-        <details class="nav-group" name="krei-navigation"><summary>연구·자료<span class="nav-chevron" aria-hidden="true"></span></summary><div class="nav-panel"><a href="https://kreinstitute.github.io/#notices">공지사항</a><a href="https://kreinstitute.github.io/#library">연구자료실</a><a href="https://kreinstitute.github.io/#columns">인사이트·칼럼</a></div></details>
-        <details class="nav-group" name="krei-navigation"><summary>부동산 데이터<span class="nav-chevron" aria-hidden="true"></span></summary><div class="nav-panel"><a href="https://krei-subscription-insight.vercel.app/">청약 인사이트</a><a href="https://krei-subscription-insight.vercel.app/planner.html">내 집 마련 설계</a><a href="https://krei-subscription-insight.vercel.app/map.html">부동산 지도·투자 계산기</a><a href="https://kreinstitute.github.io/market-insight/">지역별 시장동향</a><a href="https://kreinstitute.github.io/journal/price-indices.html">아파트 가격지수</a><a href="https://kreinstitute.github.io/journal/data-pipeline.html">데이터 수집 현황</a><a href="https://kreinstitute.github.io/journal/data-sources.html">데이터 출처 안내</a></div></details>
+        <details class="nav-group" name="krei-navigation"><summary>연구·자료<span class="nav-chevron" aria-hidden="true"></span></summary><div class="nav-panel"><a href="https://kreinstitute.github.io/#notices">공지사항</a><a href="https://kreinstitute.github.io/#library">연구·칼럼</a></div></details>
+        <details class="nav-group" name="krei-navigation"><summary>부동산 데이터<span class="nav-chevron" aria-hidden="true"></span></summary><div class="nav-panel"><a href="https://krei-subscription-insight.vercel.app/">청약 인사이트</a><a href="https://krei-subscription-insight.vercel.app/planner.html">내 집 마련 설계</a><a href="https://kreinstitute.github.io/guide/">계약 전 확인할 것</a><a href="https://krei-subscription-insight.vercel.app/map.html">부동산 지도·투자 계산기</a><a href="https://kreinstitute.github.io/market-insight/">지역별 시장동향</a><a href="https://kreinstitute.github.io/journal/price-indices.html">아파트 가격지수</a><a href="https://kreinstitute.github.io/journal/data-sources.html">데이터 출처 안내</a></div></details>
         <details class="nav-group" name="krei-navigation"><summary>간행물<span class="nav-chevron" aria-hidden="true"></span></summary><div class="nav-panel"><a href="https://kreinstitute.github.io/journal/">KREI 저널</a><a href="https://kreinstitute.github.io/journal/#archive">지난 호 보기</a></div></details>
         <details class="nav-group" name="krei-navigation"><summary>회원·참여<span class="nav-chevron" aria-hidden="true"></span></summary><div class="nav-panel"><a href="https://krei-subscription-insight.vercel.app/member.html">회원가입·로그인</a><a href="https://kreinstitute.github.io/#membership">회원 안내</a></div></details>
       </nav>
@@ -46,39 +46,38 @@
     </section>
     <section class="map-workspace" id="map-workspace" aria-label="부동산 지도 탐색" hidden>
       <aside class="map-sidebar">
-        <div class="map-search-heading"><div><span>01 / 위치 검색</span><h2>장소·아파트 찾기</h2></div><span class="map-beta">시범 운영</span></div>
-        <section class="map-apartment-tools" aria-label="지역별 아파트 단지 표시">
-          <span>02 / 아파트 실거래 지도</span>
-          <h3>실거래 단지를 지도에 표시</h3>
-          <label for="map-apartment-region">시·군·구 선택</label>
+        <div class="map-tabs" role="group" aria-label="지도에서 볼 내용">
+          <button type="button" data-map-tab="search" aria-pressed="true">위치 검색</button>
+          <button type="button" data-map-tab="deals" aria-pressed="false">단지 실거래</button>
+          <button type="button" data-map-tab="prices" aria-pressed="false">가격 분포</button>
+          <button type="button" data-map-tab="watch" aria-pressed="false">관심 목록</button>
+        </div>
+        <form id="map-search-form" class="map-search-form" data-map-panel="search">
+          <label for="map-query">아파트명 또는 도로명·지번 주소</label>
+          <div class="map-search-row"><input id="map-query" type="search" maxlength="160" placeholder="예: 마포래미안푸르지오" autocomplete="off" required><button type="submit" id="map-search-button">검색</button></div>
+        </form>
+        <section class="map-panel" data-map-panel="deals" aria-label="지역별 아파트 단지 표시" hidden>
+          <label for="map-apartment-region">시·군·구</label>
           <select id="map-apartment-region"><option value="">지역을 선택하세요</option></select>
-          <button type="button" id="load-apartment-markers" class="map-apartment-load">아파트 단지 불러오기</button>
-          <small>최근 6개월 실거래 신고가 확인된 단지 중 최대 15곳을 표시합니다.</small>
+          <button type="button" id="load-apartment-markers">실거래 단지 표시</button>
+          <p>최근 6개월에 매매 신고가 있는 단지를 최대 15곳까지 표시합니다. 단지를 누르면 면적별 가격을 볼 수 있습니다.</p>
         </section>
-        <section class="map-heatmap-tools" aria-label="시도별 아파트 가격 분포">
-          <span>03 / 지역별 가격 분포</span>
-          <h3>시·도별 가격 분포</h3>
-          <label for="heatmap-province">분석할 시·도 선택</label>
+        <section class="map-panel" data-map-panel="prices" aria-label="시도별 아파트 가격 분포" hidden>
+          <label for="heatmap-province">시·도</label>
           <select id="heatmap-province"><option value="">시·도를 선택하세요</option></select>
-          <button type="button" id="load-region-heatmap">시·도 가격 히트맵 보기</button>
-          <p>최근 6개월 아파트 매매 신고자료를 시·군·구별 ㎡당 중위 단가로 비교합니다. 색상은 단가 구간, 원 크기는 거래량을 나타냅니다.</p>
+          <button type="button" id="load-region-heatmap">시·군·구 가격 비교</button>
+          <p>최근 6개월 매매 신고의 ㎡당 중위 가격입니다. 색은 가격, 원 크기는 거래량을 나타냅니다.</p>
           <div id="map-heatmap-legend" class="map-heatmap-legend" hidden></div>
         </section>
-        <section class="map-watchlist-tools" aria-label="회원 관심 아파트와 지역">
-          <span>04 / 관심 목록</span>
-          <h3>내 관심 아파트·지역</h3>
-          <p id="map-watchlist-status" role="status">로그인하면 저장한 관심 아파트와 관심 지역을 지도에서 볼 수 있습니다.</p>
-          <button type="button" id="load-watchlist-apartments" disabled>관심목록 지도에 표시</button>
-          <a href="./member.html">관심 아파트·지역 관리 →</a>
+        <section class="map-panel" data-map-panel="watch" aria-label="회원 관심 아파트와 지역" hidden>
+          <p id="map-watchlist-status" role="status">로그인하면 저장한 관심 아파트와 지역을 지도에서 볼 수 있습니다.</p>
+          <button type="button" id="load-watchlist-apartments" disabled>관심 목록 표시</button>
+          <a href="./member.html">관심 목록 관리 →</a>
         </section>
-        <form id="map-search-form" class="map-search-form">
-          <label for="map-query">아파트명 또는 도로명·지번 주소</label>
-          <div class="map-search-row"><input id="map-query" type="search" maxlength="160" placeholder="예: 마포래미안푸르지오 또는 서울 마포구 월드컵로" autocomplete="off" required><button type="submit" id="map-search-button">검색</button></div>
-        </form>
         <p id="map-status" class="map-status" role="status" aria-live="polite">지도를 준비하고 있습니다.</p>
-        <div id="map-results" class="map-results"><div class="map-empty">검색어를 입력하면 지도에서 위치를 확인할 수 있습니다.</div></div>
+        <div id="map-results" class="map-results"></div>
         <section id="map-market-panel" class="map-market-panel" aria-live="polite" hidden></section>
-        <div class="map-legend"><b>지도 사용 안내</b><p>지도와 위치 검색은 카카오맵을 이용하며, 검색어와 지도에 표시할 주소가 카카오로 전송됩니다. 관심 지역 마커는 시·군·구 대표 위치이며 행정구역 경계와 정확히 일치하지 않습니다.</p></div>
+        <div class="map-legend"><p>지도와 위치 검색은 카카오맵을 이용하며, 검색어와 지도에 표시할 주소가 카카오로 전송됩니다. 관심 지역 마커는 시·군·구 대표 위치이며 행정구역 경계와 정확히 일치하지 않습니다.</p></div>
       </aside>
       <div class="map-canvas-wrap">
         <div id="krei-map" class="map-canvas" role="application" aria-label="지도"></div>
@@ -107,15 +106,7 @@
       </div>
       <p class="map-calc-foot">처음 들어 있는 값은 예시입니다. 필요 자기자본은 매매가에 비용을 더하고 대출금과 보증금을 뺀 값입니다. 보증금은 돌려줘야 하는 돈입니다. 이자만 반영했고 원금상환, 세금, 공실은 넣지 않았습니다. 실제 대출 가능액과 수익을 보장하지 않습니다.</p>
     </section>
-    <section class="map-next" id="map-next" hidden>
-      <p class="eyebrow">KREI 지도 기능</p><h2>관심목록부터 실거래 데이터까지 한 화면에서.</h2>
-      <div class="map-next-grid">
-        <article><span>01</span><b>관심 아파트·지역 지도</b><p>저장한 관심목록을 구분된 마커로 표시하고 지역별 거래 흐름 확인</p></article>
-        <article><span>02</span><b>평형별 거래 비교</b><p>단지 상세 팝업에서 전용면적별 거래 건수와 중위가격 비교</p></article>
-        <article><span>03</span><b>시·도별 가격 히트맵</b><p>시·군·구별 ㎡당 중위 단가와 거래량을 버블로 비교</p></article>
-      </div>
-    </section>
   </main>
-  <footer><div class="footer-brand"><span class="mark">K<span>R</span>I</span><b>한국부동산투자연구회</b></div><small>© KREI · KOREA REAL ESTATE INVESTMENT RESEARCH INSTITUTE</small></footer>
+  <footer class="map-foot"><div class="footer-brand"><span class="mark">K<span>R</span>I</span><b>한국부동산투자연구회</b></div><small>© KREI · KOREA REAL ESTATE INVESTMENT RESEARCH INSTITUTE</small></footer>
 </body>
 </html>

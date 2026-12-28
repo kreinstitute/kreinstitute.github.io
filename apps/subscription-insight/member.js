@@ -2,8 +2,7 @@
   "use strict";
 
   const PROFILE_FIELD_IDS = [
-    "p-home", "p-region", "p-residence", "p-account-years", "p-payments",
-    "p-household", "p-marriage", "p-children", "p-first", "p-income", "p-assets",
+    "p-household", "p-children", "p-first", "p-income", "p-assets",
     "f-price", "f-contract", "f-interim", "f-balance", "f-options", "f-cash",
     "f-loan", "f-rate", "f-years",
     "s-date", "s-birth", "s-married", "s-history", "s-free-date", "s-housefree",
@@ -912,7 +911,12 @@
   }
 
   function applyProfile(profile) {
-    const values = profile && typeof profile.values === "object" ? profile.values : {};
+    const values = profile && typeof profile.values === "object" ? { ...profile.values } : {};
+    // 예전에는 거주지역과 거주기간을 두 곳에 입력했다. 한쪽만 저장된 자료도 불러온다.
+    if (!values["s-region"] && values["p-region"]) {
+      values["s-region"] = values["p-region"];
+      values["s-residence-years"] = values["p-residence"] || "0";
+    }
     let applied = 0;
     PROFILE_FIELD_IDS.forEach((id) => {
       const element = byId(id);

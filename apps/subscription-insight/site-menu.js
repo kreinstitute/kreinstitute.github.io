@@ -39,12 +39,8 @@
             "/#notices"
           ],
           [
-            "연구자료실",
+            "연구·칼럼",
             "/#library"
-          ],
-          [
-            "인사이트·칼럼",
-            "/#columns"
           ]
         ]
       ],
@@ -60,6 +56,10 @@
             "https://krei-subscription-insight.vercel.app/planner.html"
           ],
           [
+            "계약 전 확인할 것",
+            "/guide/"
+          ],
+          [
             "부동산 지도·투자 계산기",
             "https://krei-subscription-insight.vercel.app/map.html"
           ],
@@ -70,10 +70,6 @@
           [
             "아파트 가격지수",
             "/journal/price-indices.html"
-          ],
-          [
-            "데이터 수집 현황",
-            "/journal/data-pipeline.html"
           ],
           [
             "데이터 출처 안내",
@@ -134,12 +130,8 @@
             "/en/#notices"
           ],
           [
-            "Research Library",
+            "Research & Columns",
             "/en/#library"
-          ],
-          [
-            "Insights & Columns",
-            "/en/#columns"
           ]
         ]
       ],
@@ -155,6 +147,10 @@
             "https://krei-subscription-insight.vercel.app/planner.html"
           ],
           [
+            "Before You Sign (Korean)",
+            "/guide/"
+          ],
+          [
             "Property Map (Korean)",
             "https://krei-subscription-insight.vercel.app/map.html"
           ],
@@ -165,10 +161,6 @@
           [
             "Price Indices (Korean)",
             "/journal/price-indices.html"
-          ],
-          [
-            "Data Collection Status (Korean)",
-            "/journal/data-pipeline.html"
           ],
           [
             "Data Sources (Korean)",

@@ -7,12 +7,57 @@
   const watchlistButton = byId("load-watchlist-apartments"), watchlistStatus = byId("map-watchlist-status");
   const heatmapProvinceSelect=byId("heatmap-province"),heatmapButton=byId("load-region-heatmap"),heatmapLegend=byId("map-heatmap-legend");
   const MAX_COMPLEX_MARKERS = 15;
-  let map = null, markers = [], infoWindow = null, ready = false, regionCodesPromise = null;
+  let map = null, markers = [], ready = false, geocoder = null, places = null, regionCodesPromise = null;
   let memberClient = null, currentMember = null;
   let heatmapCircles=[];
   const geocodeCache = new Map();
   const complexDetailCache = new Map();
   let activeInfoRequest = 0;
+
+  // 카카오맵: 숫자가 클수록 더 넓게 보인다.
+  const LEVEL={country:13,province:9,district:8,area:7,place:3,complex:2};
+  const infoBox=byId("map-info"),infoBody=byId("map-info-body");
+  function latLng(item) { return new kakao.maps.LatLng(Number(item.y),Number(item.x)); }
+  function hasPosition(item) { return Boolean(item)&&item.x!==""&&item.y!==""&&Number.isFinite(Number(item.x))&&Number.isFinite(Number(item.y)); }
+  function moveTo(position,level) { map.setLevel(level);map.setCenter(position); }
+  function showMapOnPhone() { if(window.matchMedia("(max-width:640px)").matches)byId("krei-map").scrollIntoView({block:"center"}); }
+  function setInfo(content) { infoBody.innerHTML=content;infoBox.hidden=false;infoBox.scrollTop=0; }
+  function closeInfo() { activeInfoRequest++;infoBox.hidden=true;infoBody.replaceChildren(); }
+  byId("map-info-close").addEventListener("click",closeInfo);
+  // 이름표가 붙은 마커(content)와 기본 마커를 같은 방식으로 다룬다.
+  function createPin(position,title,content) {
+    const pin={position,open(){}};
+    if(content) {
+      const button=document.createElement("button");
+      button.type="button";button.className="krei-pin";button.setAttribute("aria-label",title);button.innerHTML=content;
+      button.addEventListener("click",()=>pin.open());
+      pin.shape=new kakao.maps.CustomOverlay({map,position,content:button,clickable:true,xAnchor:0.5,yAnchor:1});
+    } else {
+      pin.shape=new kakao.maps.Marker({map,position,title,clickable:true});
+      kakao.maps.event.addListener(pin.shape,"click",()=>pin.open());
+    }
+    pin.setMap=(target)=>pin.shape.setMap(target);
+    return pin;
+  }
+  // 주소 검색 결과의 법정동코드 앞 5자리가 실거래 조회에 쓰는 시·군·구 코드다.
+  function addressItem(row) {
+    const address=row.address||{},road=row.road_address||null;
+    return {x:row.x,y:row.y,title:road?.building_name||"",roadAddress:road?.address_name||"",jibunAddress:address.address_name||"",address:row.address_name||"",
+      lawdCode:String(address.b_code||"").slice(0,5)};
+  }
+  function placeItem(row) { return {x:row.x,y:row.y,title:row.place_name||"",roadAddress:row.road_address_name||"",jibunAddress:row.address_name||"",address:row.address_name||""}; }
+  // "수원시영통구"처럼 붙어 있는 이름과 세종시 중복 표기를 주소 검색이 알아듣는 형태로 바꾼다.
+  function searchableAddress(value) {
+    return String(value||"").trim().replace(/^세종특별자치시 세종시/,"세종특별자치시").replace(/([가-힣]시)([가-힣]+구)(?=\s|$)/,"$1 $2");
+  }
+  function searchBy(call) {
+    return new Promise((resolve,reject)=>call((rows,state)=>{
+      const Status=kakao.maps.services.Status;
+      if(state===Status.OK)resolve(rows);
+      else if(state===Status.ZERO_RESULT)resolve([]);
+      else reject(new Error("위치 검색에 실패했습니다. 잠시 후 다시 시도해 주세요."));
+    }));
+  }
 
   function setStatus(message, kind) { status.textContent = message; status.dataset.kind = kind || ""; }
 
@@ -58,7 +103,7 @@
       return;
     }
     if(!ready) {
-      setWatchlistStatus("네이버 지도가 준비된 뒤 다시 시도해 주세요.","error");
+      setWatchlistStatus("지도가 준비된 뒤 다시 시도해 주세요.","error");
       return;
     }
     watchlistButton.disabled=true;
@@ -87,7 +132,7 @@
         setStatus("표시할 관심목록이 없습니다.");
         return;
       }
-      const bounds=new naver.maps.LatLngBounds();
+      const bounds=new kakao.maps.LatLngBounds();
       const rendered=[];
       let apartmentLocated=0,regionLocated=0,missingAddress=0,apartmentNotFound=0,regionNotFound=0;
       for(const item of items) {
@@ -99,20 +144,17 @@
         }
         const query=isRegion?item.name:[item.region,item.address].filter(Boolean).join(" ");
         const geo=await geocodeAddress(query);
-        if(!geo||!Number.isFinite(Number(geo.x))||!Number.isFinite(Number(geo.y))) {
+        if(!hasPosition(geo)) {
           if(isRegion)regionNotFound++;else apartmentNotFound++;
           rendered.push({item,marker:null,reason:isRegion?"지역 대표 위치 검색 실패":"주소 좌표 검색 실패"});
           continue;
         }
-        const position=new naver.maps.LatLng(Number(geo.y),Number(geo.x));
+        const position=latLng(geo);
         bounds.extend(position);
         const markerClass=isRegion?"krei-region-watchlist-marker":"krei-watchlist-marker";
         const label=isRegion?"관심 지역":"관심 아파트";
         const markerContent='<div class="'+markerClass+'"><b>★ '+label+'</b><span>'+escapeHtml(item.name)+'</span></div>';
-        const marker=new naver.maps.Marker({
-          map,position,title:label+" · "+item.name,
-          icon:{content:markerContent,anchor:new naver.maps.Point(42,34)}
-        });
+        const marker=createPin(position,label+" · "+item.name,markerContent);
         const locationText=isRegion
           ?'<small>시·군·구의 대표 위치입니다. 행정구역 경계와 정확히 일치하지 않습니다.</small>'
           :'<small>회원 관심목록에 저장된 주소 위치입니다.</small>';
@@ -140,7 +182,7 @@
           const focus=document.createElement("button");
           focus.type="button";focus.className="map-watchlist-focus";
           focus.textContent=isRegion?"지도에서 대표 위치 보기":"지도에서 위치 보기";
-          focus.addEventListener("click",()=>{map.setCenter(marker.getPosition());map.setZoom(isRegion?12:17);naver.maps.Event.trigger(marker,"click");});
+          focus.addEventListener("click",()=>{moveTo(marker.position,isRegion?LEVEL.area:LEVEL.complex);marker.open();showMapOnPhone();});
           card.append(focus);
         } else {
           const note=document.createElement("small");note.className="map-watchlist-missing";
@@ -159,9 +201,9 @@
       const located=apartmentLocated+regionLocated;
       if(located===1) {
         const onlyRegion=regionLocated===1;
-        map.setCenter(bounds.getCenter());map.setZoom(onlyRegion?12:16);
+        moveTo(markers[0].position,onlyRegion?LEVEL.area:LEVEL.place);
       } else if(located>1) {
-        map.fitBounds(bounds,{top:90,right:90,bottom:90,left:90});
+        map.setBounds(bounds,90,60,40,60);
       }
       const summary="아파트 "+apartmentLocated+"/"+apartments.length+"개 · 지역 "+regionLocated+"/"+regions.length+"개를 지도에 표시했습니다.";
       const warnings=[];
@@ -189,7 +231,7 @@
     heatmapCircles=[];
     if(heatmapLegend)heatmapLegend.hidden=true;
   }
-  function clearMarkers() { markers.forEach((marker) => marker.setMap(null)); markers = []; clearHeatmapCircles(); }
+  function clearMarkers() { markers.forEach((marker) => marker.setMap(null)); markers = []; clearHeatmapCircles(); closeInfo(); }
   function formatPrice(amount) {
     const value = Number(amount);
     if (!Number.isFinite(value) || value <= 0) return "가격 자료 없음";
@@ -228,6 +270,11 @@
     const address=item.roadAddress||item.address||item.jibunAddress||"", addressKey=normalize(address);
     const elements=(item.addressElements||[]).map((element)=>element.longName||"").filter(Boolean), elementKey=normalize(elements.join(" "));
     const candidates=await getRegionCodes();
+    const exact=candidates.find((entry)=>normalize(entry.region_name)===addressKey);
+    if(exact)return exact;
+    const code=item.lawdCode||(address?(await geocodeAddress(address))?.lawdCode:"");
+    const byLawdCode=code&&candidates.find((entry)=>entry.lawd_cd===code);
+    if(byLawdCode)return byLawdCode;
     const matches=candidates.filter((entry)=>{const key=normalize(entry.region_name);return addressKey.includes(key)||elementKey.includes(key);}).sort((a,b)=>normalize(b.region_name).length-normalize(a.region_name).length);
     if(matches.length)return matches[0];
     const district=elements.find((name)=>/[시군구]$/.test(name));
@@ -236,11 +283,7 @@
     return fallback.length===1?fallback[0]:null;
   }
   function showInfo(marker, content) {
-    naver.maps.Event.addListener(marker,"click",()=>{
-      activeInfoRequest++;
-      infoWindow.setContent(content);
-      infoWindow.open(map,marker);
-    });
+    marker.open=()=>{activeInfoRequest++;setInfo(content);};
   }
   function fetchComplexDetail(complex, regionCode, regionName) {
     const cacheKey=[regionCode,normalize(complex.name),normalize(complex.umdName),normalize(complex.jibun)].join("|");
@@ -397,7 +440,7 @@
         const saleText=sale?formatPrice(salePrice)+" · "+sale.transactionCount+"건":"자료 없음";
         const jeonseText=rent?.jeonseCount?formatPrice(jeonseDeposit)+" · "+rent.jeonseCount+"건":"자료 없음";
         const monthlyText=rent?.monthlyCount
-          ?formatPrice(rent.monthlyMedianDeposit)+" / "+formatPrice(rent.monthlyMedianRent)+"월 · "+rent.monthlyCount+"건"
+          ?formatPrice(rent.monthlyMedianDeposit)+" / 월 "+formatPrice(rent.monthlyMedianRent)+" · "+rent.monthlyCount+"건"
           :"자료 없음";
         return '<article class="krei-tenure-area"><div class="krei-tenure-heading"><b>전용 '+areaKey+'㎡</b><span>매매·전월세 계약 신고 기준</span></div>'+
           '<div class="krei-tenure-row"><span>매매 중위가</span><strong>'+escapeHtml(saleText)+'</strong></div>'+
@@ -458,32 +501,29 @@
       '<p class="krei-detail-footnote">'+escapeHtml(String(saved.date||""))+' 계산 기준. 구매 가능 금액 '+escapeHtml(formatPrice(max))+(high?', 권장 예산 상단 '+escapeHtml(formatPrice(high)):"")+'. 대출 승인을 뜻하지 않습니다.</p></div>';
   }
   function showComplexInfo(complex,marker,regionCode,regionName) {
-    naver.maps.Event.addListener(marker,"click",()=>{
+    marker.open=()=>{
       const requestId=++activeInfoRequest;
-      infoWindow.setContent('<div class="krei-complex-loading"><b>'+escapeHtml(complex.name)+'</b><span>최근 12개월 실거래 상세를 조회하고 있습니다…</span></div>');
-      infoWindow.open(map,marker);
+      setInfo('<div class="krei-complex-loading"><b>'+escapeHtml(complex.name)+'</b><span>최근 12개월 실거래 상세를 조회하고 있습니다…</span></div>');
       fetchComplexDetail(complex,regionCode,regionName).then((payload)=>{
         if(requestId!==activeInfoRequest)return;
-        infoWindow.setContent(renderComplexDetail(complex,payload.sale,payload.rent,payload.rentError)+renderBudget(payload.sale,regionCode));
+        setInfo(renderComplexDetail(complex,payload.sale,payload.rent,payload.rentError)+renderBudget(payload.sale,regionCode));
       }).catch((error)=>{
         if(requestId!==activeInfoRequest)return;
-        infoWindow.setContent('<div class="krei-complex-loading"><b>'+escapeHtml(complex.name)+'</b><span class="krei-detail-warning">'+escapeHtml(error.message||"상세자료 조회에 실패했습니다.")+'</span></div>');
+        setInfo('<div class="krei-complex-loading"><b>'+escapeHtml(complex.name)+'</b><span class="krei-detail-warning">'+escapeHtml(error.message||"상세자료 조회에 실패했습니다.")+'</span></div>');
       });
-    });
+    };
   }
   function selectPlace(item,index) {
-    map.setCenter(new naver.maps.LatLng(Number(item.y),Number(item.x))); map.setZoom(16);
-    if(markers[index])naver.maps.Event.trigger(markers[index],"click");
+    moveTo(latLng(item),LEVEL.place);
+    if(markers[index])markers[index].open();
+    showMapOnPhone();
   }
   function geocodeAddress(query) {
     const key=normalize(query);
     if(geocodeCache.has(key))return Promise.resolve(geocodeCache.get(key));
-    return new Promise((resolve)=>{
-      naver.maps.Service.geocode({query},(resultStatus,response)=>{
-        const rows=resultStatus===naver.maps.Service.Status.OK?(response.v2?.addresses||response.result?.items||[]):[];
-        const first=rows[0]||null; if(first)geocodeCache.set(key,first); resolve(first);
-      });
-    });
+    return searchBy((done)=>geocoder.addressSearch(searchableAddress(query),done,{size:1})).then((rows)=>{
+      const first=rows[0]?addressItem(rows[0]):null; if(first)geocodeCache.set(key,first); return first;
+    }).catch(()=>null);
   }
   async function showRegionalTransactions(item,button) {
     const originalButtonText=button.textContent||"이 지역 실거래 흐름 보기";
@@ -523,26 +563,28 @@
   function addSearchResults(items) {
     clearMarkers();marketPanel.hidden=true;
     if(!items.length){resultsBox.innerHTML='<div class="map-empty">검색 결과가 없습니다. 단지명 대신 도로명 또는 지번 주소로 검색해 보세요.</div>';setStatus("검색 결과가 없습니다.","error");return;}
-    const bounds=new naver.maps.LatLngBounds();
+    const bounds=new kakao.maps.LatLngBounds();
     items.forEach((item)=>{
-      const position=new naver.maps.LatLng(Number(item.y),Number(item.x));bounds.extend(position);
-      const marker=new naver.maps.Marker({map,position,title:(item.title||item.address||"검색 위치").replace(/<[^>]*>/g,"")});
+      const position=latLng(item);bounds.extend(position);
       const address=item.roadAddress||item.address||item.jibunAddress||"",title=(item.title||address||"검색 위치").replace(/<[^>]*>/g,"");
+      const marker=createPin(position,title);
       showInfo(marker,'<div class="krei-map-info"><b>'+escapeHtml(title)+'</b><span>'+escapeHtml(address)+'</span></div>');markers.push(marker);
     });
     renderSearchResults(items);
-    if(items.length===1){map.setCenter(bounds.getCenter());map.setZoom(16);naver.maps.Event.trigger(markers[0],"click");}
-    else map.fitBounds(bounds,{top:70,right:50,bottom:70,left:50});
+    if(items.length===1){moveTo(markers[0].position,LEVEL.place);markers[0].open();}
+    else map.setBounds(bounds,70,50,40,50);
     setStatus(items.length+"개의 위치를 찾았습니다. 위치 또는 지역 실거래 흐름을 선택하세요.","success");
   }
-  function searchAddress(query) {
+  async function searchAddress(query) {
     if(!ready||!query.trim())return;
     searchButton.disabled=true;setStatus("주소를 검색하고 있습니다.");
-    naver.maps.Service.geocode({query:query.trim()},(resultStatus,response)=>{
-      searchButton.disabled=false;
-      if(resultStatus!==naver.maps.Service.Status.OK){setStatus("주소 검색에 실패했습니다. 잠시 후 다시 시도해 주세요.","error");return;}
-      addSearchResults(response.v2?.addresses||response.result?.items||[]);
-    });
+    try {
+      const text=searchableAddress(query);
+      let items=(await searchBy((done)=>geocoder.addressSearch(text,done,{size:10}))).map(addressItem);
+      if(!items.length)items=(await searchBy((done)=>places.keywordSearch(text,done,{size:10}))).map(placeItem);
+      addSearchResults(items.filter(hasPosition));
+    } catch(error) {setStatus(error.message||"위치 검색에 실패했습니다.","error");}
+    finally {searchButton.disabled=false;}
   }
   function groupTransactions(transactions) {
     const groups=new Map();
@@ -567,7 +609,7 @@
         '<div class="map-complex-meta"><b>'+escapeHtml(formatPrice(complex.latest.amount))+'</b><span>'+escapeHtml(complex.latest.dealDate)+' · '+complex.count+'건 조회</span></div>'+
         '<small>중위 단가 '+escapeHtml(formatUnitPrice(complex.medianUnitPrice))+'</small><button type="button" class="map-complex-focus">지도에서 단지 위치 보기</button>';
       card.querySelector(".map-complex-focus").addEventListener("click",()=>{
-        if(complex.marker){map.setCenter(complex.marker.getPosition());map.setZoom(17);naver.maps.Event.trigger(complex.marker,"click");}
+        if(complex.marker){moveTo(complex.marker.position,LEVEL.complex);complex.marker.open();showMapOnPhone();}
       });
       resultsBox.append(card);
     });
@@ -587,14 +629,14 @@
       if(!transactions.length){resultsBox.innerHTML='<div class="map-empty">최근 6개월 조회된 매매 거래가 없습니다.</div>';setStatus(regionName+"의 최근 6개월 매매 거래가 없습니다.","error");return;}
       const complexes=groupTransactions(transactions).slice(0,MAX_COMPLEX_MARKERS);
       if(!complexes.length)throw new Error("거래자료에 단지 주소 정보가 부족해 지도에 표시할 수 없습니다.");
-      const bounds=new naver.maps.LatLngBounds();let located=0;
+      const bounds=new kakao.maps.LatLngBounds();let located=0;
       for(const complex of complexes){
         const address=[regionName,complex.umdName,complex.jibun].filter(Boolean).join(" ");complex.address=address;
         const geo=await geocodeAddress(address);
-        if(geo&&Number.isFinite(Number(geo.x))&&Number.isFinite(Number(geo.y))){
-          const position=new naver.maps.LatLng(Number(geo.y),Number(geo.x));bounds.extend(position);
+        if(hasPosition(geo)){
+          const position=latLng(geo);bounds.extend(position);
           const markerContent='<div class="krei-price-marker"><b>'+escapeHtml(formatPrice(complex.latest.amount))+'</b><span>'+escapeHtml(complex.name)+'</span></div>';
-          const marker=new naver.maps.Marker({map,position,title:complex.name+" · "+formatPrice(complex.latest.amount),icon:{content:markerContent,anchor:new naver.maps.Point(46,38)}});
+          const marker=createPin(position,complex.name+" · "+formatPrice(complex.latest.amount),markerContent);
           showComplexInfo(complex,marker,code,regionName);
           complex.marker=marker;markers.push(marker);located++;
         }
@@ -602,7 +644,7 @@
       const visible=complexes.filter((complex)=>complex.marker);
       if(!located){resultsBox.innerHTML='<div class="map-empty">거래는 확인했지만 주소 좌표를 찾지 못했습니다. 다른 지역이나 도로명 주소 검색을 이용해 주세요.</div>';setStatus("실거래 단지는 확인했지만 지도 좌표를 찾지 못했습니다.","error");return;}
       renderComplexList(visible);
-      if(located===1){map.setCenter(bounds.getCenter());map.setZoom(16);}else map.fitBounds(bounds,{top:90,right:90,bottom:90,left:90});
+      if(located===1)moveTo(markers[0].position,LEVEL.place);else map.setBounds(bounds,90,60,40,60);
       const warning=payload.dataCoverage?.complete===false?" 일부 월의 자료는 조회 한도에 따른 일부 표본입니다.":"";
       const limit=complexes.length===MAX_COMPLEX_MARKERS?" 조회 거래 기준 최신 단지 최대 "+MAX_COMPLEX_MARKERS+"곳을 표시했습니다.":"";
       setStatus(regionName+" · "+located+"개 단지 위치 표시 완료."+limit+warning,"success");
@@ -671,7 +713,7 @@
         return sortedPrices[position];
       });
       const maxCount=Math.max(1,...withPrice.map(row=>row.transactionCount));
-      const bounds=new naver.maps.LatLngBounds();
+      const bounds=new kakao.maps.LatLngBounds();
       const mapped=[];
       let geocodeMisses=0,lowSample=0,incomplete=0;
       for(let i=0;i<withPrice.length;i++) {
@@ -680,26 +722,26 @@
         if(!row.complete)incomplete++;
         if(row.transactionCount<5)lowSample++;
         const geo=await geocodeAddress(row.region.region_name);
-        if(!geo||!Number.isFinite(Number(geo.x))||!Number.isFinite(Number(geo.y))) {
+        if(!hasPosition(geo)) {
           geocodeMisses++;
           mapped.push({row,circle:null,reason:"대표 위치 검색 실패"});
           continue;
         }
-        const center=new naver.maps.LatLng(Number(geo.y),Number(geo.x));
+        const center=latLng(geo);
         bounds.extend(center);
         const color=row.transactionCount<5?"#9da7ad":heatmapColorForValue(Number(row.medianPricePerSqm),thresholds);
         const radius=Math.min(5200,Math.max(1300,900+Math.sqrt(row.transactionCount/maxCount)*3000));
-        const circle=new naver.maps.Circle({
+        const circle=new kakao.maps.Circle({
           map,center,radius,
           strokeColor:color,strokeOpacity:0.82,strokeWeight:1.3,
           fillColor:color,fillOpacity:row.transactionCount<5?0.16:0.34
         });
         heatmapCircles.push(circle);
-        mapped.push({row,circle,reason:""});
+        mapped.push({row,circle,center,reason:""});
       }
       resultsBox.replaceChildren();
       mapped.sort((a,b)=>Number(b.row.medianPricePerSqm||0)-Number(a.row.medianPricePerSqm||0));
-      mapped.forEach(({row,circle,reason})=>{
+      mapped.forEach(({row,circle,center,reason})=>{
         const card=document.createElement("article");card.className="map-result-card map-heatmap-card";
         const title=document.createElement("strong");title.textContent=row.region.region_name;card.append(title);
         const price=document.createElement("span");
@@ -711,7 +753,7 @@
         card.append(note);
         if(circle) {
           const focus=document.createElement("button");focus.type="button";focus.className="map-watchlist-focus";focus.textContent="지도에서 위치 보기";
-          focus.addEventListener("click",()=>{map.setCenter(circle.getCenter());map.setZoom(11);});
+          focus.addEventListener("click",()=>{moveTo(center,LEVEL.district);showMapOnPhone();});
           card.append(focus);
         }
         const marketButton=document.createElement("button");marketButton.type="button";marketButton.className="map-watchlist-market";marketButton.textContent="월별 거래 흐름 보기";
@@ -720,8 +762,8 @@
         resultsBox.append(card);
       });
       const validCoords=mapped.filter(row=>row.circle);
-      if(validCoords.length===1){map.setCenter(validCoords[0].circle.getCenter());map.setZoom(10);}
-      else if(validCoords.length>1)map.fitBounds(bounds,{top:80,right:80,bottom:80,left:80});
+      if(validCoords.length===1){moveTo(validCoords[0].center,LEVEL.province);}
+      else if(validCoords.length>1)map.setBounds(bounds,60,60,60,60);
       const rangeMin=reliable.length?Math.min(...reliable.map(row=>Number(row.medianPricePerSqm))):null;
       const rangeMax=reliable.length?Math.max(...reliable.map(row=>Number(row.medianPricePerSqm))):null;
       if(heatmapLegend) {
@@ -749,28 +791,32 @@
       heatmapButton.textContent="시·도 가격 히트맵 보기";
     }
   }
+  function loadKakao(appKey) {
+    return new Promise((resolve,reject)=>{
+      const script=document.createElement("script");
+      script.src="https://dapi.kakao.com/v2/maps/sdk.js?autoload=false&libraries=services&appkey="+encodeURIComponent(appKey);
+      script.onload=()=>window.kakao?.maps?.load?kakao.maps.load(resolve):reject(new Error("KAKAO_MAP_UNAVAILABLE"));
+      script.onerror=()=>reject(new Error("KAKAO_MAP_LOAD_FAILED"));
+      document.head.append(script);
+    });
+  }
   async function initialize() {
     try {
       await Promise.all([populateRegionSelect(),populateHeatmapProvince(),initializeMemberSession()]);
       const response=await fetch("/api/map-config",{cache:"no-store"}),config=await response.json();
-      if(!response.ok||!config.enabled||!config.clientId){
-        // 지도 키(NAVER_MAPS_CLIENT_ID)가 없으면 눌러도 반응하지 않는 버튼 대신 안내와 계산기만 보여준다.
-        byId("map-notice").hidden=false;return;
-      }
+      // 지도 키(KAKAO_MAP_JS_KEY)가 없으면 눌러도 반응하지 않는 버튼 대신 안내와 계산기만 보여준다.
+      if(!response.ok||!config.enabled||!config.appKey){byId("map-notice").hidden=false;return;}
+      await loadKakao(config.appKey);
       byId("map-workspace").hidden=false;byId("map-next").hidden=false;
       byId("map-title").innerHTML="지도로 찾고,<br><em>데이터로 판단하다.</em>";
       byId("map-lead").textContent="관심 아파트와 지역을 지도에서 찾고, 최근 실거래 흐름을 함께 확인하세요.";
-      const script=document.createElement("script");
-      script.src="https://oapi.map.naver.com/openapi/v3/maps.js?ncpKeyId="+encodeURIComponent(config.clientId)+"&submodules=geocoder";
-      script.onload=()=>{
-        map=new naver.maps.Map("krei-map",{center:new naver.maps.LatLng(36.5,127.8),zoom:7,minZoom:6,maxZoom:19,zoomControl:true,zoomControlOptions:{position:naver.maps.Position.TOP_RIGHT},mapTypeControl:true});
-        infoWindow=new naver.maps.InfoWindow({borderWidth:0,backgroundColor:"#fff",anchorSize:new naver.maps.Size(10,10),pixelOffset:new naver.maps.Point(0,-4)});
-        ready=true;setStatus("전국 지도가 준비됐습니다. 주소를 검색하거나 지역별 아파트 단지를 불러오세요.","success");
-        const initial=new URLSearchParams(location.search).get("q");if(initial){queryInput.value=initial;searchAddress(initial);}
-      };
-      script.onerror=()=>setStatus("네이버 지도 스크립트를 불러오지 못했습니다. Client ID와 웹 서비스 URL 등록을 확인해 주세요.","error");
-      document.head.append(script);
-    } catch(error){console.error("KREI map initialization failed:",error);setStatus("지도 설정을 불러오지 못했습니다. 잠시 후 다시 시도해 주세요.","error");byId("map-notice").hidden=false;}
+      map=new kakao.maps.Map(byId("krei-map"),{center:new kakao.maps.LatLng(36.2,127.9),level:LEVEL.country});
+      map.addControl(new kakao.maps.ZoomControl(),kakao.maps.ControlPosition.RIGHT);
+      geocoder=new kakao.maps.services.Geocoder();places=new kakao.maps.services.Places();
+      window.addEventListener("resize",()=>map.relayout());
+      ready=true;setStatus("전국 지도가 준비됐습니다. 주소를 검색하거나 지역별 아파트 단지를 불러오세요.","success");
+      const initial=new URLSearchParams(location.search).get("q");if(initial){queryInput.value=initial;searchAddress(initial);}
+    } catch(error){console.error("KREI map initialization failed:",error);byId("map-workspace").hidden=true;byId("map-next").hidden=true;byId("map-notice").hidden=false;}
   }
   function updateManualCalculator() {
     const root=byId("investment-calculator"),get=(key)=>root.querySelector('[data-calc="'+key+'"]').value,mode=get("mode");

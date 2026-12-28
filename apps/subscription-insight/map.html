@@ -78,11 +78,11 @@
         <p id="map-status" class="map-status" role="status" aria-live="polite">지도를 준비하고 있습니다.</p>
         <div id="map-results" class="map-results"><div class="map-empty">검색어를 입력하면 지도에서 위치를 확인할 수 있습니다.</div></div>
         <section id="map-market-panel" class="map-market-panel" aria-live="polite" hidden></section>
-        <div class="map-legend"><b>지도 사용 안내</b><p>검색 결과는 네이버 지도 주소 검색 결과입니다. 관심 지역 마커는 시·군·구 대표 위치이며 행정구역 경계와 정확히 일치하지 않습니다.</p></div>
+        <div class="map-legend"><b>지도 사용 안내</b><p>지도와 위치 검색은 카카오맵을 이용하며, 검색어와 지도에 표시할 주소가 카카오로 전송됩니다. 관심 지역 마커는 시·군·구 대표 위치이며 행정구역 경계와 정확히 일치하지 않습니다.</p></div>
       </aside>
       <div class="map-canvas-wrap">
-        <div id="krei-map" class="map-canvas" role="application" aria-label="네이버 지도"></div>
-        <div class="map-attribution">지도 자료 © NAVER</div>
+        <div id="krei-map" class="map-canvas" role="application" aria-label="지도"></div>
+        <div id="map-info" class="map-info" role="dialog" aria-label="선택한 위치 정보" hidden><button type="button" id="map-info-close" aria-label="닫기">×</button><div id="map-info-body"></div></div>
       </div>
     </section>
     <section class="map-calc" id="investment-calculator" aria-labelledby="map-calc-title">

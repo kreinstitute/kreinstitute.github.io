@@ -572,3 +572,13 @@ input:not([type=checkbox]):not([type=radio]):not([type=file]),select{min-height:
 @media(max-width:640px){.map-workspace.is-full .map-sidebar{display:none}.map-workspace.is-full .map-canvas-wrap{flex:1}.map-workspace.is-full .map-info{max-height:44%}}
 .map-results:empty{display:none}
 .viewing-detail .notice-tabs,.viewing-detail .notice-tools,.viewing-detail #notice-status,.viewing-detail #notice-list,.viewing-detail .notice-pagination{display:none}
+.map-canvas-wrap{display:flex;flex-direction:column}.map-canvas-wrap .map-canvas{flex:1;height:auto;min-height:0}
+.map-filter{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;padding:8px;border-bottom:1px solid #dfe4e5;background:#fff}
+.map-filter select{width:100%;min-width:0;height:44px;padding:0 8px;border:1px solid #dce1e1;border-radius:4px;background:#fff;color:#24384a;font:600 14px "Noto Sans KR",sans-serif;cursor:pointer}
+.map-filter select.is-on{border-color:var(--navy);background:var(--navy);color:#fff}
+.map-count{position:absolute;z-index:3;top:68px;left:10px;max-width:calc(100% - 76px);margin:0;padding:6px 10px;border-radius:4px;background:#fffffff2;color:var(--navy);font-size:13px;font-weight:700;line-height:1.5;box-shadow:0 1px 5px #14283f33;pointer-events:none}
+.map-canvas-wrap .map-info{top:68px;max-height:calc(100% - 80px)}
+.krei-price-pin.no-deal .krei-price-marker{border-color:#8a959d;background:#fff;color:#24384a}
+.krei-price-pin.no-deal.is-dot .krei-price-marker{border-color:#fff;background:#8a959d;box-shadow:0 0 0 1px #5b6974}
+@media(min-width:1000px){.map-filter{grid-template-columns:repeat(4,130px)}.map-full{top:70px}}
+@media(max-width:640px){.map-filter select{padding:0 4px;font-size:16px}.map-canvas-wrap{height:min(490px,70vh)}}

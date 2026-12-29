@@ -158,7 +158,11 @@ export default async function handler(req,res){
       const fetchedCount=monthResults.reduce((sum,rows)=>sum+(rows.coverage?.fetchedCount||0),0);
       return {month:ym.slice(0,4)+"-"+ym.slice(4,6),totalCount,fetchedCount,truncated:monthResults.some(rows=>rows.coverage?.truncated)};
     });
-    const grouped=normalizedApartmentName?rawGrouped.map(rows=>rows.filter(row=>normalizeApartmentName(row.aptName)===normalizedApartmentName&&(!normalizedUmdName||normalizeApartmentName(row.umdName)===normalizedUmdName)&&(!normalizedJibun||normalizeApartmentName(row.jibun)===normalizedJibun))):rawGrouped;
+    const sameLot=row=>(!normalizedUmdName||normalizeApartmentName(row.umdName)===normalizedUmdName)&&(!normalizedJibun||normalizeApartmentName(row.jibun)===normalizedJibun);
+    let grouped=normalizedApartmentName?rawGrouped.map(rows=>rows.filter(row=>normalizeApartmentName(row.aptName)===normalizedApartmentName&&sameLot(row))):rawGrouped;
+    // lotMatch: 단지명 표기가 거래자료와 다를 때 읍면동과 지번이 같은 거래로 찾는다. 그 지번에 단지가 하나뿐일 때만 요청한다.
+    const lotMatched=String(req.query.lotMatch||"")==="true"&&Boolean(normalizedApartmentName&&normalizedUmdName&&normalizedJibun)&&!grouped.some(rows=>rows.length);
+    if(lotMatched)grouped=rawGrouped.map(rows=>rows.filter(sameLot));
     const base=requested.map((ym,i)=>{
       const tx=grouped[i]||[];
       if(kind==="rent"){
@@ -189,7 +193,7 @@ export default async function handler(req,res){
         });
       });
     }
-    const payload={region:{code:codes.length===1?codes[0]:null,codes,name:regionName},market,periodMonths:months,source:{name:config.source,url:config.sourceUrl,unit:kind==="rent"?"만원":"만원/㎡"},method:normalizedApartmentName?"단지명"+(normalizedUmdName?", 읍면동":"")+(normalizedJibun?", 지번":"")+" 완전 일치 거래만 집계(공백 제외), 계약 취소 거래 제외":kind==="rent"?"월별 전월세 계약 건수, 보증금 및 월세 중위값":"월별 계약 건수 및 신고금액/전용면적의 중위값",fetchedAt:new Date().toISOString(),rows};
+    const payload={region:{code:codes.length===1?codes[0]:null,codes,name:regionName},market,periodMonths:months,source:{name:config.source,url:config.sourceUrl,unit:kind==="rent"?"만원":"만원/㎡"},method:lotMatched?"읍면동, 지번 일치 거래만 집계, 계약 취소 거래 제외":normalizedApartmentName?"단지명"+(normalizedUmdName?", 읍면동":"")+(normalizedJibun?", 지번":"")+" 완전 일치 거래만 집계(공백 제외), 계약 취소 거래 제외":kind==="rent"?"월별 전월세 계약 건수, 보증금 및 월세 중위값":"월별 계약 건수 및 신고금액/전용면적의 중위값",fetchedAt:new Date().toISOString(),rows};
     payload.dataCoverage={
       complete:!dataCoverage.some(row=>row.truncated),
       truncatedMonths:dataCoverage.filter(row=>row.truncated),

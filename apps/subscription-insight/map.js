@@ -598,7 +598,9 @@
         while(next<items.length&&isCurrent()){await placeComplex(items[next++],layer);schedulePins();}
       }));
     };
-    const waiting=()=>layer.complexes.filter(complex=>!complex.marker&&!complex.missed&&passesFilter(complex));
+    // 화면 가운데 동네의 단지부터 찾는다.
+    const nearby=(complex)=>layer.nearUmd&&complex.umdName.startsWith(layer.nearUmd)?0:1;
+    const waiting=()=>layer.complexes.filter(complex=>!complex.marker&&!complex.missed&&passesFilter(complex)).sort((a,b)=>nearby(a)-nearby(b));
     layer.locating=true;
     await pass(limit?waiting().slice(0,limit):waiting(),8);
     if(limit||!isCurrent())return;
@@ -826,11 +828,11 @@
     layer.ready.catch(()=>complexLayers.delete(code));
     return layer;
   }
-  async function showRegion(code,regionName,fit) {
+  async function showRegion(code,regionName,fit,nearUmd) {
     const token=++showToken,isCurrent=()=>token===showToken,layer=getLayer(code,regionName);
     shownRegions.delete(code);shownRegions.add(code);
     while(shownRegions.size>MAX_SHOWN_REGIONS)shownRegions.delete(shownRegions.values().next().value);
-    activeLayer=layer;updateComplexCount();
+    layer.nearUmd=nearUmd||"";activeLayer=layer;updateComplexCount();
     await layer.ready;
     if(!shownRegions.has(code))return;
     refreshPins();
@@ -857,10 +859,10 @@
       try {
         const token=showToken,center=map.getCenter();
         const rows=await searchBy((done)=>geocoder.coord2RegionCode(center.getLng(),center.getLat(),done));
-        const code=String(rows.find(row=>row.region_type==="B")?.code||"").slice(0,5);
+        const legal=rows.find(row=>row.region_type==="B"),code=String(legal?.code||"").slice(0,5);
         const region=code&&(await getRegionCodes()).find(row=>row.lawd_cd===code);
         if(!region||token!==showToken||!autoRegion||(activeLayer?.code===code&&shownRegions.has(code)))return;
-        await showRegion(code,region.region_name,false);
+        await showRegion(code,region.region_name,false,legal.region_3depth_name);
       } catch(error) {
         console.error("KREI map region follow failed:",error);
         activeLayer=null;byId("map-count").textContent="이 지역의 단지를 불러오지 못했습니다. 지도를 움직이면 다시 시도합니다.";

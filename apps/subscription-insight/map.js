@@ -788,7 +788,7 @@
       heatmapButton.disabled=false;
       loadApartmentButton.disabled=false;
       searchButton.disabled=false;
-      heatmapButton.textContent="시·도 가격 히트맵 보기";
+      heatmapButton.textContent="시·군·구 가격 비교";
     }
   }
   function loadKakao(appKey) {

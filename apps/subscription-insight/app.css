@@ -563,5 +563,10 @@ input:not([type=checkbox]):not([type=radio]):not([type=file]),select{min-height:
 .member-benefits{margin:0 0 18px;padding:18px 20px;border:1px solid var(--line);background:#fff}.member-benefits b{color:var(--navy);font-size:15px}.member-benefits ul{margin:8px 0 0;padding-left:18px;color:#53616c;font-size:14px;line-height:1.9}
 .member-dashboard-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.watchlist-add{margin-top:16px;border-top:1px solid var(--line)}.watchlist-add summary{padding:14px 0;color:var(--navy);font-size:14px;font-weight:700;cursor:pointer}
 @media(max-width:560px){.member-dashboard-grid{grid-template-columns:1fr}}
+.map-full{position:absolute;z-index:4;right:12px;bottom:calc(12px + env(safe-area-inset-bottom));min-height:44px;padding:0 16px;border:1px solid var(--navy);border-radius:4px;background:#fff;color:var(--navy);font:700 14px "Noto Sans KR",sans-serif;box-shadow:0 2px 8px #14283f33;cursor:pointer}
+.map-is-full,.map-is-full body{overflow:hidden}
+.map-workspace.is-full{position:fixed;inset:0;z-index:1000;width:100%;height:100vh;height:100dvh;min-height:0;margin:0;border:0;grid-template-rows:minmax(0,1fr)}
+.map-workspace.is-full .map-sidebar{min-height:0;overflow:auto}.map-workspace.is-full .map-canvas-wrap{height:100%;min-height:0}.map-workspace.is-full .map-canvas{height:100%;min-height:0}
+@media(max-width:640px){.map-workspace.is-full .map-sidebar{display:none}.map-workspace.is-full .map-canvas-wrap{flex:1}.map-workspace.is-full .map-info{max-height:44%}}
 .map-results:empty{display:none}
 .viewing-detail .notice-tabs,.viewing-detail .notice-tools,.viewing-detail #notice-status,.viewing-detail #notice-list,.viewing-detail .notice-pagination{display:none}

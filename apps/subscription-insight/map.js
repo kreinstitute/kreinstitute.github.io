@@ -21,10 +21,25 @@
   function latLng(item) { return new kakao.maps.LatLng(Number(item.y),Number(item.x)); }
   function hasPosition(item) { return Boolean(item)&&item.x!==""&&item.y!==""&&Number.isFinite(Number(item.x))&&Number.isFinite(Number(item.y)); }
   function moveTo(position,level) { map.setLevel(level);map.setCenter(position); }
-  function showMapOnPhone() { if(window.matchMedia("(max-width:640px)").matches)byId("krei-map").scrollIntoView({block:"center"}); }
+  function showMapOnPhone() { if(!workspace.classList.contains("is-full")&&window.matchMedia("(max-width:640px)").matches)byId("krei-map").scrollIntoView({block:"center"}); }
   function setInfo(content) { infoBody.innerHTML=content;infoBox.hidden=false;infoBox.scrollTop=0; }
   function closeInfo() { activeInfoRequest++;infoBox.hidden=true;infoBody.replaceChildren(); }
   byId("map-info-close").addEventListener("click",closeInfo);
+  // 아이폰은 브라우저 전체화면 기능을 쓸 수 없어, 지도가 창을 꽉 채우는 방식으로 넓힌다.
+  const fullButton=byId("map-full"),workspace=byId("map-workspace");
+  let scrollBeforeFull=0;
+  function setFullMap(full) {
+    if(!map||workspace.classList.contains("is-full")===full)return;
+    const center=map.getCenter();
+    if(full)scrollBeforeFull=window.scrollY;
+    workspace.classList.toggle("is-full",full);
+    document.documentElement.classList.toggle("map-is-full",full);
+    fullButton.textContent=full?"전체화면 닫기":"전체화면";fullButton.setAttribute("aria-pressed",String(full));
+    map.relayout();map.setCenter(center);layoutPricePins();
+    if(!full)window.scrollTo({top:scrollBeforeFull,behavior:"instant"});
+  }
+  fullButton.addEventListener("click",()=>setFullMap(!workspace.classList.contains("is-full")));
+  document.addEventListener("keydown",(event)=>{if(event.key==="Escape")setFullMap(false);});
   // 이름표가 붙은 마커(content)와 기본 마커를 같은 방식으로 다룬다.
   function createPin(position,title,content) {
     const pin={position,open(){}};

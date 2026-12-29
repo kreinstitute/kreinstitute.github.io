@@ -8,7 +8,7 @@
   const heatmapProvinceSelect=byId("heatmap-province"),heatmapButton=byId("load-region-heatmap"),heatmapLegend=byId("map-heatmap-legend");
   const COMPLEX_LIST_STEP = 10;
   // 지도를 이 정도까지 확대하면 화면 가운데 시·군·구의 단지를 자동으로 불러온다. 동시에 띄우는 지역은 네 곳까지다.
-  const AUTO_REGION_LEVEL=6,MAX_SHOWN_REGIONS=4,COMPLEX_LIST_VERSION="20260831";
+  const AUTO_REGION_LEVEL=6,MAX_SHOWN_REGIONS=4,COMPLEX_LIST_VERSION="20261225";
   let map = null, markers = [], ready = false, geocoder = null, places = null, regionCodesPromise = null;
   let memberClient = null, currentMember = null;
   let heatmapCircles=[];
@@ -582,8 +582,10 @@
   }
   async function placeComplex(complex,layer) {
     if(complex.marker)return;
-    const query=complex.road?layer.regionName+" "+complex.road:complex.address;
-    const geo=await geocodeAddress(query);
+    // 도로명으로 못 찾으면 지번으로 찾는다. 지번이 확정되지 않은 단지는 도로명만 쓴다.
+    const lot=/^산?\d+(-\d+)?$/.test(complex.jibun||"")?layer.regionName+" "+complex.umdName+" "+complex.jibun:"";
+    let geo=await geocodeAddress(complex.road?layer.regionName+" "+complex.road:complex.address);
+    if(!hasPosition(geo)&&complex.road&&lot)geo=await geocodeAddress(lot);
     if(!hasPosition(geo)||complex.marker)return;
     complex.position=latLng(geo);
     complex.marker=createPricePin(complex,complex.position);
@@ -688,7 +690,7 @@
     const year=complex.approved.slice(0,4),month=Number(complex.approved.slice(4,6));
     return [householdText(complex),complex.buildings?complex.buildings+"개 동":"",year?year+"년"+(month?" "+month+"월 사용승인":" 준공"):""].filter(Boolean).join(" · ");
   }
-  // 전국 단지 목록(한국부동산원)에 최근 거래를 지번과 단지명으로 붙인다. 목록에 없는 새 단지는 거래자료만으로 보여준다.
+  // 전국 단지 목록(한국부동산원, K-apt)에 최근 거래를 지번과 단지명으로 붙인다. 목록에 없는 새 단지는 거래자료만으로 보여준다.
   function mergeComplexes(master,traded) {
     const list=(master?.rows||[]).map(([name,umd,jibun,households,buildings,approved,road])=>({
       name,umdName:master.umds[umd],jibun,households,buildings,approved,road:road||"",count:0,latest:null}));
@@ -787,7 +789,7 @@
   function renderComplexPanel(layer) {
     renderComplexList(layer);
     marketPanel.hidden=false;
-    marketPanel.innerHTML='<p class="map-market-source">단지·세대수: 한국부동산원 공동주택 단지 식별정보('+escapeHtml(layer.asOf||"자료 없음")+' 기준, 2025년까지 사용승인된 단지). 가격: 국토교통부 아파트 매매 실거래가의 최근 6개월 신고분(취소 거래 제외) 중 가장 최근 거래금액입니다. 공식 시세가 아니며, 주소로 찾은 위치라 단지 중심과 다를 수 있습니다.</p>'+
+    marketPanel.innerHTML='<p class="map-market-source">단지·세대수: 한국부동산원 공동주택 단지 식별정보('+escapeHtml(layer.asOf||"자료 없음")+' 기준)'+(layer.addedAsOf?', 새 단지는 국토교통부 K-apt 단지 기본정보('+escapeHtml(layer.addedAsOf)+' 기준)':'')+'. 가격: 국토교통부 아파트 매매 실거래가의 최근 6개월 신고분(취소 거래 제외) 중 가장 최근 거래금액입니다. 공식 시세가 아니며, 주소로 찾은 위치라 단지 중심과 다를 수 있습니다.</p>'+
       (layer.masterMissing?'<p class="map-market-warning">전국 단지 목록을 불러오지 못해 최근 거래가 있는 단지만 표시합니다.</p>':"")+
       (layer.dealError?'<p class="map-market-warning">실거래 자료를 불러오지 못해 단지 위치와 세대수만 표시합니다. 잠시 후 다시 시도해 주세요.</p>':"")+
       (layer.partial?'<p class="map-market-warning">거래가 많아 일부 월의 자료가 조회 한도를 넘었습니다. 빠진 거래가 있을 수 있습니다.</p>':"");
@@ -809,11 +811,11 @@
     // 거래자료를 못 받았던 지역은 다시 열 때 새로 받는다.
     const known=complexLayers.get(code);
     if(known&&!(known.dealError&&!shownRegions.has(code)))return known;
-    const layer={code,regionName,complexes:[],run:0,locating:false,partial:false,masterMissing:false,dealError:false,asOf:""};
+    const layer={code,regionName,complexes:[],run:0,locating:false,partial:false,masterMissing:false,dealError:false,asOf:"",addedAsOf:""};
     layer.ready=Promise.allSettled([fetchComplexFile(code.slice(0,2)),fetchRegionDeals(code,regionName)]).then(([file,deals])=>{
       const master=file.value?.regions?.[code]||null;
       if(!master&&deals.status==="rejected")throw deals.reason;
-      layer.asOf=file.value?.asOf||"";layer.masterMissing=!master;layer.dealError=deals.status==="rejected";
+      layer.asOf=file.value?.asOf||"";layer.addedAsOf=file.value?.addedAsOf||"";layer.masterMissing=!master;layer.dealError=deals.status==="rejected";
       layer.partial=deals.value?.dataCoverage?.complete===false;
       layer.complexes=mergeComplexes(master,groupComplexRows(deals.value?.complexes||[]));
       const lots=new Map(),lotOf=(complex)=>complex.umdName+"|"+complex.jibun;

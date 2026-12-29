@@ -39,9 +39,20 @@ function parseRentItem(item){
   const deposit=numeric(tag(item,"deposit"));const monthlyRent=numeric(tag(item,"monthlyRent"));const area=numeric(tag(item,"excluUseAr"));
   return {deposit,monthlyRent,area,cancelled:Boolean(tag(item,"cdealType")),aptName:tag(item,"aptNm"),year:tag(item,"dealYear"),month:tag(item,"dealMonth"),day:tag(item,"dealDay"),floor:tag(item,"floor"),buildYear:tag(item,"buildYear"),umdName:tag(item,"umdNm"),jibun:tag(item,"jibun"),contractTerm:tag(item,"contractTerm"),contractType:tag(item,"contractType"),useRenewalRight:tag(item,"useRRRight"),previousDeposit:numeric(tag(item,"preDeposit")),previousMonthlyRent:numeric(tag(item,"preMonthlyRent"))};
 }
+// 요청이 한꺼번에 몰려 429가 오면 잠시 쉬었다가 두 번까지 다시 요청한다.
+async function fetchMolit(url){
+  const options=()=>({headers:{Accept:"application/xml,text/xml,*/*"},signal:AbortSignal.timeout(20000)});
+  let response=await fetch(url,options());
+  for(const wait of [800,2000]){
+    if(response.status!==429)break;
+    await new Promise(resolve=>setTimeout(resolve,wait));
+    response=await fetch(url,options());
+  }
+  return response;
+}
 async function getMonth(config,key,code,ym,kind){
   const params=new URLSearchParams({serviceKey:key,LAWD_CD:code,DEAL_YMD:ym,pageNo:"1",numOfRows:"1000"});
-  const response=await fetch(config.url+"?"+params.toString(),{headers:{Accept:"application/xml,text/xml,*/*"},signal:AbortSignal.timeout(20000)});
+  const response=await fetchMolit(config.url+"?"+params.toString());
   const xml=await response.text();
   if(!response.ok){const err=new Error("국토교통부 API HTTP 오류 ("+response.status+")");err.code=response.status===401||response.status===403?"MOLIT_API_DENIED":"MOLIT_API_ERROR";throw err;}
   const rc=tag(xml,"resultCode");
@@ -55,7 +66,7 @@ async function getMonth(config,key,code,ym,kind){
   const pages=Math.min(5,Math.ceil(total/1000));
   for(let p=2;p<=pages;p++){
     const q=new URLSearchParams({serviceKey:key,LAWD_CD:code,DEAL_YMD:ym,pageNo:String(p),numOfRows:"1000"});
-    const more=await fetch(config.url+"?"+q.toString(),{headers:{Accept:"application/xml,text/xml,*/*"},signal:AbortSignal.timeout(20000)});
+    const more=await fetchMolit(config.url+"?"+q.toString());
     const moreXml=await more.text();if(!more.ok)throw new Error("국토교통부 API 페이지 조회 오류");
     const moreItems=itemsFrom(moreXml);
     fetchedRecordCount+=moreItems.length;
@@ -73,10 +84,15 @@ function groupComplexes(rows){
     groups.get(id).push(row);
   });
   const dateOf=row=>row.year+"-"+String(row.month).padStart(2,"0")+"-"+String(row.day).padStart(2,"0");
+  // 단지 전체(모든 면적)의 신고금액/전용면적 중위값.
+  const complexId=row=>[row.aptName,row.umdName,row.jibun].map(normalizeApartmentName).join("|");
+  const unitPrices=new Map();
+  rows.forEach(row=>{const id=complexId(row);if(!unitPrices.has(id))unitPrices.set(id,[]);unitPrices.get(id).push(row.amount/row.area);});
+  const unitMedians=new Map(Array.from(unitPrices,([id,values])=>[id,Math.round(median(values)*10)/10]));
   return Array.from(groups.values()).map(items=>{
     const sorted=items.slice().sort((a,b)=>dateOf(b).localeCompare(dateOf(a)));
     const latest=sorted[0];
-    return {aptName:latest.aptName,umdName:latest.umdName,jibun:latest.jibun,buildYear:latest.buildYear,area:latest.area,areaKey:Math.round(latest.area),count:items.length,latestAmount:latest.amount,latestDate:dateOf(latest),latestFloor:latest.floor,medianAmount:Math.round(median(items.map(row=>row.amount)))};
+    return {aptName:latest.aptName,umdName:latest.umdName,jibun:latest.jibun,buildYear:latest.buildYear,area:latest.area,areaKey:Math.round(latest.area),count:items.length,latestAmount:latest.amount,latestDate:dateOf(latest),latestFloor:latest.floor,medianAmount:Math.round(median(items.map(row=>row.amount))),complexMedianUnitPrice:unitMedians.get(complexId(latest))};
   }).sort((a,b)=>b.latestDate.localeCompare(a.latestDate)||b.count-a.count);
 }
 async function limitedMap(items,limit,worker){const results=new Array(items.length);let next=0;async function run(){while(true){const i=next++;if(i>=items.length)return;results[i]=await worker(items[i]);}}await Promise.all(Array.from({length:Math.min(limit,items.length)},run));return results;}

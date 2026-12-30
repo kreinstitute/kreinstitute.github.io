@@ -60,6 +60,25 @@ function json(res, status, body) {
   return res.status(status).json(body);
 }
 
+// Every review is billed to the OpenAI key, so only the administrator can start one.
+async function adminProblem(req) {
+  try {
+    if (!req.headers.origin || new URL(req.headers.origin).host !== req.headers.host) return [403, "ORIGIN_NOT_ALLOWED"];
+  } catch { return [403, "ORIGIN_NOT_ALLOWED"]; }
+  const supabaseUrl = String(process.env.SUPABASE_URL || "").trim().replace(/\/$/, "");
+  const anonKey = String(process.env.SUPABASE_ANON_KEY || "").trim();
+  const adminEmail = String(process.env.KREI_ADMIN_EMAIL || "").trim().toLowerCase();
+  if (!supabaseUrl || !anonKey || !adminEmail) return [503, "ADMIN_AUTH_NOT_CONFIGURED"];
+  const token = String(req.headers.authorization || "").match(/^Bearer\s+(.+)$/i)?.[1];
+  if (!token) return [401, "UNAUTHORIZED"];
+  try {
+    const response = await fetch(supabaseUrl + "/auth/v1/user", { headers: { apikey: anonKey, Authorization: "Bearer " + token } });
+    if (!response.ok) return [401, "UNAUTHORIZED"];
+    const user = await response.json();
+    return user?.id && user.email_confirmed_at && String(user.email || "").trim().toLowerCase() === adminEmail ? null : [403, "ADMIN_FORBIDDEN"];
+  } catch { return [502, "AUTH_CHECK_FAILED"]; }
+}
+
 export default async function handler(req, res) {
   const apiKey = process.env.OPENAI_API_KEY;
   const enabled = Boolean(apiKey && process.env.KREI_AI_REVIEW_ENABLED === "true");
@@ -80,6 +99,9 @@ export default async function handler(req, res) {
       message: "AI 문맥검토는 OPENAI_API_KEY와 KREI_AI_REVIEW_ENABLED=true 설정 후 사용할 수 있습니다."
     });
   }
+
+  const problem = await adminProblem(req);
+  if (problem) return json(res, problem[0], { error: problem[1], message: "AI 문맥검토는 관리자만 실행할 수 있습니다." });
 
   const pages = Array.isArray(req.body?.pages) ? req.body.pages : null;
   if (!pages || pages.length === 0 || pages.length > 120) {

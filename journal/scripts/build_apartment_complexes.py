@@ -9,6 +9,7 @@
 
 결과: apps/subscription-insight/complexes/<지역코드 앞 2자리>.json
   regions[시군구코드] = {umds: [읍면동], rows: [[단지명, 읍면동 번호, 지번, 세대수, 동수, 사용승인연월, 도로명?]]}
+  journal/data/kapt-seen.json: 이미 대조한 K-apt 단지코드. 매달 새 단지만 더하는 add_new_apartments.py가 쓴다.
   도로명은 지번이 '가-', 'BL-19'처럼 확정되지 않은 단지와 보완자료로 더한 단지에만 넣는다.
 """
 import csv
@@ -22,6 +23,7 @@ from xml.etree.ElementTree import iterparse
 
 ROOT = Path(__file__).resolve().parents[2]
 APP = ROOT / "apps" / "subscription-insight"
+SEEN = ROOT / "journal" / "data" / "kapt-seen.json"
 JIBUN = re.compile(r"^(산)?\d+(-\d+)?$")
 # 원자료가 옛 행정구역을 쓰는 곳. 여러 구로 나뉜 지역은 법정동 대응표(market-series-dongs.json)로 옮긴다.
 SPLIT = {"28110": "28:중구", "28140": "28:동구", "28260": "28:서구", "41590": "41:화성시"}
@@ -102,8 +104,15 @@ def lots_in(address, umd):
     return lots
 
 
-def add_kapt(path, as_of, regions, roads, codes):
-    """원자료에 없는 K-apt 단지를 더한다. 지번, 도로명, 이름 중 하나라도 같으면 이미 있는 단지로 본다."""
+def write_seen(as_of, seen):
+    SEEN.write_text(json.dumps({"asOf": as_of, "codes": sorted(seen)}, separators=(",", ":")) + "\n", "utf-8")
+
+
+def add_kapt(path, as_of, regions, roads, codes, seen, added=None):
+    """원자료에 없는 K-apt 단지를 더한다. 지번, 도로명, 이름 중 하나라도 같으면 이미 있는 단지로 본다.
+
+    seen에 있는 단지코드는 건너뛰고, 이번에 판단한 단지코드를 seen에 더한다. 정보가 부족한 단지는 다음에 다시 본다.
+    """
     short = {re.sub(r"시(?=\S+구$)", "", squash(name)): code for code, name in codes.items()}
     short.update({squash(name): code for code, name in codes.items()})
     short["세종특별자치시"] = "36110"
@@ -115,6 +124,9 @@ def add_kapt(path, as_of, regions, roads, codes):
             names[(code, umd)].append(row)
     result = Counter()
     for item in read_kapt(path):
+        if item["단지코드"] in seen:
+            result["이미 대조함"] += 1
+            continue
         code = short.get(squash(item["시도"] + item["시군구"]))
         umd = f"{item['읍면']} {item['동리']}".strip()
         name = re.sub(r"\s+", " ", item["단지명"]).strip()
@@ -122,6 +134,7 @@ def add_kapt(path, as_of, regions, roads, codes):
         approved = re.sub(r"\D", "", item["사용승인일"])[:6]
         if item["단지분류"] not in KAPT_KINDS:
             result["아파트 아님"] += 1
+            seen.add(item["단지코드"])
             continue
         if not code or not umd or not households or len(approved) != 6:
             result["정보 부족"] += 1
@@ -145,6 +158,7 @@ def add_kapt(path, as_of, regions, roads, codes):
             result["이름·세대수 같음"] += 1
         elif not found and not road:
             result["주소 없음"] += 1
+            continue
         else:
             region = regions[code]
             if umd not in region["umds"]:
@@ -159,8 +173,11 @@ def add_kapt(path, as_of, regions, roads, codes):
             if road:
                 roads.add((code, *road))
             result["추가"] += 1
+            if added is not None:
+                added.append((code, umd, record))
             if approved[:4] >= as_of[:4]:
                 result[f"추가 중 {approved[:4]}년"] += 1
+        seen.add(item["단지코드"])
     return result
 
 
@@ -212,7 +229,9 @@ def main():
             region["rows"].append(record)
     body = {"source": "한국부동산원 공동주택 단지 식별정보", "asOf": as_of}
     if len(sys.argv) > 4:
-        print("K-apt 대조:", dict(add_kapt(sys.argv[3], as_of, regions, roads, codes)))
+        kapt_seen = set()
+        print("K-apt 대조:", dict(add_kapt(sys.argv[3], as_of, regions, roads, codes, kapt_seen)))
+        write_seen(sys.argv[4], kapt_seen)
         body.update(addedSource="국토교통부 K-apt 단지 기본정보", addedAsOf=sys.argv[4])
     out = APP / "complexes"
     out.mkdir(exist_ok=True)

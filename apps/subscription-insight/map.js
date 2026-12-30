@@ -8,7 +8,7 @@
   const heatmapProvinceSelect=byId("heatmap-province"),heatmapButton=byId("load-region-heatmap"),heatmapLegend=byId("map-heatmap-legend");
   const COMPLEX_LIST_STEP = 10;
   // 지도를 이 정도까지 확대하면 화면 가운데 시·군·구의 단지를 자동으로 불러온다. 동시에 띄우는 지역은 네 곳까지다.
-  const AUTO_REGION_LEVEL=6,MAX_SHOWN_REGIONS=4,COMPLEX_LIST_VERSION="20261225";
+  const AUTO_REGION_LEVEL=6,MAX_SHOWN_REGIONS=4,COMPLEX_LIST_VERSION="20261225-2";
   let map = null, markers = [], ready = false, geocoder = null, places = null, regionCodesPromise = null;
   let memberClient = null, currentMember = null;
   let heatmapCircles=[];
@@ -60,14 +60,29 @@
     return pin;
   }
   // 큰 단지와 거래가 있는 단지부터 겹치지 않는 만큼만 이름표로 보이고 나머지는 점으로 보인다.
-  function complexScore(complex) { return (complex.households||0)+(complex.latest?300:0)+complex.count*5; }
+  function complexScore(complex) { const deal=dealOf(complex);return (complex.households||0)+(deal.latest?300:0)+deal.count*5; }
+  // 평형 구간은 전용면적(㎡, 반올림) 기준이고 complexes 파일의 구간 값과 같다.
+  const AREA_BANDS=[{bit:1,name:"10평대 이하",range:"전용 40㎡ 이하"},{bit:2,name:"20평대",range:"전용 40~60㎡"},{bit:4,name:"30평대",range:"전용 60~85㎡"},{bit:8,name:"40평대",range:"전용 85~120㎡"},{bit:16,name:"50평 이상",range:"전용 120㎡ 초과"}];
+  function areaBand(area) { return 1<<[40,60,85,120].filter(limit=>Math.round(area)>limit).length; }
+  // 평형을 고르면 그 평형의 거래만, 아니면 단지 전체의 거래를 쓴다.
+  function dealOf(complex) {
+    const band=Number(filterInputs.area.value);
+    return band?complex.deals?.get(band)||{count:0,latest:null}:complex;
+  }
   function householdText(complex) { return complex.households?complex.households.toLocaleString("ko-KR")+"세대":"세대수 미확인"; }
   function createPricePin(complex,position) {
-    const pin={position,score:complexScore(complex),shown:false,open(){}},button=document.createElement("button");
-    const main=complex.latest?formatPrice(complex.latest.amount):householdText(complex);
-    const label=[complex.name,householdText(complex),complex.latest?"최근 거래 "+main:"최근 6개월 거래 없음"].join(" · ");
-    button.type="button";button.className="krei-pin krei-price-pin is-dot"+(complex.latest?"":" no-deal");button.setAttribute("aria-label",label);button.title=label;
-    button.innerHTML='<div class="krei-price-marker"><b>'+escapeHtml(main)+'</b><span>'+escapeHtml(complex.name)+'</span></div>';
+    const pin={position,score:0,shown:false,open(){}},button=document.createElement("button");
+    button.type="button";button.className="krei-pin krei-price-pin is-dot";
+    pin.update=()=>{
+      const area=filterInputs.area.value;
+      if(pin.area===area)return;
+      const latest=dealOf(complex).latest,main=latest?formatPrice(latest.amount):householdText(complex);
+      const label=[complex.name,householdText(complex),latest?"최근 거래 "+main:"최근 6개월 거래 없음"].join(" · ");
+      pin.area=area;pin.score=complexScore(complex);
+      button.classList.toggle("no-deal",!latest);button.setAttribute("aria-label",label);button.title=label;
+      button.innerHTML='<div class="krei-price-marker"><b>'+escapeHtml(main)+'</b><span>'+escapeHtml(complex.name)+'</span></div>';
+    };
+    pin.update();
     button.addEventListener("click",()=>pin.open());
     pin.button=button;
     pin.shape=new kakao.maps.CustomOverlay({position,content:button,clickable:true,xAnchor:0,yAnchor:0});
@@ -679,10 +694,14 @@
     rows.forEach((row)=>{
       if(!row.aptName||!row.umdName||!row.jibun)return;
       const key=[normalize(row.aptName),normalize(row.umdName),normalize(row.jibun)].join("|");
-      if(!groups.has(key))groups.set(key,{name:row.aptName,umdName:row.umdName,jibun:row.jibun,count:0,latest:null,medianUnitPrice:row.complexMedianUnitPrice});
-      const group=groups.get(key);
-      group.count+=Number(row.count)||0;
-      if(!group.latest||String(row.latestDate)>group.latest.dealDate)group.latest={dealDate:String(row.latestDate),amount:row.latestAmount,area:row.area};
+      if(!groups.has(key))groups.set(key,{name:row.aptName,umdName:row.umdName,jibun:row.jibun,count:0,latest:null,areas:0,deals:new Map(),medianUnitPrice:row.complexMedianUnitPrice});
+      const group=groups.get(key),band=areaBand(row.area);
+      if(!group.deals.has(band))group.deals.set(band,{count:0,latest:null});
+      group.areas|=band;
+      [group,group.deals.get(band)].forEach((deal)=>{
+        deal.count+=Number(row.count)||0;
+        if(!deal.latest||String(row.latestDate)>deal.latest.dealDate)deal.latest={dealDate:String(row.latestDate),amount:row.latestAmount,area:row.area};
+      });
     });
     return Array.from(groups.values()).sort((a,b)=>b.latest.dealDate.localeCompare(a.latest.dealDate)||b.count-a.count);
   }
@@ -692,8 +711,8 @@
   }
   // 전국 단지 목록(한국부동산원, K-apt)에 최근 거래를 지번과 단지명으로 붙인다. 목록에 없는 새 단지는 거래자료만으로 보여준다.
   function mergeComplexes(master,traded) {
-    const list=(master?.rows||[]).map(([name,umd,jibun,households,buildings,approved,road])=>({
-      name,umdName:master.umds[umd],jibun,households,buildings,approved,road:road||"",count:0,latest:null}));
+    const list=(master?.rows||[]).map(([name,umd,jibun,households,buildings,approved,road,areas])=>({
+      name,umdName:master.umds[umd],jibun,households,buildings,approved,road:road||"",areas:areas||0,count:0,latest:null}));
     const byLot=new Map(),byName=new Map(),push=(index,key,item)=>{if(index.has(key))index.get(key).push(item);else index.set(key,[item]);};
     const nameKey=(value)=>normalize(value).replace(/아파트|[()（）,.·-]/g,"");
     list.forEach((item)=>{
@@ -715,24 +734,26 @@
         (()=>{const named=byName.get(umd+"|"+nameKey(trade.name));return named?.length===1?named[0]:null;})();
       if(!found||found.latest){extra.push(Object.assign({households:null,buildings:null,approved:trade.buildYear?String(trade.buildYear):"",road:""},trade));return;}
       // 상세 조회는 거래자료의 단지명과 지번으로 찾으므로 그 값을 쓴다.
-      Object.assign(found,{name:trade.name,jibun:trade.jibun,road:"",count:trade.count,latest:trade.latest,medianUnitPrice:trade.medianUnitPrice});
+      Object.assign(found,{name:trade.name,jibun:trade.jibun,road:"",count:trade.count,latest:trade.latest,deals:trade.deals,areas:found.areas|trade.areas,medianUnitPrice:trade.medianUnitPrice});
     });
     return list.concat(extra);
   }
-  const filterInputs={households:byId("filter-households"),age:byId("filter-age"),price:byId("filter-price"),deal:byId("filter-deal")};
+  const filterInputs={area:byId("filter-area"),households:byId("filter-households"),age:byId("filter-age"),price:byId("filter-price"),deal:byId("filter-deal")};
   function passesFilter(complex) {
     const households=Number(filterInputs.households.value),age=filterInputs.age.value,price=filterInputs.price.value;
+    const area=Number(filterInputs.area.value),latest=dealOf(complex).latest;
+    if(area&&!(complex.areas&area))return false;
     if(households&&!(complex.households>=households))return false;
     if(age) {
       const years=new Date().getFullYear()-Number(complex.approved.slice(0,4)||NaN);
       if(!(age==="30+"?years>=30:years<=Number(age)))return false;
     }
     if(price) {
-      if(!complex.latest)return false;
+      if(!latest)return false;
       const [low,high]=price.split("-").map(Number);
-      if(complex.latest.amount<=low||(high&&complex.latest.amount>high))return false;
+      if(latest.amount<=low||(high&&latest.amount>high))return false;
     }
-    return !(filterInputs.deal.value&&!complex.latest);
+    return !(filterInputs.deal.value&&!latest);
   }
   function hasFilter() { return Object.values(filterInputs).some(input=>input.value); }
   function schedulePins() { if(!pinTimer)pinTimer=setTimeout(()=>{pinTimer=0;refreshPins();updateComplexCount();},250); }
@@ -741,7 +762,8 @@
     complexLayers.forEach((layer)=>layer.complexes.forEach((complex)=>{
       if(!complex.marker)return;
       const show=shownRegions.has(layer.code)&&passesFilter(complex);
-      complex.marker.show(show);if(show)visible.push(complex.marker);
+      if(show){complex.marker.update();visible.push(complex.marker);}
+      complex.marker.show(show);
     }));
     if(activePricePin&&!activePricePin.shown){activePricePin=null;closeInfo();}
     pricePins=visible.sort((a,b)=>b.score-a.score);
@@ -756,14 +778,16 @@
     box.textContent=layer.regionName+" "+(hasFilter()?number(matched.length)+"곳 / 전체 "+number(layer.complexes.length)+"곳":number(matched.length)+"곳")+
       (layer.locating&&placed+missed<matched.length?" · 표시 중 "+number(placed):missed?" · 위치 미확인 "+number(missed)+"곳":"");
     if(!complexListOpen)return;
-    const unknown=Number(filterInputs.households.value)?layer.complexes.filter(complex=>!complex.households).length:0;
-    setStatus("지도를 확대하거나 점을 누르면 단지 이름과 가격이 나옵니다."+(unknown?" 세대수 자료가 없는 단지 "+unknown+"곳은 빠져 있습니다.":""),"success");
+    const band=AREA_BANDS.find(item=>item.bit===Number(filterInputs.area.value));
+    const unknown=Number(filterInputs.households.value)?layer.complexes.filter(complex=>!complex.households).length:0,noArea=band?layer.complexes.filter(complex=>!complex.areas).length:0;
+    setStatus((band?band.name+"("+band.range+") 집이 있는 단지입니다. 가격은 그 면적의 최근 거래금액입니다.":"지도를 확대하거나 점을 누르면 단지 이름과 가격이 나옵니다.")+
+      (noArea?" 면적 자료가 없는 단지 "+noArea+"곳은 빠져 있습니다.":"")+(unknown?" 세대수 자료가 없는 단지 "+unknown+"곳은 빠져 있습니다.":""),"success");
   }
   function complexCard(complex,layer) {
-    const card=document.createElement("article");card.className="map-result-card map-complex-card";
+    const card=document.createElement("article"),deal=dealOf(complex),area=filterInputs.area.value;card.className="map-result-card map-complex-card";
     card.innerHTML='<strong>'+escapeHtml(complex.name)+'</strong><span>'+escapeHtml(complex.address)+'</span><span>'+escapeHtml(complexFacts(complex))+'</span>'+
-      (complex.latest?'<div class="map-complex-meta"><b>'+escapeHtml(formatPrice(complex.latest.amount))+'</b><span>'+escapeHtml(complex.latest.dealDate)+' · 6개월 '+complex.count+'건</span></div>'+
-        '<small>중위 단가 '+escapeHtml(formatUnitPrice(complex.medianUnitPrice))+'</small>':'<small>최근 6개월 매매 신고가 없습니다.</small>')+
+      (deal.latest?'<div class="map-complex-meta"><b>'+escapeHtml(formatPrice(deal.latest.amount))+'</b><span>전용 '+Math.round(deal.latest.area)+'㎡ · '+escapeHtml(deal.latest.dealDate)+' · 6개월 '+deal.count+'건</span></div>'+
+        '<small>'+(area?'단지 전체 ':'')+'중위 단가 '+escapeHtml(formatUnitPrice(complex.medianUnitPrice))+'</small>':'<small>최근 6개월 '+(area?'이 평형의 ':'')+'매매 신고가 없습니다.</small>')+
       '<button type="button" class="map-complex-focus">지도에서 단지 위치 보기</button>';
     card.querySelector(".map-complex-focus").addEventListener("click",async(event)=>{
       const button=event.currentTarget;

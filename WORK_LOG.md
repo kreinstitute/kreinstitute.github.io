@@ -44,3 +44,11 @@
 - 포털 연결이 끝내 실패할 때만 30일 이내에 받은 기존 공식 코드 목록을 형식·개수 검증 후 사용하도록 백필 워크플로를 수정했습니다. 포털 구조 변경 등 다른 오류는 그대로 실패합니다.
 - 변경 파일: `journal/scripts/build_lawd_codes.py`, `journal/tests/test_build_lawd_codes.py`, `.github/workflows/backfill-molit-apartment-history.yml`.
 - 검증: 로컬에 Python이 없어 PR의 CI 테스트로 확인합니다. 병합·배포는 배포 묶음 기준에 따라 보류합니다.
+
+## 2026-12-31 — 알아두면 좋은 부동산 서비스 페이지 추가
+
+- 잘 알려지지 않은 공공 부동산 서비스 33곳을 정리한 `/services/`를 만들고 메뉴, 첫 화면 공지, 계약 전 안내, 사이트맵에 연결했습니다.
+- 변경 파일: `services/index.html`, `services/services.css`, `navigation.js`, `apps/subscription-insight/site-menu.js`, `data.js`, `guide/index.html`, `sitemap.xml`, 기본 메뉴가 들어 있는 HTML 18개.
+- 배포 전에 제미나이와 지피티의 검토를 받아 공식 자료로 확인된 지적만 반영했습니다.
+- 검증: 링크 33개의 접속, PC·모바일 화면, 지역 선택, 두 메뉴 파일의 일치를 확인했습니다.
+- 배포: PR 검사 통과 후 야간 배포에서 병합할 예정입니다.

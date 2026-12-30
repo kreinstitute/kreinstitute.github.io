@@ -2,6 +2,13 @@
 window.KRI_CONTENT = {
   notices: [
     {
+      date: "2026-12-31",
+      category: "서비스 안내",
+      title: "알아두면 좋은 공공 부동산 서비스를 모았습니다",
+      summary: "집보기 동행, 전세가격 상담, 공공 매물 공고처럼 잘 알려지지 않은 공공 서비스 33곳을 정리했습니다.",
+      url: "./services/"
+    },
+    {
       date: "2026-12-28",
       category: "서비스 안내",
       title: "부동산 지도를 열었습니다",

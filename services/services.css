@@ -1,0 +1,17 @@
+.svc-filter{display:flex;flex-wrap:wrap;gap:8px;margin:18px 0 0}
+.svc-filter button{min-height:44px;padding:0 16px;border:1px solid #cdd4dc;background:#fff;color:#14283f;font:600 15px "Noto Sans KR",sans-serif;cursor:pointer}
+.svc-filter button[aria-pressed=true]{background:#14283f;border-color:#14283f;color:#fff}
+.svc-filter button:focus-visible{outline:3px solid #c5a46d;outline-offset:2px}
+.svc-count{margin:12px 0 0;color:#5b6774;font-size:14px}
+.guide-body .svc-lead{margin:-6px 0 16px;color:#3d4854}
+.svc-list{margin:0;padding:0;list-style:none;border-top:2px solid #14283f}
+.svc-list li{display:grid;grid-template-columns:minmax(0,250px) minmax(0,1fr);gap:8px 32px;padding:22px 0;border-bottom:1px solid #dfe4ea}
+.svc-list li[hidden],.guide-body section[hidden]{display:none}
+.svc-list h3{margin:0;color:#14283f;font:700 18px/1.5 "Noto Sans KR",sans-serif}
+.svc-org{margin:4px 0 0;color:#5b6774;font-size:14px;line-height:1.6}
+.svc-list p{margin:0;font-size:15px;line-height:1.8}
+.svc-list .svc-org{font-size:14px}
+.svc-facts{display:grid;grid-template-columns:auto 1fr;gap:4px 12px;margin:12px 0;font-size:14px;line-height:1.7}
+.svc-facts dt{color:#7d6233;font-weight:700}.svc-facts dd{margin:0}
+@media(max-width:760px){.svc-list li{grid-template-columns:1fr}}
+@media print{.svc-filter,.svc-count{display:none}.svc-list li{break-inside:avoid}}

@@ -91,7 +91,8 @@
  async function parse(file){
    if(!window.pdfjsLib)throw Error("PDF 분석 모듈을 불러오지 못했습니다. 인터넷 연결을 확인해 주세요.");
    const bytes=new Uint8Array(await file.arrayBuffer());
-   const pdf=await pdfjsLib.getDocument({data:bytes}).promise;
+   // pdf.js 3.x runs code hidden in a crafted PDF unless eval is off (CVE-2024-4367).
+   const pdf=await pdfjsLib.getDocument({data:bytes,isEvalSupported:false}).promise;
    const pages=[],pageRows=[];
    for(let n=1;n<=pdf.numPages;n++){
      const page=await pdf.getPage(n),text=await page.getTextContent(),lines=[];
@@ -122,6 +123,8 @@
      tesseractScriptPromise=new Promise((resolve,reject)=>{
        const script=document.createElement("script");
        script.src="https://cdn.jsdelivr.net/npm/tesseract.js@7.0.0/dist/tesseract.min.js";
+      script.integrity="sha384-2BQ3U3OdKOb0Uczxqr41I9UvZkzr4V9Hv8uSzMMZAlmhsFClvdZX5wi5fDCzG+tM";
+      script.crossOrigin="anonymous";
        script.async=true;
        script.onload=()=>window.Tesseract?resolve(window.Tesseract):reject(new Error("OCR 엔진을 불러오지 못했습니다."));
        script.onerror=()=>reject(new Error("OCR 엔진 CDN에 연결하지 못했습니다. 인터넷 연결을 확인해 주세요."));

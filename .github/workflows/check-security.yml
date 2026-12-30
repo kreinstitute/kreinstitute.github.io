@@ -1,0 +1,25 @@
+name: Check Security
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+    paths-ignore:
+      - "journal/data/**"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  security:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Look for keys and unpinned external scripts
+        run: python tests/security/check_repository.py
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - name: Check who can start paid AI reviews
+        run: node tests/security/ai-review-access.test.mjs

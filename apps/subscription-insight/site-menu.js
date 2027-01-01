@@ -60,6 +60,10 @@
             "/guide/"
           ],
           [
+            "알아두면 좋은 서비스",
+            "/services/"
+          ],
+          [
             "부동산 지도·투자 계산기",
             "https://krei-subscription-insight.vercel.app/map.html"
           ],
@@ -149,6 +153,10 @@
           [
             "Before You Sign (Korean)",
             "/guide/"
+          ],
+          [
+            "Useful Public Services (Korean)",
+            "/services/"
           ],
           [
             "Property Map (Korean)",

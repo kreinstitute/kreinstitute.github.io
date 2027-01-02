@@ -68,12 +68,8 @@
             "https://krei-subscription-insight.vercel.app/map.html"
           ],
           [
-            "지역별 시장동향",
+            "시장동향·가격지수",
             "/market-insight/"
-          ],
-          [
-            "아파트 가격지수",
-            "/journal/price-indices.html"
           ],
           [
             "데이터 출처 안내",
@@ -172,7 +168,7 @@
           ],
           [
             "Price Indices (Korean)",
-            "/journal/price-indices.html"
+            "/market-insight/#price-index"
           ],
           [
             "Data Sources (Korean)",

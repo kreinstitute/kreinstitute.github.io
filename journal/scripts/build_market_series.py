@@ -5,9 +5,10 @@ Combines MOLIT sale/rent summaries, resident registration population and
 Applyhome move-in schedules. Existing files are the base, so each run only has
 to supply the months or sources that changed.
 """
-import argparse, csv, io, json, re, sys, time, urllib.error, urllib.parse, urllib.request
+import argparse, csv, gzip, io, json, re, sys, time, urllib.error, urllib.parse, urllib.request
 from datetime import datetime, timedelta, timezone
 from pathlib import Path
+from statistics import median
 
 FIRST_MONTH = "200601"
 MIN_PRICE_SAMPLES = 5
@@ -16,6 +17,11 @@ MOVEIN_FIRST_MONTH = "202301"  # Applyhome notices start in 2020-02; earlier mov
 RELEASE_URL = "https://github.com/kreinstitute/kreinstitute.github.io/releases/download/krei-molit-{dataset}-archive/{month}-summary.json"
 NOTICES_URL = "https://krei-subscription-insight.vercel.app/api/notices"
 POPULATION_URL = "https://jumin.mois.go.kr/downloadCsv.do?searchYearMonth=month&xlsStats=2"
+# The nationwide median needs every transaction, not the provincial medians.
+NATIONAL = "00000"
+NATIONAL_NAME = "전국"
+NATIONAL_BATCH = 12  # Released months read per run for the nationwide figures.
+SEJONG_FIRST_MONTH = "201207"
 FIELDS = ("sale", "price", "jeonseCount", "jeonse", "wolseCount", "wolse", "pop")
 # Regions renamed or recoded without a boundary change: current code -> former codes.
 RENAMED_PROVINCES = {"51": "42", "52": "45"}
@@ -78,6 +84,31 @@ def fetch(url, data=None, attempts=4, timeout=90):
     raise RuntimeError(f"request failed: {url.split('?')[0]}: {last}")
 
 
+def national_statistics(dataset, rows):
+    """Nationwide counts and medians from normalized transactions, with the same rules as the provincial figures."""
+    def middle(values):
+        return round(median(values), 2) if values else None
+    if dataset == "sale":
+        prices = [float(r["deal_amount_10k_krw"]) / float(r["exclusive_area_sqm"]) for r in rows
+                  if r["cancellation_type_raw"] != "O" and float(r["exclusive_area_sqm"] or 0) > 0]
+        return {"price_sample_count": len(prices), "median_price_per_sqm_10k_krw": middle(prices)}
+    jeonse, rents = [], []
+    for r in rows:
+        if r["jeonse_deposit_10k_krw_per_sqm"] not in ("", None):
+            jeonse.append(float(r["jeonse_deposit_10k_krw_per_sqm"]))
+        if r["lease_type"] == "월세" and r["monthly_rent_10k_krw"] not in ("", None):
+            rents.append(float(r["monthly_rent_10k_krw"]))
+    return {"jeonse_deposit_per_sqm_sample_count": len(jeonse), "median_jeonse_deposit_per_sqm_10k_krw": middle(jeonse),
+            "monthly_rent_sample_count": len(rents), "median_monthly_rent_10k_krw": middle(rents)}
+
+
+def released_national(dataset, url):
+    raw = fetch(url, timeout=180)
+    if raw is None:
+        raise RuntimeError(f"released transactions are missing: {url}")
+    return national_statistics(dataset, csv.DictReader(io.StringIO(gzip.decompress(raw).decode("utf-8-sig"))))
+
+
 class Series:
     def __init__(self, directory, regions, provinces):
         self.directory, self.regions, self.provinces = directory, regions, provinces
@@ -85,7 +116,7 @@ class Series:
         index = directory / "index.json"
         if index.exists():
             self.meta = json.loads(index.read_text(encoding="utf-8"))
-        for prefix in provinces:
+        for prefix in [NATIONAL[:2], *provinces]:
             path = directory / f"{prefix}.json"
             if not path.exists():
                 continue
@@ -113,6 +144,42 @@ class Series:
         for name, row in summary.get("province_price_summary", {}).items():
             if name in by_name:
                 yield by_name[name] + "000", row
+        if summary.get("national_price_summary"):
+            yield NATIONAL, summary["national_price_summary"]
+
+    def expected_provinces(self, month):
+        return [p for p in self.provinces if p != "36" or month >= SEJONG_FIRST_MONTH]
+
+    def covers_every_province(self, field, month):
+        return all(self.values.get(p + "000", {}).get(field, {}).get(month) for p in self.expected_provinces(month))
+
+    def national_is_current(self, field, month):
+        """False until the nationwide count equals the provinces, for example after a month is collected again."""
+        total = sum(self.values.get(p + "000", {}).get(field, {}).get(month) or 0 for p in self.provinces)
+        return self.values.get(NATIONAL, {}).get(field, {}).get(month) == total
+
+    def add_national_totals(self):
+        """Population and move-ins are sums. A month missing any province is left out."""
+        self.values.get(NATIONAL, {}).pop("pop", None)
+        for month in self.months_with("pop"):
+            if self.covers_every_province("pop", month):
+                self.set(NATIONAL, "pop", month, sum(self.values[p + "000"]["pop"][month] for p in self.expected_provinces(month)))
+        total = {}
+        for prefix in self.provinces:
+            for month, units in self.movein.get(prefix + "000", {}).items():
+                total[month] = total.get(month, 0) + units
+        self.movein[NATIONAL] = dict(sorted(total.items()))
+
+    def national_body(self, months):
+        values = self.values.get(NATIONAL, {})
+        region = {"name": NATIONAL_NAME}
+        for field in FIELDS:
+            if not values.get(field):
+                continue
+            base = {"price": "sale", "jeonse": "jeonseCount", "wolse": "wolseCount"}.get(field, field)
+            region[field] = [values[field].get(m) if self.covers_every_province(base, m) else None for m in months]
+        return {"province": NATIONAL[:2], "name": NATIONAL_NAME, "months": months, "regions": {NATIONAL: region},
+                "movein": {NATIONAL: self.movein[NATIONAL]}}
 
     def add_sale(self, summary):
         month = str(summary["contract_month"])
@@ -134,7 +201,7 @@ class Series:
                      if wolse >= MIN_PRICE_SAMPLES and row.get("median_monthly_rent_10k_krw") is not None else None)
 
     def months_with(self, field):
-        return sorted({m for code, v in self.values.items() if code.endswith("000") for m in v.get(field, {})})
+        return sorted({m for code, v in self.values.items() if code.endswith("000") and code != NATIONAL for m in v.get(field, {})})
 
     def recent(self):
         """Latest four months of every district, for the month-on-month comparison tables."""
@@ -165,6 +232,8 @@ class Series:
             body = {"province": prefix, "name": province, "months": months, "regions": regions,
                     "movein": {c: self.movein[c] for c in codes if self.movein.get(c)}}
             write_json(self.directory / f"{prefix}.json", body)
+        self.add_national_totals()
+        write_json(self.directory / f"{NATIONAL[:2]}.json", self.national_body(months))
         write_json(self.directory / "recent.json", self.recent())
         meta = dict(self.meta)
         meta.update({
@@ -332,6 +401,18 @@ def main():
             if raw is None:
                 raise RuntimeError(f"released summary is missing: {dataset} {item['month']}")
             (series.add_sale if dataset == "sale" else series.add_rent)(json.loads(raw))
+        # Summaries have no nationwide median, so new and corrected months are worked out from the released transactions.
+        count = "sale" if dataset == "sale" else "jeonseCount"
+        waiting = sorted((i for i in archive["months"] if series.covers_every_province(count, i["month"])
+                          and not series.national_is_current(count, i["month"])), key=lambda i: i["month"], reverse=True)
+        for item in waiting[:NATIONAL_BATCH]:
+            try:
+                national = released_national(dataset, item["downloadUrl"])
+            except (RuntimeError, OSError, ValueError, KeyError) as exc:
+                print(f"::warning::Nationwide {dataset} {item['month']} was not added: {exc}")
+                break
+            add = series.add_sale if dataset == "sale" else series.add_rent
+            add({"contract_month": item["month"], "district_transaction_counts": [], "national_price_summary": national})
     for path in a.population_csv:
         add_population(series, parse_population(path.read_text(encoding="cp949")))
     if a.population_months:

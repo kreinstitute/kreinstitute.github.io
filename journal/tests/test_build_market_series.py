@@ -66,6 +66,45 @@ class MarketSeriesTest(unittest.TestCase):
             series.add_sale(sale("202608", 10, 3000.0))
             self.assertTrue(series.recent()["saleComplete"])
 
+    def test_nationwide_median_uses_every_transaction(self):
+        rows = [{"deal_amount_10k_krw": str(v), "exclusive_area_sqm": "1", "cancellation_type_raw": c}
+                for v, c in ((100, ""), (200, ""), (900, ""), (5000, "O"))]
+        self.assertEqual(builder.national_statistics("sale", rows), {"price_sample_count": 3, "median_price_per_sqm_10k_krw": 200.0})
+        leases = [{"lease_type": "전세", "jeonse_deposit_10k_krw_per_sqm": "500", "monthly_rent_10k_krw": "0"},
+                  {"lease_type": "월세", "jeonse_deposit_10k_krw_per_sqm": "", "monthly_rent_10k_krw": "70"}]
+        self.assertEqual(builder.national_statistics("rent", leases), {
+            "jeonse_deposit_per_sqm_sample_count": 1, "median_jeonse_deposit_per_sqm_10k_krw": 500.0,
+            "monthly_rent_sample_count": 1, "median_monthly_rent_10k_krw": 70.0})
+
+    def test_corrected_month_is_worked_out_again(self):
+        with tempfile.TemporaryDirectory() as folder:
+            series = builder.Series(Path(folder), REGIONS, {"11": "서울특별시"})
+            series.add_sale({**sale("202611", 10, 3000.0), "national_price_summary": {"price_sample_count": 10, "median_price_per_sqm_10k_krw": 3000.0}})
+            self.assertTrue(series.national_is_current("sale", "202611"))
+            series.add_sale(sale("202611", 12, 3100.0))
+            self.assertFalse(series.national_is_current("sale", "202611"))
+
+    def test_nationwide_month_needs_every_province(self):
+        provinces = {"11": "서울특별시", "41": "경기도"}
+        with tempfile.TemporaryDirectory() as folder:
+            series = builder.Series(Path(folder), REGIONS, provinces)
+            for month, names in (("202610", ["서울특별시"]), ("202611", ["서울특별시", "경기도"])):
+                row = {"price_sample_count": 10, "median_price_per_sqm_10k_krw": 3000.0}
+                series.add_sale({"contract_month": month, "district_transaction_counts": [],
+                                 "province_price_summary": {n: row for n in names},
+                                 "national_price_summary": {"price_sample_count": 20, "median_price_per_sqm_10k_krw": 2500.0}})
+                for name in names:
+                    series.set({"서울특별시": "11000", "경기도": "41000"}[name], "pop", month, 100)
+            series.movein = {"11000": {"202701": 10}, "41000": {"202701": 5}, "11680": {"202701": 10}}
+            series.write()
+            body = json.loads((Path(folder) / "00.json").read_text(encoding="utf-8"))
+            region = body["regions"]["00000"]
+            self.assertEqual(region["sale"][-2:], [None, 20])
+            self.assertEqual(region["price"][-2:], [None, 2500.0])
+            self.assertEqual(region["pop"][-2:], [None, 200])
+            self.assertEqual(body["movein"], {"00000": {"202701": 15}})
+            self.assertEqual(builder.Series(Path(folder), REGIONS, provinces).values["00000"]["price"], {"202611": 2500.0})
+
     def test_population_follows_recoded_districts(self):
         text = '행정구역,"2025년12월_총인구수","2026년01월_총인구수"\n'
         text += '"광주광역시 동구 (2911000000)","105,200",0\n"전남광주통합특별시 동구 (1221000000)",0,"105,344"\n'

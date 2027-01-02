@@ -171,7 +171,7 @@
   }
 
   function renderChart(months) {
-    const W = Math.max(300, chart.clientWidth || 800), narrow = W < 560, L = narrow ? 46 : 62, R = narrow ? 10 : 18, plot = W - L - R;
+    const W = Math.max(300, chart.clientWidth || 800), narrow = W < 560, L = narrow ? 56 : 62, R = narrow ? 10 : 18, plot = W - L - R;
     const step = plot / months.length, x = i => L + step * (i + .5), latestIndex = months.indexOf(state.body.latest);
     const lanes = state.overlay ? [{ title: T("항목별 첫 값을 100으로 본 변화", "Change with each first value as 100"), unit: "", keys: INDEXED, height: 380, index: true }] : LANES;
     let y = 0, svg = "", anyData = false; const readers = [];
@@ -268,7 +268,10 @@
   }
   function renderNote() {
     const i = state.index;
-    $("trend-note").innerHTML = T(
+    const nation = state.region !== "00000" ? "" : T(
+      "전국 가격은 그달 신고된 거래를 모두 모은 중위값이라, 어느 지역에서 거래가 많았는지에 따라서도 움직입니다. ",
+      "Nationwide prices are medians of every reported contract, so they also move with where the contracts were signed. ");
+    $("trend-note").innerHTML = nation + T(
       "매매·전월세: 국토교통부 실거래가를 계약월로 집계한 중위값이며 해제된 매매는 제외합니다. 거래 구성에 영향을 받으므로 공식 가격지수가 아닙니다. 표본이 " + i.minPriceSamples + "건 미만인 달의 가격은 표시하지 않고, 최근 달은 신고가 끝나지 않아 늘어날 수 있습니다. 입주예정: 청약홈 분양공고의 공급 세대수와 입주예정월이며(" + label(i.moveinFirstMonth) + "부터 표시), 조합원 물량과 청약홈에 공고되지 않은 임대는 빠집니다. 인구: 행정안전부 주민등록 인구이며, 행정구역이 나뉜 곳은 신설 이후만 표시합니다.",
       "Sales and rentals: medians of MOLIT reported transactions by contract month, excluding cancelled sales. They reflect the transaction mix and are not an official price index. Prices are hidden for months with fewer than " + i.minPriceSamples + " samples, and recent months can still grow as reports arrive. Move-ins: units and scheduled months from Applyhome sale notices (shown from " + label(i.moveinFirstMonth) + "); association members' units and rentals not announced there are excluded. Population: Ministry of the Interior resident registration; newly created districts start at their creation.");
   }
@@ -309,7 +312,7 @@
   getJson(DATA + "index.json").then(index => {
     state.index = index;
     const names = new Map(index.provinces.map(p => [p.code, p.name]));
-    state.choices = index.provinces.filter(p => p.code !== "36").map(p => ({ code: p.code + "000", name: p.name + T(" 전체", " (all)") }))
+    state.choices = [{ code: "00000", name: T("전국", "Nationwide (전국)") }].concat(index.provinces.filter(p => p.code !== "36").map(p => ({ code: p.code + "000", name: p.name + T(" 전체", " (all)") })))
       .concat(index.regions.map(r => ({ code: r.code, name: r.code === "36110" ? "세종특별자치시" : r.name.replace(/(시)(\S+구)$/, "$1 $2") })));
     state.choices.forEach(c => { c.name = c.name.replace(/시(?=[가-힣]+구$)/, "시 "); });
     state.choices.forEach(c => { c.key = compact(c.name) + (names.get(c.code.slice(0, 2)) || ""); });
@@ -320,6 +323,6 @@
       show(event.detail);
       root.scrollIntoView({ behavior: "smooth", block: "start" });
     });
-    show(state.choices.some(c => c.code === asked) ? asked : state.region);
+    show(state.choices.some(c => c.code === asked) ? asked : "00000");
   }).catch(() => { statusEl.className = "trend-status error"; statusEl.textContent = T("지역 자료를 불러오지 못했습니다. 잠시 후 새로고침해 주세요.", "Regional data could not be loaded. Please refresh later."); });
 })();

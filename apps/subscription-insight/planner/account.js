@@ -22,6 +22,13 @@
         state.client.auth.onAuthStateChange((_e, next) => { const id = next && next.user.id, before = state.user && state.user.id; if (id === before) return; state.user = next ? next.user : null; state.plans = state.reports = null; if (!id) ui.setPlan(null); setTimeout(reload, 0); });
       } catch (_) { state.client = null; } finally { state.ready = true; }
       await reload();
+      // 마이페이지에서 고른 계획이나 리포트를 바로 연다. 새로고침 때 다시 열지 않도록 주소에서 지운다.
+      const q = new URLSearchParams(window.location.search), plan = q.get("plan"), report = q.get("report");
+      if (!plan && !report) return;
+      if (state.client && !state.user) { window.location.replace("./member.html?next=" + encodeURIComponent("/planner.html" + window.location.search)); return; }
+      window.history.replaceState(null, "", window.location.pathname);
+      if (state.user) await (plan ? openPlan(plan) : openReport(report));
+      if (state.message) window.alert(state.message);
     }
     async function reload() {
       state.error = "";
@@ -70,7 +77,7 @@
     const intro = () => (state.user && state.plans && state.plans.length ? el("section", { class: "hp-res hp-intro-saved" }, el("h2", {}, "저장한 계획"), planList()) : null);
     async function watch(item) {
       if (!state.user) return "관심 아파트를 저장하려면 로그인이 필요합니다.";
-      try { ok(await state.client.from("member_watchlist").insert({ user_id: state.user.id, item_type: "apartment", name: item.name.slice(0, 100), region: item.region, address: item.address || null, memo: null }).select("id")); return "관심 아파트에 저장했습니다. 회원 페이지와 지도에서 볼 수 있습니다."; }
+      try { ok(await state.client.from("member_watchlist").insert({ user_id: state.user.id, item_type: "apartment", name: item.name.slice(0, 100), region: item.region, address: item.address || null, memo: null }).select("id")); return "관심 아파트에 저장했습니다. 마이페이지와 지도에서 볼 수 있습니다."; }
       catch (e) { return e.code === "23505" ? "이미 저장한 아파트입니다." : reason(e).replace(" 지금은 이 브라우저에만 저장됩니다.", ""); }
     }
     return { init, panel, intro, watch, clearMessage: () => { state.message = ""; } };

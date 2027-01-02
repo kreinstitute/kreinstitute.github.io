@@ -13,7 +13,11 @@
   const byId = (id) => document.getElementById(id);
   const authForms = byId("member-auth-forms");
   const accountPanel = byId("member-account-panel");
+  const loginBox = byId("mypage-login");
+  let renderedUser;
   const resetCompleteForm = byId("member-password-update-form");
+  // Read before the auth library removes the recovery details from the address.
+  let recovering = /type=recovery/.test(window.location.hash || "");
   const message = byId("member-message");
   const saveButton = byId("save-member-data");
   const loadButton = byId("load-member-data");
@@ -25,14 +29,16 @@
   let savedNotices = [];
   const localize = (value) => window.KREI_I18N?.translateText ? window.KREI_I18N.translateText(String(value)) : String(value);
 
-  // Shared by both the main insight page and the dedicated member page.
+  // Shared by the main insight page, the sign-in page (member.html) and My Page (mypage.html).
   // Initialize before the main-page early-return branch uses these bindings.
   let client = null;
   let currentUser = null;
   let currentTier = "associate";
   let lawdCodesPromise = null;
+  // Whose saved information this page already shows (or knows to be missing).
+  let syncedUser = null;
 
-  if (!authForms || !accountPanel) {
+  if (!authForms && !accountPanel) {
     // Main insight page: keep signup/login on member.html while preserving
     // authenticated profile save/load actions on the profile form.
     const loginLink = byId("member-login-link");
@@ -50,15 +56,17 @@
     const showSession = () => {
       if (loginLink) loginLink.hidden = Boolean(currentUser);
       loadSavedNotices();
+      if (currentUser) loadProfile(true);
     };
     if (loadButton) {
       loadButton.disabled = false;
-      loadButton.addEventListener("click", () => currentUser ? loadProfile() : openMemberPage());
+      loadButton.addEventListener("click", () => currentUser ? loadProfile(false) : openMemberPage());
     }
     if (saveButton) {
       saveButton.addEventListener("click", () => currentUser ? saveProfile() : openMemberPage());
     }
     if (deleteDataButton) deleteDataButton.addEventListener("click", deleteProfile);
+    keepProfileInView();
 
     (async () => {
       try {
@@ -79,10 +87,10 @@
         currentUser = data.session?.user || null;
         setDataButtonsEnabled(Boolean(currentUser));
         if (loadButton && !currentUser) loadButton.disabled = false;
-        showSession();
         setDataStatus(currentUser
           ? "로그인 완료 · 저장된 정보 불러오기 또는 내 정보 저장을 이용하세요."
           : "저장된 정보를 불러오려면 준회원 로그인이 필요합니다. ‘저장된 정보 불러오기’를 눌러주세요.");
+        showSession();
         client.auth.onAuthStateChange((_event, session) => {
           const before = currentUser?.id;
           currentUser = session?.user || null;
@@ -102,6 +110,17 @@
       }
     })();
     return;
+  }
+
+  // The notice list above loads after the page has jumped to #my-profile and can push it out of view.
+  function keepProfileInView() {
+    const section = byId("my-profile"), above = byId("notices");
+    if (window.location.hash !== "#my-profile" || !section || !above || !window.ResizeObserver) return;
+    const observer = new ResizeObserver(() => section.scrollIntoView({ block: "start", behavior: "instant" }));
+    const stop = () => observer.disconnect();
+    observer.observe(above);
+    ["wheel", "touchstart", "pointerdown", "keydown"].forEach((type) => window.addEventListener(type, stop, { once: true, passive: true }));
+    setTimeout(stop, 10000);
   }
 
   function restoreDraft() {
@@ -189,7 +208,7 @@
       }));
       if (error && error.code !== "23505") throw error;
       await loadSavedNotices();
-      return saved ? (isEnglish ? "Removed from saved notices." : "관심 공고에서 지웠습니다.") : (isEnglish ? "Saved. You can find it under My Saved Subscription Profile." : "관심 공고에 저장했습니다. ‘내 청약정보’와 회원 페이지에서 볼 수 있습니다.");
+      return saved ? (isEnglish ? "Removed from saved notices." : "관심 공고에서 지웠습니다.") : (isEnglish ? "Saved. You can find it on My Page." : "관심 공고에 저장했습니다. ‘내 청약정보’와 마이페이지에서 볼 수 있습니다.");
     } catch (error) {
       const text = savedListError(error);
       if (byId("saved-notice-status")) byId("saved-notice-status").textContent = text;
@@ -289,32 +308,72 @@
 
     if (error) {
       currentTier = "associate";
-      byId("member-account-tier").textContent = "준회원";
-      byId("member-account-note").textContent = "회원 등급 정보를 읽지 못했습니다. 저장 기능은 계속 사용할 수 있습니다.";
+      byId("member-account-tier").textContent = isEnglish ? "Associate Member" : "준회원";
       return;
     }
 
     currentTier = data?.membership_tier === "regular" ? "regular" : "associate";
-    byId("member-account-tier").textContent = currentTier === "regular" ? "정회원" : "준회원";
-    byId("member-account-note").textContent = currentTier === "regular"
-      ? "정회원 계정입니다. 현재 제공되는 준회원 기능을 이용할 수 있습니다."
-      : "무료 준회원 계정입니다. 내 청약 조건과 가점·자금 정보를 저장하고 불러올 수 있습니다.";
+    byId("member-account-tier").textContent = currentTier === "regular" ? (isEnglish ? "Full Member" : "정회원") : (isEnglish ? "Associate Member" : "준회원");
   }
 
-  async function refreshPlanStatus() {
-    const count = byId("member-plan-count");
-    const note = byId("member-plan-note");
-    if (!count || !note) return;
-    const { data, error } = await client.from("home_planner_plans").select("title,updated_at").order("updated_at", { ascending: false });
-    count.textContent = error ? (isEnglish ? "Unavailable" : "확인 불가") : isEnglish ? String(data.length) : data.length + "건";
-    note.textContent = error ? savedListError(error).replace("관심목록 ", "") : data.length ? (isEnglish ? "Latest: " : "최근 저장: ") + data[0].title : (isEnglish ? "No saved plans yet." : "저장한 계획이 없습니다.");
+  function setCount(id, count) {
+    const element = byId(id);
+    if (element) element.textContent = count === null ? "–" : isEnglish ? String(count) : count + "건";
+  }
+
+  function emptyText(text) {
+    return appendWatchlistText(document.createElement("div"), "p", "watchlist-empty", text);
+  }
+
+  function dayText(value) {
+    return value ? new Date(value).toLocaleDateString(isEnglish ? "en-US" : "ko-KR", { year: "numeric", month: "long", day: "numeric" }) : "";
+  }
+
+  // One saved home purchase plan or report. It opens in the planner.
+  function plannerCard(item, kind) {
+    const card = document.createElement("article");
+    card.className = "watchlist-item";
+    const title = document.createElement("strong");
+    const link = document.createElement("a");
+    link.href = "/planner.html?" + kind + "=" + encodeURIComponent(item.id);
+    link.textContent = item.title;
+    title.append(link);
+    card.append(title);
+    const summary = item.summary || {};
+    const details = [summary.place,
+      summary.max ? (isEnglish ? "Affordable up to " : "구매 가능 ") + formatManWon(summary.max) : "",
+      summary.high ? (isEnglish ? "Suggested up to " : "권장 상단 ") + formatManWon(summary.high) : ""].filter(Boolean).join(" · ");
+    if (details) appendWatchlistText(card, "span", "", details);
+    appendWatchlistText(card, "span", "", dayText(item.updated_at || item.created_at) + (isEnglish ? " saved" : " 저장"));
+    const remove = appendWatchlistText(card, "button", "watchlist-remove", isEnglish ? "Remove" : "삭제");
+    remove.type = "button";
+    remove.addEventListener("click", async () => {
+      if (!window.confirm(isEnglish ? "Delete “" + item.title + "”? This cannot be undone." : "‘" + item.title + "’ 항목을 지울까요? 되돌릴 수 없습니다.")) return;
+      const { error } = await client.from(kind === "plan" ? "home_planner_plans" : "home_planner_reports").delete().eq("id", item.id);
+      await loadPlannerLists();
+      setMessage(error ? savedListError(error) : isEnglish ? "Deleted." : "지웠습니다.", error ? "error" : "success");
+    });
+    return card;
+  }
+
+  async function loadPlannerLists() {
+    const lists = [
+      ["plan", "home_planner_plans", "id,title,summary,updated_at", "updated_at", isEnglish ? "No saved plans yet." : "저장한 계획이 없습니다."],
+      ["report", "home_planner_reports", "id,title,created_at", "created_at", isEnglish ? "No saved reports yet." : "보관한 리포트가 없습니다."]
+    ];
+    await Promise.all(lists.map(async ([kind, table, columns, order, empty]) => {
+      const list = byId("member-" + kind + "-list");
+      if (!list) return;
+      const { data, error } = await client.from(table).select(columns).order(order, { ascending: false });
+      setCount("count-" + kind, error ? null : data.length);
+      if (error) list.replaceChildren(emptyText(savedListError(error).replace("관심목록 ", "")));
+      else list.replaceChildren(...(data.length ? data.map((item) => plannerCard(item, kind)) : [emptyText(empty)]));
+    }));
   }
 
   async function refreshProfileStatus() {
     const state = byId("member-profile-state");
     const updated = byId("member-profile-updated");
-    const tier = byId("member-dashboard-tier");
-    if (tier) tier.textContent = currentTier === "regular" ? (isEnglish ? "Full Member" : "정회원") : (isEnglish ? "Associate" : "준회원");
     if (!client || !currentUser || !state || !updated) return;
     state.textContent = isEnglish ? "Checking" : "확인 중";
     if (deleteDataButton) deleteDataButton.hidden = true;
@@ -326,7 +385,7 @@
       if (error) throw error;
       if (!data?.profile_data?.values) {
         state.textContent = isEnglish ? "Not saved yet" : "아직 저장 전";
-        updated.textContent = isEnglish ? "Enter your details and save them on the profile page." : "청약정보 페이지에서 조건을 입력하고 저장해 주세요.";
+        updated.textContent = isEnglish ? "Select Manage My Profile below, enter your details and save them. They will then be filled in automatically." : "아래 ‘내 청약정보 관리’에서 조건을 입력하고 저장하면 다음부터 자동으로 채워집니다.";
         return;
       }
       state.textContent = isEnglish ? "Saved" : "저장 완료";
@@ -382,6 +441,7 @@
 
   function formatManWon(value) {
     const amount = Math.round(Number(value) || 0);
+    if (isEnglish) return "KRW " + (amount / 100).toLocaleString("en-US") + "M";
     const eok = Math.floor(amount / 10000);
     const remainder = amount % 10000;
     if (eok) return eok + "억" + (remainder ? " " + remainder.toLocaleString("ko-KR") + "만원" : "");
@@ -723,8 +783,6 @@
     const apartmentList = byId("watch-apartment-list");
     const regionList = byId("watch-region-list");
     if (!apartmentList || !regionList) return;
-    apartmentList.replaceChildren();
-    regionList.replaceChildren();
     setWatchlistStatus(isEnglish ? "Loading your watchlist..." : "관심 목록을 불러오고 있습니다.");
     try {
       const { data, error } = await client.from("member_watchlist")
@@ -735,29 +793,20 @@
       if (error) throw error;
       const apartments = (data || []).filter(item => item.item_type === "apartment");
       const regions = (data || []).filter(item => item.item_type === "region");
-      const notices = (data || []).filter(item => item.item_type === "notice");
-      const noticeList = byId("watch-notice-list");
-      if (noticeList) {
-        const emptyNotice = document.createElement("p");
-        emptyNotice.className = "watchlist-empty";
-        emptyNotice.textContent = isEnglish ? "No saved notices yet." : "저장한 공고가 없습니다.";
-        noticeList.replaceChildren(...(notices.length ? notices.map(item => noticeCard(item, () => removeWatchlistItem(item.id))) : [emptyNotice]));
-      }
-      const emptyApartment = document.createElement("p");
-      emptyApartment.className = "watchlist-empty";
-      emptyApartment.textContent = isEnglish ? "No saved apartments yet." : "저장한 아파트가 없습니다.";
-      const emptyRegion = document.createElement("p");
-      emptyRegion.className = "watchlist-empty";
-      emptyRegion.textContent = isEnglish ? "No saved regions yet." : "저장한 지역이 없습니다.";
-      if (!apartments.length) apartmentList.append(emptyApartment);
-      else apartments.forEach(item => apartmentList.append(watchlistCard(item, "apartment")));
-      if (!regions.length) regionList.append(emptyRegion);
-      else regions.forEach(item => regionList.append(watchlistCard(item, "region")));
-      const count = (data || []).length;
-      byId("watchlist-count").textContent = isEnglish ? String(count) : count + "개";
-      setWatchlistStatus(isEnglish ? "Your watchlist is up to date." : "관심 목록을 불러왔습니다.", "success");
+      const today = new Date(Date.now() + 9 * 3600000).toISOString().slice(0, 10);
+      const deadline = item => (item.ends_on && item.ends_on < today ? "2" : "1") + (item.ends_on || "9999");
+      const notices = (data || []).filter(item => item.item_type === "notice").sort((a, b) => deadline(a).localeCompare(deadline(b)));
+      const fill = (list, rows, card, empty) => list?.replaceChildren(...(rows.length ? rows.map(card) : [emptyText(empty)]));
+      fill(byId("watch-notice-list"), notices, item => noticeCard(item, () => removeWatchlistItem(item.id)), isEnglish ? "No saved notices yet." : "저장한 공고가 없습니다.");
+      fill(apartmentList, apartments, item => watchlistCard(item, "apartment"), isEnglish ? "No saved apartments yet." : "저장한 아파트가 없습니다.");
+      fill(regionList, regions, item => watchlistCard(item, "region"), isEnglish ? "No saved regions yet." : "저장한 지역이 없습니다.");
+      setCount("count-notice", notices.length);
+      setCount("count-apartment", apartments.length);
+      setCount("count-region", regions.length);
+      setWatchlistStatus("");
     } catch (error) {
       console.error("KREI watchlist load failed:", error);
+      ["notice", "apartment", "region"].forEach(kind => setCount("count-" + kind, null));
       setWatchlistStatus(savedListError(error), "error");
     }
   }
@@ -869,32 +918,32 @@
   async function renderSession(session) {
     currentUser = session?.user || null;
     const signedIn = Boolean(currentUser);
-    authForms.hidden = signedIn;
-    accountPanel.hidden = !signedIn;
+    if (!accountPanel && signedIn) {
+      // The sign-in page has nothing to show a member, except while a password is being reset.
+      if (!recovering) window.location.replace(safeNextUrl() || "./mypage.html");
+      return;
+    }
+    // Token refreshes and returning to the tab report the same member again.
+    if (renderedUser === (currentUser?.id || null)) return;
+    renderedUser = currentUser?.id || null;
+    if (authForms) authForms.hidden = signedIn;
+    if (loginBox) loginBox.hidden = signedIn;
+    if (accountPanel) accountPanel.hidden = !signedIn;
     const socialLogin = byId("member-social-login");
     if (socialLogin) socialLogin.hidden = signedIn || socialLogin.dataset.available !== "true";
     setDataButtonsEnabled(signedIn);
 
     if (!signedIn) {
       currentTier = "associate";
-      const apartmentList = byId("watch-apartment-list");
-      const regionList = byId("watch-region-list");
-      if (apartmentList) apartmentList.replaceChildren();
-      if (regionList) regionList.replaceChildren();
-      if (byId("watch-notice-list")) byId("watch-notice-list").replaceChildren();
-      if (byId("watchlist-count")) byId("watchlist-count").textContent = "0";
-      setWatchlistStatus(isEnglish ? "Sign in to view and manage your watchlist." : "로그인하면 관심 목록을 확인하고 관리할 수 있습니다.");
-      setDataStatus("로그인하면 저장 기능을 사용할 수 있습니다.");
+      ["watch-notice-list", "watch-apartment-list", "watch-region-list", "member-plan-list", "member-report-list"].forEach((id) => byId(id)?.replaceChildren());
       return;
     }
 
     const displayName = String(currentUser.user_metadata?.display_name || (isEnglish ? "Member" : "회원")).slice(0, 40);
     byId("member-account-name").textContent = displayName + (isEnglish ? "" : "님");
     byId("member-account-email").textContent = currentUser.email || "";
-    await refreshTier();
-    await Promise.all([refreshProfileStatus(), refreshPlanStatus(), loadWatchlist()]);
-    setMessage("로그인되었습니다. 청약 조건, 관심 공고, 내 집 마련 계획을 저장하고 불러올 수 있습니다.", "success");
-    setDataStatus("로그인 완료 · 저장된 정보가 있으면 불러오기를 눌러 확인하세요.", "success");
+    setMessage("");
+    await Promise.all([refreshTier(), refreshProfileStatus(), loadPlannerLists(), loadWatchlist()]);
   }
 
   function collectProfile() {
@@ -931,17 +980,94 @@
     return applied;
   }
 
+  // True when nothing has been entered. The score date is filled in by the page itself.
+  function isBlankForm(values) {
+    return PROFILE_FIELD_IDS.every((id) => {
+      const element = byId(id);
+      if (!element || id === "s-date" || typeof values[id] !== "string") return true;
+      const first = element.options
+        ? (Array.from(element.options).find((option) => option.defaultSelected) || element.options[0])?.value
+        : element.defaultValue;
+      return values[id] === first;
+    });
+  }
+
+  // The home purchase plan asks for some of the same things. Only answers with the same meaning are used.
+  function planToValues(input) {
+    const number = (key) => Number(String(input?.[key] ?? "").replace(/,/g, "")) || 0;
+    const values = {};
+    if (["0", "1", "2", "3"].includes(String(input?.homes))) values["s-housefree"] = String(input.homes) === "0" ? "yes" : "no";
+    if (String(input?.homes) === "0" && input.firstTime) {
+      values["p-first"] = "yes";
+      values["s-history"] = "no";
+    }
+    const income = number("incomeSelf") + number("incomeSpouse") + number("incomeRegular");
+    if (income > 0) values["p-income"] = String(Math.round(income / 12));
+    // Same rule as the plan's own "money available" figure (planner/engine.js, equity).
+    const ratio = input?.sellRatio === undefined || input.sellRatio === "" ? 100 : number("sellRatio");
+    const repaid = (Array.isArray(input?.debts) ? input.debts : []).reduce((sum, debt) => sum + (debt?.repaid ? Number(debt.balance) || 0 : 0), 0);
+    const cash = number("cash") + number("deposit") + number("otherFinancial") + (number("stocks") + number("funds")) * ratio / 100
+      + number("leaseDeposit") + (String(input?.homes) === "1" && input.disposal ? number("homeSaleNet") : 0) - number("emergency") - repaid;
+    if (cash > 0) values["f-cash"] = String(Math.round(cash));
+    if (number("rate") > 0) values["f-rate"] = String(number("rate"));
+    if (number("years") > 0) values["f-years"] = String(number("years"));
+    return values;
+  }
+
+  // Saved subscription information first; if there is none, the latest home purchase plan.
+  async function readSaved() {
+    const { data, error } = await client.from("member_profiles")
+      .select("profile_data,updated_at")
+      .eq("user_id", currentUser.id)
+      .maybeSingle();
+    if (error) throw error;
+    const values = data?.profile_data?.values;
+    if (values && !isBlankForm(values)) return { profile: data.profile_data, updatedAt: data.updated_at };
+    const plans = await client.from("home_planner_plans").select("title,input").order("updated_at", { ascending: false }).limit(1);
+    const plan = plans.error ? null : plans.data?.[0];
+    return plan ? { planTitle: plan.title, profile: { values: planToValues(plan.input) } } : null;
+  }
+
+  // Calculates the score right away when everything it needs is filled in.
+  function refreshScore() {
+    const ready = byId("s-nationality")?.value === "kr" && ["s-birth", "s-account-date", "s-date"].every((id) => byId(id)?.value)
+      && (byId("s-history")?.value !== "yes" || byId("s-free-date")?.value);
+    if (ready) byId("score-calc")?.click();
+    return Boolean(ready);
+  }
+
+  function profileError(error, fallback) {
+    if (error?.status === 401 || error?.code === "PGRST301" || /JWT|expired/i.test(error?.message || "")) {
+      return isEnglish ? "Your sign-in has expired. Please sign in again." : "로그인이 만료되었습니다. 다시 로그인해 주세요.";
+    }
+    return fallback;
+  }
+
   async function saveProfile() {
     if (!client || !currentUser) {
       setDataStatus("먼저 준회원 로그인을 해주세요.", "error");
       return;
     }
+    const profileData = collectProfile();
+    if (isBlankForm(profileData.values)) {
+      setDataStatus(isEnglish ? "Nothing has been entered yet. Enter your details, then save." : "아직 입력한 내용이 없습니다. 조건을 입력한 뒤 저장해 주세요.", "error");
+      return;
+    }
     saveButton.disabled = true;
     setDataStatus("내 정보를 안전하게 저장하고 있습니다.");
     try {
-      const profileData = collectProfile();
       const payloadSize = new TextEncoder().encode(JSON.stringify(profileData)).length;
       if (payloadSize > 32768) throw new Error("저장 가능한 데이터 크기를 초과했습니다.");
+      // Do not silently replace earlier information that was never shown on this page.
+      if (syncedUser !== currentUser.id) {
+        const saved = await readSaved();
+        if (saved && !saved.planTitle && !window.confirm(isEnglish
+          ? "You already have saved information. Replace it with what is entered now?"
+          : "이미 저장한 청약정보가 있습니다. 지금 입력한 내용으로 바꿀까요?")) {
+          setDataStatus(isEnglish ? "Not saved. Your earlier information is unchanged." : "저장하지 않았습니다. 전에 저장한 정보는 그대로 있습니다.");
+          return;
+        }
+      }
       const displayName = String(currentUser.user_metadata?.display_name || "").slice(0, 40);
       const { error } = await client.from("member_profiles").upsert({
         user_id: currentUser.id,
@@ -949,39 +1075,67 @@
         profile_data: profileData
       }, { onConflict: "user_id" });
       if (error) throw error;
-      setDataStatus("저장 완료 · " + new Date().toLocaleString("ko-KR") + " · 다른 기기에서도 불러올 수 있습니다.", "success");
+      syncedUser = currentUser.id;
+      setDataStatus(isEnglish
+        ? "Saved · Your details will be filled in automatically the next time you sign in."
+        : "저장했습니다 · 다음에 로그인하고 들어오면 자동으로 채워집니다.", "success");
     } catch (error) {
       console.error("KREI profile save failed:", error);
-      setDataStatus("저장에 실패했습니다. 데이터베이스 설정과 인터넷 연결을 확인해 주세요.", "error");
+      setDataStatus(profileError(error, "저장에 실패했습니다. 데이터베이스 설정과 인터넷 연결을 확인해 주세요."), "error");
     } finally {
       saveButton.disabled = !currentUser;
     }
   }
 
-  async function loadProfile() {
+  // automatic: called once after sign-in. It never replaces something the visitor has typed.
+  async function loadProfile(automatic) {
     if (!client || !currentUser) {
       setDataStatus("먼저 준회원 로그인을 해주세요.", "error");
       return;
     }
-    if (!window.confirm(localize("저장된 청약정보를 현재 입력칸에 불러올까요? 현재 입력된 값은 덮어써집니다."))) return;
+    const user = currentUser.id;
     loadButton.disabled = true;
     setDataStatus("저장된 정보를 불러오고 있습니다.");
     try {
-      const { data, error } = await client.from("member_profiles")
-        .select("profile_data,updated_at")
-        .eq("user_id", currentUser.id)
-        .maybeSingle();
-      if (error) throw error;
-      if (!data?.profile_data?.values) {
-        setDataStatus("저장된 정보가 없습니다. 조건을 입력한 뒤 '내 정보 저장'을 눌러주세요.");
+      const saved = await readSaved();
+      if (user !== currentUser?.id) return;
+      if (!saved) {
+        syncedUser = user;
+        setDataStatus(isEnglish
+          ? "No saved information yet. Enter your details and select “Save My Information”."
+          : "저장된 정보가 없습니다. 조건을 입력한 뒤 '내 정보 저장'을 눌러주세요.");
         return;
       }
-      const count = applyProfile(data.profile_data);
-      const saved = data.updated_at ? new Date(data.updated_at).toLocaleString("ko-KR") : "";
-      setDataStatus(count + "개 항목을 불러왔습니다." + (saved ? " · 마지막 저장 " + saved : "") + " · 계산 결과는 각 계산 버튼을 눌러 갱신하세요.", "success");
+      const current = collectProfile().values;
+      const same = Object.entries(saved.profile.values).every(([id, value]) => !(id in current) || current[id] === value);
+      if (!same && !isBlankForm(current)) {
+        if (automatic) {
+          setDataStatus(isEnglish
+            ? "What you entered was kept. Select “Load Saved Information” to replace it with your saved details."
+            : "지금 입력한 내용을 그대로 두었습니다. 저장된 정보로 바꾸려면 ‘저장된 정보 불러오기’를 눌러 주세요.");
+          return;
+        }
+        if (!window.confirm(localize("저장된 청약정보를 현재 입력칸에 불러올까요? 현재 입력된 값은 덮어써집니다."))) {
+          setDataStatus(isEnglish ? "Your entries were kept." : "입력한 내용을 그대로 두었습니다.");
+          return;
+        }
+      }
+      const count = applyProfile(saved.profile);
+      syncedUser = user;
+      const scored = refreshScore();
+      if (saved.planTitle) {
+        setDataStatus(isEnglish
+          ? count + " fields were filled in from your home purchase plan “" + saved.planTitle + "”. Check them, complete the rest and save."
+          : "내 집 마련 계획 ‘" + saved.planTitle + "’에서 " + count + "개 항목을 채웠습니다. 내용을 확인하고 나머지를 입력한 뒤 저장해 주세요.", "success");
+        return;
+      }
+      const date = saved.updatedAt ? new Date(saved.updatedAt).toLocaleString(isEnglish ? "en-US" : "ko-KR") : "";
+      setDataStatus(isEnglish
+        ? "Your saved information was filled in" + (date ? " · Last saved: " + date : "") + (scored ? "" : " · Complete the empty fields to calculate your score.")
+        : "저장한 정보를 불러왔습니다" + (date ? " · 마지막 저장 " + date : "") + (scored ? "" : " · 빈칸을 채우면 가점을 계산할 수 있습니다."), "success");
     } catch (error) {
       console.error("KREI profile load failed:", error);
-      setDataStatus("정보를 불러오지 못했습니다. 데이터베이스 설정과 계정 권한을 확인해 주세요.", "error");
+      setDataStatus(profileError(error, "정보를 불러오지 못했습니다. 데이터베이스 설정과 계정 권한을 확인해 주세요."), "error");
     } finally {
       loadButton.disabled = !currentUser;
     }
@@ -1027,8 +1181,9 @@
       const config = await configResponse.json();
 
       if (!config.enabled) {
-        authForms.hidden = true;
-        accountPanel.hidden = true;
+        if (authForms) authForms.hidden = true;
+        if (loginBox) loginBox.hidden = true;
+        if (accountPanel) accountPanel.hidden = true;
         setDataButtonsEnabled(false);
         setMessage("회원가입은 운영자 설정이 완료된 뒤 열립니다. 현재는 청약 도구를 무료로 이용할 수 있습니다.");
         setDataStatus("회원 저장 기능 준비 중");
@@ -1039,7 +1194,7 @@
 
       const signupForm = byId("member-signup-form");
       if (signupForm) signupForm.hidden = config.signupEnabled !== true;
-      if (config.signupEnabled !== true) {
+      if (config.signupEnabled !== true && signupForm) {
         setMessage("신규 회원가입은 현재 준비 중입니다. 기존 회원은 로그인할 수 있습니다.");
       } else {
         setMessage("");
@@ -1055,17 +1210,10 @@
       });
 
       client.auth.onAuthStateChange((event, session) => {
-        if (event === "SIGNED_IN") {
-          const nextUrl = safeNextUrl();
-          if (nextUrl) {
-            window.location.replace(nextUrl);
-            return;
-          }
-        }
-        if (event === "PASSWORD_RECOVERY") {
+        if (event === "PASSWORD_RECOVERY" && resetCompleteForm) {
+          recovering = true;
           currentUser = session?.user || null;
           authForms.hidden = true;
-          accountPanel.hidden = true;
           resetCompleteForm.hidden = false;
           setDataButtonsEnabled(false);
           setMessage("새 비밀번호를 설정해 주세요.", "success");
@@ -1076,10 +1224,9 @@
 
       const { data, error } = await client.auth.getSession();
       if (error) throw error;
-      if (window.location.hash.includes("type=recovery")) {
+      if (recovering && data.session && resetCompleteForm) {
         resetCompleteForm.hidden = false;
         authForms.hidden = true;
-        accountPanel.hidden = true;
         setDataButtonsEnabled(false);
         setMessage("새 비밀번호를 설정해 주세요.", "success");
       } else {
@@ -1087,7 +1234,8 @@
       }
     } catch (error) {
       console.error("KREI member initialization failed:", error);
-      authForms.hidden = true;
+      if (authForms) authForms.hidden = true;
+      if (loginBox) loginBox.hidden = true;
       setDataButtonsEnabled(false);
       setMessage("회원 기능을 연결하지 못했습니다. 잠시 후 다시 시도하거나 운영자에게 문의해 주세요.", "error");
       setDataStatus("회원 인증 설정 확인 필요", "error");
@@ -1101,7 +1249,7 @@
       /[!@#$%^&*()_+\-=\[\]{};'\\:"|<>?,./`~]/.test(value);
   }
 
-  byId("member-signup-form").addEventListener("submit", async (event) => {
+  byId("member-signup-form")?.addEventListener("submit", async (event) => {
     event.preventDefault();
     const form = event.currentTarget;
     const name = byId("member-signup-name").value.trim();
@@ -1147,7 +1295,7 @@
     }
   });
 
-  byId("member-login-form").addEventListener("submit", async (event) => {
+  byId("member-login-form")?.addEventListener("submit", async (event) => {
     event.preventDefault();
     const form = event.currentTarget;
     const email = byId("member-login-email").value.trim().toLowerCase();
@@ -1166,7 +1314,7 @@
     }
   });
 
-  byId("member-reset-password").addEventListener("click", async () => {
+  byId("member-reset-password")?.addEventListener("click", async () => {
     const email = byId("member-login-email").value.trim().toLowerCase();
     if (!email) return setMessage("비밀번호 재설정 메일을 받을 이메일을 먼저 입력해 주세요.", "error");
     try {
@@ -1182,7 +1330,7 @@
   });
 
 
-  resetCompleteForm.addEventListener("submit", async (event) => {
+  resetCompleteForm?.addEventListener("submit", async (event) => {
     event.preventDefault();
     const form = event.currentTarget;
     const password = byId("member-new-password").value;
@@ -1195,9 +1343,10 @@
       if (error) throw error;
       form.reset();
       form.hidden = true;
-      const { data } = await client.auth.getSession();
-      await renderSession(data.session);
       setMessage("비밀번호가 변경되었습니다.", "success");
+      const { data } = await client.auth.getSession();
+      recovering = false;
+      setTimeout(() => renderSession(data.session), 1500);
     } catch (error) {
       console.error("KREI password update failed:", error);
       setMessage(error.code === "weak_password"
@@ -1208,7 +1357,7 @@
     }
   });
 
-  byId("member-delete-account").addEventListener("click", async () => {
+  byId("member-delete-account")?.addEventListener("click", async () => {
     if (!client || !currentUser) return;
     const confirmed = window.confirm(localize("회원 탈퇴를 진행할까요? 계정과 저장된 청약 프로필이 영구 삭제되며 복구할 수 없습니다."));
     if (!confirmed) return;
@@ -1240,7 +1389,7 @@
     }
   });
 
-  byId("member-logout").addEventListener("click", async () => {
+  byId("member-logout")?.addEventListener("click", async () => {
     if (!client) return;
     const { error } = await client.auth.signOut();
     if (error) {
@@ -1252,7 +1401,7 @@
   });
 
   if (saveButton) saveButton.addEventListener("click", saveProfile);
-  if (loadButton) loadButton.addEventListener("click", loadProfile);
+  if (loadButton) loadButton.addEventListener("click", () => loadProfile(false));
   if (deleteDataButton) deleteDataButton.addEventListener("click", deleteProfile);
 
   initializeWatchlistForms();

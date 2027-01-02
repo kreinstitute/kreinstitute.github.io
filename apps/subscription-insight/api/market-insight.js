@@ -97,6 +97,40 @@ function groupComplexes(rows){
 }
 async function limitedMap(items,limit,worker){const results=new Array(items.length);let next=0;async function run(){while(true){const i=next++;if(i>=items.length)return;results[i]=await worker(items[i]);}}await Promise.all(Array.from({length:Math.min(limit,items.length)},run));return results;}
 
+// 시·군·구 한 곳의 거래를 반년 단위로 줄여 보낸다. 지도에서 같은 지역의 단지들이 이 응답을 함께 쓴다.
+const halfIndex=(year,half)=>year*2+half-1;
+async function sendHistory(req,res){
+  const kind=String(req.query.kind||""),code=String(req.query.lawdCode||""),found=/^(\d{4})H([12])$/.exec(String(req.query.half||""));
+  const config={sale:APIS["sale-detail"],rent:APIS.rent}[kind];
+  const now=new Date(Date.now()+9*3600000),year=now.getUTCFullYear(),month=now.getUTCMonth()+1;
+  const current=halfIndex(year,month>6?2:1),wanted=found?halfIndex(Number(found[1]),Number(found[2])):0;
+  if(!config||!/^[0-9]{5}$/.test(code)||!found||wanted<halfIndex(2006,1)||wanted>current)return send(res,400,{error:"INVALID_HISTORY",message:"거래 종류, 지역코드, 기간을 확인해 주세요."});
+  const first=found[2]==="2"?7:1;
+  const months=Array.from({length:6},(_,i)=>first+i).filter(m=>wanted<current||m<=month).map(m=>found[1]+String(m).padStart(2,"0"));
+  const collect=source=>{
+    const key=process.env[source.key];
+    if(!key){const err=new Error("거래자료 인증키가 설정되지 않았습니다.");err.code="MOLIT_API_DENIED";throw err;}
+    return limitedMap(months,6,ym=>getMonth(source,key,code,ym,kind));
+  };
+  try{
+    let fetched;
+    try{fetched=await collect(config);}
+    catch(error){if(kind!=="sale"||error.code!=="MOLIT_API_DENIED")throw error;fetched=await collect(APIS.sale);}
+    const index=new Map(),names=[];
+    const rows=fetched.flat().map(row=>{
+      const name=[row.aptName,row.umdName,row.jibun],id=name.join("|");
+      if(!index.has(id)){index.set(id,names.length);names.push(name);}
+      const date=Number(row.year)*10000+Number(row.month)*100+Number(row.day);
+      // 매매: 금액, 직거래 여부 / 전월세: 보증금, 갱신 여부, 월세
+      return kind==="sale"?[index.get(id),date,row.area,row.amount,row.floor,row.dealType==="직거래"?1:0]:[index.get(id),date,row.area,row.deposit,row.floor,row.contractType==="갱신"?1:0,row.monthlyRent];
+    });
+    // 신고와 취소가 이어지는 최근 자료는 자주, 오래된 자료는 드물게 다시 받는다.
+    const age=current-wanted,seconds=age===0?21600:age===1?86400:2592000;
+    res.setHeader("Cache-Control","public, s-maxage="+seconds+", stale-while-revalidate=86400");
+    return send(res,200,{kind,lawdCode:code,half:found[0],months,complete:!fetched.some(list=>list.coverage?.truncated),names,rows});
+  }catch(error){return send(res,502,{error:error.code||"MOLIT_API_ERROR",message:"국토교통부 거래자료를 불러오지 못했습니다."});}
+}
+
 export default async function handler(req,res){
   const origin=req.headers.origin||"";
   if(ALLOWED_ORIGINS.has(origin)){res.setHeader("Access-Control-Allow-Origin",origin);res.setHeader("Vary","Origin");}
@@ -104,6 +138,7 @@ export default async function handler(req,res){
   if(req.method==="OPTIONS")return res.status(204).end();
   if(req.method!=="GET"){res.setHeader("Allow","GET, OPTIONS");return send(res,405,{error:"METHOD_NOT_ALLOWED",message:"GET 요청만 지원합니다."});}
   const market=String(req.query.market||"sale");
+  if(market==="history")return sendHistory(req,res);
   let config=APIS[market];
   if(!config)return send(res,400,{error:"INVALID_MARKET",message:"market은 sale, sale-detail, rent 중 하나여야 합니다."});
   let key=process.env[config.key];

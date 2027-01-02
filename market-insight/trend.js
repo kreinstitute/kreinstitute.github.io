@@ -27,7 +27,7 @@
     { title: T("인구", "Population"), unit: T("명", "residents"), keys: ["pop"], height: 74 }
   ];
   const INDEXED = ["price", "jeonse", "wolse", "pop"];
-  const state = { region: "11680", period: "24", overlay: false, index: null, body: null, live: "", token: 0 };
+  const state = { region: "11680", period: "24", overlay: false, ahead: false, index: null, body: null, live: "", token: 0 };
   const provinceCache = new Map(), liveCache = new Map();
 
   const esc = value => String(value == null ? "" : value).replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
@@ -48,7 +48,8 @@
     '<div class="trend-head"><div><p class="eyebrow">' + T("지역 시장동향", "Regional market trend") + '</p><h2 id="trend-title">' + T("지역별 시장 흐름", "Regional market trend") + '</h2></div>' +
     '<div class="trend-search"><label for="trend-region">' + T("지역 검색", "Search region") + '</label><input id="trend-region" type="text" role="combobox" aria-expanded="false" aria-autocomplete="list" aria-controls="trend-options" autocomplete="off" placeholder="' + T("예: 강남구, 해운대, 수원 영통", "e.g. 강남구 (Korean name)") + '"><ul id="trend-options" role="listbox" hidden></ul></div></div>' +
     '<div class="trend-tools"><div class="trend-periods" role="group" aria-label="' + T("기간", "Period") + '">' + PERIODS.map(p => '<button type="button" data-period="' + p[0] + '">' + p[1] + '</button>').join("") + '</div>' +
-    '<div class="trend-periods" role="group" aria-label="' + T("보기 방식", "View") + '"><button type="button" data-overlay="0">' + T("실제 값", "Values") + '</button><button type="button" data-overlay="1">' + T("시작점=100 비교", "Indexed (start=100)") + '</button></div></div>' +
+    '<div class="trend-periods" role="group" aria-label="' + T("보기 방식", "View") + '"><button type="button" data-overlay="0">' + T("실제 값", "Values") + '</button><button type="button" data-overlay="1">' + T("시작점=100 비교", "Indexed (start=100)") + '</button></div>' +
+    '<button type="button" class="trend-ahead" data-ahead aria-pressed="false"></button></div>' +
     '<div class="trend-kpis" id="trend-kpis"></div><p class="trend-status" id="trend-status" role="status"></p>' +
     '<div class="trend-chart" id="trend-chart"></div>' +
     '<details class="trend-table"><summary>' + T("월별 수치 표로 보기", "View monthly figures as a table") + '</summary><div class="table-scroll" id="trend-table-body"></div></details>' +
@@ -136,8 +137,10 @@
     const known = all.filter(m => m <= body.latest && ["sale", "price", "jeonse", "wolse", "pop"].some(k => body.rows[m][k] != null));
     const size = state.period === "all" ? null : Number(state.period);
     const first = size ? addMonths(body.latest, 1 - size) : known[0] || all[0];
-    return monthsBetween(first, addMonths(body.latest, state.overlay ? 0 : Math.min(24, Math.max(6, Math.round((size || 72) / 3)))));
+    return monthsBetween(first, addMonths(body.latest, state.overlay || !state.ahead ? 0 : Math.min(24, Math.max(6, Math.round((size || 72) / 3)))));
   }
+  /* Forecasts are read from rows[month].forecast, e.g. { price: 2950 }, and are never mixed with reported figures. */
+  const expected = (month, key) => { const row = state.body.rows[month]; return month > state.body.latest && row && row.forecast && row.forecast[key] != null ? row.forecast[key] : null; };
   const at = (month, key) => { const row = state.body.rows[month]; return row && row[key] != null ? row[key] : null; };
 
   function ticks(low, high, count) {
@@ -151,6 +154,8 @@
     if (!state.body) return;
     root.querySelectorAll("[data-period]").forEach(b => b.setAttribute("aria-pressed", String(b.dataset.period === state.period)));
     root.querySelectorAll("[data-overlay]").forEach(b => b.setAttribute("aria-pressed", String((b.dataset.overlay === "1") === state.overlay)));
+    const ahead = root.querySelector("[data-ahead]");
+    ahead.hidden = state.overlay; ahead.setAttribute("aria-pressed", String(state.ahead)); ahead.textContent = state.ahead ? T("앞으로 접기", "Hide months ahead") : T("앞으로 펼치기", "Show months ahead");
     $("trend-title").textContent = regionName(state.region) + T(" 시장 흐름", " market trend");
     const months = visibleMonths();
     renderKpis(); renderChart(months); renderTable(months); renderNote();
@@ -179,7 +184,7 @@
       const top = y + 28, bottom = top + lane.height;
       const values = {};
       lane.keys.forEach(key => {
-        values[key] = months.map(m => at(m, key));
+        values[key] = months.map(m => at(m, key) ?? (lane.index ? null : expected(m, key)));
         if (lane.index) { const base = values[key].find(v => v); values[key] = values[key].map(v => v == null || !base ? null : v / base * 100); }
       });
       const flat = lane.keys.flatMap(k => values[k]).filter(v => v != null);
@@ -203,18 +208,23 @@
         });
       } else svg += '<text class="lane-empty" x="' + (L + plot / 2) + '" y="' + (top + lane.height / 2 + 4) + '" text-anchor="middle">' + T("이 기간의 자료를 모으는 중입니다", "Data for this period is being collected") + '</text>';
       if (!lane.index && latestIndex >= 0 && latestIndex < months.length - 1) svg += '<rect class="future" x="' + (L + step * (latestIndex + 1)) + '" y="' + top + '" width="' + (W - R - L - step * (latestIndex + 1)) + '" height="' + lane.height + '"/>';
+      if (!lane.index && latestIndex >= 0 && latestIndex < months.length - 1 && !lane.keys.some(key => values[key].slice(latestIndex + 1).some(v => v))) {
+        const space = step * (months.length - 1 - latestIndex), wide = space > (en ? 130 : 100);
+        svg += '<text class="future-empty" text-anchor="middle" x="' + (L + step * (latestIndex + 1) + space / 2) + '" y="' + (top + lane.height / 2 + 4) + '">' + (lane.bars ? (wide ? T("공고된 물량 없음", "None scheduled") : T("없음", "None")) : wide ? T("예상 자료 준비 중", "Forecast to come") : T("준비 중", "To come")) + '</text>';
+      }
       if (lane.bars) {
         const width = Math.min(24, Math.max(1, step - (step > 5 ? 2 : .5)));
         values[lane.keys[0]].forEach((v, i) => { if (v) { const h = bottom - yy(v), r = Math.min(4, width / 2, h); svg += '<path fill="' + SERIES[lane.keys[0]].color + '" d="M' + (x(i) - width / 2) + ' ' + bottom + 'v' + -(h - r) + 'q0 ' + -r + ' ' + r + ' ' + -r + 'h' + (width - 2 * r) + 'q' + r + ' 0 ' + r + ' ' + r + 'v' + (h - r) + 'z"/>'; } });
       } else lane.keys.forEach(key => {
-        let path = "", dots = "";
+        let path = "", dots = "", guess = "";
+        for (let i = Math.max(1, latestIndex + 1); i < months.length; i++) if (values[key][i] != null && values[key][i - 1] != null) guess += "M" + x(i - 1).toFixed(1) + " " + yy(values[key][i - 1]).toFixed(1) + "L" + x(i).toFixed(1) + " " + yy(values[key][i]).toFixed(1);
         values[key].forEach((v, i, list) => {
-          if (v == null) return;
-          const start = i === 0 || list[i - 1] == null, end = i === list.length - 1 || list[i + 1] == null;
+          if (v == null || (latestIndex >= 0 && i > latestIndex)) return;
+          const start = i === 0 || list[i - 1] == null, end = i === list.length - 1 || list[i + 1] == null || i === latestIndex;
           path += (start ? "M" : "L") + x(i).toFixed(1) + " " + yy(v).toFixed(1);
           if (start && end) dots += '<circle cx="' + x(i) + '" cy="' + yy(v) + '" r="4" fill="' + SERIES[key].color + '"/>';
         });
-        svg += '<path class="line" stroke="' + SERIES[key].color + '" d="' + path + '"/>' + dots;
+        svg += '<path class="line" stroke="' + SERIES[key].color + '" d="' + path + '"/>' + (guess ? '<path class="line guess" stroke="' + SERIES[key].color + '" d="' + guess + '"/>' : "") + dots;
       });
       svg += '<line class="axis" x1="' + L + '" x2="' + (W - R) + '" y1="' + bottom + '" y2="' + bottom + '"/>';
       lane.keys.forEach(key => readers.push({ key, values: values[key], y: yy, index: lane.index, bars: lane.bars }));
@@ -235,10 +245,10 @@
       cross.setAttribute("visibility", "visible"); const line = cross.querySelector("line"); line.setAttribute("x1", x(i)); line.setAttribute("x2", x(i));
       cross.querySelector("g").innerHTML = readers.filter(r => !r.bars && r.values[i] != null).map(r => '<circle cx="' + x(i) + '" cy="' + r.y(r.values[i]) + '" r="4.5" fill="' + SERIES[r.key].color + '"/>').join("");
       const future = months[i] > state.body.latest;
-      tip.innerHTML = "<b>" + label(months[i]) + (future ? T(" 예정", " scheduled") : "") + "</b>" + readers.filter(r => !future || r.key === "movein").map(r => {
+      tip.innerHTML = "<b>" + label(months[i]) + (future ? T(" 예정", " ahead") : "") + "</b>" + readers.filter(r => !future || r.key === "movein" || r.values[i] != null).map(r => {
         const s = SERIES[r.key], v = r.values[i], count = ["sale", "jeonseCount", "wolseCount"].includes(r.key);
         const name = count && !en ? s.name.replace(" 계약", "") + " 거래" : s.name;
-        return '<div><i style="background:' + s.color + '"></i><span>' + name + '</span><strong>' + (v == null ? "—" : r.index ? fmt(v, 1) : fmt(v, s.digits) + (s.unit ? " " + s.unit : "")) + "</strong></div>";
+        return '<div><i style="background:' + s.color + '"></i><span>' + name + (future && r.key !== "movein" ? T(" 예상", " (forecast)") : "") + '</span><strong>' + (v == null ? "—" : r.index ? fmt(v, 1) : fmt(v, s.digits) + (s.unit ? " " + s.unit : "")) + "</strong></div>";
       }).join("");
       tip.hidden = false;
       const width = tip.offsetWidth, left = x(i) + 14 + width > W ? x(i) - width - 14 : x(i) + 14;
@@ -299,8 +309,8 @@
   options.addEventListener("pointerdown", event => event.preventDefault());
   options.addEventListener("click", event => { const li = event.target.closest("[data-code]"); if (li) choose(li.dataset.code); });
   root.addEventListener("click", event => {
-    const button = event.target.closest("[data-period],[data-overlay]"); if (!button) return;
-    if (button.dataset.period) state.period = button.dataset.period; else state.overlay = button.dataset.overlay === "1";
+    const button = event.target.closest("[data-period],[data-overlay],[data-ahead]"); if (!button) return;
+    if (button.dataset.period) state.period = button.dataset.period; else if ("ahead" in button.dataset) state.ahead = !state.ahead; else state.overlay = button.dataset.overlay === "1";
     render();
   });
   let width = 0;

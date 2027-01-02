@@ -16,7 +16,6 @@
   const complexLayers=new Map(),complexFiles=new Map(),shownRegions=new Set();
   let activeLayer=null,showToken=0,autoRegion=true,complexListOpen=false,skipFollow=false,followTimer=0;
   const geocodeCache = new Map();
-  const complexDetailCache = new Map();
   let activeInfoRequest = 0;
 
   // 카카오맵: 숫자가 클수록 더 넓게 보인다.
@@ -25,9 +24,10 @@
   function latLng(item) { return new kakao.maps.LatLng(Number(item.y),Number(item.x)); }
   function hasPosition(item) { return Boolean(item)&&item.x!==""&&item.y!==""&&Number.isFinite(Number(item.x))&&Number.isFinite(Number(item.y)); }
   function moveTo(position,level) { map.setLevel(level);map.setCenter(position); }
-  function showMapOnPhone() { if(!workspace.classList.contains("is-full")&&window.matchMedia("(max-width:640px)").matches)byId("krei-map").scrollIntoView({block:"center"}); }
-  function setInfo(content) { infoBody.innerHTML=content;infoBox.hidden=false;infoBox.scrollTop=0; }
-  function closeInfo() { activeInfoRequest++;infoBox.hidden=true;infoBody.replaceChildren(); }
+  function onPhone() { return window.matchMedia("(max-width:640px)").matches; }
+  function showMapOnPhone() { if(!workspace.classList.contains("is-full")&&onPhone())byId("krei-map").scrollIntoView({block:infoBox.classList.contains("is-complex")&&!infoBox.hidden?"start":"center"}); }
+  function setInfo(content,isComplex=false) { window.KREI_COMPLEX.close();infoBox.classList.toggle("is-complex",isComplex);infoBody.innerHTML=content;infoBox.hidden=false;infoBox.scrollTop=0; }
+  function closeInfo() { activeInfoRequest++;window.KREI_COMPLEX.close();infoBox.hidden=true;infoBody.replaceChildren(); }
   byId("map-info-close").addEventListener("click",closeInfo);
   // 아이폰은 브라우저 전체화면 기능을 쓸 수 없어, 지도가 창을 꽉 채우는 방식으로 넓힌다.
   const fullButton=byId("map-full"),workspace=byId("map-workspace");
@@ -352,32 +352,6 @@
   function showInfo(marker, content) {
     marker.open=()=>{activeInfoRequest++;setInfo(content);};
   }
-  function fetchComplexDetail(complex, regionCode, regionName) {
-    const cacheKey=[regionCode,normalize(complex.name),normalize(complex.umdName),normalize(complex.jibun)].join("|");
-    if(complexDetailCache.has(cacheKey))return complexDetailCache.get(cacheKey);
-    const common={lawdCode:regionCode,months:"12",regionName,aptName:complex.name,umdName:complex.umdName,jibun:complex.jibun};
-    // 최근 거래가 없던 단지는 거래자료의 단지명을 모르므로, 그 지번에 단지가 하나뿐이면 지번으로 찾는다.
-    if(!complex.latest&&complex.onlyOnLot)common.lotMatch="true";
-    const saleParams=new URLSearchParams(Object.assign({market:"sale-detail"},common));
-    const rentParams=new URLSearchParams(Object.assign({market:"rent"},common));
-    const load=async params=>{
-      const response=await fetch("/api/market-insight?"+params.toString(),{cache:"no-store"});
-      const payload=await response.json();
-      if(!response.ok)throw new Error(payload.message||"거래자료를 불러오지 못했습니다.");
-      return payload;
-    };
-    const request=Promise.all([
-      load(saleParams),
-      load(rentParams).then(payload=>({payload,error:null})).catch(error=>({payload:null,error}))
-    ]).then(([sale,rentResult])=>({
-      sale,
-      rent:rentResult.payload,
-      rentError:rentResult.error
-    }));
-    complexDetailCache.set(cacheKey,request);
-    request.catch(()=>complexDetailCache.delete(cacheKey));
-    return request;
-  }
   function calculateInvestmentMetrics(data,params) {
     const price=Number(data.price)||0;
     const mode=params.mode;
@@ -399,188 +373,36 @@
     const downsideBuffer=equity>0?equity/price*100:null;
     return {valid:true,price,tenantDeposit,loan,equity,monthlyRent,monthlyInterest,monthlyExpense,monthlyCashflow,annualYield,downsideBuffer,mode};
   }
-  function formatSignedPrice(amount) {
-    const absolute=formatPrice(Math.abs(amount));
-    return amount>0?"+"+absolute:amount<0?"-"+absolute:absolute;
-  }
-  function renderInvestmentCalculator(areaKeys,saleByArea,rentByArea) {
-    const usable=areaKeys.map(areaKey=>{
-      const sale=saleByArea.get(areaKey),rent=rentByArea.get(areaKey)||{};
-      return {areaKey,price:Number(sale?.medianDealAmount)||0,
-        jeonseDeposit:Number(rent.jeonseMedianDeposit)||0,jeonseCount:Number(rent.jeonseCount)||0,
-        monthlyDeposit:Number(rent.monthlyMedianDeposit)||0,monthlyRent:Number(rent.monthlyMedianRent)||0,
-        monthlyCount:Number(rent.monthlyCount)||0,transactionCount:Number(sale?.transactionCount)||0};
-    }).filter(row=>row.price>0&&(row.jeonseCount>0||row.monthlyCount>0))
-      .sort((a,b)=>b.transactionCount-a.transactionCount||a.areaKey-b.areaKey);
-    if(!usable.length) return '<section class="krei-roi-calculator"><h4>투자금·임대 현금흐름 계산기</h4><p class="krei-detail-empty">계산에 사용할 동일 면적의 매매·전월세 신고 표본이 아직 없습니다.</p></section>';
-    const first=usable[0],defaultMode=first.jeonseCount>0?"jeonse":"monthly";
-    const hasAnyJeonse=usable.some(row=>row.jeonseCount>0&&row.jeonseDeposit>0);
-    const hasAnyMonthly=usable.some(row=>row.monthlyCount>0&&row.monthlyRent>0);
-    const options=usable.map(row=>{
-      const hasJeonse=row.jeonseCount>0&&row.jeonseDeposit>0;
-      const hasMonthly=row.monthlyCount>0&&row.monthlyRent>0;
-      return '<option value="'+row.areaKey+'" data-price="'+row.price+'" data-jeonse-deposit="'+row.jeonseDeposit+
-        '" data-jeonse-count="'+row.jeonseCount+'" data-monthly-deposit="'+row.monthlyDeposit+
-        '" data-monthly-rent="'+row.monthlyRent+'" data-monthly-count="'+row.monthlyCount+
-        '" data-has-jeonse="'+hasJeonse+'" data-has-monthly="'+hasMonthly+'"'+(row.areaKey===first.areaKey?" selected":"")+
-        '>전용 '+row.areaKey+'㎡ · 매매 '+escapeHtml(formatPrice(row.price))+'</option>';
-    }).join("");
-    const initial=calculateInvestmentMetrics(first,{mode:defaultMode,ltv:50,rate:4,cost:0,expense:0});
-    const output=(key,value)=>'<div><small>'+key+'</small><strong data-roi-result="'+key+'">'+value+'</strong></div>';
-    const monthlyCash=initial.valid?formatSignedPrice(initial.monthlyCashflow):"자료 부족";
-    const yieldText=initial.valid&&initial.annualYield!=null?initial.annualYield.toFixed(2)+"%":"계산 불가";
-    const bufferText=initial.valid&&initial.downsideBuffer!=null?initial.downsideBuffer.toFixed(1)+"%":"계산 불가";
-    const equityText=initial.valid&&initial.equity>0?formatPrice(initial.equity):"조달구조 확인";
-    const depositText=initial.valid?formatPrice(initial.tenantDeposit):"자료 부족";
-    const note=initial.valid&&initial.equity<=0
-      ?"계산상 대출과 임차보증금이 매입원가를 충당합니다. 임차보증금 반환 의무와 만기 유동성을 별도로 점검하세요."
-      :"대출 원리금 중 이자만 반영했습니다. 세금·공실·수선비·원금상환은 별도 입력 또는 별도 검토가 필요합니다.";
-    return '<section class="krei-roi-calculator" data-roi-calculator><div class="krei-roi-heading"><h4>투자금·임대 현금흐름 계산기</h4><span>간편 시뮬레이션</span></div>'+
-      '<div class="krei-roi-inputs"><label>전용면적<select data-roi-area>'+options+'</select></label>'+
-      '<label>임대 방식<select data-roi-mode><option value="jeonse"'+(defaultMode==="jeonse"?" selected":"")+(hasAnyJeonse?"":" disabled")+'>전세</option><option value="monthly"'+(defaultMode==="monthly"?" selected":"")+(hasAnyMonthly?"":" disabled")+'>월세</option></select></label>'+
-      '<label>대출비율 (%)<input type="number" data-roi-ltv min="0" max="90" step="1" value="50" inputmode="decimal"></label>'+
-      '<label>연 대출금리 (%)<input type="number" data-roi-rate min="0" max="30" step="0.1" value="4.0" inputmode="decimal"></label>'+
-      '<label>취득·중개·수리비 (만원)<input type="number" data-roi-cost min="0" step="100" value="0" inputmode="numeric"></label>'+
-      '<label>월 보유·관리비 (만원)<input type="number" data-roi-expense min="0" step="1" value="0" inputmode="numeric"></label></div>'+
-      '<div class="krei-roi-results">'+output("매매 중위가",formatPrice(first.price))+
-      output("임차보증금",depositText)+output("예상 대출금",initial.valid?formatPrice(initial.loan):"계산 불가")+
-      output("필요 자기자본",equityText)+output("월 순현금흐름",monthlyCash)+
-      output("자기자본 현금수익률(연)",yieldText)+output("매매가 하락 여력",bufferText)+'</div>'+
-      '<p class="krei-roi-note" data-roi-note>'+escapeHtml(note)+'</p>'+
-      '<p class="krei-roi-footnote">초기 가정: 대출비율 50%, 연이율 4.0% (수정 가능). 단위: 만원. 최근 12개월 동일 면적 구간의 신고 중위값을 사용합니다. 전세·월세 보증금은 반환 의무가 있는 부채 성격의 자금이며, 이 계산은 이를 투입자금 차감으로 단순 반영합니다. 실제 대출 가능액·세금·거래비용·수익을 보장하지 않습니다.</p></section>';
-  }
-  function updateInvestmentCalculator(root) {
-    const areaSelect=root.querySelector("[data-roi-area]"),option=areaSelect?.selectedOptions?.[0];
-    if(!option)return;
-    const data={price:Number(option.dataset.price),jeonseDeposit:Number(option.dataset.jeonseDeposit),
-      jeonseCount:Number(option.dataset.jeonseCount),monthlyDeposit:Number(option.dataset.monthlyDeposit),
-      monthlyRent:Number(option.dataset.monthlyRent),monthlyCount:Number(option.dataset.monthlyCount)};
-    const modeSelect=root.querySelector("[data-roi-mode]");
-    const hasJeonse=data.jeonseCount>0&&data.jeonseDeposit>0;
-    const hasMonthly=data.monthlyCount>0&&data.monthlyRent>0;
-    const jeonseOption=modeSelect?.querySelector('option[value="jeonse"]');
-    const monthlyOption=modeSelect?.querySelector('option[value="monthly"]');
-    if(jeonseOption)jeonseOption.disabled=!hasJeonse;
-    if(monthlyOption)monthlyOption.disabled=!hasMonthly;
-    if(modeSelect&&modeSelect.value==="jeonse"&&!hasJeonse&&hasMonthly)modeSelect.value="monthly";
-    if(modeSelect&&modeSelect.value==="monthly"&&!hasMonthly&&hasJeonse)modeSelect.value="jeonse";
-    const params={mode:modeSelect?.value||"jeonse",
-      ltv:root.querySelector("[data-roi-ltv]")?.value,rate:root.querySelector("[data-roi-rate]")?.value,
-      cost:root.querySelector("[data-roi-cost]")?.value,expense:root.querySelector("[data-roi-expense]")?.value};
-    const result=calculateInvestmentMetrics(data,params);
-    const put=(key,value)=>{const node=root.querySelector('[data-roi-result="'+key+'"]');if(node)node.textContent=value;};
-    if(!result.valid) {
-      put("임차보증금","자료 부족");put("예상 대출금","계산 불가");put("필요 자기자본","계산 불가");
-      put("월 순현금흐름","계산 불가");put("자기자본 현금수익률(연)","계산 불가");put("매매가 하락 여력","계산 불가");
-      const note=root.querySelector("[data-roi-note]");if(note)note.textContent=result.reason;
-      return;
-    }
-    put("매매 중위가",formatPrice(result.price));put("임차보증금",formatPrice(result.tenantDeposit));
-    put("예상 대출금",formatPrice(result.loan));
-    put("필요 자기자본",result.equity>0?formatPrice(result.equity):"0원 이하 · 조달구조 확인");
-    put("월 순현금흐름",formatSignedPrice(result.monthlyCashflow));
-    put("자기자본 현금수익률(연)",result.annualYield==null?"계산 불가":result.annualYield.toFixed(2)+"%");
-    put("매매가 하락 여력",result.downsideBuffer==null?"계산 불가":result.downsideBuffer.toFixed(1)+"%");
-    const note=root.querySelector("[data-roi-note]");
-    if(note)note.textContent=result.equity<=0
-      ?"계산상 대출과 임차보증금이 매입원가를 충당합니다. 임차보증금 반환 의무와 만기 유동성을 별도로 점검하세요."
-      :"대출 이자만 반영했습니다. 세금·공실·수선비·원금상환은 별도 입력 또는 별도 검토가 필요합니다.";
-  }
-  function renderComplexDetail(complex,payload,rentPayload,rentError) {
-    const stats=payload.apartmentStats||{};
-    const rows=payload.rows||[];
-    const available=rows.filter((row)=>row.count>0&&row.medianPricePerSqm!=null);
-    const maxPrice=Math.max(1,...available.map((row)=>Number(row.medianPricePerSqm)||0));
-    const trend=available.length?available.map((row)=>{
-      const width=Math.max(3,Math.min(100,Math.round(Number(row.medianPricePerSqm)/maxPrice*100)));
-      return '<div class="krei-detail-trend-row"><span>'+escapeHtml(row.month)+'</span><div class="krei-detail-trend-track"><i style="width:'+width+'%"></i></div><b>'+escapeHtml(formatUnitPrice(row.medianPricePerSqm))+'</b><small>'+row.count+'건</small></div>';
-    }).join(""):'<p class="krei-detail-empty">최근 12개월 월별 가격 표본이 충분하지 않습니다.</p>';
-    const areaStats=Array.isArray(payload.areaStats)?payload.areaStats:[];
-    const rentAreaStats=Array.isArray(rentPayload?.rentAreaStats)?rentPayload.rentAreaStats:[];
-    const saleByArea=new Map(areaStats.map(row=>[row.areaKey,row]));
-    const rentByArea=new Map(rentAreaStats.map(row=>[row.areaKey,row]));
-    const areaKeys=Array.from(new Set([...saleByArea.keys(),...rentByArea.keys()])).sort((a,b)=>a-b);
-    const tenureComparison=areaKeys.length
-      ?'<h4>평형별 매매·전세·월세 비교</h4><div class="krei-tenure-comparison">'+areaKeys.map(areaKey=>{
-        const sale=saleByArea.get(areaKey),rent=rentByArea.get(areaKey);
-        const salePrice=sale?.medianDealAmount;
-        const jeonseDeposit=rent?.jeonseMedianDeposit;
-        const jeonseRatio=salePrice>0&&jeonseDeposit!=null?(jeonseDeposit/salePrice*100):null;
-        const saleText=sale?formatPrice(salePrice)+" · "+sale.transactionCount+"건":"자료 없음";
-        const jeonseText=rent?.jeonseCount?formatPrice(jeonseDeposit)+" · "+rent.jeonseCount+"건":"자료 없음";
-        const monthlyText=rent?.monthlyCount
-          ?formatPrice(rent.monthlyMedianDeposit)+" / 월 "+formatPrice(rent.monthlyMedianRent)+" · "+rent.monthlyCount+"건"
-          :"자료 없음";
-        return '<article class="krei-tenure-area"><div class="krei-tenure-heading"><b>전용 '+areaKey+'㎡</b><span>매매·전월세 계약 신고 기준</span></div>'+
-          '<div class="krei-tenure-row"><span>매매 중위가</span><strong>'+escapeHtml(saleText)+'</strong></div>'+
-          '<div class="krei-tenure-row"><span>전세 보증금</span><strong>'+escapeHtml(jeonseText)+'</strong></div>'+
-          '<div class="krei-tenure-row"><span>전세가율</span><strong>'+(jeonseRatio==null?"비교 자료 부족":jeonseRatio.toFixed(1)+"%")+'</strong></div>'+
-          '<div class="krei-tenure-row"><span>월세 보증금 / 월세</span><strong>'+escapeHtml(monthlyText)+'</strong></div></article>';
-      }).join("")+'</div><p class="krei-detail-area-note">전용면적을 1㎡ 단위로 반올림한 최근 12개월 신고자료의 중위값입니다. 전세가율은 같은 면적 구간의 매매·전세 중위값을 나눈 참고치로, 동일 세대의 담보가치나 보증금 안전성을 뜻하지 않습니다.</p>'
-      :'<h4>평형별 매매·전세·월세 비교</h4><p class="krei-detail-empty">비교할 거래 표본이 없습니다.</p>';
-    const investmentCalculator=renderInvestmentCalculator(areaKeys,saleByArea,rentByArea);
-    const rentStats=rentPayload?.rentStats||{};
-    const rentRows=Array.isArray(rentPayload?.rows)?rentPayload.rows:[];
-    const availableRentMonths=rentRows.filter(row=>row.count>0);
-    const rentTrend=availableRentMonths.length?availableRentMonths.map(row=>
-      '<div class="krei-rent-trend-row"><span>'+escapeHtml(row.month)+'</span><b>전세 '+Number(row.jeonseCount||0)+'건</b><b>월세 '+Number(row.monthlyCount||0)+'건</b><small>보증금 중위 '+escapeHtml(formatPrice(row.medianJeonseDeposit))+" / 월세보증금 "+escapeHtml(formatPrice(row.medianMonthlyDeposit))+' · 월세 중위 '+escapeHtml(formatPrice(row.medianMonthlyRent))+'</small></div>'
-    ).join(""):'<p class="krei-detail-empty">최근 12개월 매칭 전월세 신고자료가 없습니다.</p>';
-    const rentTransactions=(rentPayload?.transactions||[]).slice(0,4);
-    const rentTransactionList=rentTransactions.length?rentTransactions.map(tx=>{
-      const isJeonse=Number(tx.monthlyRent)===0;
-      const amountText=isJeonse?"전세 "+formatPrice(tx.deposit):"월세 "+formatPrice(tx.deposit)+" / "+formatPrice(tx.monthlyRent);
-      const contractExtra=[tx.contractType,tx.contractTerm,tx.useRRRight==="Y"?"갱신요구권 사용":""].filter(Boolean).join(" · ");
-      return '<div class="krei-detail-transaction"><span>'+escapeHtml(tx.dealDate)+'</span><b>'+escapeHtml(amountText)+'</b><small>전용 '+escapeHtml(String(tx.area))+'㎡ · '+escapeHtml(String(tx.floor||"-"))+'층'+(contractExtra?" · "+escapeHtml(contractExtra):"")+'</small></div>';
-    }).join(""):'<p class="krei-detail-empty">표시할 전월세 거래내역이 없습니다.</p>';
-    const rentNotice=rentError
-      ?'<p class="krei-detail-warning">전월세 자료를 불러오지 못했습니다. 전월세 API 이용 신청 및 MOLIT_RENT_SERVICE_KEY 설정을 확인해 주세요. ('+escapeHtml(rentError.message||"조회 오류")+')</p>'
-      :(rentPayload?.dataCoverage?.complete===false?'<p class="krei-detail-warning">일부 월은 전월세 API 조회 한도에 도달해 거래가 누락됐을 수 있습니다.</p>':"");
-    const rentSummary=rentPayload
-      ?'<div class="krei-rent-kpis"><div><small>전세 신고</small><strong>'+Number(rentStats.jeonseCount||0).toLocaleString("ko-KR")+'건</strong><span>'+escapeHtml(formatPrice(rentStats.medianJeonseDeposit))+'</span></div><div><small>월세 신고</small><strong>'+Number(rentStats.monthlyCount||0).toLocaleString("ko-KR")+'건</strong><span>'+escapeHtml(formatPrice(rentStats.medianMonthlyRent))+' / 월</span></div></div>'
-      :'<p class="krei-detail-empty">전월세 통계를 표시할 수 없습니다.</p>';
-    const transactions=(payload.transactions||[]).slice(0,6);
-    const transactionList=transactions.length?transactions.map((tx)=>
-      '<div class="krei-detail-transaction"><span>'+escapeHtml(tx.dealDate)+'</span><b>'+escapeHtml(formatPrice(tx.amount))+'</b><small>전용 '+escapeHtml(String(tx.area))+'㎡ · '+escapeHtml(String(tx.floor||"-"))+'층</small></div>'
-    ).join(""):'<p class="krei-detail-empty">조회된 거래내역이 없습니다.</p>';
-    const lowest=stats.lowestPricePerSqm,highest=stats.highestPricePerSqm;
-    const range=lowest&&highest
-      ?'<div class="krei-detail-range"><span>최저 '+escapeHtml(formatUnitPrice(lowest.unitPricePerSqm))+'</span><span>최고 '+escapeHtml(formatUnitPrice(highest.unitPricePerSqm))+'</span></div>':"";
-    const coverage=payload.dataCoverage?.complete===false
-      ?'<p class="krei-detail-warning">일부 월은 국토부 API 조회 한도에 도달해 거래가 누락됐을 수 있습니다.</p>':"";
-    return '<div class="krei-complex-detail"><div class="krei-detail-title"><b>'+escapeHtml(complex.name)+'</b><span>'+escapeHtml(complex.address)+'</span><span>'+escapeHtml(complexFacts(complex))+'</span></div>'+
-      '<div class="krei-detail-kpis"><div><small>최근 12개월 조회 거래</small><strong>'+Number(stats.count||0).toLocaleString("ko-KR")+'건</strong></div><div><small>㎡당 중위 단가</small><strong>'+escapeHtml(formatUnitPrice(stats.medianPricePerSqm))+'</strong></div></div>'+
-      range+tenureComparison+investmentCalculator+'<h4>월별 매매 단가 흐름</h4><div class="krei-detail-trend">'+trend+'</div>'+
-      '<h4>최근 매매 거래</h4><div class="krei-detail-transactions">'+transactionList+'</div>'+coverage+
-      '<h4>최근 12개월 전월세 현황</h4>'+rentSummary+
-      '<h4>월별 전월세 흐름</h4><div class="krei-rent-trend">'+rentTrend+'</div>'+
-      '<h4>최근 전월세 거래</h4><div class="krei-detail-transactions">'+rentTransactionList+'</div>'+rentNotice+
-      '<p class="krei-detail-footnote">매매·전월세 신고자료는 같은 단지명·읍면동·지번으로 매칭한 최근 12개월 자료입니다. 면적 구간은 1㎡ 단위 반올림이며, 전세가율은 동일 면적 구간 중위값의 단순 비교입니다. 시세·감정평가·보증금 반환 가능성을 보장하지 않습니다.</p></div>';
-  }
-  // 내 집 마련 설계에서 계산한 예산(이 브라우저에만 저장)과 같은 지역일 때 단지 가격을 견준다.
-  function renderBudget(sale,regionCode) {
+  // 내 집 마련 설계에서 계산한 예산(이 브라우저에만 저장)과 같은 지역일 때 고른 평형의 가격을 견준다.
+  function renderBudget(price,area,regionCode) {
+    if(!price)return "";
     let saved=null;try{saved=JSON.parse(localStorage.getItem("krei.homeplanner.budget.v1")||"null");}catch(_){/* 저장소를 쓸 수 없는 브라우저 */}
-    const areas=(sale?.areaStats||[]).filter(row=>Number(row.medianDealAmount)>0);
-    const link='<p class="krei-detail-footnote"><a href="./planner.html">내 집 마련 설계</a>에서 이 지역의 예산을 계산하면 여기에서 바로 비교할 수 있습니다.</p>';
     const max=Number(saved?.max)||0;
-    if(!areas.length)return "";
-    if(!max||saved.code!==regionCode)return link;
+    if(!max||saved.code!==regionCode)return '<p class="cd-note"><a href="./planner.html">내 집 마련 설계</a>에서 이 지역의 예산을 계산하면 여기에서 바로 비교할 수 있습니다.</p>';
     const low=Number(saved.low)||null,high=Number(saved.high)||null;
-    const judge=price=>price>max?"예산 범위 초과":high&&price>high?"추가 자금 확보 필요":low&&price>low?"예산 상단에 가까움":"예산 내 구매 검토 가능";
-    return '<div class="krei-complex-detail"><h4>내 예산과 비교</h4>'+areas.map(row=>'<div class="krei-tenure-row"><span>전용 '+Number(row.areaKey)+'㎡ 중위 '+escapeHtml(formatPrice(row.medianDealAmount))+'</span><strong>'+judge(Number(row.medianDealAmount))+'</strong></div>').join("")+
-      '<p class="krei-detail-footnote">'+escapeHtml(String(saved.date||""))+' 계산 기준. 구매 가능 금액 '+escapeHtml(formatPrice(max))+(high?', 권장 예산 상단 '+escapeHtml(formatPrice(high)):"")+'. 대출 승인을 뜻하지 않습니다.</p></div>';
+    const judge=price>max?"예산 범위 초과":high&&price>high?"추가 자금 확보 필요":low&&price>low?"예산 상단에 가까움":"예산 내 구매 검토 가능";
+    return '<div class="cd-budget"><span>내 예산과 비교 · 전용 '+area+'㎡</span><strong>'+judge+'</strong><small>'+escapeHtml(String(saved.date||""))+' 계산 기준. 구매 가능 금액 '+escapeHtml(formatPrice(max))+(high?', 권장 예산 상단 '+escapeHtml(formatPrice(high)):"")+'. 대출 승인을 뜻하지 않습니다.</small></div>';
+  }
+  // 단지에서 고른 평형의 가격을 아래 투자 계산기에 넣고 그 자리로 옮긴다.
+  function sendToCalculator(values) {
+    const root=byId("investment-calculator"),from=root.querySelector("[data-calc-from]");
+    ["mode","price","deposit","rent"].forEach(key=>{root.querySelector('[data-calc="'+key+'"]').value=values[key];});
+    from.textContent=values.label+"의 최근 1년 중간값을 넣었습니다."+(values.deposit?"":" 보증금은 거래가 없어 직접 넣어 주세요.");from.hidden=false;
+    updateManualCalculator();setFullMap(false);
+    if(onPhone())closeInfo();
+    root.scrollIntoView({block:"start",behavior:"instant"});
   }
   function showComplexInfo(complex,marker,regionCode,regionName) {
     marker.open=()=>{
-      const requestId=++activeInfoRequest;
-      activePricePin=marker;layoutPricePins();
-      setInfo('<div class="krei-complex-loading"><b>'+escapeHtml(complex.name)+'</b><span>최근 12개월 실거래 상세를 조회하고 있습니다…</span></div>');
-      fetchComplexDetail(complex,regionCode,regionName).then((payload)=>{
-        if(requestId!==activeInfoRequest)return;
-        setInfo(renderComplexDetail(complex,payload.sale,payload.rent,payload.rentError)+renderBudget(payload.sale,regionCode));
-      }).catch((error)=>{
-        if(requestId!==activeInfoRequest)return;
-        setInfo('<div class="krei-complex-loading"><b>'+escapeHtml(complex.name)+'</b><span class="krei-detail-warning">'+escapeHtml(error.message||"상세자료 조회에 실패했습니다.")+'</span></div>');
-      });
+      activeInfoRequest++;activePricePin=marker;layoutPricePins();
+      setInfo("",true);
+      const band=AREA_BANDS.find(item=>item.bit===Number(filterInputs.area.value));
+      window.KREI_COMPLEX.open(infoBody,complex,regionCode,{facts:complexFacts(complex),band:band?band.name:"",extra:(price,area)=>renderBudget(price,area,regionCode),onCalculate:sendToCalculator});
+      // 휴대폰에서는 아래에서 올라온 창에 가리지 않게 고른 단지를 지도 위쪽으로 옮긴다.
+      if(onPhone()){
+        if(!workspace.classList.contains("is-full"))byId("krei-map").scrollIntoView({block:"start",behavior:"instant"});
+        map.setCenter(marker.position);map.panBy(0,Math.round(byId("krei-map").clientHeight*.25));
+      }
     };
   }
   function selectPlace(item,index) {
@@ -1103,8 +925,6 @@
   }
   byId("investment-calculator").addEventListener("input",updateManualCalculator);
   updateManualCalculator();
-  document.addEventListener("input",(event)=>{const root=event.target.closest?.("[data-roi-calculator]");if(root)updateInvestmentCalculator(root);});
-  document.addEventListener("change",(event)=>{const root=event.target.closest?.("[data-roi-calculator]");if(root)updateInvestmentCalculator(root);});
   const mapTabs=[...document.querySelectorAll("[data-map-tab]")],mapPanels=[...document.querySelectorAll("[data-map-panel]")];
   mapTabs.forEach((tab)=>tab.addEventListener("click",()=>{
     mapTabs.forEach((item)=>item.setAttribute("aria-pressed",String(item===tab)));

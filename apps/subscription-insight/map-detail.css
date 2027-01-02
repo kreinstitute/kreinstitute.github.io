@@ -1,0 +1,44 @@
+/* 부동산 지도: 넓은 지도와 단지 가격 흐름 카드 */
+.map-page .map-main{max-width:none;padding:0 0 56px}
+.map-page .map-intro{display:flex;align-items:baseline;flex-wrap:wrap;gap:4px 16px;padding:16px 24px 14px}
+.map-page .map-intro .eyebrow{display:none}
+.map-page .map-intro h1{margin:0;font-size:22px;line-height:1.4;letter-spacing:-.6px}
+.map-page .map-intro>p:last-child{font-size:14px}
+.map-page .map-notice,.map-page .map-calc{max-width:1384px;margin-left:auto;margin-right:auto}
+.map-page .map-workspace{position:relative;border-left:0;border-right:0;border-radius:0}
+.map-page .map-workspace.is-full{position:fixed}
+
+.map-calc-from{margin:0 0 14px;padding:11px 14px;border-left:3px solid #b99a63;background:#fbf8f1;color:#24384a;font-size:14px;line-height:1.6}
+@media(min-width:641px){.map-page .map-workspace:not(.is-full){height:calc(100vh - 146px);height:calc(100dvh - 146px);min-height:600px;grid-template-rows:minmax(0,1fr)}.map-page .map-sidebar{min-height:0;overflow:auto}.map-page .map-sidebar>*{flex:none}.map-page .map-canvas-wrap{height:100%;min-height:0}.map-page .map-results{max-height:none}}
+@media(min-width:1000px){.map-page .map-workspace{grid-template-columns:384px minmax(0,1fr)}.map-page .map-info{left:396px;top:68px}}
+@media(min-width:641px){.map-page .map-info.is-complex{top:0;left:0;bottom:0;width:384px;max-height:none;padding:18px;border:0;border-right:1px solid #dfe4e5;border-radius:0;box-shadow:none}}
+@media(min-width:641px) and (max-width:999px){.map-page .map-info.is-complex{box-shadow:6px 0 20px #14283f24}}
+@media(max-width:640px){
+.map-page .map-intro{padding:16px 16px 12px}.map-page .map-intro h1{font-size:20px}
+.map-page .map-calc{margin-left:12px;margin-right:12px}
+.map-page #krei-map{scroll-margin-top:-18px}
+.map-page .map-canvas-wrap{height:80vh;height:80dvh}
+.map-page .map-filter{display:flex;overflow-x:auto;scrollbar-width:none}.map-page .map-filter select{flex:0 0 88px;width:88px;padding:0 6px}.map-page .map-count{top:68px}
+.map-page .map-info{position:fixed;z-index:1001;top:auto;right:0;bottom:0;left:0;width:auto;max-height:58vh;max-height:58dvh;padding:16px 16px calc(16px + env(safe-area-inset-bottom));border:0;border-top:1px solid #d9dfe0;border-radius:12px 12px 0 0;box-shadow:0 -6px 24px #14283f2e}
+.map-page .map-workspace.is-full .map-info{max-height:58vh;max-height:58dvh}
+}
+.map-page .map-info>button{width:44px;height:44px;margin-bottom:-44px}
+.cd{color:#172638;font-size:14px;line-height:1.6}
+.cd header{padding-right:52px}.cd h3{margin:0;color:var(--navy);font-size:19px;line-height:1.4;letter-spacing:-.4px;word-break:keep-all}.cd header p{margin:2px 0 0;color:#5b6974;font-size:13px}
+.cd button{font-family:inherit;cursor:pointer}
+.cd-tools{display:grid;grid-template-columns:auto minmax(0,1fr);gap:8px;margin-top:14px}
+.cd-tabs,.cd-periods{display:flex;gap:2px;padding:3px;border-radius:6px;background:#eef1f2}
+.cd-tabs button,.cd-periods button{min-height:38px;padding:0 12px;border:0;border-radius:4px;background:transparent;color:#53616c;font-size:14px;font-weight:700;white-space:nowrap}
+.cd-tabs button[aria-pressed=true],.cd-periods button[aria-pressed=true]{background:#fff;color:var(--navy);box-shadow:0 1px 3px #14283f2b}
+.cd-tools select{width:100%;min-width:0;height:44px;padding:0 8px;border:1px solid #c9d1d8;border-radius:6px;background:#fff;color:#172638;font:600 14px "Noto Sans KR",sans-serif}
+.cd-price{margin-top:16px}.cd-price span,.cd-price small{display:block;color:#5b6974;font-size:13px}.cd-price strong{display:block;margin:2px 0;color:var(--navy);font-size:25px;line-height:1.3;letter-spacing:-.8px}
+.cd-chart-head{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-top:14px}.cd-legend{display:flex;gap:12px;font-size:13px;color:#45525f}.cd-legend i,.cd-tip i{display:inline-block;width:12px;height:3px;margin-right:6px;border-radius:2px;vertical-align:middle}
+.cd-chart{position:relative;margin-top:8px}.cd-chart svg{display:block;touch-action:pan-y;outline:none}.cd-chart svg:focus-visible{outline:2px solid #b99a63;outline-offset:3px}
+.cd-grid{stroke:#e9edef}.cd-axis{stroke:#b9c2c9}.cd-tick{fill:#66727d;font-size:13px}.cd-ratio{fill:#172638;font-size:13px;font-weight:700}.cd-line{fill:none;stroke-width:2;stroke-linejoin:round;stroke-linecap:round}.cd-thin{stroke:#5b6974}.cd-cross{stroke:#8a959e;stroke-dasharray:3 3}
+.cd-tip{position:absolute;top:6px;padding:8px 11px;border:1px solid #d5dbe0;border-radius:6px;background:#fff;box-shadow:0 6px 18px #14283f29;font-size:13px;line-height:1.75;pointer-events:none;white-space:nowrap}.cd-tip strong{float:right;margin-left:14px}
+.cd-status{margin:4px 0 0;color:#6b5a38;font-size:13px}.cd-status:empty{display:none}.cd-status button{min-height:44px;padding:0 6px;border:0;background:none;color:var(--navy);font-size:13px;font-weight:700;text-decoration:underline}
+.cd-empty{margin:18px 0;color:#5b6974;font-size:14px}
+.cd-deals{width:100%;margin-top:14px;border-collapse:collapse;font-variant-numeric:tabular-nums}.cd-deals th,.cd-deals td{padding:9px 2px;border-bottom:1px solid #edf0f1;text-align:left;font-size:14px;white-space:nowrap}.cd-deals th{color:#5b6974;font-size:13px;font-weight:500}.cd-deals th:last-child,.cd-deals td:last-child{text-align:right;white-space:normal}.cd-deals em{padding:1px 5px;border-radius:3px;background:#eef1f2;color:#53616c;font-size:13px;font-style:normal}
+.cd-wide{display:block;width:100%;min-height:46px;margin-top:10px;border:1px solid #c9d1d8;border-radius:6px;background:#fff;color:var(--navy);font-size:14px;font-weight:700}.cd-wide.cd-main{border-color:var(--navy);background:var(--navy);color:#fff}
+.cd-budget{margin-top:12px;padding:12px;border:1px solid #e0e5e6;border-radius:6px}.cd-budget span,.cd-budget small{display:block;color:#5b6974;font-size:13px}.cd-budget strong{display:block;color:var(--navy);font-size:15px}
+.cd-note{margin:12px 0 0;color:#5b6974;font-size:13px;line-height:1.7}

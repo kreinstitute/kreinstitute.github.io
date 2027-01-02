@@ -24,3 +24,5 @@
 @media(max-width:560px){.compare-panel{padding:18px 14px}.compare-head label{width:100%}.compare-table th,.compare-table td{padding:11px 5px;font-size:13px}.compare-table thead th{font-size:13px}}
 .compare-toggle{width:100%;min-height:46px;margin-top:12px;border:1px solid #14283f;background:#fff;color:#14283f;font:700 14px "Noto Sans KR",sans-serif;cursor:pointer}.compare-toggle[hidden]{display:none}
 .trend-search input,.compare-head select{font-size:16px}
+.trend-ahead{min-height:44px;padding:0 14px;border:1px solid #c9d1d8;border-radius:8px;background:#fff;color:#33475b;font:600 13px "Noto Sans KR",sans-serif;cursor:pointer}.trend-ahead[hidden]{display:none}.trend-ahead[aria-pressed=true]{border-color:#b99a63;background:#fbf8f1;color:#6b5a38}.trend-ahead:focus-visible{outline:2px solid #b99a63;outline-offset:2px}
+.trend-chart .guess{stroke-dasharray:4 4}.future-empty{font-size:13px;fill:#7a6640}

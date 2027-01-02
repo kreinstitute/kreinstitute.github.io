@@ -43,6 +43,15 @@ class RentParserTests(unittest.TestCase):
             with self.assertRaises(ValueError):
                 self.parse(**fields)
 
+    def test_blank_area_keeps_the_transaction_without_per_area_values(self):
+        row = self.parse(excluUseAr="")
+        self.assertEqual(row["exclusive_area_sqm"], "")
+        self.assertEqual(row["deposit_10k_krw"], 30000)
+        for column in ("deposit_10k_krw_per_sqm", "jeonse_deposit_10k_krw_per_sqm", "monthly_rent_10k_krw_per_sqm"):
+            self.assertEqual(row[column], "")
+        with self.assertRaises(ValueError):
+            self.parse(excluUseAr="84㎡")
+
     def test_cli_builds_summary_and_preserves_zero_rent_and_district_status(self):
         import xml.etree.ElementTree as ET
         with tempfile.TemporaryDirectory() as directory:

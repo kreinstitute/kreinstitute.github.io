@@ -31,6 +31,8 @@
   let currentUser = null;
   let currentTier = "associate";
   let lawdCodesPromise = null;
+  // Whose saved information this page already shows (or knows to be missing).
+  let syncedUser = null;
 
   if (!authForms || !accountPanel) {
     // Main insight page: keep signup/login on member.html while preserving
@@ -50,15 +52,17 @@
     const showSession = () => {
       if (loginLink) loginLink.hidden = Boolean(currentUser);
       loadSavedNotices();
+      if (currentUser) loadProfile(true);
     };
     if (loadButton) {
       loadButton.disabled = false;
-      loadButton.addEventListener("click", () => currentUser ? loadProfile() : openMemberPage());
+      loadButton.addEventListener("click", () => currentUser ? loadProfile(false) : openMemberPage());
     }
     if (saveButton) {
       saveButton.addEventListener("click", () => currentUser ? saveProfile() : openMemberPage());
     }
     if (deleteDataButton) deleteDataButton.addEventListener("click", deleteProfile);
+    keepProfileInView();
 
     (async () => {
       try {
@@ -79,10 +83,10 @@
         currentUser = data.session?.user || null;
         setDataButtonsEnabled(Boolean(currentUser));
         if (loadButton && !currentUser) loadButton.disabled = false;
-        showSession();
         setDataStatus(currentUser
           ? "로그인 완료 · 저장된 정보 불러오기 또는 내 정보 저장을 이용하세요."
           : "저장된 정보를 불러오려면 준회원 로그인이 필요합니다. ‘저장된 정보 불러오기’를 눌러주세요.");
+        showSession();
         client.auth.onAuthStateChange((_event, session) => {
           const before = currentUser?.id;
           currentUser = session?.user || null;
@@ -102,6 +106,17 @@
       }
     })();
     return;
+  }
+
+  // The notice list above loads after the page has jumped to #my-profile and can push it out of view.
+  function keepProfileInView() {
+    const section = byId("my-profile"), above = byId("notices");
+    if (window.location.hash !== "#my-profile" || !section || !above || !window.ResizeObserver) return;
+    const observer = new ResizeObserver(() => section.scrollIntoView({ block: "start", behavior: "instant" }));
+    const stop = () => observer.disconnect();
+    observer.observe(above);
+    ["wheel", "touchstart", "pointerdown", "keydown"].forEach((type) => window.addEventListener(type, stop, { once: true, passive: true }));
+    setTimeout(stop, 10000);
   }
 
   function restoreDraft() {
@@ -326,7 +341,7 @@
       if (error) throw error;
       if (!data?.profile_data?.values) {
         state.textContent = isEnglish ? "Not saved yet" : "아직 저장 전";
-        updated.textContent = isEnglish ? "Enter your details and save them on the profile page." : "청약정보 페이지에서 조건을 입력하고 저장해 주세요.";
+        updated.textContent = isEnglish ? "Select Manage My Profile below, enter your details and save them. They will then be filled in automatically." : "아래 ‘내 청약정보 관리’에서 조건을 입력하고 저장하면 다음부터 자동으로 채워집니다.";
         return;
       }
       state.textContent = isEnglish ? "Saved" : "저장 완료";
@@ -931,17 +946,94 @@
     return applied;
   }
 
+  // True when nothing has been entered. The score date is filled in by the page itself.
+  function isBlankForm(values) {
+    return PROFILE_FIELD_IDS.every((id) => {
+      const element = byId(id);
+      if (!element || id === "s-date" || typeof values[id] !== "string") return true;
+      const first = element.options
+        ? (Array.from(element.options).find((option) => option.defaultSelected) || element.options[0])?.value
+        : element.defaultValue;
+      return values[id] === first;
+    });
+  }
+
+  // The home purchase plan asks for some of the same things. Only answers with the same meaning are used.
+  function planToValues(input) {
+    const number = (key) => Number(String(input?.[key] ?? "").replace(/,/g, "")) || 0;
+    const values = {};
+    if (["0", "1", "2", "3"].includes(String(input?.homes))) values["s-housefree"] = String(input.homes) === "0" ? "yes" : "no";
+    if (String(input?.homes) === "0" && input.firstTime) {
+      values["p-first"] = "yes";
+      values["s-history"] = "no";
+    }
+    const income = number("incomeSelf") + number("incomeSpouse") + number("incomeRegular");
+    if (income > 0) values["p-income"] = String(Math.round(income / 12));
+    // Same rule as the plan's own "money available" figure (planner/engine.js, equity).
+    const ratio = input?.sellRatio === undefined || input.sellRatio === "" ? 100 : number("sellRatio");
+    const repaid = (Array.isArray(input?.debts) ? input.debts : []).reduce((sum, debt) => sum + (debt?.repaid ? Number(debt.balance) || 0 : 0), 0);
+    const cash = number("cash") + number("deposit") + number("otherFinancial") + (number("stocks") + number("funds")) * ratio / 100
+      + number("leaseDeposit") + (String(input?.homes) === "1" && input.disposal ? number("homeSaleNet") : 0) - number("emergency") - repaid;
+    if (cash > 0) values["f-cash"] = String(Math.round(cash));
+    if (number("rate") > 0) values["f-rate"] = String(number("rate"));
+    if (number("years") > 0) values["f-years"] = String(number("years"));
+    return values;
+  }
+
+  // Saved subscription information first; if there is none, the latest home purchase plan.
+  async function readSaved() {
+    const { data, error } = await client.from("member_profiles")
+      .select("profile_data,updated_at")
+      .eq("user_id", currentUser.id)
+      .maybeSingle();
+    if (error) throw error;
+    const values = data?.profile_data?.values;
+    if (values && !isBlankForm(values)) return { profile: data.profile_data, updatedAt: data.updated_at };
+    const plans = await client.from("home_planner_plans").select("title,input").order("updated_at", { ascending: false }).limit(1);
+    const plan = plans.error ? null : plans.data?.[0];
+    return plan ? { planTitle: plan.title, profile: { values: planToValues(plan.input) } } : null;
+  }
+
+  // Calculates the score right away when everything it needs is filled in.
+  function refreshScore() {
+    const ready = byId("s-nationality")?.value === "kr" && ["s-birth", "s-account-date", "s-date"].every((id) => byId(id)?.value)
+      && (byId("s-history")?.value !== "yes" || byId("s-free-date")?.value);
+    if (ready) byId("score-calc")?.click();
+    return Boolean(ready);
+  }
+
+  function profileError(error, fallback) {
+    if (error?.status === 401 || error?.code === "PGRST301" || /JWT|expired/i.test(error?.message || "")) {
+      return isEnglish ? "Your sign-in has expired. Please sign in again." : "로그인이 만료되었습니다. 다시 로그인해 주세요.";
+    }
+    return fallback;
+  }
+
   async function saveProfile() {
     if (!client || !currentUser) {
       setDataStatus("먼저 준회원 로그인을 해주세요.", "error");
       return;
     }
+    const profileData = collectProfile();
+    if (isBlankForm(profileData.values)) {
+      setDataStatus(isEnglish ? "Nothing has been entered yet. Enter your details, then save." : "아직 입력한 내용이 없습니다. 조건을 입력한 뒤 저장해 주세요.", "error");
+      return;
+    }
     saveButton.disabled = true;
     setDataStatus("내 정보를 안전하게 저장하고 있습니다.");
     try {
-      const profileData = collectProfile();
       const payloadSize = new TextEncoder().encode(JSON.stringify(profileData)).length;
       if (payloadSize > 32768) throw new Error("저장 가능한 데이터 크기를 초과했습니다.");
+      // Do not silently replace earlier information that was never shown on this page.
+      if (syncedUser !== currentUser.id) {
+        const saved = await readSaved();
+        if (saved && !saved.planTitle && !window.confirm(isEnglish
+          ? "You already have saved information. Replace it with what is entered now?"
+          : "이미 저장한 청약정보가 있습니다. 지금 입력한 내용으로 바꿀까요?")) {
+          setDataStatus(isEnglish ? "Not saved. Your earlier information is unchanged." : "저장하지 않았습니다. 전에 저장한 정보는 그대로 있습니다.");
+          return;
+        }
+      }
       const displayName = String(currentUser.user_metadata?.display_name || "").slice(0, 40);
       const { error } = await client.from("member_profiles").upsert({
         user_id: currentUser.id,
@@ -949,39 +1041,67 @@
         profile_data: profileData
       }, { onConflict: "user_id" });
       if (error) throw error;
-      setDataStatus("저장 완료 · " + new Date().toLocaleString("ko-KR") + " · 다른 기기에서도 불러올 수 있습니다.", "success");
+      syncedUser = currentUser.id;
+      setDataStatus(isEnglish
+        ? "Saved · Your details will be filled in automatically the next time you sign in."
+        : "저장했습니다 · 다음에 로그인하고 들어오면 자동으로 채워집니다.", "success");
     } catch (error) {
       console.error("KREI profile save failed:", error);
-      setDataStatus("저장에 실패했습니다. 데이터베이스 설정과 인터넷 연결을 확인해 주세요.", "error");
+      setDataStatus(profileError(error, "저장에 실패했습니다. 데이터베이스 설정과 인터넷 연결을 확인해 주세요."), "error");
     } finally {
       saveButton.disabled = !currentUser;
     }
   }
 
-  async function loadProfile() {
+  // automatic: called once after sign-in. It never replaces something the visitor has typed.
+  async function loadProfile(automatic) {
     if (!client || !currentUser) {
       setDataStatus("먼저 준회원 로그인을 해주세요.", "error");
       return;
     }
-    if (!window.confirm(localize("저장된 청약정보를 현재 입력칸에 불러올까요? 현재 입력된 값은 덮어써집니다."))) return;
+    const user = currentUser.id;
     loadButton.disabled = true;
     setDataStatus("저장된 정보를 불러오고 있습니다.");
     try {
-      const { data, error } = await client.from("member_profiles")
-        .select("profile_data,updated_at")
-        .eq("user_id", currentUser.id)
-        .maybeSingle();
-      if (error) throw error;
-      if (!data?.profile_data?.values) {
-        setDataStatus("저장된 정보가 없습니다. 조건을 입력한 뒤 '내 정보 저장'을 눌러주세요.");
+      const saved = await readSaved();
+      if (user !== currentUser?.id) return;
+      if (!saved) {
+        syncedUser = user;
+        setDataStatus(isEnglish
+          ? "No saved information yet. Enter your details and select “Save My Information”."
+          : "저장된 정보가 없습니다. 조건을 입력한 뒤 '내 정보 저장'을 눌러주세요.");
         return;
       }
-      const count = applyProfile(data.profile_data);
-      const saved = data.updated_at ? new Date(data.updated_at).toLocaleString("ko-KR") : "";
-      setDataStatus(count + "개 항목을 불러왔습니다." + (saved ? " · 마지막 저장 " + saved : "") + " · 계산 결과는 각 계산 버튼을 눌러 갱신하세요.", "success");
+      const current = collectProfile().values;
+      const same = Object.entries(saved.profile.values).every(([id, value]) => !(id in current) || current[id] === value);
+      if (!same && !isBlankForm(current)) {
+        if (automatic) {
+          setDataStatus(isEnglish
+            ? "What you entered was kept. Select “Load Saved Information” to replace it with your saved details."
+            : "지금 입력한 내용을 그대로 두었습니다. 저장된 정보로 바꾸려면 ‘저장된 정보 불러오기’를 눌러 주세요.");
+          return;
+        }
+        if (!window.confirm(localize("저장된 청약정보를 현재 입력칸에 불러올까요? 현재 입력된 값은 덮어써집니다."))) {
+          setDataStatus(isEnglish ? "Your entries were kept." : "입력한 내용을 그대로 두었습니다.");
+          return;
+        }
+      }
+      const count = applyProfile(saved.profile);
+      syncedUser = user;
+      const scored = refreshScore();
+      if (saved.planTitle) {
+        setDataStatus(isEnglish
+          ? count + " fields were filled in from your home purchase plan “" + saved.planTitle + "”. Check them, complete the rest and save."
+          : "내 집 마련 계획 ‘" + saved.planTitle + "’에서 " + count + "개 항목을 채웠습니다. 내용을 확인하고 나머지를 입력한 뒤 저장해 주세요.", "success");
+        return;
+      }
+      const date = saved.updatedAt ? new Date(saved.updatedAt).toLocaleString(isEnglish ? "en-US" : "ko-KR") : "";
+      setDataStatus(isEnglish
+        ? "Your saved information was filled in" + (date ? " · Last saved: " + date : "") + (scored ? "" : " · Complete the empty fields to calculate your score.")
+        : "저장한 정보를 불러왔습니다" + (date ? " · 마지막 저장 " + date : "") + (scored ? "" : " · 빈칸을 채우면 가점을 계산할 수 있습니다."), "success");
     } catch (error) {
       console.error("KREI profile load failed:", error);
-      setDataStatus("정보를 불러오지 못했습니다. 데이터베이스 설정과 계정 권한을 확인해 주세요.", "error");
+      setDataStatus(profileError(error, "정보를 불러오지 못했습니다. 데이터베이스 설정과 계정 권한을 확인해 주세요."), "error");
     } finally {
       loadButton.disabled = !currentUser;
     }
@@ -1252,7 +1372,7 @@
   });
 
   if (saveButton) saveButton.addEventListener("click", saveProfile);
-  if (loadButton) loadButton.addEventListener("click", loadProfile);
+  if (loadButton) loadButton.addEventListener("click", () => loadProfile(false));
   if (deleteDataButton) deleteDataButton.addEventListener("click", deleteProfile);
 
   initializeWatchlistForms();

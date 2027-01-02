@@ -1,7 +1,7 @@
 {
   "dataset": "rent",
-  "count": 162,
-  "totalCompressedBytes": 715975635,
+  "count": 165,
+  "totalCompressedBytes": 724566526,
   "months": [
     {
       "month": "202611",
@@ -812,6 +812,21 @@
       "month": "201306",
       "compressedBytes": 2640305,
       "downloadUrl": "https://github.com/kreinstitute/kreinstitute.github.io/releases/download/krei-molit-rent-archive/201306.csv.gz"
+    },
+    {
+      "month": "201305",
+      "compressedBytes": 2574113,
+      "downloadUrl": "https://github.com/kreinstitute/kreinstitute.github.io/releases/download/krei-molit-rent-archive/201305.csv.gz"
+    },
+    {
+      "month": "201304",
+      "compressedBytes": 2671871,
+      "downloadUrl": "https://github.com/kreinstitute/kreinstitute.github.io/releases/download/krei-molit-rent-archive/201304.csv.gz"
+    },
+    {
+      "month": "201303",
+      "compressedBytes": 3344907,
+      "downloadUrl": "https://github.com/kreinstitute/kreinstitute.github.io/releases/download/krei-molit-rent-archive/201303.csv.gz"
     }
   ],
   "source": "KREI verified monthly MOLIT archive on GitHub Releases"

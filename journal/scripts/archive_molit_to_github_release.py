@@ -3,10 +3,12 @@
 import argparse
 import gzip
 import hashlib
+import http.client
 import json
 import os
 import re
 import sys
+import time
 import urllib.error
 import urllib.parse
 import urllib.request
@@ -14,9 +16,35 @@ from pathlib import Path
 
 API_ROOT = "https://api.github.com"
 MAX_ASSET_BYTES = 2 * 1024 * 1024 * 1024
+RETRY_WAITS = (5, 20, 60)
+CONNECTION_ERRORS = (urllib.error.URLError, TimeoutError, ConnectionError, http.client.HTTPException)
+
+
+class TemporaryError(RuntimeError):
+    """GitHub could not be reached or answered with a server error; trying again may work."""
+
+
+def with_retries(action):
+    for wait in RETRY_WAITS:
+        try:
+            return action()
+        except TemporaryError as exc:
+            print(f"{exc}; trying again in {wait}s", file=sys.stderr, flush=True)
+            time.sleep(wait)
+    return action()
+
+
+def http_error(message, code):
+    return (TemporaryError if code == 429 or code >= 500 else RuntimeError)(message)
 
 
 def request_json(url, token, method="GET", payload=None):
+    if method == "GET":
+        return with_retries(lambda: request_json_once(url, token))
+    return request_json_once(url, token, method, payload)
+
+
+def request_json_once(url, token, method="GET", payload=None):
     data = None if payload is None else json.dumps(payload).encode("utf-8")
     headers = {
         "Accept": "application/vnd.github+json",
@@ -35,9 +63,9 @@ def request_json(url, token, method="GET", payload=None):
         body = exc.read(2000).decode("utf-8", errors="replace")
         if exc.code == 404:
             return 404, None
-        raise RuntimeError(f"GitHub API {method} failed ({exc.code}): {body}") from exc
-    except (urllib.error.URLError, TimeoutError) as exc:
-        raise RuntimeError(f"GitHub API connection failed: {exc}") from exc
+        raise http_error(f"GitHub API {method} failed ({exc.code}): {body}", exc.code) from exc
+    except CONNECTION_ERRORS as exc:
+        raise TemporaryError(f"GitHub API connection failed: {exc}") from exc
 
 
 def upload_asset(upload_url, name, body, content_type, token):
@@ -59,9 +87,9 @@ def upload_asset(upload_url, name, body, content_type, token):
             return json.loads(response.read().decode("utf-8"))
     except urllib.error.HTTPError as exc:
         detail = exc.read(2000).decode("utf-8", errors="replace")
-        raise RuntimeError(f"GitHub release asset upload failed ({exc.code}): {detail}") from exc
-    except (urllib.error.URLError, TimeoutError) as exc:
-        raise RuntimeError(f"GitHub release asset upload failed: {exc}") from exc
+        raise http_error(f"GitHub release asset upload failed ({exc.code}): {detail}", exc.code) from exc
+    except CONNECTION_ERRORS as exc:
+        raise TemporaryError(f"GitHub release asset upload failed: {exc}") from exc
 
 
 def get_or_create_release(repo, dataset, token):
@@ -106,6 +134,19 @@ def ensure_asset(release, assets, name, body, content_type, token):
     if len(body) >= MAX_ASSET_BYTES:
         raise RuntimeError(f"Asset {name} is at or above GitHub's 2 GiB per-file limit")
     expected_digest = "sha256:" + hashlib.sha256(body).hexdigest()
+    first = True
+
+    def store():
+        nonlocal first
+        if not first:  # The failed upload may have arrived after all.
+            assets.update(release_assets(release, token))
+        first = False
+        store_asset(release, assets, name, body, content_type, token, expected_digest)
+
+    with_retries(store)
+
+
+def store_asset(release, assets, name, body, content_type, token, expected_digest):
     existing = assets.get(name)
     if existing:
         if existing.get("digest") != expected_digest:
@@ -173,7 +214,7 @@ def adopt_existing(repo, dataset, month, index, token, revision=None):
         return False
     assets = release_assets(release, token)
     name = stem(month, revision)
-    if any(f"{name}{suffix}" not in assets for suffix in (".csv.gz", "-summary.json", "-manifest.json")):
+    if any(assets.get(f"{name}{suffix}", {"state": "missing"}).get("state", "uploaded") != "uploaded" for suffix in (".csv.gz", "-summary.json", "-manifest.json")):
         return False
     build_index(index, dataset, month, int(assets[f"{name}.csv.gz"]["size"]), repo, tag, revision)
     return True
@@ -279,5 +320,5 @@ if __name__ == "__main__":
     try:
         main()
     except Exception as exc:
-        print(f"ERROR: {exc}", file=sys.stderr)
+        print(f"ERROR{' (temporary)' if isinstance(exc, TemporaryError) else ''}: {exc}", file=sys.stderr)
         raise SystemExit(1)

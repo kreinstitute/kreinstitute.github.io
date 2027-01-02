@@ -187,7 +187,13 @@ jobs:
                 exit 1
               }
               python "journal/scripts/parse_molit_apt_${NAME}.py" --input-dir "$DIR/$MONTH" --output-dir "$DIR/processed"
-              python journal/scripts/archive_molit_to_github_release.py --dataset "$DATASET" --month "$MONTH" --csv "$DIR/processed/molit_apt_${NAME}_${MONTH}.csv" --summary "$DIR/processed/summary.json" --index "$INDEX"
+              python journal/scripts/archive_molit_to_github_release.py --dataset "$DATASET" --month "$MONTH" --csv "$DIR/processed/molit_apt_${NAME}_${MONTH}.csv" --summary "$DIR/processed/summary.json" --index "$INDEX" 2>&1 | tee /tmp/krei-archive.log || {
+                # GitHub itself could not be reached; released months are reused by the new run.
+                if grep -q "^ERROR (temporary)" /tmp/krei-archive.log && [[ "$RETRY" =~ ^[0-4]$ ]]; then
+                  echo "retry=true" >> "$GITHUB_OUTPUT"
+                fi
+                exit 1
+              }
               echo "::endgroup::"
             done
           done < /tmp/krei-months.txt
@@ -272,7 +278,7 @@ jobs:
               echo "::warning::The daily API request limit is used up; restart $NEXT_RETRY of 10 in $((WAIT / 60)) minutes."
             else
               WAIT=$((NEXT_RETRY * 300))
-              echo "::warning::The API could not be reached; restart $NEXT_RETRY of 5 in $((WAIT / 60)) minutes."
+              echo "::warning::A connection failed; restart $NEXT_RETRY of 5 in $((WAIT / 60)) minutes."
             fi
             sleep "$WAIT"
           fi

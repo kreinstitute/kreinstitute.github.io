@@ -13,6 +13,18 @@ class MolitParserTests(unittest.TestCase):
  def test_rejects_wrong_month(self):
   item=ET.fromstring("<item><dealYear>2026</dealYear><dealMonth>10</dealMonth><dealDay>1</dealDay></item>")
   with self.assertRaises(ValueError): module.parse_item(item,"11110","종로구","202611","sample.xml")
+ def test_blank_area_is_kept_out_of_price_statistics(self):
+  def build(area): return "<item><dealYear>2026</dealYear><dealMonth>11</dealMonth><dealDay>20</dealDay><dealAmount>100,000</dealAmount><excluUseAr>"+area+"</excluUseAr><floor>5</floor><buildYear>2000</buildYear></item>"
+  with self.assertRaises(ValueError): module.parse_item(ET.fromstring(build("84㎡")),"11110","서울특별시 종로구","202611","sample.xml")
+  with tempfile.TemporaryDirectory() as tmp:
+   root=Path(tmp)/"raw"; out=Path(tmp)/"out"; root.mkdir()
+   (root/"a.xml").write_text("<response><header><resultCode>000</resultCode></header><body><items>"+build("")+build("100")+"</items></body></response>",encoding="utf-8")
+   manifest={"month":"202611","district_count":1,"failures":[],"districts":[{"lawd_cd":"11110","region_name":"서울특별시 종로구","status":"collected"}],"records":[{"lawd_cd":"11110","region_name":"서울특별시 종로구","raw_file":"a.xml","item_count":2}]}
+   (root/"manifest.json").write_text(json.dumps(manifest,ensure_ascii=False),encoding="utf-8")
+   with patch.object(sys,"argv",["parser","--input-dir",str(root),"--output-dir",str(out)]): module.main()
+   summary=json.loads((out/"summary.json").read_text(encoding="utf-8")); district=summary["district_transaction_counts"][0]
+   self.assertEqual((summary["transaction_count"],summary["blank_area_count"]),(2,1))
+   self.assertEqual((district["transaction_rows"],district["price_sample_count"],district["median_price_per_sqm_10k_krw"]),(2,1,1000))
  def test_cli_writes_summary_for_all_district_statuses(self):
   with tempfile.TemporaryDirectory() as tmp:
    root=Path(tmp)/"raw"; out=Path(tmp)/"out"; root.mkdir()

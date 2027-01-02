@@ -17,12 +17,12 @@
         <details class="nav-group" name="krei-navigation"><summary>Research<span class="nav-chevron" aria-hidden="true"></span></summary><div class="nav-panel"><a href="https://kreinstitute.github.io/en/#notices">Notices</a><a href="https://kreinstitute.github.io/en/#library">Research &amp; Columns</a></div></details>
         <details class="nav-group" name="krei-navigation"><summary>Real Estate Data<span class="nav-chevron" aria-hidden="true"></span></summary><div class="nav-panel"><a href="https://krei-subscription-insight.vercel.app/en/">Subscription Insight</a><a href="https://krei-subscription-insight.vercel.app/planner.html">Home Planner (Korean)</a><a href="https://kreinstitute.github.io/guide/">Before You Sign (Korean)</a><a href="https://kreinstitute.github.io/services/">Useful Public Services (Korean)</a><a href="https://krei-subscription-insight.vercel.app/map.html">Property Map (Korean)</a><a href="https://kreinstitute.github.io/market-insight/en/">Regional Market Trends</a><a href="https://kreinstitute.github.io/journal/price-indices.html">Price Indices (Korean)</a><a href="https://kreinstitute.github.io/journal/data-sources.html">Data Sources (Korean)</a></div></details>
         <details class="nav-group" name="krei-navigation"><summary>Publications<span class="nav-chevron" aria-hidden="true"></span></summary><div class="nav-panel"><a href="https://kreinstitute.github.io/journal/en/">KREI JOURNAL</a><a href="https://kreinstitute.github.io/journal/en/#archive">Issue Archive</a></div></details>
-        <details class="nav-group" name="krei-navigation"><summary>Membership<span class="nav-chevron" aria-hidden="true"></span></summary><div class="nav-panel"><a href="https://krei-subscription-insight.vercel.app/en/member.html">Sign up · Log in</a><a href="https://kreinstitute.github.io/en/#membership">Membership Guide</a></div></details>
+        <details class="nav-group" name="krei-navigation"><summary>Membership<span class="nav-chevron" aria-hidden="true"></span></summary><div class="nav-panel"><a href="https://krei-subscription-insight.vercel.app/en/member.html">Sign up · Log in</a><a href="https://krei-subscription-insight.vercel.app/en/mypage.html">My Page</a><a href="https://kreinstitute.github.io/en/#membership">Membership Guide</a></div></details>
       </nav>
     </div>
   </header>
 <main><section class="section divider" id="member">
- <div class="heading"><div><p class="eyebrow">01 / KREI MEMBERSHIP</p><h1>Membership · My Subscription Profile</h1></div><p>Create a free Associate account to securely save your subscription profile, estimated score and funding information, and retrieve them whenever you need.</p></div>
+ <div class="heading"><div><p class="eyebrow">01 / KREI MEMBERSHIP</p><h1>Sign Up · Sign In</h1></div><p>Create a free Associate account to securely save your subscription profile, estimated score and funding information, and retrieve them whenever you need.</p></div>
  <div class="member-benefits"><b>What you can save for free</b><ul><li>Your subscription details, score and funding inputs</li><li>Notices, apartments and regions you follow</li><li>Your home purchase plans</li></ul></div>
  <div class="member-auth-wrap">
   <div class="member-social-login" id="member-social-login" hidden>
@@ -58,51 +58,6 @@
    <label>Confirm New Password<input id="member-new-password-confirm" type="password" minlength="10" maxlength="72" autocomplete="new-password" required></label>
    <button class="button member-submit" type="submit">Change Password</button>
   </form>
-  <div class="member-account-panel" id="member-account-panel" hidden>
-   <div><span class="member-tier-label">MY KREI ACCOUNT</span><h3 id="member-account-name">Member</h3><p id="member-account-email"></p></div>
-   <div class="member-account-meta"><span>Current Membership Tier</span><b id="member-account-tier">Associate Member</b></div>
-   <p class="member-account-note" id="member-account-note">You can save and retrieve your subscription profile, estimated score and funding information.</p>
-   <div class="member-dashboard" id="member-dashboard">
-    <h4>My KREI Dashboard</h4>
-    <div class="member-dashboard-grid">
-     <div><span>Subscription Profile</span><b id="member-profile-state">Checking</b><small id="member-profile-updated">Checking your saved profile status.</small><button class="member-delete-button" id="delete-member-data" type="button" hidden>Delete Saved Information</button></div>
-     <div><span>Home Purchase Plans</span><b id="member-plan-count">Checking</b><small id="member-plan-note">Checking your saved plans.</small></div>
-    </div>
-    <div class="member-dashboard-actions">
-     <a class="button member-dashboard-link" href="./index.html#my-profile">Manage My Profile</a>
-     <a class="button secondary member-dashboard-link" href="./index.html#notices">Explore Notices</a>
-    </div>
-   </div>
-   <section class="member-watchlist" aria-labelledby="watchlist-title">
-    <div class="member-watchlist-heading"><div><h4 id="watchlist-title">Watchlist: Notices, Apartments & Regions</h4><p>Save subscription notices, apartment complexes and regions to build your personal property watchlist.</p></div><span id="watchlist-count">0</span></div>
-    <div class="watchlist-notices"><h5>My Notices</h5><div id="watch-notice-list" class="watchlist-list"><p class="watchlist-empty">No saved notices yet.</p></div></div>
-    <div class="watchlist-results">
-     <div><h5>My Apartments</h5><div id="watch-apartment-list" class="watchlist-list"><p class="watchlist-empty">No saved apartments yet.</p></div></div>
-     <div><h5>My Regions</h5><div id="watch-region-list" class="watchlist-list"><p class="watchlist-empty">No saved regions yet.</p></div></div>
-    </div>
-    <details class="watchlist-add"><summary>Add an apartment or region</summary>
-    <div class="watchlist-forms">
-     <form id="watch-apartment-form" class="watchlist-form">
-      <h5>Add an Apartment</h5>
-      <label>Apartment / Complex<input id="watch-apartment-name" type="text" maxlength="100" placeholder="e.g. Mapo Raemian Prugio" required></label>
-      <label>Region<input id="watch-apartment-region" type="text" maxlength="100" list="watch-apartment-region-options" placeholder="Choose an official city/district name" required><datalist id="watch-apartment-region-options"></datalist><small>Choose a suggested official city or district name so the transaction lookup can identify the correct area.</small></label>
-      <label>Address (optional)<input id="watch-apartment-address" type="text" maxlength="200" placeholder="Street or lot address"></label>
-      <label>Note (optional)<input id="watch-apartment-memo" type="text" maxlength="300" placeholder="Unit size, purchase review, etc."></label>
-      <button class="button member-submit" type="submit">Save Apartment</button>
-     </form>
-     <form id="watch-region-form" class="watchlist-form">
-      <h5>Add a Region</h5>
-      <label>Province / City (optional)<input id="watch-region-province" type="text" maxlength="60" placeholder="Optional, e.g. Gyeonggi-do"></label>
-      <label>Official City / District<input id="watch-region-district" type="text" maxlength="100" list="watch-region-options" placeholder="Choose an official city/district name" required><datalist id="watch-region-options"></datalist><small>Select an official name from the suggestions so KREI can map it to the correct district code.</small></label>
-      <label>Note (optional)<input id="watch-region-memo" type="text" maxlength="300" placeholder="Reason for interest, target price, etc."></label>
-      <button class="button member-submit" type="submit">Save Region</button>
-     </form>
-    </div>
-    </details>
-    <p class="watchlist-status" id="watchlist-status" role="status" aria-live="polite">Sign in to save your personal watchlist.</p>
-   </section>
-   <div class="member-account-actions"><button class="button secondary" id="member-logout" type="button">Sign Out</button><button class="member-delete-button" id="member-delete-account" type="button">Delete Account</button></div>
-  </div>
   <p class="member-message" id="member-message" role="status" aria-live="polite">Checking the membership service connection.</p>
  </div>
  <p class="footnote">Passwords are managed by the authentication provider and are not stored in the KREI website database. Do not enter sensitive personal or financial information such as a Korean resident registration number, bank account number, digital certificate or identity document.</p>

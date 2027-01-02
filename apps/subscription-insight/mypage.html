@@ -1,0 +1,62 @@
+<!doctype html>
+<html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#14283f"><meta name="description" content="저장한 청약공고와 관심 아파트, 내 집 마련 계획을 한곳에서 봅니다."><title>마이페이지 | KREI</title><meta property="og:type" content="website"><meta property="og:site_name" content="한국부동산투자연구회 | KREI"><meta property="og:title" content="마이페이지 | KREI"><meta property="og:description" content="저장한 청약공고와 관심 아파트, 내 집 마련 계획을 한곳에서 봅니다."><meta property="og:url" content="https://krei-subscription-insight.vercel.app/mypage.html"><meta property="og:locale" content="ko_KR"><meta property="og:image" content="https://kreinstitute.github.io/og-image.jpg"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta name="twitter:card" content="summary_large_image"><link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;600;700;800&family=Playfair+Display:wght@700&display=swap" rel="stylesheet"><link rel="stylesheet" href="./app.css"><link rel="stylesheet" href="./site-header.css"><script defer src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.121.0/dist/umd/supabase.js" integrity="sha384-8iyj9fdzaHyaEbnrpV+/XO7DfQDpyCLUCXjvf8ZUSCdo2V6Tl2aFEkgp+PKsaN+p" crossorigin="anonymous"></script><script defer src="./member.js"></script><script defer src="./site-menu.js" data-home="https://kreinstitute.github.io"></script></head>
+<body><div class="topline"></div><header class="site-header">
+    <div class="container header-inner">
+      <a class="brand" href="https://kreinstitute.github.io/" aria-label="한국부동산투자연구회 홈">
+        <span class="brand-mark">K<span>R</span>I</span>
+        <span class="brand-copy">
+          <strong>한국부동산투자연구회</strong>
+          <small>KOREA REAL ESTATE INVESTMENT RESEARCH INSTITUTE</small>
+        </span>
+      </a>
+      <button class="menu-toggle" type="button" aria-label="메뉴 열기" aria-expanded="false">
+        <span></span><span></span><span></span>
+      </button>
+      <nav class="main-nav" aria-label="주요 메뉴">
+        <details class="nav-group" name="krei-navigation"><summary>연구회 소개<span class="nav-chevron" aria-hidden="true"></span></summary><div class="nav-panel"><a href="https://kreinstitute.github.io/#about">연구회 소개</a><a href="https://kreinstitute.github.io/#research">연구 분야</a><a href="https://kreinstitute.github.io/#activities">주요 활동</a><a href="https://kreinstitute.github.io/#contact">문의하기</a></div></details>
+        <details class="nav-group" name="krei-navigation"><summary>연구·자료<span class="nav-chevron" aria-hidden="true"></span></summary><div class="nav-panel"><a href="https://kreinstitute.github.io/#notices">공지사항</a><a href="https://kreinstitute.github.io/#library">연구·칼럼</a></div></details>
+        <details class="nav-group" name="krei-navigation"><summary>부동산 데이터<span class="nav-chevron" aria-hidden="true"></span></summary><div class="nav-panel"><a href="https://krei-subscription-insight.vercel.app/">청약 인사이트</a><a href="https://krei-subscription-insight.vercel.app/planner.html">내 집 마련 설계</a><a href="https://kreinstitute.github.io/guide/">계약 전 확인할 것</a><a href="https://kreinstitute.github.io/services/">알아두면 좋은 서비스</a><a href="https://krei-subscription-insight.vercel.app/map.html">부동산 지도·투자 계산기</a><a href="https://kreinstitute.github.io/market-insight/">지역별 시장동향</a><a href="https://kreinstitute.github.io/journal/price-indices.html">아파트 가격지수</a><a href="https://kreinstitute.github.io/journal/data-sources.html">데이터 출처 안내</a></div></details>
+        <details class="nav-group" name="krei-navigation"><summary>간행물<span class="nav-chevron" aria-hidden="true"></span></summary><div class="nav-panel"><a href="https://kreinstitute.github.io/journal/">KREI 저널</a><a href="https://kreinstitute.github.io/journal/#archive">지난 호 보기</a></div></details>
+        <details class="nav-group" name="krei-navigation"><summary>회원·참여<span class="nav-chevron" aria-hidden="true"></span></summary><div class="nav-panel"><a href="https://krei-subscription-insight.vercel.app/member.html">회원가입·로그인</a><a href="https://krei-subscription-insight.vercel.app/mypage.html">마이페이지</a><a href="https://kreinstitute.github.io/#membership">회원 안내</a></div></details>
+      </nav>
+    </div>
+  </header>
+<main><section class="section divider mypage" id="mypage">
+ <div class="heading"><div><p class="eyebrow">KREI 회원</p><h1>마이페이지</h1></div><p>저장한 공고와 아파트, 내 집 마련 계획을 한곳에서 봅니다.</p></div>
+ <p class="member-message" id="member-message" role="status" aria-live="polite">저장한 내용을 확인하고 있습니다.</p>
+ <div class="mypage-login" id="mypage-login" hidden><p>로그인하면 저장한 내용을 볼 수 있습니다.</p><a class="button" href="./member.html?next=%2Fmypage.html">로그인·무료 가입</a></div>
+ <div id="member-account-panel" hidden>
+  <div class="mypage-account"><div><span class="member-tier-label">내 계정</span><h2 id="member-account-name">회원님</h2><p id="member-account-email"></p></div><div class="member-account-meta"><span>회원 등급</span><b id="member-account-tier">준회원</b></div></div>
+  <nav class="mypage-counts" aria-label="저장한 항목 바로가기"><a href="#my-notices"><span>관심 공고</span><b id="count-notice">–</b></a><a href="#my-plans"><span>내 집 마련 계획</span><b id="count-plan">–</b></a><a href="#my-places"><span>관심 아파트</span><b id="count-apartment">–</b></a><a href="#my-places"><span>관심 지역</span><b id="count-region">–</b></a></nav>
+  <p class="watchlist-status" id="watchlist-status" role="status" aria-live="polite"></p>
+  <section class="mypage-block" id="my-notices"><div class="mypage-head"><h2>관심 공고</h2><a href="./index.html#notices">공고 더 찾기</a></div><div id="watch-notice-list" class="watchlist-list"></div></section>
+  <section class="mypage-block" id="my-plans"><div class="mypage-head"><h2>내 집 마련 계획</h2><a href="./planner.html">새로 계산하기</a></div><div id="member-plan-list" class="watchlist-list"></div><h3>보관한 리포트</h3><div id="member-report-list" class="watchlist-list"></div></section>
+  <section class="mypage-block" id="my-places"><div class="mypage-head"><h2>관심 아파트·지역</h2><a href="./map.html">지도에서 보기</a></div>
+   <div class="mypage-two"><div><h3>아파트</h3><div id="watch-apartment-list" class="watchlist-list"></div></div><div><h3>지역</h3><div id="watch-region-list" class="watchlist-list"></div></div></div>
+    <details class="watchlist-add"><summary>관심 아파트·지역 추가하기</summary>
+    <div class="watchlist-forms">
+     <form id="watch-apartment-form" class="watchlist-form">
+      <h5>관심 아파트 등록</h5>
+      <label>아파트·단지명<input id="watch-apartment-name" type="text" maxlength="100" placeholder="예: 마포래미안푸르지오" required></label>
+      <label>지역<input id="watch-apartment-region" type="text" maxlength="100" list="watch-apartment-region-options" placeholder="공식 시·군·구 명칭을 선택해 주세요" required><datalist id="watch-apartment-region-options"></datalist><small>실거래 조회를 위해 자동완성 목록에서 공식 시·군·구 명칭을 선택해 주세요.</small></label>
+      <label>주소 (선택)<input id="watch-apartment-address" type="text" maxlength="200" placeholder="도로명 또는 지번 주소"></label>
+      <label>메모 (선택)<input id="watch-apartment-memo" type="text" maxlength="300" placeholder="관심 평형, 매수 검토 등"></label>
+      <button class="button member-submit" type="submit">아파트 저장</button>
+     </form>
+     <form id="watch-region-form" class="watchlist-form">
+      <h5>관심 지역 등록</h5>
+      <label>시·도 (선택)<input id="watch-region-province" type="text" maxlength="60" placeholder="선택 입력, 예: 경기도"></label>
+      <label>공식 시·군·구 명칭<input id="watch-region-district" type="text" maxlength="100" list="watch-region-options" placeholder="자동완성 목록에서 선택해 주세요" required><datalist id="watch-region-options"></datalist><small>정확한 지역 통계를 위해 공식 명칭을 선택해 주세요.</small></label>
+      <label>메모 (선택)<input id="watch-region-memo" type="text" maxlength="300" placeholder="관심 이유, 목표 매매가 등"></label>
+      <button class="button member-submit" type="submit">지역 저장</button>
+     </form>
+    </div>
+    </details>
+  </section>
+  <section class="mypage-block" id="my-conditions"><div class="mypage-head"><h2>내 청약 조건</h2><a href="./index.html#my-profile">내 청약정보 관리</a></div><p class="mypage-state"><b id="member-profile-state">확인 중</b><span id="member-profile-updated">저장 상태를 확인하고 있습니다.</span></p><button class="member-delete-button" id="delete-member-data" type="button" hidden>저장한 청약정보 삭제</button></section>
+  <section class="mypage-block"><div class="mypage-head"><h2>계정</h2></div><div class="member-account-actions"><button class="button secondary" id="member-logout" type="button">로그아웃</button><button class="member-delete-button" id="member-delete-account" type="button">회원 탈퇴 및 계정 삭제</button></div></section>
+ </div>
+</section></main>
+<footer><div class="footer-brand"><span class="mark">K<span>R</span>I</span><b>한국부동산투자연구회 · 청약 인사이트</b></div><p>청약 정보의 이해와 합리적인 의사결정을 돕습니다.</p><small>개인정보 보호를 위해 주민등록번호, 계좌번호, 인증서, 신분증 등 민감정보를 입력하지 마세요.</small><nav class="language-switch-bottom" aria-label="Language selection"><span class="language-caption">LANGUAGE</span><a href="https://krei-subscription-insight.vercel.app/mypage.html" lang="ko" aria-current="page">한국어</a><span class="separator" aria-hidden="true">|</span><a href="https://krei-subscription-insight.vercel.app/en/mypage.html" lang="en">English</a></nav>
+</footer>
+</body></html>

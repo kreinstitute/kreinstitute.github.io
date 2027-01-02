@@ -190,7 +190,7 @@
       const apartments=items.filter(item=>item.item_type==="apartment");
       const regions=items.filter(item=>item.item_type==="region");
       if(!items.length) {
-        resultsBox.innerHTML='<div class="map-empty">저장된 관심 아파트·지역이 없습니다. 회원 페이지에서 먼저 등록해 주세요.</div>';
+        resultsBox.innerHTML='<div class="map-empty">저장된 관심 아파트·지역이 없습니다. 마이페이지에서 먼저 등록해 주세요.</div>';
         setWatchlistStatus("저장된 관심 아파트·지역이 없습니다.");
         setStatus("표시할 관심목록이 없습니다.");
         return;
@@ -249,7 +249,7 @@
           card.append(focus);
         } else {
           const note=document.createElement("small");note.className="map-watchlist-missing";
-          note.textContent=reason+(isRegion?" · 지역명을 확인해 주세요.":" · 회원 페이지에서 주소를 추가해 주세요.");
+          note.textContent=reason+(isRegion?" · 지역명을 확인해 주세요.":" · 마이페이지에서 주소를 추가해 주세요.");
           card.append(note);
         }
         if(isRegion) {

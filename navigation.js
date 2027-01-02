@@ -102,6 +102,10 @@
             "https://krei-subscription-insight.vercel.app/member.html"
           ],
           [
+            "마이페이지",
+            "https://krei-subscription-insight.vercel.app/mypage.html"
+          ],
+          [
             "회원 안내",
             "/#membership"
           ]
@@ -195,6 +199,10 @@
           [
             "Sign up · Log in",
             "https://krei-subscription-insight.vercel.app/en/member.html"
+          ],
+          [
+            "My Page",
+            "https://krei-subscription-insight.vercel.app/en/mypage.html"
           ],
           [
             "Membership Guide",

@@ -49,6 +49,7 @@ jobs:
           node tests/home-planner/notices-outage.test.mjs
           node --check apps/subscription-insight/site-menu.js
           node tests/home-planner/site-menu.test.js
+          node tests/home-planner/member-profile.test.js
       - name: Test journal draft API and editor syntax
         run: |
           node --check apps/subscription-insight/admin-journal.js

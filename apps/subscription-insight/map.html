@@ -8,7 +8,9 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;600;700;800&family=Playfair+Display:wght@700&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="./app.css"><link rel="stylesheet" href="./site-header.css">
+  <link rel="stylesheet" href="./map-detail.css">
   <script defer src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.121.0/dist/umd/supabase.js" integrity="sha384-8iyj9fdzaHyaEbnrpV+/XO7DfQDpyCLUCXjvf8ZUSCdo2V6Tl2aFEkgp+PKsaN+p" crossorigin="anonymous"></script>
+  <script defer src="./map-detail.js"></script>
   <script defer src="./map.js"></script>
 <script defer src="./site-menu.js" data-home="https://kreinstitute.github.io"></script></head>
 <body class="map-page">
@@ -37,7 +39,7 @@
   <main class="map-main">
     <section class="map-intro">
       <p class="eyebrow">KREI 입지 분석</p>
-      <h1 id="map-title">주택 매수 전에<br><em>실거래가부터 확인하세요.</em></h1>
+      <h1 id="map-title">주택 매수 전에 <em>실거래가부터 확인하세요.</em></h1>
       <p id="map-lead">필요한 투자금과 매달 남는 돈을 계산해 보세요.</p>
     </section>
     <section class="map-notice" id="map-notice" hidden>
@@ -89,14 +91,15 @@
         </div>
         <div id="krei-map" class="map-canvas" role="application" aria-label="지도"></div>
         <p id="map-count" class="map-count" aria-live="off"></p>
-        <div id="map-info" class="map-info" role="dialog" aria-label="선택한 위치 정보" hidden><button type="button" id="map-info-close" aria-label="닫기">×</button><div id="map-info-body"></div></div>
         <button type="button" id="map-full" class="map-full" aria-pressed="false">전체화면</button>
       </div>
+      <div id="map-info" class="map-info" role="dialog" aria-label="선택한 위치 정보" hidden><button type="button" id="map-info-close" aria-label="닫기">×</button><div id="map-info-body"></div></div>
     </section>
     <section class="map-calc" id="investment-calculator" aria-labelledby="map-calc-title">
       <p class="eyebrow">투자 계산기</p>
       <h2 id="map-calc-title">투자금·임대 현금흐름 계산기</h2>
       <p class="map-calc-lead">매매가와 임대 조건을 넣으면 필요한 자기자본과 매달 남는 돈을 계산합니다. 금액 단위는 만원입니다.</p>
+      <p class="map-calc-from" data-calc-from role="status" hidden></p>
       <div class="map-calc-grid">
         <div class="map-calc-inputs">
           <label>임대 방식<select data-calc="mode"><option value="jeonse">전세</option><option value="monthly">월세</option></select></label>

@@ -59,8 +59,10 @@ def parse_item(item, code, name, month, source_file):
         raise ValueError(f"invalid contract day: {day!r}")
     contract_date = date(int(year), int(mm), int(day)).isoformat()
     raw = {child.tag: (child.text or "").strip() for child in item}
+    # Some older records were delivered without an area. The transaction itself is kept
+    # and only the per-area values are left blank; a malformed area is still rejected.
     area = value(item, "excluUseAr")
-    if not re.fullmatch(r"\d+(?:\.\d+)?", area):
+    if area and not re.fullmatch(r"\d+(?:\.\d+)?", area):
         raise ValueError(f"invalid exclusive area: {area!r}")
     floor_raw = value(item, "floor")
     if floor_raw and not re.fullmatch(r"-?\d+", floor_raw):
@@ -72,7 +74,7 @@ def parse_item(item, code, name, month, source_file):
     monthly_rent = amount(value(item, "monthlyRent"), "monthlyRent")
     lease_type = "미분류" if monthly_rent == "" else ("전세" if monthly_rent == 0 else "월세")
     deposit = amount(value(item, "deposit"), "deposit")
-    area_sqm = float(area)
+    area_sqm = float(area) if area else 0.0
     deposit_per_sqm = round(deposit / area_sqm, 4) if deposit != "" and area_sqm > 0 else ""
     jeonse_deposit_per_sqm = (
         round(deposit / area_sqm, 4)
@@ -129,6 +131,7 @@ def main():
         raise SystemExit("ERROR: district manifest count mismatch")
     rows, seen = [], set()
     negative_previous = Counter()
+    blank_area = 0
     for record in manifest.get("records", []):
         filename = str(record.get("raw_file", ""))
         if Path(filename).name != filename or not filename.endswith(".xml") or filename in seen:
@@ -156,6 +159,9 @@ def main():
                 rows.append(parse_item(item, code, str(district["region_name"]), month, filename))
             except (ValueError, TypeError) as exc:
                 raise SystemExit(f"ERROR: {filename}: {exc}") from exc
+            if not value(item, "excluUseAr"):
+                blank_area += 1
+                print(f"Notice: {filename}: a record without an exclusive area was kept with the area left blank")
             for field in ("preDeposit", "preMonthlyRent"):
                 if is_negative(value(item, field)):
                     negative_previous[field] += 1
@@ -256,6 +262,7 @@ def main():
         "lease_type_counts": dict(Counter(row["lease_type"] for row in rows)),
         "lease_type_basis": "월세금액(monthlyRent) 원문 기준: 0=전세, 1 이상=월세, 공란=미분류",
         "negative_previous_amount_counts": dict(negative_previous),
+        "blank_area_count": blank_area,
         "province_transaction_counts": dict(sorted(province.items())),
         "district_transaction_counts": district_rows,
         "province_price_summary": province_price_summary,

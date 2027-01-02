@@ -24,7 +24,8 @@ def parse_item(item, code, name, month, source_file):
     amount = val(item,"dealAmount").replace(",","").replace(" ","")
     area = val(item,"excluUseAr")
     if not re.fullmatch(r"\d+", amount): raise ValueError(f"invalid deal amount: {amount!r}")
-    if not re.fullmatch(r"\d+(?:\.\d+)?", area): raise ValueError(f"invalid exclusive area: {area!r}")
+    # A record delivered without an area is kept with the area left blank; a malformed area is still rejected.
+    if area and not re.fullmatch(r"\d+(?:\.\d+)?", area): raise ValueError(f"invalid exclusive area: {area!r}")
     return {"contract_date":contract_date,"region_code":code,"region_name":name,"legal_dong":val(item,"umdNm"),"apartment_name":val(item,"aptNm"),"lot_number":val(item,"jibun"),"building_dong":val(item,"aptDong"),"floor":integer(val(item,"floor"),"floor"),"exclusive_area_sqm":area,"build_year":integer(val(item,"buildYear"),"build year"),"deal_amount_10k_krw":int(amount),"buyer_type":val(item,"buyerGbn"),"seller_type":val(item,"slerGbn"),"trade_type":val(item,"dealingGbn"),"cancellation_type_raw":val(item,"cdealType"),"cancellation_date_raw":val(item,"cdealDay"),"registration_date_raw":val(item,"rgstDate"),"land_leasehold_flag":val(item,"landLeaseholdGbn"),"source_file":source_file}
 
 def main():
@@ -76,7 +77,7 @@ def main():
     district_prices=defaultdict(list); province_prices=defaultdict(list)
     for row in rows:
         if row["cancellation_type_raw"] == "O": continue
-        area=float(row["exclusive_area_sqm"])
+        area=float(row["exclusive_area_sqm"] or 0)
         if area <= 0: continue
         value=row["deal_amount_10k_krw"]/area
         district_prices[row["region_code"]].append(value)
@@ -98,7 +99,7 @@ def main():
         raise SystemExit(f"ERROR: district manifest has {len(district_meta)} unique districts; expected {expected}")
     flagged=sum(x["cancellation_type_raw"]=="O" for x in rows)
     no_data_count=status_counts.get("no_data",0) if m.get("districts") else max(0,expected-len(counts))
-    summary={"provider":"국토교통부","dataset":"아파트 매매 실거래가 자료제공 API","source_url":"https://www.data.go.kr/data/15126469/openapi.do","contract_month":month,"expected_district_count":expected,"districts_with_transactions":len(counts),"districts_without_transaction_records":no_data_count,"districts_failed":status_counts.get("failed",0),"district_status_counts":dict(status_counts),"xml_page_count":len(files),"transaction_count":len(rows),"rows_with_cdealType_O":flagged,"rows_with_blank_cdealType":sum(not x["cancellation_type_raw"] for x in rows),"province_transaction_counts":dict(sorted(province_counts.items())),"district_transaction_counts":district_rows,"province_price_summary":province_price_summary,"region_transaction_counts":dict(sorted(counts.items())),"amount_unit":"10,000 KRW","area_unit":"m²","output_csv":str(out),"quality_notes":["cdealType values are preserved in the normalized CSV and aggregate transaction count; price-per-sqm medians exclude rows explicitly marked cdealType=O.","No-data districts are distinguished from collection failures using the per-district manifest.","Amounts are in 10,000 KRW units; area is square metres."]}
+    summary={"provider":"국토교통부","dataset":"아파트 매매 실거래가 자료제공 API","source_url":"https://www.data.go.kr/data/15126469/openapi.do","contract_month":month,"expected_district_count":expected,"districts_with_transactions":len(counts),"districts_without_transaction_records":no_data_count,"districts_failed":status_counts.get("failed",0),"district_status_counts":dict(status_counts),"xml_page_count":len(files),"transaction_count":len(rows),"rows_with_cdealType_O":flagged,"blank_area_count":sum(not x["exclusive_area_sqm"] for x in rows),"rows_with_blank_cdealType":sum(not x["cancellation_type_raw"] for x in rows),"province_transaction_counts":dict(sorted(province_counts.items())),"district_transaction_counts":district_rows,"province_price_summary":province_price_summary,"region_transaction_counts":dict(sorted(counts.items())),"amount_unit":"10,000 KRW","area_unit":"m²","output_csv":str(out),"quality_notes":["cdealType values are preserved in the normalized CSV and aggregate transaction count; price-per-sqm medians exclude rows explicitly marked cdealType=O.","No-data districts are distinguished from collection failures using the per-district manifest.","Amounts are in 10,000 KRW units; area is square metres."]}
     (a.output_dir/"summary.json").write_text(json.dumps(summary,ensure_ascii=False,indent=2)+"\n",encoding="utf-8")
     print(json.dumps({k:summary[k] for k in ("contract_month","expected_district_count","districts_with_transactions","districts_without_transaction_records","xml_page_count","transaction_count","rows_with_cdealType_O")},ensure_ascii=False))
 if __name__=="__main__": main()
